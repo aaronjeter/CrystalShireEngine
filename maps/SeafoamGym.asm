@@ -35,6 +35,7 @@ SeafoamGymBlaineScript:
 	writetext BlaineFightDoneText
 	promptbutton
 	closedialog
+	appear SEAFOAMGYM_GYM_GUIDE
 	end
 
 .FightDone:	
@@ -74,7 +75,6 @@ BlaineGiveBadge:
 	scall SeafoamGymLevelcap
 	writetext BlaineAfterBattleText
 	waitbutton
-	appear SEAFOAMGYM_GYM_GUIDE
 	end
 
 BlaineFight:
