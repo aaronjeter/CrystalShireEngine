@@ -20,8 +20,9 @@ WIN, LOSE = 0, 1
 
 
 class DoublesBattle(bt.Battle):
-    def __init__(self, g, actions, on_first=None, force_switch=None, force_target=None, singles=False):
-        super().__init__(g, actions)
+    def __init__(self, g, actions, on_first=None, force_switch=None, force_target=None, singles=False,
+                 replace=()):
+        super().__init__(g, actions, replace)
         self.on_first, self.force_switch, self.patched = on_first, force_switch, None
         self.singles = singles
         self.force_target = force_target or {}
@@ -287,6 +288,20 @@ CASES = {
         abilities={'CLEFABLE': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY', 'PIDGEOT': 'NO_ABILITY', 'RATICATE': 'NO_ABILITY'},
         actions=[('move', 0), ('move', 0)] * 2 + [('move', 1, 0), ('move', 1, 0)] * 40,
         check=lambda recs, v: check_charm(recs, v),
+        result=WIN),
+    # U-turn / Volt Switch: the replacement can't be a Pokemon already on the field (the
+    # user or its partner); `replace` lists the party slots the menu tries, in order
+    'doubles_switch_hit_on_field': dict(
+        cls='LASS',
+        party=[('LEDIAN', 50, None, ['U_TURN', 'BODY_SLAM']), ('JOLTEON', 50, None, ['VOLT_SWITCH', 'SPLASH']),
+               ('SNORLAX', 50, None, ['SPLASH', 'BODY_SLAM'])],
+        trainer=[(30, 'SNORLAX', None, ['SPLASH']), (30, 'SNORLAX', None, ['SPLASH'])],
+        abilities={'LEDIAN': 'NO_ABILITY', 'JOLTEON': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY'},
+        actions=[('move', 0, 0), ('move', 1),        # U-turn: Ledian, Jolteon, then Snorlax
+                 ('move', 0), ('move', 0, 1)]        # Volt Switch: Snorlax, Jolteon, then Ledian
+                + [('move', 1, 0)] * 80,
+        replace=[0, 1, 2, 2, 1, 0],
+        check=lambda recs, v: check_switch_hit_on_field(recs, v),
         result=WIN),
     # phase 3B: Leech Seed heals the seeder's slot (also after the seeder left); Wrap ends when
     # the trapper leaves
@@ -714,6 +729,23 @@ def check_spread_misc(recs, v):
             got = v.stat_levels(r, slot)[0]
             if got != want:
                 p.append(f'E{slot - 1} attack level {got} (expected {want}) at menu {recs.index(r)}')
+    return p
+
+
+def check_switch_hit_on_field(recs, v):
+    t = turns(recs, v)
+    p = []
+    (i1, txt1), (i2, txt2), (i3, txt3) = t[:3]
+    for n, txt, mons in ((1, txt1, ('Ledian', 'Jolteon')), (2, txt2, ('Snorlax', 'Jolteon'))):
+        for mon in mons:
+            if f'{mon} is already out' not in txt:
+                p.append(f'turn {n}: no "{mon} is already out": {txt}')
+    got = (v.party_index(recs[i2], P1), v.party_index(recs[i2], P2))
+    if got != (2, 1):
+        p.append(f'after U-turn: P1/P2 party {got}, expected (2, 1)')
+    got = (v.party_index(recs[i3], P1), v.party_index(recs[i3], P2))
+    if got != (2, 0):
+        p.append(f'after Volt Switch: P1/P2 party {got}, expected (2, 0)')
     return p
 
 
@@ -1671,7 +1703,7 @@ def run_case(rom, sym, state, name, shot_dir=None, shots_dir=None):
         want('E2 item state', rd(E2, 'wEnemyItemState')[0], 0xFF)
 
     b = DoublesBattle(g, list(c['actions']), first, c.get('force_switch'), c.get('force_target'),
-                      c.get('singles', False))
+                      c.get('singles', False), c.get('replace', ()))
     if shots_dir:
         b.shots = os.path.join(shots_dir, name)
         os.makedirs(b.shots, exist_ok=True)

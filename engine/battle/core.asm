@@ -3162,9 +3162,10 @@ PickPartyMonInBattle:
 	ret
 
 SwitchMonAlreadyOut:
-	ld hl, wCurBattleMon
+; carry (and "already out") if wCurPartyMon is on the field: the loaded battler or,
+; in a double battle, its partner
 	ld a, [wCurPartyMon]
-	cp [hl]
+	farcall IsPlayerMonOnField
 	jr nz, .notout
 
 	call PrintMonIsAlreadyOut
