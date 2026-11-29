@@ -280,7 +280,7 @@ ENDM
 	dict "<PKMN>",    PlacePKMN
 	dict "<POKE>",    PlacePOKE
 	dict "<WBR>",     NextChar
-	dict "<BSP>",     " "
+	dict "<BSP>",     PlaceSpace
 	dict "<DEXEND>",  PlaceDexEnd
 	dict "<TARGET>",  PlaceMoveTargetsName
 	dict "<USER>",    PlaceMoveUsersName
@@ -293,6 +293,10 @@ PlaceLiteralChar:
 	ld [hli], a
 	call PrintLetterDelay
 	jmp NextChar
+
+PlaceSpace:
+	ld a, " "
+	jr PlaceLiteralChar
 
 PlaceTileString::
 ; Like PlaceString, but the string at de is made of raw tile indices (e.g. the
