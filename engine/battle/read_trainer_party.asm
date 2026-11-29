@@ -451,7 +451,7 @@ ReadTrainerMon:
 ; EVs of a Pokemon with no ev_spread line (TrainerClassEVs): the class's preset
 ; shape, its off-stats (below 128) raised to CLASS_OFF_STAT_EV (EVS_ALL: every
 ; stat CLASS_ALL_STAT_EV), then scaled by the tier: each EV = shape * (ratio + 1)
-; / 256, ratio 0-255 = level x 3 / 2 (ROUTE), level x 3 (ELITE) or level x 5
+; / 256, ratio 0-255 = level x 3 / 2 (ROUTE), level x 3 (ELITE) or level x 4
 ; (BOSS). Hard mode is one tier up; above BOSS the shape is MAX_EV in every stat,
 ; scaled like BOSS. Preserves hl.
 	push hl
@@ -524,7 +524,6 @@ ReadTrainerMon:
 .boss_ratio
 	add hl, hl
 	add hl, hl
-	add hl, bc
 .cap_ratio
 	ld a, h
 	and a

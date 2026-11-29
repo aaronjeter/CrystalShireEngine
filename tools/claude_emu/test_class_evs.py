@@ -4,7 +4,7 @@ Normal and Hard; every Pokemon's EVs match the class's tier and preset at its le
 
   shape: the preset, off-stats (< 128) raised to 126 (EVS_ALL: 168 each);
          Hard bosses (EV_TIER_MAX): 252 in every stat
-  ratio: ROUTE level x 3 / 2, ELITE level x 3, BOSS and MAX level x 5 (capped at 255)
+  ratio: ROUTE level x 3 / 2, ELITE level x 3, BOSS and MAX level x 4 (capped at 255)
   EV = shape x (ratio + 1) / 256; Hard moves a class up one tier
 
 usage: test_class_evs.py ROM SYM STATE
@@ -57,7 +57,7 @@ def expected(cls, level, hard):
         shape = [168] * 6
     else:
         shape = [x if x >= 128 else 126 for x in PRESETS[preset]]
-    ratio = min(255, level * 3 // 2 if t == 0 else level * 3 if t == 1 else level * 5)
+    ratio = min(255, level * 3 // 2 if t == 0 else level * 3 if t == 1 else level * 4)
     return [(s * ratio + s) >> 8 for s in shape]
 
 
@@ -86,7 +86,8 @@ CASES = [  # class, party, badges, wBaseLevel
     ('FALKNER', 'FALKNER1', 0, 0),      # BOSS, low levels
     ('MORTY', 'MORTY1', 3, 15),         # BOSS, mid levels
     ('PRYCE', 'PRYCE1', 6, 30),         # BOSS, L38-42
-    ('MORTY', 'MORTY2', 8, 40),         # BOSS at the cap (L51+)
+    ('MORTY', 'MORTY2', 8, 40),         # BOSS, L49-52
+    ('CHAMPION', 'LANCE', 16, 56),      # BOSS at the cap (L64+)
 ]
 
 
