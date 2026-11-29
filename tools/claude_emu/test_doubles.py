@@ -303,6 +303,23 @@ CASES = {
         replace=[0, 1, 2, 2, 1, 0],
         check=lambda recs, v: check_switch_hit_on_field(recs, v),
         result=WIN),
+    # Flame Charge raises the user's Speed even when the hit knocks the target out
+    'doubles_flame_charge_ko': dict(
+        cls='LASS',
+        party=[('ARCANINE', 60, None, ['FLAME_CHARGE', 'SPLASH']), ('SNORLAX', 50, None, ['SPLASH', 'BODY_SLAM'])],
+        trainer=[(3, 'BELLSPROUT', None, ['SPLASH']), (30, 'SNORLAX', None, ['SPLASH']), (30, 'SNORLAX', None, ['SPLASH'])],
+        abilities={'ARCANINE': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY', 'BELLSPROUT': 'NO_ABILITY'},
+        actions=[('move', 0, 0), ('move', 0)] + [('move', 1, 0), ('move', 1, 0)] * 60,
+        check=lambda recs, v: check_flame_charge_ko(recs, v),
+        result=WIN),
+    'singles_flame_charge_ko': dict(
+        singles=True, cls='LASS',
+        party=[('ARCANINE', 60, None, ['FLAME_CHARGE', 'BODY_SLAM'])],
+        trainer=[(3, 'BELLSPROUT', None, ['SPLASH']), (30, 'SNORLAX', None, ['SPLASH'])],
+        abilities={'ARCANINE': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY', 'BELLSPROUT': 'NO_ABILITY'},
+        actions=[('move', 0)] + [('move', 1)] * 60,
+        check=lambda recs, v: check_flame_charge_ko(recs, v, singles=True),
+        result=WIN),
     # phase 3B: Leech Seed heals the seeder's slot (also after the seeder left); Wrap ends when
     # the trapper leaves
     'doubles_leech_wrap': dict(
@@ -729,6 +746,22 @@ def check_spread_misc(recs, v):
             got = v.stat_levels(r, slot)[0]
             if got != want:
                 p.append(f'E{slot - 1} attack level {got} (expected {want}) at menu {recs.index(r)}')
+    return p
+
+
+def check_flame_charge_ko(recs, v, singles=False):
+    """Turn 1's Flame Charge knocks Bellsprout out; the user's Speed is +1 at the next menu."""
+    if singles:  # one menu per turn: records 0 and 1
+        txt, r = ' | '.join(recs[1].get('log', [])), recs[1]
+        speed = v.live(r, 'wPlayerStatLevels', 3)[2]
+    else:
+        (i1, txt), (i2, _) = turns(recs, v)[:2]
+        speed = v.stat_levels(recs[i2], P1)[2]
+    p = []
+    if 'Bellsprout fainted' not in txt or 'Speed went up' not in txt:
+        p.append(f'turn 1: expected the KO and "Speed went up": {txt}')
+    if speed != 8:
+        p.append(f'Speed stage after the KO: {speed} (expected 8)')
     return p
 
 

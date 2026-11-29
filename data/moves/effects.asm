@@ -2084,10 +2084,10 @@ SpecialAttackUpHit:
 	applydamage
 	criticaltext
 	supereffectivetext
-	checkfaint
-	buildopponentrage
 	specialattackup
 	statupmessage
+	checkfaint
+	buildopponentrage
 	endmove
 	
 SpeedUpHit:
@@ -2106,10 +2106,10 @@ SpeedUpHit:
 	applydamage
 	criticaltext
 	supereffectivetext
-	checkfaint
-	buildopponentrage
 	speedup
 	statupmessage
+	checkfaint
+	buildopponentrage
 	endmove
 
 CalmMind:
