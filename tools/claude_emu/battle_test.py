@@ -182,11 +182,19 @@ class Game(H):
     def set_trainer(self, cls, name, mons, doubles=False, extra=None):
         """mons: list of (level, species, item or None, [moves] or None). doubles: a
         DOUBLES party (a double battle). extra: {mon index: [party lines]}, e.g.
-        {0: ['ability STURDY', 'dvs PERFECT']} (the party format in macros/data.asm)."""
+        {0: ['ability STURDY', 'dvs PERFECT']} (the party format in macros/data.asm).
+        A party's level field is an offset (0-63) from wBaseLevel: levels above 63 set
+        self.trainer_base_level (written to wBaseLevel by start_battle) so every mon
+        still gets the level listed."""
+        levels = [lv for lv, _, _, _ in mons]
+        base = max(0, max(levels) - 63)
+        assert min(levels) >= base, f'trainer levels {levels} span more than 63'
+        self.trainer_base_level = base
+        self.wr('wBaseLevel', base)
         header = f'\tparty 1, "{name}"' + (', DOUBLES' if doubles else '')
         lines = ['TestGroup:', header]
         for i, (lv, sp, item, moves) in enumerate(mons):
-            lines.append(f'\tmon {lv}, {sp}')
+            lines.append(f'\tmon {lv - base}, {sp}')
             if item and item != 'NO_ITEM':
                 lines.append(f'\t\titem {item}')
             mv = [m for m in (moves or []) if m != 'NO_MOVE']
@@ -230,7 +238,8 @@ class Game(H):
         assert self.rd('wPartyCount') == len(mons), self.rd('wPartyCount')
 
     def start_battle(self, cls, options=None):
-        self.wr('wBaseLevel', 0)   # trainer levels are wBaseLevel + the listed level
+        # trainer levels are wBaseLevel + the party's offset (set_trainer)
+        self.wr('wBaseLevel', getattr(self, 'trainer_base_level', 0))
         if options is not None:
             self.wr('wOptions', options)
         self.run_script(f'''TestScript:
