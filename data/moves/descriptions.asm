@@ -1416,7 +1416,7 @@ IronTailDescription:
 
 MetalClawDescription:
 	db   "An attack that"
-	next "raises Defense.@"
+	next "raises Attack.@"
 
 VitalThrowDescription:
 	db   "A 2nd-strike move"
