@@ -21,6 +21,61 @@ KyogreScript:
 	disappear CAVEOFORIGINDEPTHS_KYOGRE
 	end
 
+KyogreShrineScript:
+	opentext
+	writetext KyogreShrineEmptyText
+	waitbutton
+	monpaletteservice .Offerings
+	ifequal MONPALSERVICE_DONE, .Done
+	writetext KyogreShrineNoOfferingText
+.Done
+	waitbutton
+	closetext
+	end
+
+.Offerings:
+	monpal_item SILVER_LEAF, HP_MAX_WATER, MONPAL_ALIGN, KyogreShrineAlignedText
+	monpal_item GOLD_LEAF, HP_MAX_WATER, MONPAL_TYPE_COLORS, KyogreShrineTypeBlessingText
+	monpal_item MARVEL_SCALE, HP_MAX_WATER, MONPAL_SHINY, KyogreShrineKyogreBlessingText
+	monpal_end
+
+KyogreShrineEmptyText:
+	text "The shrine is"
+	line "empty..."
+
+	para "You sense that it"
+	line "awaits an"
+	cont "offering..."
+	done
+
+KyogreShrineAlignedText:
+	text_ram wStringBuffer1
+	text " has"
+	line "aligned"
+	cont "with Water!"
+	done
+
+KyogreShrineTypeBlessingText:
+	text_ram wStringBuffer1
+	text " has"
+	line "received the"
+	cont "Tidal Blessing!"
+	done
+
+KyogreShrineKyogreBlessingText:
+	text_ram wStringBuffer1
+	text " has"
+	line "received a"
+	cont "Blessing from"
+	cont "Kyogre!"
+	done
+
+KyogreShrineNoOfferingText:
+	text "You choose not"
+	line "to make an"
+	cont "offering."
+	done
+
 CaveOfOriginDepths_MapEvents:
 	db 0, 0 ; filler
 
@@ -30,6 +85,7 @@ CaveOfOriginDepths_MapEvents:
 	def_coord_events
 
 	def_bg_events
+	bg_event 15, 16, BGEVENT_UP, KyogreShrineScript
 
 	def_object_events
 	object_event 13,  8, SPRITE_MON_1, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, KyogreScript, EVENT_GOT_KYOGRE

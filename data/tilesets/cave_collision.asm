@@ -235,3 +235,5 @@
 	tilecoll WALL, WALL, WALL, WALL ; ea
 	tilecoll WALL, WALL, WALL, WALL ; eb
 	tilecoll BRIDGE_EDGE, BRIDGE_EDGE, BRIDGE_EDGE, BRIDGE_EDGE ; ec
+	tilecoll FLOOR, WALL, FLOOR, FLOOR ; ed (Kyogre shrine)
+	tilecoll FLOOR, WALL, FLOOR, FLOOR ; ee (Groudon shrine)

@@ -21,6 +21,61 @@ GroudonScript:
 	disappear MTCHIMNEYCHAMBER_GROUDON
 	end
 
+GroudonShrineScript:
+	opentext
+	writetext GroudonShrineEmptyText
+	waitbutton
+	monpaletteservice .Offerings
+	ifequal MONPALSERVICE_DONE, .Done
+	writetext GroudonShrineNoOfferingText
+.Done
+	waitbutton
+	closetext
+	end
+
+.Offerings:
+	monpal_item SILVER_LEAF, HP_MAX_GROUND, MONPAL_ALIGN, GroudonShrineAlignedText
+	monpal_item GOLD_LEAF, HP_MAX_GROUND, MONPAL_TYPE_COLORS, GroudonShrineTypeBlessingText
+	monpal_item MARVEL_SCALE, HP_MAX_GROUND, MONPAL_SHINY, GroudonShrineGroudonBlessingText
+	monpal_end
+
+GroudonShrineEmptyText:
+	text "The shrine is"
+	line "empty..."
+
+	para "You sense that it"
+	line "awaits an"
+	cont "offering..."
+	done
+
+GroudonShrineAlignedText:
+	text_ram wStringBuffer1
+	text " has"
+	line "aligned"
+	cont "with Ground!"
+	done
+
+GroudonShrineTypeBlessingText:
+	text_ram wStringBuffer1
+	text " has"
+	line "received the"
+	cont "Earthen Blessing!"
+	done
+
+GroudonShrineGroudonBlessingText:
+	text_ram wStringBuffer1
+	text " has"
+	line "received a"
+	cont "Blessing from"
+	cont "Groudon!"
+	done
+
+GroudonShrineNoOfferingText:
+	text "You choose not"
+	line "to make an"
+	cont "offering."
+	done
+
 MtChimneyChamber_MapEvents:
 	db 0, 0 ; filler
 
@@ -30,6 +85,7 @@ MtChimneyChamber_MapEvents:
 	def_coord_events
 
 	def_bg_events
+	bg_event 13,  6, BGEVENT_UP, GroudonShrineScript
 
 	def_object_events
 	object_event  9,  7, SPRITE_MON_1, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, GroudonScript, EVENT_GOT_GROUDON
