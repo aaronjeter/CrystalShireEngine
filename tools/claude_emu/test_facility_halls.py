@@ -5,8 +5,8 @@ For the intermediate halls (Vermilion, Goldenrod, Mauville) and the hard ones
 cleared; then win the 3 double battles from the receptionist
 (first clear: 3 or 5 BP, the hall's held item, 3 Rare Candies, 2 Ability
 Capsules, an Ability Patch; the cleared flag), or lose the first. Then the BP
-shops: Tier 1, an Exp. Candy L for 2 BP and "not enough BP" when short; Tier 2
-(the hard halls' second clerk), an Ability Patch for 6 BP; Cosmetic (the
+shops: Tier 1, an Exp. Candy L for 1 BP and "not enough BP" when short; Tier 2
+(the hard halls' second clerk), an Ability Patch for 2 BP; Cosmetic (the
 intermediate halls' second clerk), a Silver Leaf for 1 BP and a Gold Leaf for 2.
 
 usage: test_facility_halls.py ROM SYM STATE
@@ -35,21 +35,19 @@ def bp(g):
 
 
 def shop(g):
-    """Buy an Exp. Candy L (2 BP) at the clerk with 3 BP, then try an Ability Capsule (3 BP) with 1."""
+    """Buy an Exp. Candy L (1 BP) at the clerk with 1 BP, then try an Ability Capsule (1 BP) with 0."""
     g.run_script(warp_script('VERMILION_CHALLENGE_HALL', 9, 12))
     g.frames(200)
     g.script('\ttakeitem EXP_CANDY_L, 99', 20)
-    g.wr('wBattlePoints', [0, 3])
+    g.wr('wBattlePoints', [0, 1])
     g.press('U', hold=10, after=40)
     for _ in range(12):  # the clerk's lines, until the shop list (its BP box) shows
         if 'BP' in g.screen_text().split('\n')[1]:
             break
         g.press('A', after=40)
     g.frames(30)
-    for _ in range(2):  # Exp. Candy S and M
-        g.press('D', after=40)
     g.frames(60)
-    g.press('A', after=150)  # Exp. Candy L: costs 2 BP. OK?
+    g.press('A', after=150)  # Exp. Candy L: costs 1 BP. OK?
     g.press('A', after=150)  # Yes
     g.press('A', after=150)  # Here you go!
     for _ in range(10):  # until the list is back (the text can still be printing)
@@ -66,16 +64,16 @@ def shop(g):
     for _ in range(6):
         g.press('B', after=40)
     g.frames(60)
-    bought = after_candy == 1 and I.item_count(g, 'EXP_CANDY_L')
-    return bought, 'enough BP' in text and bp(g) == 1 and not I.item_count(g, 'ABILITY_CAPSULE')
+    bought = after_candy == 0 and I.item_count(g, 'EXP_CANDY_L')
+    return bought, 'enough BP' in text and bp(g) == 0 and not I.item_count(g, 'ABILITY_CAPSULE')
 
 
 def shop2(g):
-    """Buy an Ability Patch (6 BP, the last Tier 2 item) at Saffron's second clerk with 7 BP."""
+    """Buy an Ability Patch (2 BP, the last Tier 2 item) at Saffron's second clerk with 3 BP."""
     g.run_script(warp_script('SAFFRON_CHALLENGE_HALL', 9, 9))
     g.frames(200)
     g.script('\ttakeitem ABILITY_PATCH, 99', 20)
-    g.wr('wBattlePoints', [0, 7])
+    g.wr('wBattlePoints', [0, 3])
     g.press('U', hold=4, after=40)
     for _ in range(12):
         if 'BP' in g.screen_text().split('\n')[1]:
@@ -135,11 +133,11 @@ def main():
     g = T.G(ROM, None, SYM)
     g.load(STATE)
     bought, refused = shop(g)
-    check('BP shop: an Exp. Candy L for 2 BP', bought, f'BP {bp(g)}')
-    check('BP shop: not enough BP for an Ability Capsule', refused)
+    check('BP shop: an Exp. Candy L for 1 BP', bought, f'BP {bp(g)}')
+    check('BP shop: not enough BP (0) for an Ability Capsule', refused)
     g = T.G(ROM, None, SYM)
     g.load(STATE)
-    check('Tier 2 BP shop: an Ability Patch for 6 BP', shop2(g), f'BP {bp(g)}')
+    check('Tier 2 BP shop: an Ability Patch for 2 BP', shop2(g), f'BP {bp(g)}')
     for name, mapc in (('Kanto', 'VERMILION_CHALLENGE_HALL'), ('Johto', 'GOLDENROD_CHALLENGE_HALL'),
                        ('Hoenn', 'MAUVILLE_CHALLENGE_HALL')):
         g = T.G(ROM, None, SYM)
