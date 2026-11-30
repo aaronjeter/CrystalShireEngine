@@ -4,7 +4,7 @@
 	evs  0,   0,   0,   0,   0,   2
 	;   hp  atk  def  spd  sat  sdf
 
-	db PSYCHIC_TYPE, ICE ; type
+	db ICE, PSYCHIC_TYPE ; type
 	db 45 ; catch rate
 	db 136 ; base exp
 	dw NO_ITEM, LEPPA_BERRY ; items

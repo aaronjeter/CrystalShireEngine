@@ -1431,7 +1431,7 @@ NosepassEvosAttacks:
 	dbw 10, ROLLOUT
 	dbw 13, SPARK
 	dbw 16, ROCK_TOMB
-	dbw 19, CHARGE_BEAM
+	dbw 19, METAL_CLAW
 	dbw 22, BULLDOZE
 	dbw 25, SPIKES
 	dbw 28, ROCK_BLAST
@@ -1440,12 +1440,12 @@ NosepassEvosAttacks:
 	dbw 37, ROCK_SLIDE
 	dbw 40, EARTHPOWER
 	dbw 43, COSMIC_POWER
-	dbw 46, THUNDERBOLT
+	dbw 46, FLASHCANNON
 	dbw 49, POWER_GEM
 	dbw 52, REST
 	dbw 55, BODY_PRESS
 	dbw 57, LOCK_ON
-	dbw 59, FLASHCANNON
+	dbw 59, GYRO_BALL
 	dbw 60, STONE_EDGE
 	dbw 65, ZAP_CANNON
 	db 0 ; no more level-up moves

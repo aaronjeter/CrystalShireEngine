@@ -4,7 +4,7 @@
 	evs  0,   0,   1,   0,   0,   0
 	;   hp  atk  def  spd  sat  sdf
 
-	db ROCK, ELECTRIC ; type
+	db ROCK, STEEL ; type
 	db 60 ; catch rate
 	db 184 ; base exp
 	dw NO_ITEM, HARD_STONE ; items
