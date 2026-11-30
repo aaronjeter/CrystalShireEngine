@@ -1,4 +1,4 @@
-	db "IRON@" ; species name
+	db "Iron@" ; species name
 	dw 603, 4519 ; height, weight
 
 	db   "Tempered by pres-"

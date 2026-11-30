@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 507, 2000 ; height, weight
 
 	db   "It uses its wings"

@@ -1,4 +1,4 @@
-	db "DECEIVER@" ; species name
+	db "Deceiver@" ; species name
 	dw 200, 254 ; height, weight
 
 	db   "Attached to its"

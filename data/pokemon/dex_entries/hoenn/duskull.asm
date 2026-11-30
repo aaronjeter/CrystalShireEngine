@@ -1,4 +1,4 @@
-	db "REQUIEM@" ; species name
+	db "Requiem@" ; species name
 	dw 207, 331 ; height, weight
 
 	db   "It loves the cry-"

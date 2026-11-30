@@ -1,4 +1,4 @@
-	db "POLKA@" ; species name
+	db "Polka Dot@" ; species name
 	dw 08, 44 ; height, weight
 
 	db   "Its tail bounces"

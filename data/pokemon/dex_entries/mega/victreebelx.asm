@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 507, 340 ; height, weight
 
 	db   "Once ingested into"

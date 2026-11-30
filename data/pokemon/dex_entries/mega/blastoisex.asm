@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 503, 1890 ; height, weight
 
 	db   "It firmly plants"

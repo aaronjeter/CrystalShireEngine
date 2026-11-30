@@ -1,4 +1,4 @@
-	db "POISON@" ; species name
+	db "Poison Moth@" ; species name
 	dw 311, 697 ; height, weight
 
 	db   "Toxic powder is"

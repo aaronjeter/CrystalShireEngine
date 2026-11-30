@@ -1,4 +1,4 @@
-	db "COMPASS@" ; species name
+	db "Compass@" ; species name
 	dw 303, 2138 ; height, weight
 
 	db   "When endangered,"

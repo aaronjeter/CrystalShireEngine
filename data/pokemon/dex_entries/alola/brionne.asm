@@ -1,4 +1,4 @@
-	db "Popstar@" ; species name
+	db "Pop Star@" ; species name
 	dw 200, 386 ; height, weight
 
 	db   "A skillful dancer,"

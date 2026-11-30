@@ -1,4 +1,4 @@
-	db "DNA@" ; species name
+	db "Dna@" ; species name
 	dw 507, 1340 ; height, weight
 
 	db   "An alien virus"

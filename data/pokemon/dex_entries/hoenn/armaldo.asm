@@ -1,4 +1,4 @@
-	db "PLATE@" ; species name
+	db "Plate@" ; species name
 	dw 411, 1504 ; height, weight
 
 	db   "It went ashore af-"

@@ -1,4 +1,4 @@
-	db "STARSHAPE@" ; species name
+	db "Star Shape@" ; species name
 	dw 100, 70 ; height, weight
 
 	db   "If the impact site"

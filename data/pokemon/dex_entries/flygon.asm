@@ -1,4 +1,4 @@
-	db "MYSTIC@" ; species name
+	db "Mystic@" ; species name
 	dw 607, 1808 ; height, weight
 
 	db   "It whips up sand-"

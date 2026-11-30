@@ -1,4 +1,4 @@
-	db "WHISPER@" ; species name
+	db "Whisper@" ; species name
 	dw 200, 359 ; height, weight
 
 	db   "Usually, its cries"

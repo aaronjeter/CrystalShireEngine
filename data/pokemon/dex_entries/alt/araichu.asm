@@ -1,4 +1,4 @@
-	db "MOUSE@" ; species name
+	db "Mouse@" ; species name
 	dw 204, 463 ; height, weight
 
 	db   "It focuses"

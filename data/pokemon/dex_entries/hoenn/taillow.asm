@@ -1,4 +1,4 @@
-	db "TINYSWALLOW@" ; species name
+	db "Tinyswallow@" ; species name
 	dw 100, 51 ; height, weight
 
 	db   "It has a gutsy"

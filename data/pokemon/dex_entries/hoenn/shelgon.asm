@@ -1,4 +1,4 @@
-	db "ENDURANCE@" ; species name
+	db "Endurance@" ; species name
 	dw 307, 2436 ; height, weight
 
 	db   "Within its rugged"

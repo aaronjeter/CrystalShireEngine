@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 411, 1060 ; height, weight
 
 	db   "It has an IQ of"

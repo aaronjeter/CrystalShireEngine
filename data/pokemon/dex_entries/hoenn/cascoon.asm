@@ -1,4 +1,4 @@
-	db "COCOON@" ; species name
+	db "Cocoon@" ; species name
 	dw 204, 254 ; height, weight
 
 	db   "It never forgets"

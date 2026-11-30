@@ -1,4 +1,4 @@
-	db "EMBRACE@" ; species name
+	db "Embrace@" ; species name
 	dw 503, 1067 ; height, weight
 
 	db   "To protect its"

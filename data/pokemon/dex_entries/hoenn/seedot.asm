@@ -1,4 +1,4 @@
-	db "ACORN@" ; species name
+	db "Acorn@" ; species name
 	dw 108, 88 ; height, weight
 
 	db   "When it dangles"

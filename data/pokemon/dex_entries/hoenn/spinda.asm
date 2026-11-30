@@ -1,4 +1,4 @@
-	db "SPOT@" ; species name
+	db "Spot Panda@" ; species name
 	dw 307, 110 ; height, weight
 
 	db   "No two SPINDA have"

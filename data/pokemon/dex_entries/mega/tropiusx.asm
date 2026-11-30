@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 607, 2205 ; height, weight
 
 	db   "Delicious fruits"

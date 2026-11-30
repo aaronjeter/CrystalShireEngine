@@ -1,4 +1,4 @@
-	db "CAREFREE@" ; species name
+	db "Carefree@" ; species name
 	dw 411, 1213 ; height, weight
 
 	db   "If it hears fes-"

@@ -1,4 +1,4 @@
-	db "DISCHARGE@" ; species name
+	db "Discharge@" ; species name
 	dw 411, 886 ; height, weight
 
 	db   "It releases elec-"

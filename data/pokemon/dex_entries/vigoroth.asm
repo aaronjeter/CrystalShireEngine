@@ -1,4 +1,4 @@
-	db "WILD@" ; species name
+	db "Wild Monkey@" ; species name
 	dw 407, 1025 ; height, weight
 
 	db   "Its heart beats at"

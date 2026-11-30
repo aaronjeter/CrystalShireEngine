@@ -1,4 +1,4 @@
-	db "CLAY@" ; species name
+	db "Clay Doll@" ; species name
 	dw 108, 474 ; height, weight
 
 	db   "It moves by spin-"

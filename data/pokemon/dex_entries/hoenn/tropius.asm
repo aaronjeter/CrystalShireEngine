@@ -1,4 +1,4 @@
-	db "FRUIT@" ; species name
+	db "Fruit@" ; species name
 	dw 607, 2205 ; height, weight
 
 	db   "Delicious fruits"

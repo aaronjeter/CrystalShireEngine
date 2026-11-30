@@ -1,4 +1,4 @@
-	db "SNOWLAND@" ; species name
+	db "Snow Land@" ; species name
 	dw 211, 430 ; height, weight
 
 	db   "Legends say that"

@@ -1,4 +1,4 @@
-	db "SOUTH@" ; species name
+	db "South Sea@" ; species name
 	dw 511, 498 ; height, weight
 
 	db   "It lives at the"

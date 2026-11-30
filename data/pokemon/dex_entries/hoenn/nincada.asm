@@ -1,4 +1,4 @@
-	db "TRAINEE@" ; species name
+	db "Trainee@" ; species name
 	dw 108, 121 ; height, weight
 
 	db   "It grows under-"

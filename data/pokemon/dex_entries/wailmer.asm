@@ -1,4 +1,4 @@
-	db "BALL@" ; species name
+	db "Ball Whale@" ; species name
 	dw 607, 2866 ; height, weight
 
 	db   "On sunny days, it"

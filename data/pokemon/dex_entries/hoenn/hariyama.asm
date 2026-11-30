@@ -1,4 +1,4 @@
-	db "ARM@" ; species name
+	db "Arm Thrust@" ; species name
 	dw 707, 5595 ; height, weight
 
 	db   "It loves to match"

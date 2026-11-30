@@ -1,4 +1,4 @@
-	db "EYEBALL@" ; species name
+	db "Eyeball@" ; species name
 	dw 207, 79 ; height, weight
 
 	db   "Its antennae have"

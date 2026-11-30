@@ -1,4 +1,4 @@
-	db "VIRTUAL@" ; species name
+	db "Virtual@" ; species name
 	dw 211, 750 ; height, weight
 
 	db   "Additional"

@@ -1,4 +1,4 @@
-	db "SLACKER@" ; species name
+	db "Slacker@" ; species name
 	dw 207, 529 ; height, weight
 
 	db   "It spends nearly"

@@ -1,4 +1,4 @@
-	db "POISON@" ; species name
+	db "Poison Bag@" ; species name
 	dw 507, 1764 ; height, weight
 
 	db   "It swallows any-"

@@ -1,4 +1,4 @@
-	db "BIG EATER@" ; species name
+	db "Big Eater@" ; species name
 	dw 100, 2315 ; height, weight
 
 	db   "In its desperation"

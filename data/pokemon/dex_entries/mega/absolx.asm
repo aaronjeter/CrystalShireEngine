@@ -1,4 +1,4 @@
-	db "DISASTER@" ; species name
+	db "Disaster@" ; species name
 	dw 311, 1036 ; height, weight
 
 	db   "Rumored to sense"

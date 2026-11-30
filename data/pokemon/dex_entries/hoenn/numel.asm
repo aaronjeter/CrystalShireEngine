@@ -1,4 +1,4 @@
-	db "NUMB@" ; species name
+	db "Numb@" ; species name
 	dw 204, 529 ; height, weight
 
 	db   "Its humped back"

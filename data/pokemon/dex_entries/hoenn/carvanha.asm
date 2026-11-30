@@ -1,4 +1,4 @@
-	db "SAVAGE@" ; species name
+	db "Savage@" ; species name
 	dw 207, 459 ; height, weight
 
 	db   "They swarm any foe"

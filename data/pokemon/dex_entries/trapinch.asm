@@ -1,4 +1,4 @@
-	db "ANT@" ; species name
+	db "Ant Pit@" ; species name
 	dw 204, 331 ; height, weight
 
 	db   "It makes a conical"

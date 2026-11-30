@@ -1,4 +1,4 @@
-	db "SEA@" ; species name
+	db "Sea Basin@" ; species name
 	dw 1409, 7760 ; height, weight
 
 	db   "It is said to have"

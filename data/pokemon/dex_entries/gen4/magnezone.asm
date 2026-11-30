@@ -1,4 +1,4 @@
-	db "MAGNET@" ; species name
+	db "Magnet Area@" ; species name
 	dw 211, 430 ; height, weight
 
 	db   "It evoled from"

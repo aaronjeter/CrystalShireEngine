@@ -1,4 +1,4 @@
-	db "SNOW@" ; species name
+	db "Snow Hat@" ; species name
 	dw 204, 370 ; height, weight
 
 	db   "It is said that"

@@ -1,4 +1,4 @@
-	db "MUD@" ; species name
+	db "Mud Fish@" ; species name
 	dw 204, 617 ; height, weight
 
 	db   "Its sturdy legs"

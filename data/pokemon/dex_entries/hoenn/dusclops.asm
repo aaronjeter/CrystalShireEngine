@@ -1,4 +1,4 @@
-	db "BECKON@" ; species name
+	db "Beckon@" ; species name
 	dw 503, 675 ; height, weight
 
 	db   "It seeks drifting"

@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 2104, 5180 ; height, weight
 
 	db   "It appears when-"

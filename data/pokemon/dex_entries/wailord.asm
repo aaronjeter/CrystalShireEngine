@@ -1,4 +1,4 @@
-	db "FLOAT@" ; species name
+	db "Float Whale@" ; species name
 	dw 4707, 8774 ; height, weight
 
 	db   "The biggest of all"

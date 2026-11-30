@@ -1,4 +1,4 @@
-	db "CAT@" ; species name
+	db "Cat Ferret@" ; species name
 	dw 403, 888 ; height, weight
 
 	db   "It has feuded with"

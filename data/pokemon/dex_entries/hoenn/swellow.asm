@@ -1,4 +1,4 @@
-	db "SWALLOW@" ; species name
+	db "Swallow@" ; species name
 	dw 204, 437 ; height, weight
 
 	db   "It circles the sky"

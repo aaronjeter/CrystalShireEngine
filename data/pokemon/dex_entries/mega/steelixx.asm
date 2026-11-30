@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 3002, 8820 ; height, weight
 
 	db   "The many small"

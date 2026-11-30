@@ -1,4 +1,4 @@
-	db "COTTON@" ; species name
+	db "Cotton Bird@" ; species name
 	dw 104, 26 ; height, weight
 
 	db   "It can't relax if"

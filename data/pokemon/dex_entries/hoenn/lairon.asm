@@ -1,4 +1,4 @@
-	db "IRON@" ; species name
+	db "Iron Armor@" ; species name
 	dw 211, 2646 ; height, weight
 
 	db   "For food, it digs"

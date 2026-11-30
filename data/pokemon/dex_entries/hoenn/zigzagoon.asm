@@ -1,4 +1,4 @@
-	db "TINYRACCOON@" ; species name
+	db "Tinyraccoon@" ; species name
 	dw 104, 386 ; height, weight
 
 	db   "It walks in zigzag"

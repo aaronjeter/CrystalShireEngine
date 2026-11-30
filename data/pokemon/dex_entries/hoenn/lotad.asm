@@ -1,4 +1,4 @@
-	db "WATER@" ; species name
+	db "Water Weed@" ; species name
 	dw 108, 57 ; height, weight
 
 	db   "It looks like an"

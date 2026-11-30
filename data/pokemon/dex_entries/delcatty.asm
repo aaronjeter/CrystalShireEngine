@@ -1,4 +1,4 @@
-	db "PRIM@" ; species name
+	db "Prim@" ; species name
 	dw 307, 719 ; height, weight
 
 	db   "It is highly popu-"

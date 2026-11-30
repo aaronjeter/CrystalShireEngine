@@ -1,4 +1,4 @@
-	db "Cat@" ; species name
+	db "Fire Cat@" ; species name
 	dw 104, 95 ; height, weight
 
 	db   "It grooms itself"

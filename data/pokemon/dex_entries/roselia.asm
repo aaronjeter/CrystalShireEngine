@@ -1,4 +1,4 @@
-	db "THORN@" ; species name
+	db "Thorn@" ; species name
 	dw 100, 44 ; height, weight
 
 	db   "The more healthy"

@@ -1,4 +1,4 @@
-	db "METEORITE@" ; species name
+	db "Meteorite@" ; species name
 	dw 311, 3395 ; height, weight
 
 	db   "A new #mon"

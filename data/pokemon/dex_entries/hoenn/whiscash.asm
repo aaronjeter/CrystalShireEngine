@@ -1,4 +1,4 @@
-	db "WHISKERS@" ; species name
+	db "Whiskers@" ; species name
 	dw 211, 520 ; height, weight
 
 	db   "It is extremely"

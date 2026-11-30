@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 411, 1210 ; height, weight
 
 	db   "When the tempera-"

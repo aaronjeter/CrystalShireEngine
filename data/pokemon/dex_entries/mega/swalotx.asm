@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 507, 1764 ; height, weight
 
 	db   "It swallows any-"

@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 511, 1300 ; height, weight
 
 	db   "In prehistoric"

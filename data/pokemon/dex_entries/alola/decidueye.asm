@@ -1,4 +1,4 @@
-	db "Quill@" ; species name
+	db "Arrow Quill@" ; species name
 	dw 503, 807 ; height, weight
 
 	db   "It fires arrow"

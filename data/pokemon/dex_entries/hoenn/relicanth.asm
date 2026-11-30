@@ -1,4 +1,4 @@
-	db "LONGEVITY@" ; species name
+	db "Longevity@" ; species name
 	dw 303, 516 ; height, weight
 
 	db   "A rare #mon"

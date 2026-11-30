@@ -1,4 +1,4 @@
-	db "SYMBOL@" ; species name
+	db "Symbol@" ; species name
 	dw 158, 180 ; height, weight
 
 	db   "Because different"

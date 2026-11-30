@@ -1,4 +1,4 @@
-	db "WILY@" ; species name
+	db "Wily@" ; species name
 	dw 303, 617 ; height, weight
 
 	db   "The sound of its"

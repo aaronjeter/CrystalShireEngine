@@ -1,4 +1,4 @@
-	db "BRUTAL@" ; species name
+	db "Brutal@" ; species name
 	dw 511, 1958 ; height, weight
 
 	db   "Its fangs rip"

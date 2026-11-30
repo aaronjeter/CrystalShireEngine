@@ -1,4 +1,4 @@
-	db "CHEERING@" ; species name
+	db "Cheering@" ; species name
 	dw 104, 93 ; height, weight
 
 	db   "It cheers on"

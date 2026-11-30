@@ -1,4 +1,4 @@
-	db "IRON@" ; species name
+	db "Iron Claw@" ; species name
 	dw 311, 4464 ; height, weight
 
 	db   "It is formed by"

@@ -1,4 +1,4 @@
-	db "CACTUS@" ; species name
+	db "Cactus@" ; species name
 	dw 104, 1131 ; height, weight
 
 	db   "By storing water"

@@ -1,4 +1,4 @@
-	db "LAZY@" ; species name
+	db "Lazy@" ; species name
 	dw 607, 2877 ; height, weight
 
 	db   "The world's lazi-"

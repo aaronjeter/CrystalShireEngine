@@ -1,4 +1,4 @@
-	db "EON@" ; species name
+	db "Eon@" ; species name
 	dw 407, 882 ; height, weight
 
 	db   "Its body is cov-"

@@ -1,4 +1,4 @@
-	db "WICKED@" ; species name
+	db "Wicked@" ; species name
 	dw 403, 1314 ; height, weight
 
 	db   "By flapping its"

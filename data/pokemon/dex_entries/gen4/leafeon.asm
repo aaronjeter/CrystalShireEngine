@@ -1,4 +1,4 @@
-	db "VERDANT@" ; species name
+	db "Verdant@" ; species name
 	dw 303, 562 ; height, weight
 
 	db   "Just like a plant,"

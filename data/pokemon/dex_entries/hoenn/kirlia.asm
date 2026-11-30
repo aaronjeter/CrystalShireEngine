@@ -1,4 +1,4 @@
-	db "EMOTION@" ; species name
+	db "Emotion@" ; species name
 	dw 207, 445 ; height, weight
 
 	db   "If its Trainer be-"

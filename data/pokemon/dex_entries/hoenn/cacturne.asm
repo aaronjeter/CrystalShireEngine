@@ -1,4 +1,4 @@
-	db "SCARECROW@" ; species name
+	db "Scarecrow@" ; species name
 	dw 403, 1706 ; height, weight
 
 	db   "It becomes active"

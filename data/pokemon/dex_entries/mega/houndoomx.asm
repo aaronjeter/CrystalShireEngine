@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 407, 770 ; height, weight
 
 	db   "The pungent-"

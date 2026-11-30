@@ -1,4 +1,4 @@
-	db "CLAP@" ; species name
+	db "Clap@" ; species name
 	dw 207, 871 ; height, weight
 
 	db   "It rolls across"

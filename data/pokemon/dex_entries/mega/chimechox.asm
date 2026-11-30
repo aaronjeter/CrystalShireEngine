@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 200, 22 ; height, weight
 
 	db   "Its cries echo in-"

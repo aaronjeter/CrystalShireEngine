@@ -1,4 +1,4 @@
-	db "BLAST@" ; species name
+	db "Blast@" ; species name
 	dw 503, 1499 ; height, weight
 
 	db   "It blasts fire"

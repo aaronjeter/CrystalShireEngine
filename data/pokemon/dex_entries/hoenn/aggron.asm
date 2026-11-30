@@ -1,4 +1,4 @@
-	db "IRON@" ; species name
+	db "Iron Armor@" ; species name
 	dw 611, 7937 ; height, weight
 
 	db   "While seeking iron"

@@ -1,4 +1,4 @@
-	db "RUSHING@" ; species name
+	db "Rushing@" ; species name
 	dw 108, 717 ; height, weight
 
 	db   "It charges prey at"

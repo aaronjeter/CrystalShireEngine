@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 307, 454 ; height, weight
 
 	db   "If it bonds with a"

@@ -1,4 +1,4 @@
-	db "LIGHTNING@" ; species name
+	db "Lightning@" ; species name
 	dw 200, 335 ; height, weight
 
 	db   "Using electricity"

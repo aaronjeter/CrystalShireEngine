@@ -1,4 +1,4 @@
-	db "JOLLY@" ; species name
+	db "Jolly@" ; species name
 	dw 311, 717 ; height, weight
 
 	db   "It has a mis-"

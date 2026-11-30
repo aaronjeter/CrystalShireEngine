@@ -1,4 +1,4 @@
-	db "Cat@" ; species name
+	db "Fire Cat@" ; species name
 	dw 204, 551 ; height, weight
 
 	db   "It bears a bell"

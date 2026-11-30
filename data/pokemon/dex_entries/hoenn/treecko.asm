@@ -1,4 +1,4 @@
-	db "WOOD@" ; species name
+	db "Wood Gecko@" ; species name
 	dw 108, 110 ; height, weight
 
 	db   "The soles of its"

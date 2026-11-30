@@ -1,4 +1,4 @@
-	db "WATER@" ; species name
+	db "Water Bird@" ; species name
 	dw 311, 617 ; height, weight
 
 	db   "It is a messenger"

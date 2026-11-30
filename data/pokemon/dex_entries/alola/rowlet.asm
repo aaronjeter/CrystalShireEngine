@@ -1,4 +1,4 @@
-	db "Quill@" ; species name
+	db "Grass Quill@" ; species name
 	dw 100, 33 ; height, weight
 
 	db   "This wary bird"

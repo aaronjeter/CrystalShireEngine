@@ -1,4 +1,4 @@
-	db "BIGHORN@" ; species name
+	db "Big Horn@" ; species name
 	dw 511, 2097 ; height, weight
 
 	db   "Its black orbs"

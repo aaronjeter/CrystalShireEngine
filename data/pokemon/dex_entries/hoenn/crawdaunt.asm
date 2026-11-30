@@ -1,4 +1,4 @@
-	db "ROGUE@" ; species name
+	db "Rogue@" ; species name
 	dw 307, 723 ; height, weight
 
 	db   "It is a ruffian"

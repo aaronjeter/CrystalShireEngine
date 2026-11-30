@@ -1,4 +1,4 @@
-	db "TENDER@" ; species name
+	db "Tender@" ; species name
 	dw 2004, 3571 ; height, weight
 
 	db   "Its lovely scales"

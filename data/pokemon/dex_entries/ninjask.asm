@@ -1,4 +1,4 @@
-	db "NINJA@" ; species name
+	db "Ninja@" ; species name
 	dw 207, 265 ; height, weight
 
 	db   "Because it moves"

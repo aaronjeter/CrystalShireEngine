@@ -1,4 +1,4 @@
-	db "THUNDERBOLT@" ; species name
+	db "Thunderbolt@" ; species name
 	dw 511, 3056 ; height, weight
 
 	db   "It pushes the"

@@ -1,4 +1,4 @@
-	db "RUFFIAN@" ; species name
+	db "Ruffian@" ; species name
 	dw 200, 254 ; height, weight
 
 	db   "Its hardy vitality"

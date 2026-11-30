@@ -1,4 +1,4 @@
-	db "PUPPET@" ; species name
+	db "Puppet@" ; species name
 	dw 200, 51 ; height, weight
 
 	db   "It loves vengeful"

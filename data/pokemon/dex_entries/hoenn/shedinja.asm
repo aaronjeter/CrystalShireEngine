@@ -1,4 +1,4 @@
-	db "SHED@" ; species name
+	db "Shed@" ; species name
 	dw 207, 26 ; height, weight
 
 	db   "A discarded bug"

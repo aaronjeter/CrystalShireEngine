@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 607, 2210 ; height, weight
 
 	db   "As it warms it-"

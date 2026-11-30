@@ -1,4 +1,4 @@
-	db "WISH@" ; species name
+	db "Wish@" ; species name
 	dw 100, 24 ; height, weight
 
 	db   "It is said to have"

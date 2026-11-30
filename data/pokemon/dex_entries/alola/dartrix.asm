@@ -1,4 +1,4 @@
-	db "Quill@" ; species name
+	db "Blade Quill@" ; species name
 	dw 204, 353 ; height, weight
 
 	db   "It spends its"

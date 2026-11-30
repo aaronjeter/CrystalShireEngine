@@ -1,4 +1,4 @@
-	db "MARIONETTE@" ; species name
+	db "Marionette@" ; species name
 	dw 307, 276 ; height, weight
 
 	db   "A doll that became"

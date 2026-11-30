@@ -1,4 +1,4 @@
-	db "ERUPTION@" ; species name
+	db "Eruption@" ; species name
 	dw 603, 4850 ; height, weight
 
 	db   "It has volcanoes"

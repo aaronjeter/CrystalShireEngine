@@ -1,4 +1,4 @@
-	db "FIREFLY@" ; species name
+	db "Firefly@" ; species name
 	dw 200, 390 ; height, weight
 
 	db   "With its sweet"

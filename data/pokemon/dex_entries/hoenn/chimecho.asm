@@ -1,4 +1,4 @@
-	db "WIND@" ; species name
+	db "Wind Chime@" ; species name
 	dw 200, 22 ; height, weight
 
 	db   "Its cries echo in-"

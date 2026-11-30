@@ -1,4 +1,4 @@
-	db "YOUNG@" ; species name
+	db "Young Fowl@" ; species name
 	dw 211, 430 ; height, weight
 
 	db   "Its kicking mas-"

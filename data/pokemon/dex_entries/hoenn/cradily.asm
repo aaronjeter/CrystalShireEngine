@@ -1,4 +1,4 @@
-	db "BARNACLE@" ; species name
+	db "Barnacle@" ; species name
 	dw 411, 1332 ; height, weight
 
 	db   "It lives in the"

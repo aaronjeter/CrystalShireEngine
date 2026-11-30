@@ -1,4 +1,4 @@
-	db "RENDEZVOUS@" ; species name
+	db "Rendezvous@" ; species name
 	dw 200, 192 ; height, weight
 
 	db   "It lives in warm"

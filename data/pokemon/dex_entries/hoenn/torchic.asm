@@ -1,4 +1,4 @@
-	db "CHICK@" ; species name
+	db "Chick@" ; species name
 	dw 104, 55 ; height, weight
 
 	db   "A fire burns in-"

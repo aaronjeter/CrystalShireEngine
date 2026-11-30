@@ -1,4 +1,4 @@
-	db "MEGA@" ; species name
+	db "Mega@" ; species name
 	dw 603, 4850 ; height, weight
 
 	db   "It has volcanoes"

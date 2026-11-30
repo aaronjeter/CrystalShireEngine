@@ -1,4 +1,4 @@
-	db "BIG@" ; species name
+	db "Big Voice@" ; species name
 	dw 303, 893 ; height, weight
 
 	db   "The shock waves"

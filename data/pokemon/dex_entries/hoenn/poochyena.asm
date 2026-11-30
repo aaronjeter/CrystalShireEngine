@@ -1,4 +1,4 @@
-	db "BITE@" ; species name
+	db "Bite@" ; species name
 	dw 108, 300 ; height, weight
 
 	db   "A #mon with a"

@@ -1,4 +1,4 @@
-	db "BIVALVE@" ; species name
+	db "Bivalve@" ; species name
 	dw 104, 1157 ; height, weight
 
 	db   "It makes a single"

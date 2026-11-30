@@ -1,4 +1,4 @@
-	db "MUSHROOM@" ; species name
+	db "Mushroom@" ; species name
 	dw 311, 864 ; height, weight
 
 	db   "Its short arms"

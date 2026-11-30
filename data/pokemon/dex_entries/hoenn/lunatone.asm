@@ -1,4 +1,4 @@
-	db "METEORITE@" ; species name
+	db "Meteorite@" ; species name
 	dw 303, 3704 ; height, weight
 
 	db   "Because it turns"

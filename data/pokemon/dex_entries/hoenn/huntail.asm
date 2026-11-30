@@ -1,4 +1,4 @@
-	db "DEEP@" ; species name
+	db "Deep Sea@" ; species name
 	dw 507, 595 ; height, weight
 
 	db   "It lives deep in"

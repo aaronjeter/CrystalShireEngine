@@ -1,4 +1,4 @@
-	db "IRON@" ; species name
+	db "Iron Armor@" ; species name
 	dw 104, 1323 ; height, weight
 
 	db   "It usually lives"

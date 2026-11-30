@@ -1,4 +1,4 @@
-	db "BRIGHT@" ; species name
+	db "Bright@" ; species name
 	dw 200, 309 ; height, weight
 
 	db   "It grows strong by"

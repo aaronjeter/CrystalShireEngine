@@ -1,4 +1,4 @@
-	db "POND@" ; species name
+	db "Pond Skater@" ; species name
 	dw 108, 37 ; height, weight
 
 	db   "It appears as if"

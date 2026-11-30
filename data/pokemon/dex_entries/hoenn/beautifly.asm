@@ -1,4 +1,4 @@
-	db "BUTTERFLY@" ; species name
+	db "Butterfly@" ; species name
 	dw 303, 626 ; height, weight
 
 	db   "Despite its looks,"

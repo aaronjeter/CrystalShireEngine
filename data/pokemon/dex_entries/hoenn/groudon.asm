@@ -1,4 +1,4 @@
-	db "CONTINENT@" ; species name
+	db "Continent@" ; species name
 	dw 1106, 20944 ; height, weight
 
 	db   "It had been asleep"
