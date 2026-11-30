@@ -24,6 +24,19 @@ class H(GB):
         for i, b in enumerate(data):
             r[addr + i] = b
 
+    # A state saved while a harness script runs (e.g. at the battle menu of a battle
+    # started by battle_script) needs that script in ROM0 again when it's loaded into a
+    # fresh copy of the ROM: after the battle, the script resumes from BASE. Without it,
+    # the game ran whatever the zero bytes there decoded to (a layout-dependent hang).
+    def save(self, path):
+        super().save(path)
+        open(path + '.script', 'wb').write(bytes(self.rom()[BASE:BASE_END]))
+
+    def load(self, path):
+        super().load(path)
+        if os.path.exists(path + '.script'):
+            self.poke_rom(BASE, open(path + '.script', 'rb').read())
+
     def screen_text(self):
         t = self.rd(0xC4A0, 360)
         rows = []
