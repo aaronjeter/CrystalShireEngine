@@ -285,12 +285,16 @@ RestorePartyMonSwap::
 
 IsPlayerMonOnField::
 ; z if the player's party mon a is on the field: the loaded battler (wCurBattleMon) or,
-; in a double battle, any mon in wFieldMons. Preserves a, bc, de and hl.
+; in a double battle, any mon in wFieldMons. An empty loaded slot (its battler fainted)
+; keeps its last mon in wCurBattleMon: then only wFieldMons counts.
+; Preserves a, bc, de and hl.
 	push hl
 	push bc
 	ld hl, wCurBattleMon
 	ld bc, wFieldMons
-	jr _IsMonOnField
+	push af
+	ld a, [wAreaSlots]
+	jr _IsMonOnFieldCheckSlot
 
 IsEnemyMonOnField::
 ; z if the enemy's party mon a is on the field (see IsPlayerMonOnField).
@@ -298,10 +302,40 @@ IsEnemyMonOnField::
 	push bc
 	ld hl, wCurOTMon
 	ld bc, wFieldMons + 1
+	push af
+	ld a, [wAreaSlots + 1]
+_IsMonOnFieldCheckSlot:
+; a = the side's loaded slot; nz if it is an empty slot of a double battle
+	push de
+	ld d, a
+	ld a, [wDoubleBattle]
+	and a
+	jr z, .got_empty
+	ld a, [wEmptyBattlerSlots]
+	inc d
+.shift
+	dec d
+	jr z, .got_bit
+	rrca
+	jr .shift
+.got_bit
+	and 1
+.got_empty
+	pop de
+	jr nz, .empty_slot
+	pop af
+	jr _IsMonOnField
+
+.empty_slot
+	pop af
+	ld h, a
+	jr _IsMonOnField.field_mons
+
 _IsMonOnField:
 	cp [hl]
 	ld h, a
 	jr z, .done
+.field_mons
 	ld a, [wDoubleBattle]
 	and a
 	jr z, .not_on_field

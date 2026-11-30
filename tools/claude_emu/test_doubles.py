@@ -303,6 +303,19 @@ CASES = {
         replace=[0, 1, 2, 2, 1, 0],
         check=lambda recs, v: check_switch_hit_on_field(recs, v),
         result=WIN),
+    # P2 faints with no bench left, P1 revives it: at the end of the turn it is sent back
+    # into the empty slot (the slot's stale party index once made it "already out": soft-lock)
+    'doubles_revive_send_in': dict(
+        cls='LASS',
+        party=[('MACHAMP', 70, None, ['KARATE_CHOP', 'SPLASH']), ('ELECTRODE', 30, None, ['EXPLOSION', 'SPLASH'])],
+        items=[('REVIVE', 3)],
+        trainer=[(55, 'SNORLAX', None, ['SPLASH']), (55, 'SNORLAX', None, ['SPLASH'])],
+        abilities={'MACHAMP': 'NO_ABILITY', 'ELECTRODE': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY'},
+        actions=[('move', 1), ('move', 0, 0),             # Splash; Electrode explodes and faints
+                 ('item', 'REVIVE', 1)]                   # P1 revives Electrode (party slot 1)
+                + [('move', 0, 0), ('move', 1)] * 60,
+        check=lambda recs, v: check_revive_send_in(recs, v),
+        result=WIN),
     # Flame Charge raises the user's Speed even when the hit knocks the target out
     'doubles_flame_charge_ko': dict(
         cls='LASS',
@@ -651,8 +664,8 @@ def check_haze_perish(recs, v):
     p = []
     (i1, _), (i2, _), (i3, txt3) = t[:3]
     r2, r3 = recs[i2], recs[i3]
-    want(p, 'E1 attack after Growl', v.stat_levels(r2, E1)[0], 5)
-    want(p, 'E2 attack after Growl', v.stat_levels(r2, E2)[0], 5)
+    want(p, 'E1 attack after Growl', v.stat_levels(r2, E1)[0], 6)  # Growl: -1
+    want(p, 'E2 attack after Growl', v.stat_levels(r2, E2)[0], 6)
     want(p, 'P2 Sp. Atk after Growth', v.stat_levels(r2, P2)[3], 8)
     for slot in (P1, P2, E1, E2):
         want(p, f'slot {slot} stat levels after Haze', v.stat_levels(r3, slot), [7] * 7)
@@ -746,6 +759,20 @@ def check_spread_misc(recs, v):
             got = v.stat_levels(r, slot)[0]
             if got != want:
                 p.append(f'E{slot - 1} attack level {got} (expected {want}) at menu {recs.index(r)}')
+    return p
+
+
+def check_revive_send_in(recs, v):
+    t = turns(recs, v)
+    p = []
+    (i1, txt1), (i2, txt2), (i3, txt3) = t[:3]
+    if 'Electrode fainted' not in txt1:
+        p.append(f'turn 1: Electrode should faint: {txt1}')
+    if 'revitalized' not in txt2:
+        p.append(f'turn 2: no Revive: {txt2}')
+    r = recs[i3]
+    if v.empty(r, P2) or v.party_index(r, P2) != 1 or not v.hp(r, P2):
+        p.append(f'turn 3: P2 empty {v.empty(r, P2)}, party {v.party_index(r, P2)}, HP {v.hp(r, P2)}')
     return p
 
 

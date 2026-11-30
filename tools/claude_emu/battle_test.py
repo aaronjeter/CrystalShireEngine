@@ -651,8 +651,12 @@ class Battle:
             i = self.replace.pop(0)
         else:
             cur = g.rd('wCurBattleMon')
-            field = g.rd('wFieldMons') if 'wDoubleBattle' in g.sym.d and g.rd('wDoubleBattle') else 0
-            i = next(i for i in range(g.rd('wPartyCount')) if i != cur and self.hp(i) and not field >> i & 1)
+            if 'wDoubleBattle' in g.sym.d and g.rd('wDoubleBattle'):
+                # wFieldMons only: an empty slot keeps its fainted mon in wCurBattleMon
+                field = g.rd('wFieldMons')
+                i = next(i for i in range(g.rd('wPartyCount')) if self.hp(i) and not field >> i & 1)
+            else:
+                i = next(i for i in range(g.rd('wPartyCount')) if i != cur and self.hp(i))
         g.wr('wMenuCursorY', i + 1); g.press('A', after=4)
         t = self.settle()
         if t and 'Switch' in '\n'.join(t):
