@@ -3,7 +3,7 @@
 For Viridian's Trainer House (B1F, the receptionist's coord event) and Earl's
 Academy (the teacher): pick 4 of 5 Pokémon, then win the 3 double battles (the
 foes are kept at 1 HP) or lose the first one (the party at 1 HP). A win gives
-the prize once and sets the cleared flag; either way the player walks back and
+the prize once (1 BP, 3 Exp. Candy M, 3 Ability Capsules) and sets the cleared flag; either way the player walks back and
 the party is as it was.
 
 usage: test_facility_intros.py ROM SYM STATE
@@ -18,9 +18,9 @@ check = T.check
 
 INTROS = [
     # name, map, warp x, y, steps to the desk, end position, flag, prize
-    ('Kanto', 'TRAINER_HOUSE_B1F', 9, 4, 'LUL', (8, 3), 'EVENT_FACILITY_INTRO_KANTO', 'EXP_CANDY_S'),
-    ('Johto', 'EARLS_POKEMON_ACADEMY', 1, 12, 'LA', (1, 12), 'EVENT_FACILITY_INTRO_JOHTO', 'EXP_CANDY_S'),
-    ('Hoenn', 'RUSTBORO_TRAINERS_SCHOOL', 1, 12, 'LA', (1, 12), 'EVENT_FACILITY_INTRO_HOENN', 'EXP_CANDY_S'),
+    ('Kanto', 'TRAINER_HOUSE_B1F', 9, 4, 'LUL', (8, 3), 'EVENT_FACILITY_INTRO_KANTO', 'EXP_CANDY_M'),
+    ('Johto', 'EARLS_POKEMON_ACADEMY', 1, 12, 'LA', (1, 12), 'EVENT_FACILITY_INTRO_JOHTO', 'EXP_CANDY_M'),
+    ('Hoenn', 'RUSTBORO_TRAINERS_SCHOOL', 1, 12, 'LA', (1, 12), 'EVENT_FACILITY_INTRO_HOENN', 'EXP_CANDY_M'),
 ]
 
 
@@ -108,8 +108,9 @@ def play(mapc, x, y, steps, end, win, full=False, flags=(), locked=False):
         g.script(f'\tgivepoke {s_}, 20', 60)
         for _ in range(6):
             g.press('B', after=20)
-    for it in ('EXP_CANDY_S', 'ABILITY_CAPSULE', 'ABILITY_PATCH'):
+    for it in ('EXP_CANDY_S', 'EXP_CANDY_M', 'EXP_CANDY_L', 'EXP_CANDY_XL', 'ABILITY_CAPSULE', 'ABILITY_PATCH'):
         g.script(f'\ttakeitem {it}, 99', 20)
+    g.wr('wBattlePoints', [0, 0])
     if full:  # the Training pocket full of HP Ups: no room for the prizes
         fill_pocket(g, 'HP_UP', g.const('MAX_TRAINING'))
     before = T.party_block(g)
@@ -149,9 +150,10 @@ def main():
         g, before, battles, results = play(mapc, x, y, steps, end, win=True)
         check(f'{name}: 3 double battles, all won', battles == 3 and results == [0, 0, 0], str(results))
         check(f'{name}: the whole team healed before rounds 2 and 3', g.healed == [True, True], str(g.healed))
-        check(f'{name}: the cleared flag, 3 Exp. Candy S, 2 Ability Capsules, 1 Ability Patch',
-              flag(g, fl) and exactly(g, 'EXP_CANDY_S', 3) and exactly(g, 'ABILITY_CAPSULE', 2) and
-              exactly(g, 'ABILITY_PATCH', 1))
+        check(f'{name}: the cleared flag, 1 BP, 3 Exp. Candy M, 3 Ability Capsules, no Patch',
+              flag(g, fl) and g.rd('wBattlePoints', 2) == [0, 1] and exactly(g, prize, 3) and
+              exactly(g, 'ABILITY_CAPSULE', 3) and not item_count(g, 'ABILITY_PATCH'),
+              f"BP {g.rd('wBattlePoints', 2)}")
         check(f'{name}: the party is back as it was', T.party_block(g) == before)
         check(f'{name}: the 4 picked in party order (the menu starts on the next one)',
               g.rd('wFacilityPicks', 4) == [0, 1, 2, 3], str(g.rd('wFacilityPicks', 4)))
@@ -165,8 +167,8 @@ def main():
         g.press('B', after=40)
     check('Kanto, Pack too full for the prizes: no challenge, no flag, nothing taken',
           battles == 0 and not flag(g, fl) and g.rd('wNumTrainingItems') == g.const('MAX_TRAINING') and
-          not item_count(g, 'EXP_CANDY_S'),
-          f'battles={battles} flag={flag(g, fl)} training={g.rd("wNumTrainingItems")} candy={item_count(g, "EXP_CANDY_S")}')
+          not item_count(g, prize),
+          f'battles={battles} flag={flag(g, fl)} training={g.rd("wNumTrainingItems")} candy={item_count(g, prize)}')
     bad = [n for n, ok in T.RESULTS if not ok]
     print(f'{len(T.RESULTS) - len(bad)}/{len(T.RESULTS)} passed')
     sys.exit(1 if bad else 0)

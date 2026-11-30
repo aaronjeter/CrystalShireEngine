@@ -34,7 +34,7 @@ GoldenrodChallengeHallReceptionistScript:
 	iffalse .Declined
 	checkevent EVENT_FACILITY_HALL_JOHTO
 	iftrue .PrizeRoomOK
-	facility_hall_prize_room BIG_ROOT, EXP_CANDY_M
+	facility_prize_room BIG_ROOT, EXP_CANDY_L, 2, 1
 	iffalse .PackFull
 .PrizeRoomOK:
 	setval FACILITY_HALL_JOHTO
@@ -67,7 +67,7 @@ GoldenrodChallengeHallReceptionistScript:
 	waitsfx
 	promptbutton
 	verbosegiveitem BIG_ROOT
-	verbosegiveitem EXP_CANDY_M, 3
+	verbosegiveitem EXP_CANDY_L, 3
 	verbosegiveitem ABILITY_CAPSULE, 2
 	verbosegiveitem ABILITY_PATCH
 	writetext GoldenrodChallengeHallAfterPrizeText

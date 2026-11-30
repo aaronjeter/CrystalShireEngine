@@ -37,7 +37,7 @@ SaffronChallengeHallReceptionistScript:
 	iffalse .Declined
 	checkevent EVENT_FACILITY_HARD_KANTO
 	iftrue .PrizeRoomOK
-	facility_hall_prize_room EXPERT_BELT, EXP_CANDY_L
+	facility_prize_room EXPERT_BELT, EXP_CANDY_XL, 0, 3
 	iffalse .PackFull
 .PrizeRoomOK:
 	setval FACILITY_HARD_KANTO
@@ -70,9 +70,8 @@ SaffronChallengeHallReceptionistScript:
 	waitsfx
 	promptbutton
 	verbosegiveitem EXPERT_BELT
-	verbosegiveitem EXP_CANDY_L, 3
-	verbosegiveitem ABILITY_CAPSULE, 2
-	verbosegiveitem ABILITY_PATCH
+	verbosegiveitem EXP_CANDY_XL, 3
+	verbosegiveitem ABILITY_PATCH, 3
 	writetext SaffronChallengeHallAfterPrizeText
 	waitbutton
 	sjump .Done

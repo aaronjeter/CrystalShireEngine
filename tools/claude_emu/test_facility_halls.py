@@ -3,8 +3,9 @@
 For the intermediate halls (Vermilion, Goldenrod, Mauville) and the hard ones
 (Saffron, Route 40, Lilycove): closed until the region's previous facility is
 cleared; then win the 3 double battles from the receptionist
-(first clear: 3 or 5 BP, the hall's held item, 3 Rare Candies, 2 Ability
-Capsules, an Ability Patch; the cleared flag), or lose the first. Then the BP
+(first clear: intermediate 3 BP, the held item, 3 Exp. Candy L, 2 Ability
+Capsules, an Ability Patch; hard 5 BP, the held item, 3 Exp. Candy XL, 3
+Ability Patches; the cleared flag), or lose the first. Then the BP
 shops: Tier 1, an Exp. Candy L for 1 BP and "not enough BP" when short; Tier 2
 (the hard halls' second clerk), an Ability Patch for 2 BP; Cosmetic (the
 intermediate halls' second clerk), a Silver Leaf for 1 BP and a Gold Leaf for 2.
@@ -21,12 +22,12 @@ check = T.check
 
 HALLS = [
     # name, map, cleared flag, held item, first-clear BP, the previous facility's flag (needed first)
-    ('Kanto', 'VERMILION_CHALLENGE_HALL', 'EVENT_FACILITY_HALL_KANTO', 'WIDE_LENS', 3, 'EVENT_FACILITY_INTRO_KANTO', 'EXP_CANDY_M'),
-    ('Johto', 'GOLDENROD_CHALLENGE_HALL', 'EVENT_FACILITY_HALL_JOHTO', 'BIG_ROOT', 3, 'EVENT_FACILITY_INTRO_JOHTO', 'EXP_CANDY_M'),
-    ('Hoenn', 'MAUVILLE_CHALLENGE_HALL', 'EVENT_FACILITY_HALL_HOENN', 'BINDING_BAND', 3, 'EVENT_FACILITY_INTRO_HOENN', 'EXP_CANDY_M'),
-    ('Kanto hard', 'SAFFRON_CHALLENGE_HALL', 'EVENT_FACILITY_HARD_KANTO', 'EXPERT_BELT', 5, 'EVENT_FACILITY_HALL_KANTO', 'EXP_CANDY_L'),
-    ('Johto hard', 'ROUTE_40_CHALLENGE_HALL', 'EVENT_FACILITY_HARD_JOHTO', 'ROCKY_HELMET', 5, 'EVENT_FACILITY_HALL_JOHTO', 'EXP_CANDY_L'),
-    ('Hoenn hard', 'LILYCOVE_CHALLENGE_HALL', 'EVENT_FACILITY_HARD_HOENN', 'SHELL_BELL', 5, 'EVENT_FACILITY_HALL_HOENN', 'EXP_CANDY_L'),
+    ('Kanto', 'VERMILION_CHALLENGE_HALL', 'EVENT_FACILITY_HALL_KANTO', 'WIDE_LENS', 3, 'EVENT_FACILITY_INTRO_KANTO', 'EXP_CANDY_L'),
+    ('Johto', 'GOLDENROD_CHALLENGE_HALL', 'EVENT_FACILITY_HALL_JOHTO', 'BIG_ROOT', 3, 'EVENT_FACILITY_INTRO_JOHTO', 'EXP_CANDY_L'),
+    ('Hoenn', 'MAUVILLE_CHALLENGE_HALL', 'EVENT_FACILITY_HALL_HOENN', 'BINDING_BAND', 3, 'EVENT_FACILITY_INTRO_HOENN', 'EXP_CANDY_L'),
+    ('Kanto hard', 'SAFFRON_CHALLENGE_HALL', 'EVENT_FACILITY_HARD_KANTO', 'EXPERT_BELT', 5, 'EVENT_FACILITY_HALL_KANTO', 'EXP_CANDY_XL'),
+    ('Johto hard', 'ROUTE_40_CHALLENGE_HALL', 'EVENT_FACILITY_HARD_JOHTO', 'ROCKY_HELMET', 5, 'EVENT_FACILITY_HALL_JOHTO', 'EXP_CANDY_XL'),
+    ('Hoenn hard', 'LILYCOVE_CHALLENGE_HALL', 'EVENT_FACILITY_HARD_HOENN', 'SHELL_BELL', 5, 'EVENT_FACILITY_HALL_HOENN', 'EXP_CANDY_XL'),
 ]
 
 
@@ -123,9 +124,10 @@ def main():
         check(f'{name}: closed until the previous facility is cleared', battles == 0 and not I.flag(g, fl))
         g, before, battles, results = I.play(mapc, 2, 12, 'UA', (2, 12), win=True, flags=[need])
         check(f'{name}: 3 double battles, all won', battles == 3 and results == [0, 0, 0], str(results))
-        check(f'{name}: the cleared flag, {gain} BP, {item}, 3 {candy}, 2 Capsules, 1 Patch',
+        caps, patches = (2, 1) if gain == 3 else (0, 3)
+        check(f'{name}: the cleared flag, {gain} BP, {item}, 3 {candy}, {caps} Capsules, {patches} Patches',
               I.flag(g, fl) and bp(g) >= gain and I.item_count(g, item) and I.exactly(g, candy, 3) and
-              I.exactly(g, 'ABILITY_CAPSULE', 2) and I.exactly(g, 'ABILITY_PATCH', 1), f'BP {bp(g)}')
+              I.item_count(g, 'ABILITY_CAPSULE') == caps and I.exactly(g, 'ABILITY_PATCH', patches), f'BP {bp(g)}')
         check(f'{name}: the party is back as it was, no prize money',
               T.party_block(g) == before and g.rd('wMoney', 3) == g.money)
         g, before, battles, results = I.play(mapc, 2, 12, 'UA', (2, 12), win=False, flags=[need])

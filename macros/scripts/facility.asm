@@ -33,37 +33,47 @@ MACRO facility_battles
 	sjump \6
 ENDM
 
-MACRO facility_intro_prize_room
-; facility_intro_prize_room CANDY: wScriptVar = TRUE if the prizes (3 of CANDY,
-; 2 Ability Capsules, an Ability Patch) all fit in the Pack (it tries giving
-; them, then takes them back)
-	giveitem \1, 3
+MACRO facility_prize_room
+; facility_prize_room HELD, CANDY, CAPSULES, PATCHES: wScriptVar = TRUE if a
+; facility's first-clear prizes (HELD, 3 of CANDY, CAPSULES Ability Capsules and
+; PATCHES Ability Patches) all fit in the Pack. HELD, CAPSULES or PATCHES may be
+; 0 (none). It tries giving them, then takes them back.
+	if \1
+	giveitem \1
 	iffalse .prize_room_none\@
-	giveitem ABILITY_CAPSULE, 2
+	endc
+	giveitem \2, 3
+	iffalse .prize_room_held\@
+	if \3
+	giveitem ABILITY_CAPSULE, \3
 	iffalse .prize_room_candy\@
-	giveitem ABILITY_PATCH
+	endc
+	if \4
+	giveitem ABILITY_PATCH, \4
 	iffalse .prize_room_capsules\@
-	takeitem ABILITY_PATCH
-	takeitem ABILITY_CAPSULE, 2
-	takeitem \1, 3
+	takeitem ABILITY_PATCH, \4
+	endc
+	if \3
+	takeitem ABILITY_CAPSULE, \3
+	endc
+	takeitem \2, 3
+	if \1
+	takeitem \1
+	endc
 	setval TRUE
 	sjump .prize_room_done\@
 .prize_room_capsules\@
-	takeitem ABILITY_CAPSULE, 2
+	if \3
+	takeitem ABILITY_CAPSULE, \3
+	endc
 .prize_room_candy\@
-	takeitem \1, 3
+	takeitem \2, 3
+.prize_room_held\@
+	if \1
+	takeitem \1
+	endc
 .prize_room_none\@
+; set last: takeitem overwrites wScriptVar
 	setval FALSE
 .prize_room_done\@
-ENDM
-
-MACRO facility_hall_prize_room
-; facility_hall_prize_room ITEM, CANDY: wScriptVar = TRUE if a hall's prizes
-; (ITEM, 3 of CANDY, 2 Ability Capsules, an Ability Patch) all fit in the Pack
-; (it tries giving them, then takes them back)
-	giveitem \1
-	iffalse .hall_room_none\@
-	facility_intro_prize_room \2
-	takeitem \1
-.hall_room_none\@
 ENDM

@@ -34,7 +34,7 @@ LilycoveChallengeHallReceptionistScript:
 	iffalse .Declined
 	checkevent EVENT_FACILITY_HARD_HOENN
 	iftrue .PrizeRoomOK
-	facility_hall_prize_room SHELL_BELL, EXP_CANDY_L
+	facility_prize_room SHELL_BELL, EXP_CANDY_XL, 0, 3
 	iffalse .PackFull
 .PrizeRoomOK:
 	setval FACILITY_HARD_HOENN
@@ -67,9 +67,8 @@ LilycoveChallengeHallReceptionistScript:
 	waitsfx
 	promptbutton
 	verbosegiveitem SHELL_BELL
-	verbosegiveitem EXP_CANDY_L, 3
-	verbosegiveitem ABILITY_CAPSULE, 2
-	verbosegiveitem ABILITY_PATCH
+	verbosegiveitem EXP_CANDY_XL, 3
+	verbosegiveitem ABILITY_PATCH, 3
 	writetext LilycoveChallengeHallAfterPrizeText
 	waitbutton
 	sjump .Done

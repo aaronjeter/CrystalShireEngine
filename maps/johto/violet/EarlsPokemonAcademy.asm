@@ -35,7 +35,7 @@ EarlsPokemonAcademyTeacherScript:
 	iffalse .Declined
 	checkevent EVENT_FACILITY_INTRO_JOHTO
 	iftrue .PrizeRoomOK
-	facility_intro_prize_room EXP_CANDY_S
+	facility_prize_room 0, EXP_CANDY_M, 3, 0
 	iffalse .PackFull
 .PrizeRoomOK:
 	setval FACILITY_INTRO_JOHTO
@@ -61,9 +61,14 @@ EarlsPokemonAcademyTeacherScript:
 	setevent EVENT_FACILITY_INTRO_JOHTO
 	writetext AcademyTeacherPrizeText
 	promptbutton
-	verbosegiveitem EXP_CANDY_S, 3
-	verbosegiveitem ABILITY_CAPSULE, 2
-	verbosegiveitem ABILITY_PATCH
+	setval 1
+	special GiveBattlePoints
+	writetext AcademyTeacherGotBPText
+	playsound SFX_ITEM
+	waitsfx
+	promptbutton
+	verbosegiveitem EXP_CANDY_M, 3
+	verbosegiveitem ABILITY_CAPSULE, 3
 	writetext AcademyTeacherAfterPrizeText
 	waitbutton
 	sjump .Done
@@ -195,15 +200,22 @@ AcademyTeacherPrizeText:
 	cont "win."
 	done
 
+AcademyTeacherGotBPText:
+	text "<PLAYER>"
+	line "received 1 BP!"
+	done
+
 AcademyTeacherAfterPrizeText:
 	text "Exp. Candies give"
 	line "Exp. Points to a"
 	cont "#mon."
 
 	para "Ability Capsules"
-	line "and Patches change"
-	cont "a #mon's"
+	line "change a #mon's"
 	cont "ability."
+
+	para "Spend BP at the"
+	line "Challenge Halls!"
 
 	para "Now you know how a"
 	line "challenge works."
