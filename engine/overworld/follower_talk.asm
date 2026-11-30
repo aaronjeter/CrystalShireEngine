@@ -529,14 +529,15 @@ FollowerSetPickupItem:
 	ret
 
 FollowerPickupRoll::
-; After a battle that wasn't lost: a chance that the following Pokémon picks
-; up an item, which it holds (and shows with an emote) until the player talks
-; to it. Not in link, Cup, Bug-Catching Contest, tutorial or Battle Tower
-; battles, nor while it already holds one.
+; After a battle that was won (a catch counts; not a loss, nor running away or
+; the wild Pokémon fleeing): a chance that the following Pokémon picks up an
+; item, which it holds (and shows with an emote) until the player talks to it.
+; Not in link, Cup, Bug-Catching Contest, tutorial or Battle Tower battles, nor
+; while it already holds one.
 	ld a, [wBattleResult]
 	and $f
-	cp LOSE
-	ret z
+	assert WIN == 0
+	ret nz
 	ld a, [wBattleType]
 	cp BATTLETYPE_CUP
 	ret z

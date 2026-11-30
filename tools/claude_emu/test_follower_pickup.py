@@ -1,4 +1,4 @@
-"""Follower Pickup: after a battle the following Pokemon may pick up an item, holds it
+"""Follower Pickup: after a won battle (not a loss or a flee) the following Pokemon may pick up an item, holds it
 (wFollowerPickupItem, save extension), shows an item emote on the next step / after a
 map load / every 128 steps, and gives it when talked to.
 
@@ -99,7 +99,7 @@ def case_roll_conditions():
     first = held(g); roll(g)
     check('no roll while holding one', held(g) == first, hex(held(g)))
     g = new(); roll(g, DRAW)
-    check('a fled battle (DRAW) rolls too', held(g) != 0)
+    check('a fled battle (DRAW: the player or the wild Pokémon ran): no roll', held(g) == 0, hex(held(g)))
     g = new(); roll(g, LOSE)
     check('a lost battle: no roll', held(g) == 0)
     g = new(chance=0); roll(g)
@@ -229,6 +229,18 @@ def case_real_battle():
             break
     g.frames(100)
     check('a real wild battle won: the follower picked something up', held(g) != 0, hex(held(g)))
+    g = new()
+    g.set_party([('JOLTEON', 60, None, ['THUNDERSHOCK'])])
+    g.start_wild('RATTATA', 3)
+    b = Battle(g, [('run',)] * 3)
+    b.run()
+    for _ in range(100):
+        g.frames(10)
+        if not g.in_battle():
+            break
+    g.frames(100)
+    check('a real wild battle the player ran from: nothing picked up', held(g) == 0 and
+          g.rd('wBattleResult') & 0xf == DRAW, f'{hex(held(g))} result={g.rd("wBattleResult")}')
 
 
 def case_save():
