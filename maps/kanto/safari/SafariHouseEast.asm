@@ -3,6 +3,7 @@
 	const SAFARIHOUSEEAST_RANDAL
 	const SAFARIHOUSEEAST_ESPEON
 	const SAFARIHOUSEEAST_UMBREON
+	const SAFARIHOUSEEAST_NURSE
 
 SafariHouseEast_MapScripts:
 	def_scene_scripts
@@ -78,6 +79,26 @@ SafariEastHouseUmbreon:
 	cry UMBREON
 	end
 
+SafariHouseEastNurseScript:
+	faceplayer
+	opentext
+	writetext SafariHouseEastNurseText
+	waitbutton
+	closetext
+	special FadeOutToBlack
+	pause 12
+	special HealParty
+	special FadeInFromBlack
+	end
+
+SafariHouseEastNurseText:
+	text "You look"
+	line "exhausted."
+
+	para "Let me heal up"
+	line "your party."
+	done
+
 SafariHouseEast_MapEvents:
 	db 0, 0 ; filler
 
@@ -94,3 +115,4 @@ SafariHouseEast_MapEvents:
 	object_event  07, 04, SPRITE_COOLTRAINER_M, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_TRAINER, 3, SafariRandalScript, -1
 	object_event  00, 04, SPRITE_MON_1, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, SafariEastHouseEspeon, -1
 	object_event  07, 01, SPRITE_MON_2, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, SafariEastHouseUmbreon, -1
+	object_event  03, 01, SPRITE_NURSE, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, SafariHouseEastNurseScript, -1
