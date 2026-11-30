@@ -1,6 +1,7 @@
 	object_const_def
 	const DEWFORDHALL_TRENDY
 	const DEWFORDHALL_GIRL
+	const DEWFORDHALL_BLACK_BELT
 
 DewfordHall_MapScripts:
 	def_scene_scripts
@@ -107,6 +108,73 @@ DewfordHallGirlText:
 	cont "it's fishing!"
 	done
 
+DewfordHallBlackBeltScript:
+	faceplayer
+	opentext
+	writetext DewfordHallBlackBeltOfferText
+	waitbutton
+	monpaletteservice .Offerings
+	ifequal MONPALSERVICE_DONE, .Done
+	ifequal MONPALSERVICE_CANT_PAY, .NoLeaf
+	writetext DewfordHallBlackBeltCancelledText
+	sjump .Done
+.NoLeaf
+	writetext DewfordHallBlackBeltNoLeafText
+.Done
+	waitbutton
+	closetext
+	end
+
+.Offerings:
+	monpal_item SILVER_LEAF, HP_MAX_FIGHTING, MONPAL_ALIGN, DewfordHallBlackBeltAlignedText
+	monpal_item GOLD_LEAF, HP_MAX_FIGHTING, MONPAL_TYPE_COLORS, DewfordHallBlackBeltBlessingText
+	monpal_end
+
+DewfordHallBlackBeltOfferText:
+	text "Hoo-hah! I train"
+	line "with Brawly's"
+	cont "students!"
+
+	para "Bring me a leaf"
+	line "and I'll awaken"
+	cont "a #mon's"
+	cont "fighting spirit!"
+
+	para "A Silver Leaf"
+	line "tunes its Hidden"
+	cont "Power to Fighting."
+
+	para "A Gold Leaf gives"
+	line "it a fighter's"
+	cont "colors too!"
+	done
+
+DewfordHallBlackBeltAlignedText:
+	text_ram wStringBuffer1
+	text " has"
+	line "aligned"
+	cont "with Fighting!"
+	done
+
+DewfordHallBlackBeltBlessingText:
+	text_ram wStringBuffer1
+	text " has"
+	line "received the"
+	cont "Martial Blessing!"
+	done
+
+DewfordHallBlackBeltNoLeafText:
+	text "No leaf? Train"
+	line "harder and come"
+	cont "back!"
+	done
+
+DewfordHallBlackBeltCancelledText:
+	text "A true fighter"
+	line "knows when to"
+	cont "wait. Hoo-hah!"
+	done
+
 DewfordHall_MapEvents:
 	db 0, 0 ; filler
 
@@ -123,3 +191,4 @@ DewfordHall_MapEvents:
 	def_object_events
 	object_event 5,  3, SPRITE_COOLTRAINER_M, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, DewfordHallTrendyScript, -1
 	object_event 2,  4, SPRITE_LASS, SPRITEMOVEDATA_WANDER, 1, 1, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, DewfordHallGirlScript, -1
+	object_event 6,  4, SPRITE_BLACK_BELT, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, DewfordHallBlackBeltScript, -1

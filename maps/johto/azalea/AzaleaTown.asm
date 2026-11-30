@@ -11,6 +11,7 @@
 	const AZALEATOWN_RIVAL
 	const AZALEATOWN_AZALEA_ROCKET3
 	const AZALEATOWN_KURT_OUTSIDE
+	const AZALEATOWN_BUG_MANIAC
 
 AzaleaTown_MapScripts:
 	def_scene_scripts
@@ -458,6 +459,72 @@ AzaleaTownIlexForestSignText:
 	line "gate."
 	done
 
+AzaleaBugManiacScript:
+	faceplayer
+	opentext
+	writetext AzaleaBugManiacOfferText
+	waitbutton
+	monpaletteservice .Offerings
+	ifequal MONPALSERVICE_DONE, .Done
+	ifequal MONPALSERVICE_CANT_PAY, .NoLeaf
+	writetext AzaleaBugManiacCancelledText
+	sjump .Done
+.NoLeaf
+	writetext AzaleaBugManiacNoLeafText
+.Done
+	waitbutton
+	closetext
+	end
+
+.Offerings:
+	monpal_item SILVER_LEAF, HP_MAX_BUG, MONPAL_ALIGN, AzaleaBugManiacAlignedText
+	monpal_item GOLD_LEAF, HP_MAX_BUG, MONPAL_TYPE_COLORS, AzaleaBugManiacBlessingText
+	monpal_end
+
+AzaleaBugManiacOfferText:
+	text "Bugsy says Bug"
+	line "#mon are the"
+	cont "most fascinating!"
+
+	para "Bring me a leaf"
+	line "and I'll share"
+	cont "their secrets."
+
+	para "A Silver Leaf"
+	line "tunes a #mon's"
+	cont "Hidden Power to"
+	cont "Bug."
+
+	para "A Gold Leaf gives"
+	line "it a bug's colors"
+	cont "as well!"
+	done
+
+AzaleaBugManiacAlignedText:
+	text_ram wStringBuffer1
+	text " has"
+	line "aligned"
+	cont "with Bugs!"
+	done
+
+AzaleaBugManiacBlessingText:
+	text_ram wStringBuffer1
+	text " has"
+	line "received the"
+	cont "Swarm Blessing!"
+	done
+
+AzaleaBugManiacNoLeafText:
+	text "No leaf? Fruit"
+	line "trees grow them,"
+	cont "you know."
+	done
+
+AzaleaBugManiacCancelledText:
+	text "Come back if you"
+	line "want to go buggy!"
+	done
+
 AzaleaTown_MapEvents:
 	db 0, 0 ; filler
 
@@ -500,3 +567,4 @@ AzaleaTown_MapEvents:
 	object_event 11, 10, SPRITE_AZALEA_ROCKET, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_RIVAL_AZALEA_TOWN
 	object_event 10, 16, SPRITE_AZALEA_ROCKET, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, AzaleaTownRocket2Script, EVENT_SLOWPOKE_WELL_ROCKETS
 	object_event  6,  5, SPRITE_KURT_OUTSIDE, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, AzaleaTownKurtScript, EVENT_AZALEA_TOWN_KURT
+	object_event  7, 13, SPRITE_BUG_CATCHER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, AzaleaBugManiacScript, -1
