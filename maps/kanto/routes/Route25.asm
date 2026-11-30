@@ -17,6 +17,16 @@ Route25_MapScripts:
 	scene_script Route25Noop2Scene, SCENE_ROUTE25_MISTYS_DATE
 
 	def_callbacks
+	callback MAPCALLBACK_OBJECTS, Route25MistyDateOverCallback
+
+Route25MistyDateOverCallback:
+; once the date has happened (the Cerulean Gym's trainers are in), Misty and her date
+; stay away
+	checkevent EVENT_TRAINERS_IN_CERULEAN_GYM
+	iftrue .done
+	setevent EVENT_ROUTE_25_MISTY_BOYFRIEND
+.done
+	endcallback
 
 Route25Noop1Scene:
 	end
