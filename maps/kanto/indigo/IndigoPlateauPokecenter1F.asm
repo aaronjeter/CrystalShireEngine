@@ -99,7 +99,7 @@ TeleportGuyScript:
 	playsound SFX_WARP_TO
 	special FadeOutToWhite
 	waitsfx
-	warp NEW_BARK_TOWN, 13, 6
+	warp PALLET_TOWN, 5, 6
 	end
 
 .No:
@@ -144,16 +144,17 @@ TeleportGuyText1:
 	line "you."
 
 	para "It can Teleport"
-	line "you home."
+	line "you to Pallet"
+	cont "Town."
 
 	para "Would you like to"
-	line "go home now?"
+	line "go there now?"
 	done
 
 TeleportGuyYesText:
 	text "OK, OK. Picture"
-	line "your house in your"
-	cont "mind…"
+	line "Pallet Town in"
+	cont "your mind…"
 	done
 
 TeleportGuyNoText:
