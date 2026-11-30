@@ -8,40 +8,45 @@ CheckTossableItem::
 	farcall _CheckTossableItem
 	jmp PopBCDEHL
 
+; TossItem, ReceiveItem and CheckItem switch to the Pack's WRAM bank themselves (and back):
+; a caller that left another WRAM bank active would otherwise read or write the lists at
+; the same addresses in that bank (bank 2 holds the event flags there).
+	assert BANK(wNumItems) == BANK(wPCItems) && BANK(wNumItems) == BANK(wKeyItems) && BANK(wNumItems) == BANK(wTMsHMs), \
+		"the Pack, the PC's items and the TMs/HMs share one WRAM bank"
+
 TossItem::
 	push hl
 	push de
 	push bc
 	ldh a, [hROMBank]
 	push af
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wNumItems)
+	ldh [rSVBK], a
 	ld a, BANK(_TossItem)
 	rst Bankswitch
 
 	call _TossItem
 
-	pop bc
-	ld a, b
-	rst Bankswitch
-	jmp PopBCDEHL
+	jr RestoreItemBanks
 
 ReceiveItem::
+	push hl
+	push de
 	push bc
 	ldh a, [hROMBank]
 	push af
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wNumItems)
+	ldh [rSVBK], a
 	ld a, BANK(_ReceiveItem)
 	rst Bankswitch
-	push hl
-	push de
 
 	call _ReceiveItem
 
-	pop de
-	pop hl
-	pop bc
-	ld a, b
-	rst Bankswitch
-	pop bc
-	ret
+	jr RestoreItemBanks
 
 ItemIsMail_a::
 ; No item is Mail: always returns nc.
@@ -55,11 +60,20 @@ CheckItem::
 	push bc
 	ldh a, [hROMBank]
 	push af
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wNumItems)
+	ldh [rSVBK], a
 	ld a, BANK(_CheckItem)
 	rst Bankswitch
 
 	call _CheckItem
 
+RestoreItemBanks:
+; the flags (carry) are the result: ld and ldh keep them
+	pop bc
+	ld a, b
+	ldh [rSVBK], a
 	pop bc
 	ld a, b
 	rst Bankswitch
