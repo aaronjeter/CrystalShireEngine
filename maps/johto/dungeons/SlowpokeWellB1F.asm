@@ -240,13 +240,13 @@ SlowpokeWellB1FSlowpokeWithMailText:
 	text "A Slowpoke with"
 	line "its Tail cut off…"
 
-	para "Huh? It has Mail."
-	line "Read it?"
+	para "Huh? It has a note"
+	line "tied on. Read it?"
 	done
 
 SlowpokeWellB1FSlowpokeMailText:
 	text "<PLAYER> read the"
-	line "Mail."
+	line "note."
 
 	para "Be good and look"
 	line "after the house"

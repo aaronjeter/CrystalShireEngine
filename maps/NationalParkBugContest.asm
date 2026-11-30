@@ -213,9 +213,10 @@ NationalParkBugContestBattleNoticeText:
 NationalParkBugContestTrainerTipsText:
 	text "Trainer Tips"
 
-	para "Print out mail by"
-	line "opening it then"
-	cont "pressing Start."
+	para "Wild #mon in"
+	line "the grass change"
+	cont "with the time of"
+	cont "day."
 	done
 
 NationalParkBugContest_MapEvents:

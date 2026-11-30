@@ -40,8 +40,8 @@ OlivineMartLassText:
 	line "from my boyfriend"
 	cont "overseas."
 
-	para "It carried some"
-	line "mail from him."
+	para "It carried a"
+	line "letter from him."
 
 	para "Want to know what"
 	line "it says?"

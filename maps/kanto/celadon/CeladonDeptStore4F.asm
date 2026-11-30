@@ -29,16 +29,16 @@ CeladonDeptStore4FElevatorButton:
 
 CeladonDeptStore4FSuperNerdText:
 	text "I'm here to buy"
-	line "Surf Mail to send"
-	cont "to my girlfriend."
+	line "a # Doll for"
+	cont "my girlfriend."
 	done
 
 CeladonDeptStore4FYoungsterText:
-	text "This is the only"
-	line "place where you"
+	text "This floor has"
+	line "lots of handy"
 
-	para "can buy Lovely"
-	line "Mail."
+	para "held items for"
+	line "battling!"
 	done
 
 CeladonDeptStore4FDirectoryText:

@@ -130,7 +130,7 @@ NationalParkLassText:
 	done
 
 NationalParkPokefanFText:
-	text "This is mail I got"
+	text "This is a letter"
 	line "from my daughter."
 	cont "It cheers me up."
 	done
@@ -196,10 +196,7 @@ NationalParkGameboyKidText:
 	line "my #dex."
 
 	para "You can also print"
-	line "out stuff like"
-
-	para "mail and your PC"
-	line "Boxes"
+	line "out your PC Boxes."
 	done
 
 SchoolboyJack1SeenText:
@@ -267,9 +264,10 @@ NationalParkBattleNoticeText:
 NationalParkTrainerTipsText:
 	text "Trainer Tips"
 
-	para "Print out mail by"
-	line "opening it then"
-	cont "pressing Start."
+	para "Wild #mon in"
+	line "the grass change"
+	cont "with the time of"
+	cont "day."
 	done
 
 NationalParkHeracrossScript:
