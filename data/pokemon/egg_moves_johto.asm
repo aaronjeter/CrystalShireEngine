@@ -506,6 +506,7 @@ MareepEggMoves:
 
 SudowoodoEggMoves:
 	dw SELFDESTRUCT
+	dw EXPLOSION
 	dw PURSUIT
 	dw HARDEN
 	dw BODY_SLAM

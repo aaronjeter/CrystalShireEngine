@@ -1106,7 +1106,7 @@ SudowoodoEvosAttacks:
 	dbw 46, BODY_PRESS
 	dbw 50, DOUBLE_EDGE
 	dbw 55, STONE_EDGE
-	dbw 60, EXPLOSION
+	dbw 60, SKULL_BASH ; Head Smash stand-in
 	db 0 ; no more level-up moves
 
 PolitoedEvosAttacks:
