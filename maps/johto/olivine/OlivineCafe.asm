@@ -11,7 +11,9 @@ OlivineCafe_MapScripts:
 OlivineCafeStrengthSailorScript:
 	faceplayer
 	opentext
-	checkevent EVENT_GOT_HM04_STRENGTH
+	; checks the HM itself, not EVENT_GOT_HM04_STRENGTH: saves that have the flag
+	; without the HM get it again
+	checkitem HM_STRENGTH
 	iftrue .GotStrength
 	writetext OlivineCafeStrengthSailorText
 	promptbutton
