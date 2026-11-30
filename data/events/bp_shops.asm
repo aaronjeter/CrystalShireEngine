@@ -77,7 +77,7 @@ BPShopTier4: ; premium
 	dw -1
 
 BPShopCosmetic:
-	bp_item SILVER_LEAF, 2
-	bp_item GOLD_LEAF, 5
+	bp_item SILVER_LEAF, 1
+	bp_item GOLD_LEAF, 2
 	bp_item MARVEL_SCALE, 10
 	dw -1

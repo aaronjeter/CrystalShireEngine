@@ -3,7 +3,7 @@
 	const MAUVILLECHALLENGEHALL_OPPONENT
 	const MAUVILLECHALLENGEHALL_CLERK
 	const MAUVILLECHALLENGEHALL_NPC1
-	const MAUVILLECHALLENGEHALL_NPC2
+	const MAUVILLECHALLENGEHALL_COSMETIC_CLERK
 
 MauvilleChallengeHall_MapScripts:
 	def_scene_scripts
@@ -122,8 +122,17 @@ MauvilleChallengeHallOpponentScript:
 MauvilleChallengeHallNpc1Script:
 	jumptextfaceplayer MauvilleChallengeHallNpc1Text
 
-MauvilleChallengeHallNpc2Script:
-	jumptextfaceplayer MauvilleChallengeHallNpc2Text
+MauvilleChallengeHallCosmeticClerkScript:
+	faceplayer
+	opentext
+	writetext MauvilleChallengeHallCosmeticClerkText
+	waitbutton
+	setval BPSHOP_COSMETIC
+	special BPShop
+	writetext MauvilleChallengeHallClerkByeText
+	waitbutton
+	closetext
+	end
 
 MauvilleChallengeHallEnterFloorMovement:
 	step RIGHT
@@ -305,11 +314,11 @@ MauvilleChallengeHallNpc1Text:
 	cont "teamwork!"
 	done
 
-MauvilleChallengeHallNpc2Text:
-	text "BP is a trainer's"
-	line "reward for skill."
-	cont "Spend it at the"
-	cont "counter there."
+MauvilleChallengeHallCosmeticClerkText:
+	text "I trade BP for"
+	line "Silver Leaves,"
+	cont "Gold Leaves and"
+	cont "Marvel Scales!"
 	done
 
 MauvilleChallengeHall_MapEvents:
@@ -330,4 +339,4 @@ MauvilleChallengeHall_MapEvents:
 	object_event  7,  4, SPRITE_BATTLE_TOWER_OPPONENT, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, MauvilleChallengeHallOpponentScript, -1
 	object_event  9, 10, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, MauvilleChallengeHallClerkScript, -1
 	object_event  2,  8, SPRITE_ROCKER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, MauvilleChallengeHallNpc1Script, -1
-	object_event  9,  8, SPRITE_COOLTRAINER_F, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, MauvilleChallengeHallNpc2Script, -1
+	object_event  9,  8, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_PURPLE, OBJECTTYPE_SCRIPT, 0, MauvilleChallengeHallCosmeticClerkScript, -1

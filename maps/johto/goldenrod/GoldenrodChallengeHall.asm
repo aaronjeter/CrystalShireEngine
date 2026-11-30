@@ -3,7 +3,7 @@
 	const GOLDENRODCHALLENGEHALL_OPPONENT
 	const GOLDENRODCHALLENGEHALL_CLERK
 	const GOLDENRODCHALLENGEHALL_NPC1
-	const GOLDENRODCHALLENGEHALL_NPC2
+	const GOLDENRODCHALLENGEHALL_COSMETIC_CLERK
 
 GoldenrodChallengeHall_MapScripts:
 	def_scene_scripts
@@ -122,8 +122,17 @@ GoldenrodChallengeHallOpponentScript:
 GoldenrodChallengeHallNpc1Script:
 	jumptextfaceplayer GoldenrodChallengeHallNpc1Text
 
-GoldenrodChallengeHallNpc2Script:
-	jumptextfaceplayer GoldenrodChallengeHallNpc2Text
+GoldenrodChallengeHallCosmeticClerkScript:
+	faceplayer
+	opentext
+	writetext GoldenrodChallengeHallCosmeticClerkText
+	waitbutton
+	setval BPSHOP_COSMETIC
+	special BPShop
+	writetext GoldenrodChallengeHallClerkByeText
+	waitbutton
+	closetext
+	end
 
 GoldenrodChallengeHallEnterFloorMovement:
 	step RIGHT
@@ -305,11 +314,11 @@ GoldenrodChallengeHallNpc1Text:
 	cont "can win it all!"
 	done
 
-GoldenrodChallengeHallNpc2Text:
-	text "BP is a trainer's"
-	line "reward for skill."
-	cont "Spend it at the"
-	cont "counter there."
+GoldenrodChallengeHallCosmeticClerkText:
+	text "I trade BP for"
+	line "Silver Leaves,"
+	cont "Gold Leaves and"
+	cont "Marvel Scales!"
 	done
 
 GoldenrodChallengeHall_MapEvents:
@@ -330,4 +339,4 @@ GoldenrodChallengeHall_MapEvents:
 	object_event  7,  4, SPRITE_BATTLE_TOWER_OPPONENT, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, GoldenrodChallengeHallOpponentScript, -1
 	object_event  9, 10, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, GoldenrodChallengeHallClerkScript, -1
 	object_event  2,  8, SPRITE_SUPER_NERD, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, GoldenrodChallengeHallNpc1Script, -1
-	object_event  9,  8, SPRITE_BEAUTY, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, GoldenrodChallengeHallNpc2Script, -1
+	object_event  9,  8, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_PURPLE, OBJECTTYPE_SCRIPT, 0, GoldenrodChallengeHallCosmeticClerkScript, -1

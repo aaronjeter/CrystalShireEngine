@@ -3,7 +3,7 @@
 	const VERMILIONCHALLENGEHALL_OPPONENT
 	const VERMILIONCHALLENGEHALL_CLERK
 	const VERMILIONCHALLENGEHALL_NPC1
-	const VERMILIONCHALLENGEHALL_NPC2
+	const VERMILIONCHALLENGEHALL_COSMETIC_CLERK
 
 VermilionChallengeHall_MapScripts:
 	def_scene_scripts
@@ -122,8 +122,17 @@ VermilionChallengeHallOpponentScript:
 VermilionChallengeHallNpc1Script:
 	jumptextfaceplayer VermilionChallengeHallNpc1Text
 
-VermilionChallengeHallNpc2Script:
-	jumptextfaceplayer VermilionChallengeHallNpc2Text
+VermilionChallengeHallCosmeticClerkScript:
+	faceplayer
+	opentext
+	writetext VermilionChallengeHallCosmeticClerkText
+	waitbutton
+	setval BPSHOP_COSMETIC
+	special BPShop
+	writetext VermilionChallengeHallClerkByeText
+	waitbutton
+	closetext
+	end
 
 VermilionChallengeHallEnterFloorMovement:
 	step RIGHT
@@ -305,11 +314,11 @@ VermilionChallengeHallNpc1Text:
 	cont "both foes!"
 	done
 
-VermilionChallengeHallNpc2Text:
-	text "BP is a trainer's"
-	line "reward for skill."
-	cont "Spend it at the"
-	cont "counter there."
+VermilionChallengeHallCosmeticClerkText:
+	text "I trade BP for"
+	line "Silver Leaves,"
+	cont "Gold Leaves and"
+	cont "Marvel Scales!"
 	done
 
 VermilionChallengeHall_MapEvents:
@@ -330,4 +339,4 @@ VermilionChallengeHall_MapEvents:
 	object_event  7,  4, SPRITE_BATTLE_TOWER_OPPONENT, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, VermilionChallengeHallOpponentScript, -1
 	object_event  9, 10, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, VermilionChallengeHallClerkScript, -1
 	object_event  2,  8, SPRITE_SAILOR, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, VermilionChallengeHallNpc1Script, -1
-	object_event  9,  8, SPRITE_GENTLEMAN, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, VermilionChallengeHallNpc2Script, -1
+	object_event  9,  8, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_PURPLE, OBJECTTYPE_SCRIPT, 0, VermilionChallengeHallCosmeticClerkScript, -1

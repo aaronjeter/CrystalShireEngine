@@ -6,7 +6,8 @@ cleared; then win the 3 double battles from the receptionist
 (first clear: 3 or 5 BP, the hall's held item, 3 Rare Candies, 2 Ability
 Capsules, an Ability Patch; the cleared flag), or lose the first. Then the BP
 shops: Tier 1, an Exp. Candy L for 2 BP and "not enough BP" when short; Tier 2
-(the hard halls' second clerk), an Ability Patch for 6 BP.
+(the hard halls' second clerk), an Ability Patch for 6 BP; Cosmetic (the
+intermediate halls' second clerk), a Silver Leaf for 1 BP and a Gold Leaf for 2.
 
 usage: test_facility_halls.py ROM SYM STATE
 """
@@ -91,6 +92,33 @@ def shop2(g):
     return bp(g) == 1 and I.item_count(g, 'ABILITY_PATCH')
 
 
+def shop_cosmetic(g, mapc):
+    """With 3 BP at an intermediate hall's second clerk: a Silver Leaf (1 BP), then a Gold Leaf (2 BP)."""
+    g.run_script(warp_script(mapc, 9, 9))
+    g.frames(200)
+    leaves = [I.item_count(g, 'SILVER_LEAF'), I.item_count(g, 'GOLD_LEAF')]
+    g.wr('wBattlePoints', [0, 3])
+    g.press('U', hold=4, after=40)
+    for _ in range(12):
+        if 'BP' in g.screen_text().split('\n')[1]:
+            break
+        g.press('A', after=40)
+    g.frames(30)
+    for down in (0, 1):  # Silver Leaf, then Gold Leaf
+        for _ in range(down):
+            g.press('D', after=40)
+        g.press('A', after=150)  # costs N BP. OK?
+        g.press('A', after=150)  # Yes
+        g.press('A', after=150)  # Here you go!
+        for _ in range(10):
+            if 'Here you go' not in g.screen_text():
+                break
+            g.press('A', after=60)
+    for _ in range(6):
+        g.press('B', after=40)
+    return bp(g) == 0 and [I.item_count(g, 'SILVER_LEAF'), I.item_count(g, 'GOLD_LEAF')] == [leaves[0] + 1, leaves[1] + 1]
+
+
 def main():
     for name, mapc, fl, item, gain, need, candy in HALLS:
         g, before, battles, results = I.play(mapc, 2, 12, 'UA', (2, 12), win=True, locked=True)
@@ -112,6 +140,12 @@ def main():
     g = T.G(ROM, None, SYM)
     g.load(STATE)
     check('Tier 2 BP shop: an Ability Patch for 6 BP', shop2(g), f'BP {bp(g)}')
+    for name, mapc in (('Kanto', 'VERMILION_CHALLENGE_HALL'), ('Johto', 'GOLDENROD_CHALLENGE_HALL'),
+                       ('Hoenn', 'MAUVILLE_CHALLENGE_HALL')):
+        g = T.G(ROM, None, SYM)
+        g.load(STATE)
+        check(f'{name} cosmetic BP shop: a Silver Leaf for 1 BP, a Gold Leaf for 2', shop_cosmetic(g, mapc),
+              f'BP {bp(g)}')
     bad = [n for n, ok in T.RESULTS if not ok]
     print(f'{len(T.RESULTS) - len(bad)}/{len(T.RESULTS)} passed')
     sys.exit(1 if bad else 0)
