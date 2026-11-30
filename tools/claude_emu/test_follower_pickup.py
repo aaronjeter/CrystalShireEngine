@@ -160,6 +160,30 @@ def case_emote():
     g.wr('wFollowerFlags', g.rd('wFollowerFlags') | 2)
     f = step(g, 'L')
     check('nothing held: no emote even with the bit set', not f)
+    # the map name sign's frame tiles overlap the emote tiles: the emote waits
+    g = new(held=g_const16('POTION'))
+    g.wr('wFollowerFlags', g.rd('wFollowerFlags') | 2)
+    g.wr('wLandmarkSignTimer', 0x58)  # the sign on screen
+    h = step(g, 'L')
+    check('map name sign up: no emote, the bit waits', not h and g.rd('wFollowerFlags') & 2,
+          f'{h} flags={g.rd("wFollowerFlags")}')
+    g.frames(120)  # the sign slides away
+    i = step(g, 'R')
+    check('sign gone: the emote on the next step', i and not g.rd('wLandmarkSignTimer'),
+          f'{i} timer={g.rd("wLandmarkSignTimer")}')
+    # a wild spawn's emote shares the emote tiles: it goes away when the item emote shows
+    g = new(held=g_const16('POTION'))
+    g.run_script('\twarp ROUTE_29, 40, 10\n\tend'); g.frames(200)
+    g.wr('wFollowerFlags', g.rd('wFollowerFlags') & ~2)
+    for k in 'LRLRLR':
+        step(g, k)
+        if g.rd('wSpawnEmoteObject'):
+            break
+    spawn = g.rd('wSpawnEmoteObject')
+    g.wr('wFollowerFlags', g.rd('wFollowerFlags') | 2)
+    j = step(g, 'R')
+    check("a spawn's emote on screen: taken away when the item emote shows",
+          spawn and j and not g.rd('wSpawnEmoteObject'), f'spawn={spawn} emote={j} now={g.rd("wSpawnEmoteObject")}')
 
 
 def talk(g):

@@ -610,7 +610,8 @@ FollowerPickupRoll::
 FollowerPickupStep::
 ; Each step while the Pokémon holds a picked-up item: show the item emote on
 ; the first step after a pickup or a map load, and every
-; FOLLOWER_PICKUP_REMINDER_STEPS steps. Carry if the emote's script was started.
+; FOLLOWER_PICKUP_REMINDER_STEPS steps (if the map name sign is up then, on the
+; first step after it's gone). Carry if the emote's script was started.
 	call FollowerGetPickupItem
 	ret z ; nc (from FollowerGetPickupItem's or)
 	ld hl, wFollowerPickupSteps
@@ -625,6 +626,11 @@ FollowerPickupStep::
 	ld hl, wFollowerFlags
 	bit FOLLOWER_PICKUP_EMOTE_F, [hl]
 	jr z, .not_out
+	; not while the map name sign or the journal banner is up: its frame
+	; tiles overlap the emote tiles (the emote waits for a later step)
+	ld a, [wLandmarkSignTimer]
+	and a
+	jr nz, .not_out
 	; only while it's out walking behind the player
 	bit FOLLOWER_HIDDEN_BY_SCRIPT_F, [hl]
 	jr nz, .not_out
@@ -637,6 +643,15 @@ FollowerPickupStep::
 	res FOLLOWER_PICKUP_EMOTE_F, [hl]
 	xor a
 	ld [wFollowerPickupSteps], a
+	; a wild spawn's emote on screen would show the item emote's tiles (they
+	; share the emote tiles): take it away first
+	ld a, [wSpawnEmoteObject]
+	and a
+	jr z, .no_spawn_emote
+	xor a
+	ld [wSpawnEmoteObject], a
+	farcall DeleteEmoteObjects
+.no_spawn_emote
 	ld a, BANK(FollowerPickupEmoteScript)
 	ld hl, FollowerPickupEmoteScript
 	call CallScript
