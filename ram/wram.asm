@@ -712,10 +712,6 @@ wShellBellDamage:: dw
 ; party index + 1 of the last Pokemon a voluntary switch sent in
 wEnemySwitchCount:: db
 wEnemyLastSwitchIn:: db
-if DEF(ANIM_LOG) ; test builds only (tools/claude_emu): each PlayBattleAnim call's wFXAnimID
-wAnimLogCount:: db
-wAnimLog:: ds 2 * 16
-endc
 ; The ability popup (engine/battle/ability_popup.asm): AP_SHOWN_F | its side, and its width in tiles
 wAbilityPopup:: db
 wAbilityPopupWidth:: db
@@ -3775,3 +3771,11 @@ wPlayerData2End::
 SECTION "TM Pocket RAM", WRAMX, BANK[1]
 
 wTMHMPocketList:: ds NUM_TMS + NUM_HMS ; nonzero for each TM/HM owned (BuildTMHMPocketList)
+
+
+if DEF(ANIM_LOG) ; test builds only (tools/claude_emu): each PlayBattleAnim call's wFXAnimID
+; (WRAMX bank 1: PlayBattleAnim logs before switching to the animation bank)
+SECTION "Anim Log", WRAMX, BANK[1]
+wAnimLogCount:: db
+wAnimLog:: ds 2 * 16
+endc
