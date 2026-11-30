@@ -2,7 +2,7 @@
 	dw 307, 276 ; height, weight
 
 	db   "A doll that became"
-	next "a #MON over its"
+	next "a #mon over its"
 	next "grudge from being"
 
 	page "junked. It seeks"

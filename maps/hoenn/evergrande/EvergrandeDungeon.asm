@@ -223,7 +223,7 @@ TeacherJessVRBeatenText:
 	done
 
 TeacherJessVRAfterBattleText:
-	text "My #MON learn"
+	text "My #mon learn"
 	line "something new"
 	cont "every battle."
 	done

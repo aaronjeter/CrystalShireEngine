@@ -248,7 +248,7 @@ ClairText_WhatsTheMatterDragonDen:
 
 	para "Don't you dare"
 	line "lose at the #-"
-	cont "MON League!"
+	cont "mon League!"
 
 	para "If you do, I'll"
 	line "feel even worse"

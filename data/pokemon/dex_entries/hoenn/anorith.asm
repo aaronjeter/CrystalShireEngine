@@ -1,7 +1,7 @@
 	db "OLD@" ; species name
 	dw 204, 276 ; height, weight
 
-	db   "A #MON ancestor"
+	db   "A #mon ancestor"
 	next "that was reani-"
 	next "mated from a fos-"
 

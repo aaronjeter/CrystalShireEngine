@@ -5,6 +5,6 @@
 	next "ture the warm"
 	next "feelings of people"
 
-	page "or #MON, its"
+	page "or #mon, its"
 	next "body warms up"
 	next "slightly.@"

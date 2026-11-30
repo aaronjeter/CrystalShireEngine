@@ -60,7 +60,7 @@ BillPhoneNearlyFullText:
 	line "has room for only"
 	cont "@"
 	text_ram wStringBuffer3
-	text " more #MON."
+	text " more #mon."
 
 	para "Maybe you should"
 	line "switch your box."

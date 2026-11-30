@@ -389,7 +389,7 @@ TinTower1FSage2Text:
 
 	para "In other words…"
 
-	para "HO-OH descended"
+	para "Ho-Oh descended"
 	line "from the sky and"
 
 	para "gave new life to"
@@ -412,7 +412,7 @@ TinTower1FSage3Text:
 	line "friendship and"
 
 	para "hope between #-"
-	line "MON and people."
+	line "mon and people."
 
 	para "That was 700 years"
 	line "ago, but the ideal"
@@ -466,7 +466,7 @@ TinTower1FEusineHoOhText:
 	line "studying #mon"
 
 	para "to become a famous"
-	line "#MANIAC!"
+	line "#maniac!"
 	done
 
 TinTower1FSage4Text2:

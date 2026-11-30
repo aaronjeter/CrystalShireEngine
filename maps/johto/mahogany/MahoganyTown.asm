@@ -183,13 +183,13 @@ RageCandyBarMerchantSoldOutText:
 MahoganyTownGrampsText:
 	text "Are you off to see"
 	line "the Gyarados ram-"
-	cont "page at the LAKE?"
+	cont "page at the lake?"
 	done
 
 MahoganyTownGrampsText_ClearedRocketHideout:
 	text "Magikarp have"
-	line "returned to LAKE"
-	cont "OF RAGE."
+	line "returned to Lake"
+	cont "of Rage."
 
 	para "That should be"
 	line "good news for the"

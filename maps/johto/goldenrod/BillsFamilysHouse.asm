@@ -152,7 +152,7 @@ BillEeveeMayEvolveText:
 BillPartyFullText:
 	text "Whoa, wait. You"
 	line "can't carry any"
-	cont "more #MON."
+	cont "more #mon."
 	done
 
 BillNoEeveeText:
@@ -173,11 +173,11 @@ BillPopWontWorkText:
 
 BillsMomText_BeforeEcruteak:
 	text "Oh, you collect"
-	line "#MON? My son"
+	line "#mon? My son"
 	cont "Bill is an expert."
 
 	para "He just got called"
-	line "to the #MON"
+	line "to the #mon"
 
 	para "Center in Ecruteak"
 	line "City."
@@ -193,7 +193,7 @@ BillsMomText_AfterEcruteak:
 	text "My husband was"
 	line "once known as a"
 
-	para "#MANIAC."
+	para "#maniac."
 	line "Bill must have"
 
 	para "taken after his"
@@ -215,7 +215,7 @@ RecordedBillsNumberText:
 
 BillsYoungerSisterRefusedNumberText:
 	text "My brother made"
-	line "the PC #MON"
+	line "the PC #mon"
 	cont "storage system."
 
 	para "I was going to"
@@ -232,7 +232,7 @@ BillsYoungerSisterStorageSystemText:
 	text "My big brother"
 	line "Bill made the PC"
 
-	para "#MON storage"
+	para "#mon storage"
 	line "system."
 	done
 

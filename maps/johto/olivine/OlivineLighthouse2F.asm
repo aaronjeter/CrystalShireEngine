@@ -42,7 +42,7 @@ GentlemanAlfredBeatenText:
 
 GentlemanAlfredAfterBattleText:
 	text "Up top is a #-"
-	line "MON that keeps the"
+	line "mon that keeps the"
 	cont "Lighthouse lit."
 
 	para "But I hear that"

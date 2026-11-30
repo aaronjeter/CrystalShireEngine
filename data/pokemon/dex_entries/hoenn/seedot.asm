@@ -7,4 +7,4 @@
 
 	page "acorn. It enjoys"
 	next "scaring other"
-	next "#MON.@"
+	next "#mon.@"

@@ -94,7 +94,7 @@ Route37HiddenExpCandyM:
 	hiddenitem EXP_CANDY_M, EVENT_ROUTE_37_HIDDEN_ETHER
 
 TwinsAnnandanne1SeenText:
-	text "ANN: ANNE and I"
+	text "Ann: Anne and I"
 	line "are in this to-"
 	cont "gether!"
 	done

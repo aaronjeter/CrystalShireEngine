@@ -243,7 +243,7 @@ FacilityChooseTeam::
 	jmp GetNickname
 
 .ChooseText:
-	text "Which #MON will"
+	text "Which #mon will"
 	line "you enter?"
 	prompt
 
@@ -254,7 +254,7 @@ FacilityChooseTeam::
 	prompt
 
 .AlreadyText:
-	text "That #MON is"
+	text "That #mon is"
 	line "already entered."
 	prompt
 
@@ -265,7 +265,7 @@ FacilityChooseTeam::
 	prompt
 
 .SameSpeciesText:
-	text "The #MON must"
+	text "The #mon must"
 	line "all be different"
 	cont "kinds."
 	prompt

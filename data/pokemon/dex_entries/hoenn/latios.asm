@@ -2,7 +2,7 @@
 	dw 607, 1323 ; height, weight
 
 	db   "A highly intelli-"
-	next "gent #MON. By"
+	next "gent #mon. By"
 	next "folding back its"
 
 	page "wings in flight,"

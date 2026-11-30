@@ -77,7 +77,7 @@ FuchsiaCityTeacherText:
 	done
 
 FuchsiaCitySignText:
-	text "Fuchsia CITY"
+	text "Fuchsia City"
 
 	para "Behold! It's"
 	line "Passion Pink!"

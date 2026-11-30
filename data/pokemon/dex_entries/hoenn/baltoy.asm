@@ -5,6 +5,6 @@
 	next "ning on its foot."
 	next "It is a rare"
 
-	page "#MON that was"
+	page "#mon that was"
 	next "discovered in an-"
 	next "cient ruins.@"

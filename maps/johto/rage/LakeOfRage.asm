@@ -341,7 +341,7 @@ LakeOfRageCooltrainerFText:
 	line "ceive me? I saw a"
 
 	para "red Gyarados in"
-	line "the LAKE…"
+	line "the lake…"
 
 	para "But I thought"
 	line "Gyarados were"
@@ -359,7 +359,7 @@ FisherAndreBeatenText:
 	line "pert angler, but"
 
 	para "I stink as a #-"
-	line "MON trainer…"
+	line "mon trainer…"
 	done
 
 FisherAndreAfterBattleText:
@@ -373,7 +373,7 @@ FisherRaymondSeenText:
 	line "do, all I catch"
 
 	para "are the same #-"
-	line "MON…"
+	line "mon…"
 	done
 
 FisherRaymondBeatenText:

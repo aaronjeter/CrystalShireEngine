@@ -226,13 +226,13 @@ OlivineCitySailor1Text:
 OlivineCityStandingYoungsterPokegearText:
 	text "That thing you"
 	line "have--it's a #-"
-	cont "GEAR, right? Wow,"
+	cont "gear, right? Wow,"
 	cont "that's cool."
 	done
 
 OlivineCityStandingYoungsterPokedexText:
 	text "Wow, you have a"
-	line "#DEX!"
+	line "#dex!"
 
 	para "That is just so"
 	line "awesome."

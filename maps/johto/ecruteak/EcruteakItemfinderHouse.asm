@@ -111,7 +111,7 @@ EcruteakItemfinderToEachHisOwnText:
 	done
 
 EcruteakHistoryBookText:
-	text "History OF"
+	text "History of"
 	line "Ecruteak"
 
 	para "Want to read it?"

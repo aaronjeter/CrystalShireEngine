@@ -1,7 +1,7 @@
 	db "LONGEVITY@" ; species name
 	dw 303, 516 ; height, weight
 
-	db   "A rare #MON"
+	db   "A rare #mon"
 	next "discovered during"
 	next "a deep-sea explo-"
 

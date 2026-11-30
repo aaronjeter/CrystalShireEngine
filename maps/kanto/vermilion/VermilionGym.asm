@@ -157,7 +157,7 @@ LtSurgeIntroText:
 	cont "it takes guts!"
 
 	para "When it comes to"
-	line "electric #MON,"
+	line "electric #mon,"
 	cont "I'm number one!"
 
 	para "I've never lost on"

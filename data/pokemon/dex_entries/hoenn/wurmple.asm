@@ -2,7 +2,7 @@
 	dw 100, 79 ; height, weight
 
 	db   "Often targeted by"
-	next "bird #MON, it"
+	next "bird #mon, it"
 	next "desperately re-"
 
 	page "sists by releasing"

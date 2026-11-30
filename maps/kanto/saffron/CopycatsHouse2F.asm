@@ -309,7 +309,7 @@ CopycatText_ItsAScream:
 
 CopycatText_Female_1:
 	text "<PLAYER>: Hi. You"
-	line "must like #MON."
+	line "must like #mon."
 
 	para "<PLAYER>: No, not"
 	line "me. I asked you."

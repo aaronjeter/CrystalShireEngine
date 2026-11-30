@@ -220,7 +220,7 @@ NewBarkTown_Totodile:
 	end	
 
 Text_GearIsImpressive:
-	text "Wow, your #GEAR"
+	text "Wow, your #gear"
 	line "is impressive!"
 
 	para "Did your mom get"
@@ -265,7 +265,7 @@ Text_TellMomIfLeaving:
 
 Text_CallMomOnGear:
 	text "Call your mom on"
-	line "your #GEAR to"
+	line "your #gear to"
 
 	para "let her know how"
 	line "you're doing."
@@ -284,7 +284,7 @@ NewBarkTownRivalText1:
 
 	para "So this is the"
 	line "famous Elm #mon"
-	cont "LAB…"
+	cont "Lab…"
 	done
 
 NewBarkTownRivalText2:

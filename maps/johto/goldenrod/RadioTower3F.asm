@@ -147,7 +147,7 @@ RadioTower3FSuperNerdText:
 
 RadioTower3FGymGuideText_Rockets:
 	text "To trainers, #-"
-	line "MON are their"
+	line "mon are their"
 	cont "beloved partners."
 
 	para "It's terrible how"

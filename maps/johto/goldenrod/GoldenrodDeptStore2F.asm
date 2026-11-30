@@ -40,7 +40,7 @@ GoldenrodDeptStore2FElevatorButton:
 	jumpstd ElevatorButtonScript
 
 GoldenrodDeptStore2FYoungsterText:
-	text "#GEAR can store"
+	text "#gear can store"
 	line "up to ten phone"
 	cont "numbers."
 

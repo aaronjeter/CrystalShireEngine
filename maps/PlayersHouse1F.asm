@@ -228,7 +228,7 @@ ElmsLookingForYouText:
 
 MomGivesPokegearText:
 	text "#mon Gear, or"
-	line "just #GEAR."
+	line "just #gear."
 
 	para "It's essential if"
 	line "you want to be a"
@@ -260,17 +260,17 @@ ComeHomeForDSTText:
 
 KnowTheInstructionsText:
 	text "Don't you just"
-	line "turn the #GEAR"
+	line "turn the #gear"
 
 	para "on and select the"
-	line "PHONE icon?"
+	line "Phone icon?"
 	done
 
 DontKnowTheInstructionsText:
 	text "I'll read the"
 	line "instructions."
 
-	para "Turn the #GEAR"
+	para "Turn the #gear"
 	line "on and select the"
 	cont "Phone icon."
 	done

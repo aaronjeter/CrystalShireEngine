@@ -610,7 +610,7 @@ AcademyNotebookText3:
 	para "They are expected"
 	line "to visit #mon"
 
-	para "GYMS and defeat"
+	para "Gyms and defeat"
 	line "other trainers."
 
 	para "The next page"

@@ -1,5 +1,5 @@
 BuenaPhoneMorningAnswerText:
-	text "Hi, this is BUENA…"
+	text "Hi, this is Buena…"
 
 	para "Oh! Good morning,"
 	line "<PLAY_G>!"
@@ -9,15 +9,15 @@ BuenaPhoneMorningAnswerText:
 	done
 
 BuenaPhoneDayAnswerText:
-	text "Hi, this is BUENA…"
+	text "Hi, this is Buena…"
 	line "Oh! Hi, <PLAY_G>!"
 
 	para "Do you tune into"
-	line "BUENA's show?"
+	line "Buena's show?"
 	done
 
 BuenaPhoneMidnightAnswerText:
-	text "This is BUENA."
+	text "This is Buena."
 	line "I can't come to"
 
 	para "the phone right"
@@ -26,7 +26,7 @@ BuenaPhoneMidnightAnswerText:
 	para "If you want to"
 	line "chat, tune into"
 
-	para "BUENA's PASSWORD"
+	para "Buena's Password"
 	line "on the radio and"
 
 	para "give me a call"
@@ -34,7 +34,7 @@ BuenaPhoneMidnightAnswerText:
 	done
 
 BuenaPhoneNiteAnswerText:
-	text "Hi, this is BUENA…"
+	text "Hi, this is Buena…"
 	line "Oh! Hi, <PLAY_G>!"
 
 	para "I just got off"
@@ -55,7 +55,7 @@ BuenaPhoneRocketText:
 	para "be cracking silly"
 	line "gag greetings!"
 
-	para "The RADIO TOWER is"
+	para "The Radio Tower is"
 	line "in deep trouble!"
 
 	para "<PLAY_G>, you'd"
@@ -64,9 +64,9 @@ BuenaPhoneRocketText:
 
 BuenaPhoneFavoriteSlotMachineAnswerText:
 	text "I'm thinking of"
-	line "going to the GAME"
+	line "going to the Game"
 
-	para "CORNER tomorrow."
+	para "Corner tomorrow."
 	line "It's been a while."
 
 	para "You see, I have my"
@@ -86,7 +86,7 @@ BuenaPhoneFavoriteSlotMachineAnswerText:
 
 BuenaPhonePokegearAnswerText:
 	text "Hey, <PLAY_G>. You"
-	line "use your #GEAR"
+	line "use your #gear"
 
 	para "to listen to the"
 	line "radio, right?"
@@ -95,12 +95,12 @@ BuenaPhonePokegearAnswerText:
 	line "can even display"
 
 	para "town maps with"
-	line "#GEAR."
+	line "#gear."
 
 	para "I have a bad sense"
 	line "of direction, so"
 
-	para "#GEAR would be"
+	para "#gear would be"
 	line "handy…"
 
 	para "Anyway, thanks for"
@@ -112,9 +112,9 @@ BuenaPhoneCoopedUpInRadioTowerAnswerText:
 	line "outside today?"
 
 	para "When you're cooped"
-	line "up in the RADIO"
+	line "up in the Radio"
 
-	para "TOWER as much as I"
+	para "Tower as much as I"
 	line "am, you lose touch"
 
 	para "with the outside."

@@ -260,7 +260,7 @@ OakOpenMtSilverText:
 
 	para "You collected the"
 	line "Badges of Gyms in"
-	cont "KANTO. Well done!"
+	cont "Kanto. Well done!"
 
 	para "I was right in my"
 	line "assessment of you."
@@ -386,7 +386,7 @@ OaksLabPCText:
 	line "away."
 
 	para "Elm in New Bark"
-	line "TOWN 8-)"
+	line "Town 8-)"
 	done
 
 

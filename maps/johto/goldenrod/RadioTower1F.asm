@@ -159,7 +159,7 @@ RadioTower1FRadioCardWomanScript:
 	end
 
 .RadioCardText:
-	db "RADIO CARD@"
+	db "Radio Card@"
 
 .ReceiveItem:
 	jumpstd ReceiveItemScript
@@ -281,7 +281,7 @@ RadioTower1FLuckyNumberManWeakMatchText:
 	cont "two numbers."
 
 	para "You've won third"
-	line "prize, a PP UP."
+	line "prize, a PP Up."
 	done
 
 RadioTower1FLuckyNumberManNoneOfYourIDNumbersMatchText:
@@ -307,7 +307,7 @@ RadioTower1FRadioCardWomanOfferQuizText:
 	cont "win a Radio Card."
 
 	para "Slide it into your"
-	line "#GEAR to play"
+	line "#gear to play"
 
 	para "the radio anytime,"
 	line "anywhere."
@@ -375,7 +375,7 @@ RadioTower1FRadioCardWomanYouWinText:
 	done
 
 RadioTower1FPokegearIsARadioText:
-	text "<PLAYER>'s #GEAR"
+	text "<PLAYER>'s #gear"
 	line "can now double as"
 	cont "a radio!"
 	done

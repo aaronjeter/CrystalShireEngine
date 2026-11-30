@@ -1005,12 +1005,12 @@ TestroomFacilityClearedText:
 	done
 
 TestroomFacilityLostText:
-	text "Your #MON are"
+	text "Your #mon are"
 	line "back as they were."
 	done
 
 TestroomFacilityNotEnoughText:
-	text "You need 4 #MON"
+	text "You need 4 #mon"
 	line "that can enter."
 	done
 

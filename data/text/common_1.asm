@@ -576,7 +576,7 @@ _BenIntroText3::
 
 _FernIntroText1::
 	text_start
-	line "Fern: #MUSIC!"
+	line "Fern: #music!"
 	done
 
 _FernIntroText2::

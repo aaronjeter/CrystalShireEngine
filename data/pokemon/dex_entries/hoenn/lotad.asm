@@ -5,5 +5,5 @@
 	next "aquatic plant and"
 	next "serves as a ferry"
 
-	page "to #MON that"
+	page "to #mon that"
 	next "can't swim.@"

@@ -2,7 +2,7 @@
 	dw 200, 163 ; height, weight
 
 	db   "It is a shabby and"
-	next "ugly #MON. How-"
+	next "ugly #mon. How-"
 	next "ever, it is very"
 
 	page "hardy and can sur-"

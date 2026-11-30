@@ -62,7 +62,7 @@ RandyScript:
 	end
 
 GiftSpearowName:
-	db "KENYA@"
+	db "Kenya@"
 
 GiftSpearowOTName:
 	db "RANDY@"
@@ -97,7 +97,7 @@ Route35GoldenrodGateRandyAskTakeThisMonToMyFriendText:
 	line "#mon back to"
 	cont "my friend?"
 
-	para "He's on ROUTE 31."
+	para "He's on Route 31."
 	done
 
 Route35GoldenrodGateRandyThanksText:

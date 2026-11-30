@@ -364,7 +364,7 @@ FisherJustinAfterText:
 	line "The essence of"
 
 	para "fishing and #-"
-	line "MON is the same."
+	line "mon is the same."
 	done
 
 FisherRalph1SeenText:
@@ -451,7 +451,7 @@ BirdKeeperPeterSeenText:
 	text "That Badge! It's"
 	line "from Violet City!"
 
-	para "You beat FALKNER?"
+	para "You beat Falkner?"
 	done
 
 BirdKeeperPeterBeatenText:
@@ -461,7 +461,7 @@ BirdKeeperPeterBeatenText:
 
 BirdKeeperPeterAfterText:
 	text "I should train"
-	line "again at the GYM"
+	line "again at the Gym"
 	cont "in Violet City."
 	done
 

@@ -147,7 +147,7 @@ DirectorAfterText:
 	line "Radio Tower…"
 
 	para "And all the #-"
-	line "MON nationwide!"
+	line "mon nationwide!"
 	done
 
 GruntsWarehouseSeenText:

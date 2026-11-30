@@ -3,7 +3,7 @@
 
 	db   "It loves to match"
 	next "power with big-"
-	next "bodied #MON. It"
+	next "bodied #mon. It"
 
 	page "can knock a truck"
 	next "flying with its"

@@ -5,6 +5,6 @@
 	next "of the skies, car-"
 	next "rying small"
 
-	page "#MON and eggs"
+	page "#mon and eggs"
 	next "to safety in its"
 	next "bill.@"
