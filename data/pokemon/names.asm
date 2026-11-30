@@ -353,7 +353,7 @@ PokemonNames::
 	db "Lileep@@@@"
 	db "Cradily@@@"
 	db "Anorith@@@"
-	db "Aarmldo@@@"
+	db "Armaldo@@@"
 	db "Feebas@@@@"
 	db "Milotic@@@"
 	db "Kecleon@@@"
