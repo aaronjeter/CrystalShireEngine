@@ -108,11 +108,9 @@ CeladonCityGramps1Text:
 	text "Grimer have been"
 	line "appearing lately."
 
-	para "See that pond out"
-	line "in front of the"
-
-	para "house? Grimer live"
-	line "there now."
+	para "They've been"
+	line "crawling out of"
+	cont "the storm drains!"
 
 	para "Where did they"
 	line "come from? This is"
