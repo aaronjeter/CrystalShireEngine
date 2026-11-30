@@ -47,7 +47,7 @@ Route120RobertAfterBattleText:
 	done
 
 Route120ColinScript:
-	trainer BIRD_KEEPER, ROUTE120_COLIN, ROUTE120_COLIN, Route120ColinSeenText, Route120ColinBeatenText, 0, .AfterScript
+	trainer BIRD_KEEPER, ROUTE120_COLIN, EVENT_BEAT_ROUTE120_COLIN, Route120ColinSeenText, Route120ColinBeatenText, 0, .AfterScript
 
 .AfterScript:
 	trainerafter Route120ColinAfterBattleText
