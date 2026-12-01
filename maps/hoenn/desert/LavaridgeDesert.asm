@@ -6,8 +6,7 @@
 	const MAPROUTEDESERT_DREW
 	const MAPROUTEDESERT_BRANDEN
 	const MAPROUTEDESERT_DUSTY
-	const MAPROUTEDESERT_BRYAN
-	const MAPROUTEDESERT_ROCKET_GUARD
+	const MAPROUTEDESERT_BRYAN	
 	const MAPROUTEDESERT_BALL1
 	const MAPROUTEDESERT_BALL2
 	const MAPROUTEDESERT_JANE
@@ -207,18 +206,6 @@ DesertBryanAfterBattleText:
 	line "inside there!"
 	done
 
-
-DesertRocketBlocksRuinsScript:
-	jumptextfaceplayer DesertRocketText
-
-DesertRocketText:
-	text "Sorry, no one"
-	line "gets past here."
-
-	para "Not until the"
-	line "Boss gets here."
-	done
-
 DesertJaneScript:
 	setevent EVENT_TALKED_TO_DESERT_JANE	
 	jumptextfaceplayer DesertJaneText
@@ -338,7 +325,6 @@ LavaridgeDesert_MapEvents:
 	object_event 23, 35, SPRITE_YOUNGSTER, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_TRAINER, 3, DesertBrandenScript, -1
 	object_event 42, 39, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_TRAINER, 3, DesertDustyScript, -1
 	object_event 27, 22, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_TRAINER, 3, DesertBryanScript, -1
-	object_event 43, 44, SPRITE_ROCKET_GIRL, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, DesertRocketBlocksRuinsScript, EVENT_BEAT_PYRE_ROCKETS
 	object_event 45, 08, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, DesertTMSandstorm, EVENT_DESERT_TM_SANDSTORM
 	object_event 48, 26, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, DesertSoftSand, EVENT_GOT_HOENN_SOFT_SAND
 	object_event 40, 10, SPRITE_ROCKET_GIRL, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, DesertJaneScript, EVENT_HIDE_DESERT_JANE

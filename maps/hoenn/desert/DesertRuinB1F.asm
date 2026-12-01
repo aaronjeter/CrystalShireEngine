@@ -3,6 +3,7 @@
 	const DESERTRUINB1F_ROOT_FOSSIL
 	const DESERTRUINB1F_CLAW_FOSSIL
 	const DESERTRUINB1F_OLD_AMBER
+	const DESERTRUINB1F_ROCKET_GUARD
 
 DesertRuinB1F_MapScripts:
 	def_scene_scripts
@@ -20,6 +21,17 @@ DesertRuinB1FClawFossil:
 
 DesertRuinB1FOldAmber:
 	itemball OLD_AMBER
+
+DesertRocketBlocksRuinsScript:
+	jumptextfaceplayer DesertRocketText
+
+DesertRocketText:
+	text "Sorry, no one"
+	line "gets past."
+
+	para "Not until the"
+	line "Boss gets here."
+	done
 
 DesertRuinB1F_MapEvents:
 	db 0, 0 ; filler
@@ -40,3 +52,4 @@ DesertRuinB1F_MapEvents:
 	object_event 24, 24, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, DesertRuinB1FRootFossil, EVENT_GOT_FOSSIL_ROOT_DESERT
 	object_event 38, 04, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, DesertRuinB1FClawFossil, EVENT_GOT_FOSSIL_CLAW_DESERT
 	object_event 13, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, DesertRuinB1FOldAmber, EVENT_GOT_DESERT_OLD_AMBER
+	object_event 09, 26, SPRITE_ROCKET_GIRL, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, DesertRocketBlocksRuinsScript, EVENT_BEAT_PYRE_ROCKETS
