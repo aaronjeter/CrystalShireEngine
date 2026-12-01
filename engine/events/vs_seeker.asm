@@ -5,8 +5,9 @@
 
 DEF VS_SEEKER_RECHARGE_STEPS EQU 100
 
-; map objects readied by the current use, a bit per object (2 bytes)
+; map objects readied by the current use, a bit per object
 DEF wVsSeekerReadied EQUS "wStringBuffer5"
+	assert (NUM_OBJECTS + 7) / 8 <= STRING_BUFFER_LENGTH
 
 VsSeekerItem::
 ; only outdoors (route and town maps): inside, readied trainers could walk
@@ -75,8 +76,10 @@ VsSeekerReadyTrainers:
 ; their beaten flags (both steps first mark, so objects sharing a flag are all
 ; readied) and starts the recharge. z if there were none.
 	xor a
-	ld [wVsSeekerReadied], a
-	ld [wVsSeekerReadied + 1], a
+	ld hl, wVsSeekerReadied
+rept (NUM_OBJECTS + 7) / 8
+	ld [hli], a
+endr
 	ld a, 1 ; skip the player
 .mark_loop
 	push af

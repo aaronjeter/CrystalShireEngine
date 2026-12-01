@@ -165,6 +165,30 @@ def case_ready_and_rematch():
         check('Mikey stays ready (not battled yet)', not flag(g, R30_TRAINERS[1]))
 
 
+def case_stale_mask():
+    """Bytes left in the readied list's buffer by other screens (the Battle Tower, the
+    Challenger Lobby list) must not ready map objects that aren't trainers: only the
+    two trainers' flags are touched."""
+    from gb import LIB
+    g = new()
+    g.wr('wStringBuffer5', [0x55, 0x55, 0x0f])
+    b, a = g.sym['VsSeekerReadyTrainers']
+    g.run_script(f'\tdb callasm_command\n\tdb {b}\n\tdw {a}\n\tend')
+    efa = g.sym['EventFlagAction'][1]
+    flags = []
+    for _ in range(400000):
+        LIB.GB_run(g.gb)
+        if g.pc() == efa:
+            flags.append(LIB.GB_get_registers(g.gb).contents[2])
+    real = sorted({g.const16(n) for n in R30_TRAINERS[:2]})
+    check('stale buffer bytes: Joey\'s and Mikey\'s flags are checked and cleared',
+          sorted(set(flags[:4])) == real, [hex(f) for f in flags[:4]])
+    wild = [hex(f) for f in flags if f >= g.const16('NUM_EVENTS')]
+    check('stale buffer bytes: no flag outside the event flags is touched', not wild, wild)
+    check('stale buffer bytes: the list holds only trainers', g.rd('wStringBuffer5', 3)[2] == 0,
+          g.rd('wStringBuffer5', 3))
+
+
 def case_charging():
     g = new(setup='')
     g.wr('wVsSeekerCharge', 37)
@@ -313,7 +337,7 @@ def case_indoors():
               (on_screen, texts[-2:], charge(g), emotes))
 
 
-CASES = [case_indoors, case_ready_and_rematch, case_charging, case_recharge, case_none, case_excluded,
+CASES = [case_indoors, case_ready_and_rematch, case_stale_mask, case_charging, case_recharge, case_none, case_excluded,
          case_shared_flag, case_select, case_professor]
 
 if __name__ == '__main__':

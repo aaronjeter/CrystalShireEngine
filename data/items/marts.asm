@@ -345,7 +345,7 @@ Lilycove2FPokeballs:
 	dw MOON_BALL
 
 Lilycove2FGear:
-	db 5 ; # items
+	db 9 ; # items
 	dw ESCAPE_ROPE
 	dw REPEL
 	dw SUPER_REPEL
