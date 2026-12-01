@@ -1,47 +1,57 @@
-DEF ALLOW_SKIPPING_CREDITS_F EQU 6
+; credits page data (data/credits_pages.asm): a page is its first row, then
+; lines and headings (shown in the heading color; each is followed by an empty
+; row), extra gaps and specials, then CREDITS_PAGE_END
+DEF CREDITS_PAGE_END  EQU $ff
+DEF CREDITS_GAP       EQU $fe ; one more empty row
+DEF CREDITS_COPYRIGHT EQU $fd ; the original game's copyright lines (5 rows)
+DEF CREDITS_THE_END   EQU $fc ; the "The End" graphic (2 rows)
+DEF CREDITS_HEADING_F EQU 7   ; set in a line's column byte
+DEF NUM_CREDITS_PAGES EQU 12
+
+MACRO credits_page
+; first row
+	db \1
+ENDM
+
+MACRO credits_line
+; text, centered
+	assert CHARLEN(\1) <= SCREEN_WIDTH
+	db (SCREEN_WIDTH - CHARLEN(\1)) / 2
+	db \1, "@"
+ENDM
+
+MACRO credits_heading
+; text, centered, in the heading color
+	assert CHARLEN(\1) <= SCREEN_WIDTH
+	db (SCREEN_WIDTH - CHARLEN(\1)) / 2 | 1 << CREDITS_HEADING_F
+	db \1, "@"
+ENDM
 
 
 SECTION "Credits", ROMX
 
 Credits::
+; Show the credits pages: A turns the page, and the last page ("The End")
+; ends them. b = wStatusFlags from before this Hall of Fame entry: if the Hall
+; of Fame had been entered before, B skips to the last page.
+	xor a
 	bit STATUSFLAGS_HALL_OF_FAME_F, b
-	ld a, 0 ; no-optimize a = 0
-	jr z, .okay
-	ld a, 1 << ALLOW_SKIPPING_CREDITS_F
-.okay
-	ld [wJumptableIndex], a
-
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wGBCPalettes)
-	ldh [rSVBK], a
+	jr z, .first_time
+	inc a
+.first_time
+	ld [wCreditsTimer], a ; nonzero: B skips
+	xor a
+	ld [wCreditsPos], a ; page
+	ldh [hMapAnims], a
+	ldh [hSCX], a
+	ldh [hSCY], a
 
 	call ClearBGPalettes
 	call ClearTilemap
 	call ClearSprites
 
-	ld hl, wCreditsBlankFrame2bpp
-	ld c, (wCreditsBlankFrame2bppEnd - wCreditsBlankFrame2bpp) / 2
-	ld de, `22222222 ; eight pixels, each color #2 (dark)
-
-; Fill wCreditsBlankFrame2bpp with 4x4=16 tiles, all solid dark color
-; (the same color used for the four border frame mons' backgrounds)
-
-.load_loop
-	ld a, e
-	ld [hli], a
-	ld a, d
-	ld [hli], a
-	dec c
-	jr nz, .load_loop
-
-	ld de, CreditsBorderGFX
-	ld hl, vTiles2 tile $20
-	lb bc, BANK(CreditsBorderGFX), 9
-	call Request2bpp
-
 	ld de, CopyrightGFX
-	ld hl, vTiles2 tile $60
+	ld hl, vTiles2 tile COPYRIGHT_TILE
 	lb bc, BANK(CopyrightGFX), 29
 	call Request2bpp
 
@@ -50,578 +60,176 @@ Credits::
 	lb bc, BANK(TheEndGFX), 16
 	call Request2bpp
 
-	ld a, $ff
-	ld [wCreditsBorderFrame], a
-	xor a
-	ld [wCreditsBorderMon], a
-
-	call Credits_LoadBorderGFX
-	ld e, l
-	ld d, h
-	ld hl, vTiles2
-	lb bc, BANK(CreditsMonsGFX), 16
-	call Request2bpp
-
-	call ConstructCreditsTilemap
-	xor a
-	ld [wCreditsLYOverride], a
-
-	ld hl, wLYOverrides
-	ld bc, $100
-	xor a
-	rst ByteFill
-
-	ld hl, rIE
-	set LCD_STAT, [hl]
-	ld a, LOW(rSCX)
-	ldh [hLCDCPointer], a
-
-	call GetCreditsPalette
-	call SetDefaultBGPAndOBP
-	ldh a, [hVBlank]
+	ldh a, [rSVBK]
 	push af
-	ld a, VBLANK_CREDITS
-	ldh [hVBlank], a
-	ldh a, [hInMenu]
-	push af
-	ld a, TRUE
-	ldh [hInMenu], a
-	xor a
-	ldh [hBGMapMode], a
-	ld [wCreditsPos], a
-	ld [wCreditsPos + 1], a
-	ld [wCreditsTimer], a
-
-.execution_loop
-	call Credits_HandleBButton
-	call Credits_HandleAButton
-	jr nz, .exit_credits
-
-	call Credits_Jumptable
-	call DelayFrame
-	jr .execution_loop
-
-.exit_credits
-	call ClearBGPalettes
-	ld hl, rIE
-	res LCD_STAT, [hl]
-	xor a
-	ldh [hLCDCPointer], a
-	ldh [hBGMapAddress], a
-	pop af
-	ldh [hInMenu], a
-	pop af
-	ldh [hVBlank], a
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld hl, CreditsPalettes
+	ld de, wBGPals1
+	ld bc, 2 palettes
+	rst CopyBytes
+	ld hl, CreditsPalettes
+	ld de, wBGPals2
+	ld bc, 2 palettes
+	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
-	ret
 
-Credits_HandleAButton:
-	ldh a, [hJoypadDown]
-	and A_BUTTON
-	ret z
-	ld a, [wJumptableIndex]
-	bit JUMPTABLE_EXIT_F, a
-	ret
+	ld de, MUSIC_NONE
+	call PlayMusic
+	call DelayFrame
+	ld de, MUSIC_POST_CREDITS
+	call PlayMusic
 
-Credits_HandleBButton:
-	ldh a, [hJoypadDown]
-	and B_BUTTON
-	ret z
-	ld a, [wJumptableIndex]
-	bit ALLOW_SKIPPING_CREDITS_F, a
-	ret z
-	ld hl, wCreditsPos
-	ld a, [hli]
-	cp $d
-	jr nc, .okay
-	ld a, [hli]
+.page
+	call Credits_ShowPage
+.wait
+	call DelayFrame
+	call GetJoypad
+	ldh a, [hJoyPressed]
+	bit A_BUTTON_F, a
+	jr nz, .next_page
+	bit B_BUTTON_F, a
+	jr z, .wait
+	ld a, [wCreditsTimer]
 	and a
-	ret z
-.okay
-	ld hl, wCreditsTimer
-	ld a, [hl]
-	and a
-	ret z
-	dec [hl]
-	ret
+	jr z, .wait
+	ld a, [wCreditsPos]
+	cp NUM_CREDITS_PAGES - 1
+	jr z, .wait
+	ld a, NUM_CREDITS_PAGES - 1
+	jr .set_page
 
-Credits_Jumptable:
-	ld a, [wJumptableIndex]
-	and $f
-	ld e, a
-	ld d, 0
-	ld hl, .Jumptable
-	add hl, de
-	add hl, de
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	jp hl
+.next_page
+	ld a, [wCreditsPos]
+	inc a
+	cp NUM_CREDITS_PAGES
+	jmp z, ClearBGPalettes
+.set_page
+	ld [wCreditsPos], a
+	jr .page
 
-.Jumptable:
-	dw ParseCredits
-	dw Credits_Next
-	dw Credits_Next
-	dw Credits_PrepBGMapUpdate
-	dw Credits_UpdateGFXRequestPath
-	dw Credits_RequestGFX
-	dw Credits_LYOverride
-	dw Credits_Next
-	dw Credits_Next
-	dw Credits_Next
-	dw Credits_UpdateGFXRequestPath
-	dw Credits_RequestGFX
-	dw Credits_LoopBack
-
-Credits_Next:
-	ld hl, wJumptableIndex
-	inc [hl]
-	ret
-
-Credits_LoopBack:
-	ld hl, wJumptableIndex
-	ld a, [hl]
-	and $f0
-	ld [hl], a
-	ret
-
-Credits_PrepBGMapUpdate:
-	xor a
-	ldh [hBGMapMode], a
-	jr Credits_Next
-
-Credits_UpdateGFXRequestPath:
-	call Credits_LoadBorderGFX
-	ld a, l
-	ld [wRequested2bppSource], a
-	ld a, h
-	ld [wRequested2bppSource + 1], a
-	ld a, LOW(vTiles2)
-	ld [wRequested2bppDest], a
-	ld a, HIGH(vTiles2)
-	ld [wRequested2bppDest + 1], a
-; fallthrough
-Credits_RequestGFX:
-	xor a
-	ldh [hBGMapMode], a
-	ld a, 8
-	ld [wRequested2bppSize], a
-	jr Credits_Next
-
-Credits_LYOverride:
-	ldh a, [rLY]
-	cp $30
-	jr c, Credits_LYOverride
-	ld a, [wCreditsLYOverride]
-	dec a
-	dec a
-	ld [wCreditsLYOverride], a
-	ld hl, wLYOverrides + $1f
-	call .Fill
-	ld hl, wLYOverrides + $87
-	call .Fill
-	jr Credits_Next
-
-.Fill:
-	ld c, $8
-.loop
-	ld [hli], a
-	dec c
-	jr nz, .loop
-	ret
-
-ParseCredits:
-	ld hl, wJumptableIndex
-	bit JUMPTABLE_EXIT_F, [hl]
-	jmp nz, .done
-
-; Wait until the timer has run out to parse the next command.
-	ld hl, wCreditsTimer
-	ld a, [hl]
-	and a
-	jr z, .parse
-
-; One tick has passed.
-	dec [hl]
-	jmp .done
-
-.parse
-; First, let's clear the current text display,
-; starting from line 5.
-	xor a
-	ldh [hBGMapMode], a
-	hlcoord 0, 5
-	ld bc, SCREEN_WIDTH * 12
+Credits_ShowPage:
+; Draw page [wCreditsPos].
+	hlcoord 0, 0
+	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
 	ld a, " "
 	rst ByteFill
+	hlcoord 0, 0, wAttrmap
+	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
+	xor a
+	rst ByteFill
 
-; Then read the script.
-
-.loop
-	call .get
-
-; Commands:
-	cp CREDITS_END
-	jmp z, .end
-	cp CREDITS_WAIT
-	jr z, .wait
-	cp CREDITS_SCENE
-	jr z, .scene
-	cp CREDITS_CLEAR
-	jr z, .clear
-	cp CREDITS_MUSIC
-	jr z, .music
-	cp CREDITS_WAIT2
-	jr z, .wait2
-	cp CREDITS_THEEND
-	jr z, .theend
-
-; If it's not a command, it's a string identifier.
-
-	push af
+	ld a, [wCreditsPos]
 	ld e, a
 	ld d, 0
-	ld hl, CreditsStringsPointers
+	ld hl, CreditsPages
 	add hl, de
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	pop af
+; hl = the start of the page's first row
+	ld a, [de]
+	inc de
+	hlcoord 0, 0
+	ld bc, SCREEN_WIDTH
+	rst AddNTimes
 
-; Strings spanning multiple lines have special cases.
-
-	cp COPYRIGHT
+.item
+	ld a, [de]
+	inc de
+	cp CREDITS_PAGE_END
+	jr z, .done
+	cp CREDITS_GAP
+	jr z, .next_row
+	cp CREDITS_COPYRIGHT
 	jr z, .copyright
-
-	cp STAFF
-	jr c, .staff
-
-; The rest start from line 6.
-
-	hlcoord 0, 6
-	jr .print
+	cp CREDITS_THE_END
+	jr z, .the_end
+; a line: its column (with CREDITS_HEADING_F for a heading), then its text
+	push hl
+	bit CREDITS_HEADING_F, a
+	jr z, .place
+	push af
+	push hl
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	ld bc, SCREEN_WIDTH
+	ld a, 1
+	rst ByteFill
+	pop hl
+	pop af
+	res CREDITS_HEADING_F, a
+.place
+	ld c, a
+	ld b, 0
+	add hl, bc
+	rst PlaceString
+	inc de ; past the "@"
+	pop hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+.next_row
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	jr .item
 
 .copyright
-	hlcoord 2, 6
-	jr .print
-
-.staff
-	hlcoord 0, 6
-
-.print
-; Print strings spaced every two lines.
-	call .get
-	ld bc, SCREEN_WIDTH * 2
-	rst AddNTimes
-	call Credits_PlaceString
-	jr .loop
-
-.theend
-; Display "The End" graphic.
-	call Credits_TheEnd
-	jr .loop
-
-.scene
-; Update the scene number and corresponding palette.
-	call .get
-	ld [wCreditsBorderMon], a ; scene
-	xor a
-	ld [wCreditsBorderFrame], a ; frame
-	call GetCreditsPalette
-	call SetDefaultBGPAndOBP ; update hw pal registers
-	jr .loop
-
-.clear
-; Clear the banner.
-	ld a, $ff
-	ld [wCreditsBorderFrame], a ; frame
-	jr .loop
-
-.music
-; Play the credits music.
-	ld de, MUSIC_CREDITS
 	push de
-	ld de, MUSIC_NONE
-	call PlayMusic
-	call DelayFrame
+	push hl
+	inc hl
+	inc hl
+	ld de, .CopyrightTiles
+	call PlaceTileString
+	pop hl
 	pop de
-	call PlayMusic
-	jr .loop
+	ld bc, SCREEN_WIDTH * 5
+	add hl, bc
+	jr .item
 
-.wait2
-; Wait for some amount of ticks.
-	call .get
-	ld [wCreditsTimer], a
-	jr .done
-
-.wait
-; Wait for some amount of ticks, and do something else.
-	call .get
-	ld [wCreditsTimer], a
-
-	xor a
-	ldh [hBGMapThird], a
-	ld a, 1
-	ldh [hBGMapMode], a
+.the_end
+	ld a, $40
+	call .TheEndRow
+	call .TheEndRow
+	jr .item
 
 .done
-	jmp Credits_Next
-
-.end
-; Stop execution.
-	ld hl, wJumptableIndex
-	set JUMPTABLE_EXIT_F, [hl]
-	ld a, 32
-	ld [wMusicFade], a
-	ld a, LOW(MUSIC_POST_CREDITS)
-	ld [wMusicFadeID], a
-	ld a, HIGH(MUSIC_POST_CREDITS)
-	ld [wMusicFadeID + 1], a
+	call CopyTilemapAtOnce
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
 	ret
 
-.get
-; Get byte wCreditsPos from CreditsScript
+.TheEndRow:
+; 8 tiles from tile a at column 6 of row hl; then the next row and tile
 	push hl
-	push de
-	ld a, [wCreditsPos]
-	ld e, a
-	ld a, [wCreditsPos + 1]
-	ld d, a
-	ld hl, CreditsScript
-	add hl, de
-
-	inc de
-	ld a, e
-	ld [wCreditsPos], a
-	ld a, d
-	ld [wCreditsPos + 1], a
-	ld a, [hl]
-	pop de
-	pop hl
-	ret
-
-Credits_PlaceString:
-; The copyright string is raw tile indices (it starts with the "©" tile,
-; COPYRIGHT_TILE), not text, so it bypasses PlaceString's text dictionary.
-	ld a, [de]
-	cp COPYRIGHT_TILE
-	jmp z, PlaceTileString
-	jmp PlaceString
-
-ConstructCreditsTilemap:
-	xor a
-	ldh [hBGMapMode], a
-	ld a, $c
-	ldh [hBGMapAddress], a
-
-	ld a, $28
-	hlcoord 0, 0
-	ld bc, SCREEN_HEIGHT * SCREEN_WIDTH
-	rst ByteFill
-
-	ld a, $7f
-	hlcoord 0, 4
-	ld bc, (SCREEN_HEIGHT - 4) * SCREEN_WIDTH
-	rst ByteFill
-
-	hlcoord 0, 4
-	ld a, $24
-	call DrawCreditsBorder
-
-	hlcoord 0, 17
-	ld a, $20
-	call DrawCreditsBorder
-
-	hlcoord 0, 0, wAttrmap
-	ld bc, 4 * SCREEN_WIDTH
-	xor a
-	rst ByteFill
-
-	hlcoord 0, 4, wAttrmap
-	ld bc, SCREEN_WIDTH
-	ld a, $1
-	rst ByteFill
-
-	hlcoord 0, 5, wAttrmap
-	ld bc, 12 * SCREEN_WIDTH
-	ld a, $2
-	rst ByteFill
-
-	hlcoord 0, 17, wAttrmap
-	ld bc, SCREEN_WIDTH
-	ld a, $1
-	rst ByteFill
-
-	call WaitBGMap2
-	xor a
-	ldh [hBGMapMode], a
-	ldh [hBGMapAddress], a
-	hlcoord 0, 0
-	call .InitTopPortion
-	jmp WaitBGMap2
-
-.InitTopPortion:
-	ld b, 5
-.outer_loop
-	push hl
-	ld de, SCREEN_WIDTH - 3
-	ld c, 4
-	xor a
-.inner_loop
-rept 3
+	ld bc, 6
+	add hl, bc
+	ld c, 8
+.the_end_loop
 	ld [hli], a
 	inc a
-endr
-	ld [hl], a
-	inc a
-	add hl, de
 	dec c
-	jr nz, .inner_loop
+	jr nz, .the_end_loop
 	pop hl
-rept 4
-	inc hl
-endr
-	dec b
-	jr nz, .outer_loop
+	ld bc, SCREEN_WIDTH
+	add hl, bc
 	ret
 
-DrawCreditsBorder:
-	ld c, SCREEN_WIDTH / 4
-.loop
-	push af
-rept 3
-	ld [hli], a
-	inc a
-endr
-	ld [hli], a
-	pop af
-	dec c
-	jr nz, .loop
-	ret
-
-GetCreditsPalette:
-	call .GetPalAddress
-
-	push hl
-	xor a
-	call .UpdatePals
-	pop hl
-	ret
-
-.GetPalAddress:
-; Each set of palette data is 24 bytes long.
-	ld a, [wCreditsBorderMon] ; scene
-	and %11
-	add a
-	add a ; * 8
-	add a
-	ld e, a
-	ld d, 0
-	ld hl, CreditsPalettes
-	add hl, de
-	add hl, de ; * 3
-	add hl, de
-	ret
-
-.UpdatePals:
-; Update the first three colors in both palette buffers.
-	push af
-	push hl
-	add LOW(wBGPals1)
-	ld e, a
-	adc HIGH(wBGPals1)
-	sub e
-	ld d, a
-	ld bc, 24
-	rst CopyBytes
-
-	pop hl
-	pop af
-	add LOW(wBGPals2)
-	ld e, a
-	adc HIGH(wBGPals2)
-	sub e
-	ld d, a
-	ld bc, 24
-	jmp CopyBytes
+.CopyrightTiles:
+; raw tiles of CopyrightGFX
+	;    (C) 1  9  9  5 - 2  0  0  1     N  i  n  t  e  n  d  o
+	db   $60,$61,$62,$63,$64,$65,$66,$67,$68,$69,$6a,$6b,$6c
+	;    (C) 1  9  9  5 - 2  0  0  1    C  r  e  a  t  u  r  e  s     i  n  c .
+	next $60,$61,$62,$63,$64,$65,$66,$6d,$6e,$6f,$70,$71,$72,  $7a,$7b,$7c
+	;    (C) 1  9  9  5 - 2  0  0  1  G  A  M  E  F  R  E  A  K     i  n  c .
+	next $60,$61,$62,$63,$64,$65,$66,$73,$74,$75,$76,$77,$78,$79,  $7a,$7b,$7c
+	db "@"
+	assert COPYRIGHT_TILE == $60
 
 CreditsPalettes:
-INCLUDE "gfx/credits/credits.pal"
+; text; headings
+	RGB 03,13,31, 00,00,00, 31,31,31, 31,31,31
+	RGB 03,13,31, 00,00,00, 31,27,00, 31,27,00
 
-Credits_LoadBorderGFX:
-	ld hl, wCreditsBorderFrame
-	ld a, [hl]
-	cp $ff
-	jr z, .init
-
-	and %11
-	ld e, a
-	inc a
-	and %11
-	ld [hl], a
-	ld a, [wCreditsBorderMon]
-	and %11
-	add a
-	add a
-	add e
-	add a
-	ld e, a
-	ld d, 0
-	ld hl, .Frames
-	add hl, de
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ret
-
-.init
-	ld hl, wCreditsBlankFrame2bpp
-	ret
-
-.Frames:
-	dw CreditsPichuGFX
-	dw CreditsPichuGFX     + 16 tiles
-	dw CreditsPichuGFX     + 32 tiles
-	dw CreditsPichuGFX     + 48 tiles
-
-	dw CreditsSmoochumGFX
-	dw CreditsSmoochumGFX  + 16 tiles
-	dw CreditsSmoochumGFX  + 32 tiles
-	dw CreditsSmoochumGFX  + 48 tiles
-
-	dw CreditsDittoGFX
-	dw CreditsDittoGFX     + 16 tiles
-	dw CreditsDittoGFX     + 32 tiles
-	dw CreditsDittoGFX     + 48 tiles
-
-	dw CreditsIgglybuffGFX
-	dw CreditsIgglybuffGFX + 16 tiles
-	dw CreditsIgglybuffGFX + 32 tiles
-	dw CreditsIgglybuffGFX + 48 tiles
-
-Credits_TheEnd:
-	ld a, $40
-	hlcoord 6, 9
-	call .Load
-	hlcoord 6, 10
-.Load:
-	ld c, 8
-.loop
-	ld [hli], a
-	inc a
-	dec c
-	jr nz, .loop
-	ret
-
-CreditsBorderGFX:    INCBIN "gfx/credits/border.2bpp"
-
-CreditsMonsGFX: ; used only for BANK(CreditsMonsGFX)
-CreditsPichuGFX:     INCBIN "gfx/credits/pichu.2bpp"
-CreditsSmoochumGFX:  INCBIN "gfx/credits/smoochum.2bpp"
-CreditsDittoGFX:     INCBIN "gfx/credits/ditto.2bpp"
-CreditsIgglybuffGFX: INCBIN "gfx/credits/igglybuff.2bpp"
-
-INCLUDE "data/credits_script.asm"
-INCLUDE "data/credits_strings.asm"
+INCLUDE "data/credits_pages.asm"

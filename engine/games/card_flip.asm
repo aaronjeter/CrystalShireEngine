@@ -4,9 +4,6 @@ DEF CARDFLIP_LIGHT_ON  EQU "♀" ; $f5
 DEF CARDFLIP_DECK_SIZE EQUS "(wDeckEnd - wDeck)"
 	assert wDiscardPileEnd - wDiscardPile == wDeckEnd - wDeck
 
-MemoryGameGFX:
-	ret ; no-optimize Stub function (This was originally a graphic, may be restored)
-
 _CardFlip:
 	ld hl, wOptions
 	set NO_TEXT_SCROLL, [hl]

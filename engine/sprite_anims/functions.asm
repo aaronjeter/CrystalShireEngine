@@ -28,7 +28,7 @@ DoSpriteAnimFrame:
 	dw SpriteAnimFunc_SlotsChanseyEgg
 	dw SpriteAnimFunc_MailCursor
 	dw DoNothing
-	dw SpriteAnimFunc_MemoryGameCursor
+	dw DoNothing ; SPRITE_ANIM_FUNC_MEMORY_GAME_CURSOR (unused)
 	dw SpriteAnimFunc_PokegearArrow
 	dw SpriteAnimFunc_TradePokeBall
 	dw SpriteAnimFunc_TradeTubeBulge
@@ -502,9 +502,6 @@ SpriteAnimFunc_SlotsChanseyEgg:
 
 SpriteAnimFunc_PokegearArrow:
 	farjp AnimatePokegearModeIndicatorArrow
-
-SpriteAnimFunc_MemoryGameCursor:
-	farjp MemoryGame_InterpretJoypad_AnimateCursor
 
 SpriteAnimFunc_TradePokeBall:
 	call AnimSeqs_AnonJumptable

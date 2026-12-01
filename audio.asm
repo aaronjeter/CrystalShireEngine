@@ -134,7 +134,6 @@ INCLUDE "audio/music/battletowerlobby.asm"
 
 SECTION "Extra Songs 1", ROMX
 
-INCLUDE "audio/music/credits.asm"
 INCLUDE "audio/music/clair.asm"
 
 

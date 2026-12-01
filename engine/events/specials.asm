@@ -145,13 +145,6 @@ CardFlip:
 	ret c
 	ld a, BANK(_CardFlip)
 	ld hl, _CardFlip
-	jr StartGameCornerGame
-
-UnusedMemoryGame:
-	call CheckCoinsAndCoinCase
-	ret c
-	ld a, BANK(_MemoryGame)
-	ld hl, _MemoryGame
 ; fallthrough
 StartGameCornerGame:
 	call FarQueueScript

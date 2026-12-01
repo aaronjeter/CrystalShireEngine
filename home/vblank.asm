@@ -51,7 +51,7 @@ VBlankHandlers:
 	dw VBlank_SoundOnly
 	dw VBlank_CutsceneCGB
 	dw VBlank_Serial
-	dw VBlank_Credits
+	dw VBlank_Normal ; VBLANK_CREDITS (unused)
 	dw VBlank_DMATransfer
 	dw VBlank7
 	assert_table_length NUM_VBLANK_HANDLERS
@@ -289,43 +289,6 @@ VBlank_Serial::
 	call UpdateJoypad
 
 	jmp VBlank_SoundOnly
-
-VBlank_Credits::
-; scx
-; palettes
-; bg map
-; tiles
-; joypad
-
-	ldh a, [hSCX]
-	ldh [rSCX], a
-
-	call UpdatePalsIfCGB
-	jr c, .done
-
-	call UpdateBGMap
-	call Serve2bppRequest
-.done
-
-	call UpdateJoypad
-
-	xor a
-	ldh [rIF], a
-	ldh a, [rIE]
-	and 1 << LCD_STAT
-	ldh [rIE], a
-	ldh [rIF], a
-
-	ei
-	call VBlank_SoundOnly
-	di
-
-	xor a
-	ldh [rIF], a
-	; enable ints besides joypad
-	ld a, IE_DEFAULT
-	ldh [rIE], a
-	ret
 
 VBlank_DMATransfer::
 ; palettes

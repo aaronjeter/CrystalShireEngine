@@ -39,7 +39,7 @@ Music:
 	dba Music_Surf
 	dba Music_Evolution
 	dba Music_NationalPark
-	dba Music_Credits
+	dba Music_Nothing ; MUSIC_CREDITS (unused)
 	dba Music_AzaleaTown
 	dba Music_CherrygroveCity
 	dba Music_LookKimonoGirl
