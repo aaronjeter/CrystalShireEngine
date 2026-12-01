@@ -39,9 +39,9 @@ RayquazaShrineScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_DRAGON, MONPAL_ALIGN, RayquazaShrineAlignedWithDragonsText
-	monpal_item GOLD_LEAF, HP_MAX_DRAGON, MONPAL_TYPE_COLORS, RayquazaShrineDraconicBlessingText
-	monpal_item MARVEL_SCALE, HP_MAX_DRAGON, MONPAL_SHINY, RayquazaShrineRayquazaBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_DRAGON, MONPAL_ALIGN, RayquazaShrineAlignedWithDragonsText
+	monpal_item GOLD_LEAF, HP_TYPE_DRAGON, MONPAL_TYPE_COLORS, RayquazaShrineDraconicBlessingText
+	monpal_item MARVEL_SCALE, HP_TYPE_DRAGON, MONPAL_SHINY, RayquazaShrineRayquazaBlessingText
 	monpal_end
 
 

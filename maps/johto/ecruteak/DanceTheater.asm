@@ -142,9 +142,9 @@ LilyOfferDvService:
 	end
 
 .Offerings:
-	monpal_item FIRE_STONE, HP_MAX_FIRE, MONPAL_TYPE_COLORS, KimonoGirlLilyDoneText
-	monpal_item WATER_STONE, HP_MAX_WATER, MONPAL_TYPE_COLORS, KimonoGirlLilyDoneText
-	monpal_item THUNDERSTONE, HP_MAX_ELECTRIC, MONPAL_TYPE_COLORS, KimonoGirlLilyDoneText
+	monpal_item FIRE_STONE, HP_TYPE_FIRE, MONPAL_TYPE_COLORS, KimonoGirlLilyDoneText
+	monpal_item WATER_STONE, HP_TYPE_WATER, MONPAL_TYPE_COLORS, KimonoGirlLilyDoneText
+	monpal_item THUNDERSTONE, HP_TYPE_ELECTRIC, MONPAL_TYPE_COLORS, KimonoGirlLilyDoneText
 	monpal_end
 
 

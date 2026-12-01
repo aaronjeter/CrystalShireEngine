@@ -373,6 +373,7 @@ MACRO dvs
 	else
 		assert _NARG == 4, "{_pm_where}: dvs takes a preset or 4 values"
 		assert (\1) < 16 && (\2) < 16 && (\3) < 16 && (\4) < 16, "{_pm_where}: DVs are 0-15"
+		assert ((\3) << 4 | (\4)) != HP_SPDSPC_DV, "{_pm_where}: Speed 15, Special 14 marks a dvs HP_<TYPE> preset; use another spread"
 		DEF _pm_dvs = (\1) << 12 | (\2) << 8 | (\3) << 4 | (\4)
 	endc
 ENDM

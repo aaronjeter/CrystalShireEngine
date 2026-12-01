@@ -1180,7 +1180,7 @@ MACRO monpaletteservice
 ENDM
 
 MACRO monpal_item
-; item, atk/def DV (HP_MAX_*), spd/spc DV (MONPAL_*), result text
+; item, Hidden Power type (HP_TYPE_*), kind (MONPAL_*), result text
 	dw \1
 	dt 0
 	db \2, \3
@@ -1188,7 +1188,7 @@ MACRO monpal_item
 ENDM
 
 MACRO monpal_money
-; amount, atk/def DV (HP_MAX_*), spd/spc DV (MONPAL_*), result text
+; amount, Hidden Power type (HP_TYPE_*), kind (MONPAL_*), result text
 	dw NO_ITEM
 	dt \1
 	db \2, \3

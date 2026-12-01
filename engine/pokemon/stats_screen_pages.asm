@@ -712,11 +712,9 @@ StatsScreen_DrawBar:
 	ret
 
 StatsScreen_GetHiddenPower:
-; a = Hidden Power's type for wTempMon's DVs.
-	ld hl, wTempMonDVs
-GetHiddenPowerFromDVs::
-; a = Hidden Power's type for the DVs at hl. (Its power is the move's own.)
-	farjp GetHiddenPowerType
+; a = Hidden Power's type for wTempMon. (Its power is the move's own.)
+	ld a, [wTempMonAbilitySlot]
+	farjp HiddenPowerTypeFromByte
 
 ; Orange page
 

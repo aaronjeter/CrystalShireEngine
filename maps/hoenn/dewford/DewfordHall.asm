@@ -126,8 +126,8 @@ DewfordHallBlackBeltScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_FIGHTING, MONPAL_ALIGN, DewfordHallBlackBeltAlignedText
-	monpal_item GOLD_LEAF, HP_MAX_FIGHTING, MONPAL_TYPE_COLORS, DewfordHallBlackBeltBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_FIGHTING, MONPAL_ALIGN, DewfordHallBlackBeltAlignedText
+	monpal_item GOLD_LEAF, HP_TYPE_FIGHTING, MONPAL_TYPE_COLORS, DewfordHallBlackBeltBlessingText
 	monpal_end
 
 DewfordHallBlackBeltOfferText:

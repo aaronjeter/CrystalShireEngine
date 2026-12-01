@@ -404,8 +404,9 @@ def case_two_phases():
     g.set_party(BOLT, ())
     menus, log, res = fight(g, g.const('BOSS_MEWTWO'), [('move', 0)] * 6, species='MEWTWO', level=20)
     lvls = [[m['levels'][i] - BASE for i in (DEF, SPA, SPD)] for m in menus]
+    steps = [l for i, l in enumerate(lvls) if i == 0 or l != lvls[i - 1]]  # a bar can take more than one turn
     check('two phases in order (Mewtwo: Sp.Atk/Sp.Def each bar, Defense on the last)',
-          lvls[:3] == [[0, 1, 1], [0, 2, 2], [1, 3, 3]] and res == 0, f'levels={lvls}')
+          steps[:3] == [[0, 1, 1], [0, 2, 2], [1, 3, 3]] and res == 0, f'levels={lvls}')
 
 
 def case_weather_aura():

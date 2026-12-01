@@ -357,7 +357,7 @@ ReadTrainerMon:
 	inc de
 	call GetNextTrainerDataByte
 	ld [de], a
-	farcall SetTrainerMonColor ; a _COLOR preset's colors
+	farcall SetTrainerMonHiddenPower ; a HP_<TYPE> preset
 .no_dvs
 
 	ld a, [wTrainerMonFlags]

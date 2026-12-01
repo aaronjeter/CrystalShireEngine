@@ -721,7 +721,7 @@ CardSharkScript:
 	end
 
 .Service:
-	monpal_money 10000, HP_MAX_DARK, MONPAL_TYPE_COLORS, CardSharkAfterServiceText
+	monpal_money 10000, HP_TYPE_DARK, MONPAL_TYPE_COLORS, CardSharkAfterServiceText
 	monpal_end
 
 .NotEnoughMoney:

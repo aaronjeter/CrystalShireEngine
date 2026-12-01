@@ -316,19 +316,19 @@ if DEF(_DEBUG)
 	loadmem wPartyMon2DVs+0, $ff
 	loadmem wPartyMon2DVs+1, $ff
 
-	loadmem wPartyMon3DVs+0, HP_MAX_WATER
+	loadmem wPartyMon3AbilitySlot, (HP_TYPE_WATER + 1) << 2
 	loadmem wPartyMon3DVs+1, $fe
 	loadmem wPartyMon3Color, MONCOLOR_WATER
 
-	loadmem wPartyMon4DVs+0, HP_MAX_WATER
+	loadmem wPartyMon4AbilitySlot, (HP_TYPE_WATER + 1) << 2
 	loadmem wPartyMon4DVs+1, $ff
 	loadmem wPartyMon4Color, MONCOLOR_KYOGRE
 
-	loadmem wPartyMon5DVs+0, HP_MAX_GROUND
+	loadmem wPartyMon5AbilitySlot, (HP_TYPE_GROUND + 1) << 2
 	loadmem wPartyMon5DVs+1, $ff
 	loadmem wPartyMon5Color, MONCOLOR_GROUDON
 
-	loadmem wPartyMon6DVs+0, HP_MAX_GROUND
+	loadmem wPartyMon6AbilitySlot, (HP_TYPE_GROUND + 1) << 2
 	loadmem wPartyMon6DVs+1, $fe
 	loadmem wPartyMon6Color, MONCOLOR_GROUND
 

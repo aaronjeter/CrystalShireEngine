@@ -34,9 +34,9 @@ MewtwoShrineScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_PSYCHIC, MONPAL_ALIGN, MewtwoShrineAlignedWithPsychicText
-	monpal_item GOLD_LEAF, HP_MAX_PSYCHIC, MONPAL_TYPE_COLORS, MewtwoShrinePsionicBlessingText
-	monpal_item MARVEL_SCALE, HP_MAX_PSYCHIC, MONPAL_SHINY, MewtwoShrineMewtwoBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_PSYCHIC, MONPAL_ALIGN, MewtwoShrineAlignedWithPsychicText
+	monpal_item GOLD_LEAF, HP_TYPE_PSYCHIC, MONPAL_TYPE_COLORS, MewtwoShrinePsionicBlessingText
+	monpal_item MARVEL_SCALE, HP_TYPE_PSYCHIC, MONPAL_SHINY, MewtwoShrineMewtwoBlessingText
 	monpal_end
 
 

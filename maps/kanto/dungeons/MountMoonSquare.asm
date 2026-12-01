@@ -145,7 +145,7 @@ StoneGuyScript:
 	end
 
 .Service:
-	monpal_item GOLD_LEAF, HP_MAX_ROCK, MONPAL_TYPE_COLORS, StoneGuyAfterServiceText
+	monpal_item GOLD_LEAF, HP_TYPE_ROCK, MONPAL_TYPE_COLORS, StoneGuyAfterServiceText
 	monpal_end
 
 .NotEnoughMoney:
@@ -174,7 +174,7 @@ MoonGirlScript:
 	end
 
 .Service:
-	monpal_item MOON_STONE, HP_MAX_FAIRY, MONPAL_TYPE_COLORS, MoonGirlAfterServiceText
+	monpal_item MOON_STONE, HP_TYPE_FAIRY, MONPAL_TYPE_COLORS, MoonGirlAfterServiceText
 	monpal_end
 
 .NoMoonStone:

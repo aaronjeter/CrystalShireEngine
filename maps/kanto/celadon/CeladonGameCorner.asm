@@ -314,7 +314,7 @@ ToxicRocketScript:
 	end
 
 .Service:
-	monpal_money 10000, HP_MAX_POISON, MONPAL_TYPE_COLORS, ToxicRocketAfterServiceText
+	monpal_money 10000, HP_TYPE_POISON, MONPAL_TYPE_COLORS, ToxicRocketAfterServiceText
 	monpal_end
 
 .NotEnoughMoney:

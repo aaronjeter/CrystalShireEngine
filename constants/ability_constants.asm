@@ -124,7 +124,8 @@ DEF NUM_ABILITIES EQU const_value
 DEF NUM_ABILITY_SLOTS EQU const_value
 
 ; A Pokemon's slot is stored in bits 0-1 of MON_ABILITY_SLOT (box_struct padding).
-; Slot value 3 is unused and counts as ABILITY_SLOT_1. Bits 2-7 are free.
+; Slot value 3 is unused and counts as ABILITY_SLOT_1. Bits 2-6 hold the Pokemon's
+; Hidden Power type (MON_HIDDEN_POWER_MASK); bit 7 is free.
 DEF ABILITY_SLOT_MASK EQU %11
 
 ; Chance that a wild Pokemon has its hidden ability (if its species has one)

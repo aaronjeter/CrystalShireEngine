@@ -477,8 +477,8 @@ AzaleaBugManiacScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_BUG, MONPAL_ALIGN, AzaleaBugManiacAlignedText
-	monpal_item GOLD_LEAF, HP_MAX_BUG, MONPAL_TYPE_COLORS, AzaleaBugManiacBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_BUG, MONPAL_ALIGN, AzaleaBugManiacAlignedText
+	monpal_item GOLD_LEAF, HP_TYPE_BUG, MONPAL_TYPE_COLORS, AzaleaBugManiacBlessingText
 	monpal_end
 
 AzaleaBugManiacOfferText:

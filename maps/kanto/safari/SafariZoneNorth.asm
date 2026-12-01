@@ -249,9 +249,9 @@ MewShrineScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_GHOST, MONPAL_ALIGN, MewShrineAlignedWithGhostsText
-	monpal_item GOLD_LEAF, HP_MAX_GHOST, MONPAL_TYPE_COLORS, MewShrineEtherialBlessingText
-	monpal_item MARVEL_SCALE, HP_MAX_GHOST, MONPAL_SHINY, MewShrineMewBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_GHOST, MONPAL_ALIGN, MewShrineAlignedWithGhostsText
+	monpal_item GOLD_LEAF, HP_TYPE_GHOST, MONPAL_TYPE_COLORS, MewShrineEtherialBlessingText
+	monpal_item MARVEL_SCALE, HP_TYPE_GHOST, MONPAL_SHINY, MewShrineMewBlessingText
 	monpal_end
 
 

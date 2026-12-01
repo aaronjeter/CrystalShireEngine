@@ -389,9 +389,10 @@ MoveInfo_PartyHiddenPower:
 .hidden_power
 	push hl
 	push bc
-	ld a, MON_DVS
+	ld a, MON_ABILITY_SLOT
 	call GetPartyParamLocation
-	farcall GetHiddenPowerFromDVs
+	ld a, [hl]
+	farcall HiddenPowerTypeFromByte
 	ld [wHiddenPowerType], a
 	pop bc
 	pop hl

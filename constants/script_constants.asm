@@ -419,7 +419,7 @@ DEF UNOWN_WALL_MENU_HEADER_SIZE EQU 5
 	const MONPALSERVICE_DONE      ; 1
 	const MONPALSERVICE_CANT_PAY  ; 2
 
-; monpal_item/monpal_money spd/spc DV byte (the atk/def byte is a HP_MAX_* type)
+; monpal_item/monpal_money: what the option gives, with its Hidden Power type (HP_TYPE_*)
 DEF MONPAL_ALIGN       EQU $aa             ; Hidden Power type only
 DEF MONPAL_TYPE_COLORS EQU HP_SPDSPC_DV    ; Hidden Power type and its colors
 DEF MONPAL_SHINY       EQU SHINY_SPDSPC_DV ; shiny (legendary colors for some types)
@@ -431,8 +431,8 @@ DEF MONPAL_SHINY       EQU SHINY_SPDSPC_DV ; shiny (legendary colors for some ty
 	const MONPAL_OPTION_MONEY ; dt amount
 	const_skip
 	const_skip
-	const MONPAL_OPTION_ATKDEF_DV ; db
-	const MONPAL_OPTION_SPDSPC_DV ; db
+	const MONPAL_OPTION_HP_TYPE   ; db HP_TYPE_*
+	const MONPAL_OPTION_KIND      ; db MONPAL_*
 	const MONPAL_OPTION_TEXT      ; dw (same bank as the options)
 	const_skip
 DEF MONPAL_OPTION_LENGTH EQU const_value

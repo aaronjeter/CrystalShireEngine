@@ -421,7 +421,7 @@ ChargerGuyScript:
 	end
 
 .Service:
-	monpal_item GOLD_LEAF, HP_MAX_ELECTRIC, MONPAL_TYPE_COLORS, ChargerGuyAfterServiceText
+	monpal_item GOLD_LEAF, HP_TYPE_ELECTRIC, MONPAL_TYPE_COLORS, ChargerGuyAfterServiceText
 	monpal_end
 
 .NotEnoughMoney:

@@ -34,9 +34,9 @@ GroudonShrineScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_GROUND, MONPAL_ALIGN, GroudonShrineAlignedText
-	monpal_item GOLD_LEAF, HP_MAX_GROUND, MONPAL_TYPE_COLORS, GroudonShrineTypeBlessingText
-	monpal_item MARVEL_SCALE, HP_MAX_GROUND, MONPAL_SHINY, GroudonShrineGroudonBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_GROUND, MONPAL_ALIGN, GroudonShrineAlignedText
+	monpal_item GOLD_LEAF, HP_TYPE_GROUND, MONPAL_TYPE_COLORS, GroudonShrineTypeBlessingText
+	monpal_item MARVEL_SCALE, HP_TYPE_GROUND, MONPAL_SHINY, GroudonShrineGroudonBlessingText
 	monpal_end
 
 GroudonShrineEmptyText:

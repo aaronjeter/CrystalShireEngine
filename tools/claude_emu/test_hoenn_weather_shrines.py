@@ -66,7 +66,7 @@ def main():
         g, t = offer(legend, 0)
         check(f'{name}: Silver Leaf aligns with {typ.capitalize()}, colors kept, leaf used',
               R.said(t, f'with {typ.capitalize()}!') and mon(g, 'MON_COLOR') == 0 and
-              g.rd(f'wPartyMon1+{g.const("MON_DVS")}') == g.const(f'HP_MAX_{typ}') and
+              (mon(g, 'MON_ABILITY_SLOT') & g.const('MON_HIDDEN_POWER_MASK')) >> 2 == g.const(f'HP_TYPE_{typ}') + 1 and
               R.count(g, 'SILVER_LEAF') == g.before['SILVER_LEAF'] - 1, t[-5:])
 
         g, t = offer(legend, 1)

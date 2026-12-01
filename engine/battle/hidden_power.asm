@@ -1,15 +1,16 @@
 HiddenPowerDamage:
-; Override Hidden Power's type based on the user's DVs.
+; Override Hidden Power's type with the user's stored type.
 
-	ld hl, wBattleMonDVs
 	ldh a, [hBattleTurn]
 	and a
-	jr z, .got_dvs
-	ld hl, wEnemyMonDVs
-.got_dvs
-
-; Type: the shared Hidden Power formula. (Its power is the move's own.)
-	farcall GetHiddenPowerType
+	ld a, [wEnemyAbilitySlot]
+	jr nz, .got_byte
+	ld a, [wCurBattleMon]
+	ld hl, wPartyMon1AbilitySlot
+	call GetPartyLocation
+	ld a, [hl]
+.got_byte
+	farcall HiddenPowerTypeFromByte
 
 ; Overwrite the current move type.
 	push af

@@ -2348,7 +2348,7 @@ AI_Smart_HiddenPower:
 	ld a, 1
 	ldh [hBattleTurn], a
 
-; Calculate Hidden Power's type based on enemy's DVs (its power is always the move's own).
+; Get the enemy's Hidden Power type (its power is always the move's own).
 	farcall HiddenPowerDamage
 	farcall BattleCheckTypeMatchup
 	pop hl

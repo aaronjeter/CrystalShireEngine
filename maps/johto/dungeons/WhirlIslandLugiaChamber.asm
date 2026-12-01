@@ -62,9 +62,9 @@ LugiaShrineScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_FLYING, MONPAL_ALIGN, LugiaShrineAlignedWithFlyingText
-	monpal_item GOLD_LEAF, HP_MAX_FLYING, MONPAL_TYPE_COLORS, LugiaShrineGaleBlessingText
-	monpal_item MARVEL_SCALE, HP_MAX_FLYING, MONPAL_SHINY, LugiaShrineLugiaBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_FLYING, MONPAL_ALIGN, LugiaShrineAlignedWithFlyingText
+	monpal_item GOLD_LEAF, HP_TYPE_FLYING, MONPAL_TYPE_COLORS, LugiaShrineGaleBlessingText
+	monpal_item MARVEL_SCALE, HP_TYPE_FLYING, MONPAL_SHINY, LugiaShrineLugiaBlessingText
 	monpal_end
 
 

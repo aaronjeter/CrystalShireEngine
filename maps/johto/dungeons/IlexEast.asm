@@ -40,9 +40,9 @@ IlexEastWaterShrineScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_GRASS, MONPAL_ALIGN, IlexShrineAlignedWithGrassText
-	monpal_item GOLD_LEAF, HP_MAX_GRASS, MONPAL_TYPE_COLORS, IlexShrineForestBlessingText
-	monpal_item MARVEL_SCALE, HP_MAX_GRASS, MONPAL_SHINY, IlexShrineCelebiBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_GRASS, MONPAL_ALIGN, IlexShrineAlignedWithGrassText
+	monpal_item GOLD_LEAF, HP_TYPE_GRASS, MONPAL_TYPE_COLORS, IlexShrineForestBlessingText
+	monpal_item MARVEL_SCALE, HP_TYPE_GRASS, MONPAL_SHINY, IlexShrineCelebiBlessingText
 	monpal_end
 
 .DefeatedMrMime

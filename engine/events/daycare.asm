@@ -621,7 +621,7 @@ DayCare_InitBreeding:
 	dec b
 	jr nz, .loop2
 	ld a, [wEggMonSpecies]
-	farcall RollAbilitySlot
+	farcall RollNewMonAbilityByte
 	ld [wEggMonAbilitySlot], a
 	ld hl, DITTO
 	call GetPokemonIDFromIndex

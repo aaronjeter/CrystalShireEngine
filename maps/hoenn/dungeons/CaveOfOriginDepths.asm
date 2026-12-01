@@ -34,9 +34,9 @@ KyogreShrineScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_WATER, MONPAL_ALIGN, KyogreShrineAlignedText
-	monpal_item GOLD_LEAF, HP_MAX_WATER, MONPAL_TYPE_COLORS, KyogreShrineTypeBlessingText
-	monpal_item MARVEL_SCALE, HP_MAX_WATER, MONPAL_SHINY, KyogreShrineKyogreBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_WATER, MONPAL_ALIGN, KyogreShrineAlignedText
+	monpal_item GOLD_LEAF, HP_TYPE_WATER, MONPAL_TYPE_COLORS, KyogreShrineTypeBlessingText
+	monpal_item MARVEL_SCALE, HP_TYPE_WATER, MONPAL_SHINY, KyogreShrineKyogreBlessingText
 	monpal_end
 
 KyogreShrineEmptyText:

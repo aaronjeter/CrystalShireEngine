@@ -35,7 +35,7 @@ DiglettGuyScript:
 	end
 
 .Service:
-	monpal_item GOLD_LEAF, HP_MAX_GROUND, MONPAL_TYPE_COLORS, DiglettGuyAfterServiceText
+	monpal_item GOLD_LEAF, HP_TYPE_GROUND, MONPAL_TYPE_COLORS, DiglettGuyAfterServiceText
 	monpal_end
 
 .NotEnoughMoney:

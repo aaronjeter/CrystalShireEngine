@@ -1,18 +1,18 @@
 ; Shared menu for the NPCs and shrines that change a Pokémon's colors
-; (MON_COLOR) and Hidden Power type (its DVs).
+; (MON_COLOR) and Hidden Power type (stored with it).
 ;
 ; Usage, after opentext:
 ;	monpaletteservice .Options ; wScriptVar = MONPALSERVICE_* result
 ;	...
 ; .Options:
-;	monpal_item SILVER_LEAF, HP_MAX_GHOST, MONPAL_ALIGN, AlignedText
-;	monpal_money 10000, HP_MAX_DARK, MONPAL_TYPE_COLORS, DoneText
+;	monpal_item SILVER_LEAF, HP_TYPE_GHOST, MONPAL_ALIGN, AlignedText
+;	monpal_money 10000, HP_TYPE_DARK, MONPAL_TYPE_COLORS, DoneText
 ;	monpal_end
 ;
 ; The options and their texts must be in the same bank as the script.
 ; With more than one option, the player picks one from a menu (item names,
 ; or "Money"). Then the player picks a party Pokémon and confirms; the cost
-; is paid, the DVs are set, the stats are recalculated, and the option's text
+; is paid, the type, colors and DVs are set, the stats are recalculated, and the option's text
 ; is printed (wStringBuffer1 holds the Pokémon's nickname).
 
 ; scratch (wStringBuffer2): the options table, then the chosen option
@@ -269,16 +269,31 @@ MonPaletteService:
 	or [hl]
 	ld [hl], a
 .gender_stored
+; the DVs: DVS_ALIGN for MONPAL_ALIGN, else DVS_PERFECT (MONPAL_SHINY: with
+; the shiny spd/spc byte)
 	ld a, MON_DVS
 	call GetPartyParamLocation
-	ld a, [wMonPalOption + MONPAL_OPTION_ATKDEF_DV]
+	ld a, [wMonPalOption + MONPAL_OPTION_KIND]
+	lb bc, HIGH(DVS_ALIGN), LOW(DVS_ALIGN)
+	cp MONPAL_ALIGN
+	jr z, .got_dvs
+	lb bc, HIGH(DVS_PERFECT), LOW(DVS_PERFECT)
+	cp MONPAL_SHINY
+	jr nz, .got_dvs
+	ld c, SHINY_SPDSPC_DV
+.got_dvs
+	ld a, b
 	ld [hli], a
-	ld a, [wMonPalOption + MONPAL_OPTION_SPDSPC_DV]
-	ld [hl], a
+	ld [hl], c
+; Hidden Power's type
+	ld a, MON_SPECIES
+	call GetPartyParamLocation
+	ld a, [wMonPalOption + MONPAL_OPTION_HP_TYPE]
+	farcall SetMonHiddenPower
 ; the colors (MON_COLOR): the type's, a blessing, or kept (MONPAL_ALIGN)
-	ld a, [wMonPalOption + MONPAL_OPTION_ATKDEF_DV]
+	ld a, [wMonPalOption + MONPAL_OPTION_HP_TYPE]
 	ld b, a
-	ld a, [wMonPalOption + MONPAL_OPTION_SPDSPC_DV]
+	ld a, [wMonPalOption + MONPAL_OPTION_KIND]
 	ld c, a
 	farcall GetServiceMonColor
 	jr c, .keep_colors

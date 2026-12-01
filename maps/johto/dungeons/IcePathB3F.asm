@@ -32,8 +32,8 @@ IcePathHikerScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_ICE, MONPAL_ALIGN, IcePathHikerAlignedText
-	monpal_item GOLD_LEAF, HP_MAX_ICE, MONPAL_TYPE_COLORS, IcePathHikerBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_ICE, MONPAL_ALIGN, IcePathHikerAlignedText
+	monpal_item GOLD_LEAF, HP_TYPE_ICE, MONPAL_TYPE_COLORS, IcePathHikerBlessingText
 	monpal_end
 
 IcePathHikerOfferText:

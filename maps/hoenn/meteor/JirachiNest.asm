@@ -34,9 +34,9 @@ JirachiShrineScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_STEEL, MONPAL_ALIGN, JirachiShrineAlignedWithSteelText
-	monpal_item GOLD_LEAF, HP_MAX_STEEL, MONPAL_TYPE_COLORS, JirachiShrineSteelBlessingText
-	monpal_item MARVEL_SCALE, HP_MAX_STEEL, MONPAL_SHINY, JirachiShrineJirachiBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_STEEL, MONPAL_ALIGN, JirachiShrineAlignedWithSteelText
+	monpal_item GOLD_LEAF, HP_TYPE_STEEL, MONPAL_TYPE_COLORS, JirachiShrineSteelBlessingText
+	monpal_item MARVEL_SCALE, HP_TYPE_STEEL, MONPAL_SHINY, JirachiShrineJirachiBlessingText
 	monpal_end
 
 

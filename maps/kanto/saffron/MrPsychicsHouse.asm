@@ -62,7 +62,7 @@ MrsPsychic:
 	end
 
 .Service:
-	monpal_money 10000, HP_MAX_PSYCHIC, MONPAL_TYPE_COLORS, MrsPsychicAfterServiceText
+	monpal_money 10000, HP_TYPE_PSYCHIC, MONPAL_TYPE_COLORS, MrsPsychicAfterServiceText
 	monpal_end
 
 .NotEnoughMoney:

@@ -85,7 +85,7 @@ DEF MON_DEF_EV             rb
 DEF MON_SPD_EV             rb
 DEF MON_SAT_EV             rb
 DEF MON_SDF_EV             rb
-DEF MON_ABILITY_SLOT       rb ; bits 0-1: ABILITY_SLOT_* (ABILITY_SLOT_MASK)
+DEF MON_ABILITY_SLOT       rb ; bits 0-1: ABILITY_SLOT_* (ABILITY_SLOT_MASK); bits 2-6: Hidden Power (MON_HIDDEN_POWER_MASK)
 DEF MON_MARKS              rb ; MON_*_F flags below
 DEF MON_CAUGHTTIME         rb ; the time of day caught + 1 (0: unknown)
 DEF MON_COLOR              rb ; MONCOLOR_* (0: the species' colors); right before the DVs
@@ -306,31 +306,33 @@ DEF VITAMIN_EV_CAP EQU 200 ; vitamins raise an EV up to this
 
 DEF SHINY_SPDSPC_DV EQU $ff
 DEF SHINY_CHARM_REROLLS EQU 3 ; extra tries at a shiny Speed/Special DV byte with the Shiny Charm (x4 odds)
-DEF HP_SPDSPC_DV EQU $fe ; trainer parties: a spd/spc DV byte that also gives the Hidden Power type's colors
+DEF HP_SPDSPC_DV EQU $fe ; trainer parties: a spd/spc DV byte marking a dvs HP_<TYPE> preset (SetTrainerMonHiddenPower)
 
-; Hidden Power's type comes from the atk/def DV byte only:
-; v = (Atk & 7) << 2 | (Def & 3), type number = v * 17 / 32 (0-16, Fighting ... Dark, Fairy),
-; see engine/pokemon/mon_colors.asm.
-DEF NUM_HIDDEN_POWER_TYPES EQU 17
-
-; HP_MAX_<TYPE>: the highest atk/def DV byte giving that Hidden Power type
-DEF HP_MAX_FIGHTING EQU $8d
-DEF HP_MAX_FLYING   EQU $8f
-DEF HP_MAX_POISON   EQU $9d
-DEF HP_MAX_GROUND   EQU $9f
-DEF HP_MAX_ROCK     EQU $ad
-DEF HP_MAX_BUG      EQU $af
-DEF HP_MAX_GHOST    EQU $bd
-DEF HP_MAX_STEEL    EQU $bf
-DEF HP_MAX_FIRE     EQU $cc
-DEF HP_MAX_WATER    EQU $ce
-DEF HP_MAX_GRASS    EQU $dc
-DEF HP_MAX_ELECTRIC EQU $de
-DEF HP_MAX_PSYCHIC  EQU $ec
-DEF HP_MAX_ICE      EQU $ee
-DEF HP_MAX_DRAGON   EQU $fc
-DEF HP_MAX_DARK     EQU $fe
-DEF HP_MAX_FAIRY    EQU $ff
+; Hidden Power's type is stored with the Pokémon: bits 2-6 of MON_ABILITY_SLOT
+; hold its type number (HP_TYPE_*) + 1. 0 (none stored) is DEFAULT_HIDDEN_POWER.
+; See engine/pokemon/mon_colors.asm.
+DEF MON_HIDDEN_POWER_MASK EQU %01111100
+	const_def
+	const HP_TYPE_FIGHTING
+	const HP_TYPE_FLYING
+	const HP_TYPE_POISON
+	const HP_TYPE_GROUND
+	const HP_TYPE_ROCK
+	const HP_TYPE_BUG
+	const HP_TYPE_GHOST
+	const HP_TYPE_STEEL
+	const HP_TYPE_FIRE
+	const HP_TYPE_WATER
+	const HP_TYPE_GRASS
+	const HP_TYPE_ELECTRIC
+	const HP_TYPE_PSYCHIC
+	const HP_TYPE_ICE
+	const HP_TYPE_DRAGON
+	const HP_TYPE_DARK
+	const HP_TYPE_FAIRY
+DEF NUM_HIDDEN_POWER_TYPES EQU const_value
+DEF DEFAULT_HIDDEN_POWER EQU HP_TYPE_DARK
+DEF HP_TYPE_COLOR_F EQU 7 ; trainer parties: with the type number, also give the type's colors
 
 ; MON_COLOR values (data/pokemon/mon_colors.asm): 0 keeps the species' colors
 	const_def 1

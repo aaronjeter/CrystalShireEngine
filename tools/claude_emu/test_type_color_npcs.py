@@ -68,15 +68,18 @@ def main():
         check(f'{name}: the NPC offers the service', R.said(t, offer), t[:3])
 
         g, t = visit(typ, 0)
-        dvs = g.rd(f'wPartyMon1+{g.const("MON_DVS")}')
-        check(f'{name}: Silver Leaf aligns with {word}, colors kept, leaf used',
+        dvs = g.rd(f'wPartyMon1+{g.const("MON_DVS")}', 2)
+        hp = (mon(g, 'MON_ABILITY_SLOT') & g.const('MON_HIDDEN_POWER_MASK')) >> 2
+        check(f'{name}: Silver Leaf aligns with {word} (type stored, DVS_ALIGN), colors kept, leaf used',
               R.said(t, f'with {word}!') and mon(g, 'MON_COLOR') == 0 and
-              dvs == g.const(f'HP_MAX_{typ}') and
-              R.count(g, 'SILVER_LEAF') == g.before['SILVER_LEAF'] - 1, f'{t[-4:]} dvs={dvs:02x}')
+              hp == g.const(f'HP_TYPE_{typ}') + 1 and dvs == [0xba, 0xba] and
+              R.count(g, 'SILVER_LEAF') == g.before['SILVER_LEAF'] - 1, f'{t[-4:]} hp={hp} dvs={dvs}')
 
         g, t = visit(typ, 1)
         check(f'{name}: Gold Leaf gives the {blessing} ({name} colors), leaf used',
               R.said(t, blessing) and mon(g, 'MON_COLOR') == g.const(f'MONCOLOR_{typ}') and
+              (mon(g, 'MON_ABILITY_SLOT') & g.const('MON_HIDDEN_POWER_MASK')) >> 2 == g.const(f'HP_TYPE_{typ}') + 1 and
+              g.rd(f'wPartyMon1+{g.const("MON_DVS")}', 2) == [0xff, 0xfd] and
               R.count(g, 'GOLD_LEAF') == g.before['GOLD_LEAF'] - 1, t[-4:])
 
         g, t = visit(typ, 1, leaves=False)

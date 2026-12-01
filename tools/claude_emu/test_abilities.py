@@ -226,7 +226,7 @@ for i in range(400):
     if g.in_battle() and at_menu(g): break
     g.press('B', hold=3, after=3)
 check(NAME[g.rd('wBattleMonAbility')] == 'ABILITY_LEVITATE', 'the player\'s Pokemon battles with its own slot (Machamp slot 2: Levitate)')
-check(g.rd('wEnemyAbilitySlot') == 2 and NAME[g.rd('wEnemyMonAbility')] == 'ABILITY_RAIN_DISH' and g.rd('wBattleWeather') == 0,
+check(g.rd('wEnemyAbilitySlot') & 3 == 2 and NAME[g.rd('wEnemyMonAbility')] == 'ABILITY_RAIN_DISH' and g.rd('wBattleWeather') == 0,
       'setnextability before a wild battle: hidden Rain Dish, so no Drizzle rain')
 g.frames(60); g.press('D', after=20); g.press('A', after=60)
 for _ in range(1):  # the battle Pack opens on Medicine; Balls are 1 pocket right

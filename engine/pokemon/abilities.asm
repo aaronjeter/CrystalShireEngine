@@ -163,6 +163,41 @@ AbilityChange_NoEffect:
 	scf
 	ret
 
+RollNewMonAbilityByte::
+; The MON_ABILITY_SLOT byte for a newly created Pokemon of species a (8-bit ID):
+; RollAbilitySlot and a random Hidden Power type. Preserves bc, de and hl.
+	call RollAbilitySlot
+	push bc
+	ld b, a
+	call RollHiddenPowerBits
+	or b
+	pop bc
+	ret
+
+RollHiddenPowerBits:
+; a = a random Hidden Power type as MON_HIDDEN_POWER_MASK bits.
+; Preserves bc, de and hl.
+	call Random
+	and %00011111
+	cp NUM_HIDDEN_POWER_TYPES
+	jr nc, RollHiddenPowerBits
+	inc a
+	add a
+	add a
+	ret
+
+SetMonAbilityByte::
+; in:  hl = box_struct or party_struct, a = its whole MON_ABILITY_SLOT byte
+; Preserves bc, de and hl.
+	push hl
+	push bc
+	ld bc, MON_ABILITY_SLOT
+	add hl, bc
+	ld [hl], a
+	pop bc
+	pop hl
+	ret
+
 RollAbilitySlot::
 ; Pick the ability slot for a newly created Pokemon of species a (8-bit ID):
 ; the setnextability slot if one is waiting (and clear it), otherwise
@@ -253,12 +288,14 @@ SetBattleMonAbility::
 	ret
 
 SetEnemyMonAbility::
-; Called by LoadEnemyMon. Set wEnemyAbilitySlot, then wEnemyMonAbility.
-; - Trainer and link battles: the slot from party struct wOTPartyMon[wCurPartyMon].
+; Called by LoadEnemyMon. Set wEnemyAbilitySlot (the enemy's MON_ABILITY_SLOT
+; byte: its ability slot and its Hidden Power type), then wEnemyMonAbility.
+; - Trainer and link battles: the byte from party struct wOTPartyMon[wCurPartyMon].
 ; - A wild Pokemon re-loaded in battle to catch it (SUBSTATUS_TRANSFORMED is
 ;   set then): keep the slot.
-; - A new wild Pokemon: RollWildAbilitySlot (10% hidden ability).
-; - Otherwise (a gift Pokemon going to the PC): RollAbilitySlot.
+; - A new wild Pokemon: RollWildAbilitySlot (10% hidden ability) and a random
+;   Hidden Power type (in a type's colors: that type).
+; - Otherwise (a gift Pokemon going to the PC): RollNewMonAbilityByte.
 ; Preserves bc, de and hl.
 	push hl
 	push bc
@@ -276,21 +313,36 @@ SetEnemyMonAbility::
 	ld a, [wEnemyMonSpecies]
 	jr nz, .not_wild
 	call RollWildAbilitySlot
+	ld b, a
+	ld a, [wWildMonColor]
+	dec a
+	cp NUM_HIDDEN_POWER_TYPES
+	jr nc, .roll_hidden_power
+	inc a
+	add a
+	add a
+	jr .got_hidden_power
+
+.roll_hidden_power
+	call RollHiddenPowerBits
+.got_hidden_power
+	or b
 	jr .set_slot
 
 .not_wild
-	call RollAbilitySlot
+	call RollNewMonAbilityByte
 	jr .set_slot
 
 .trainer
 	ld a, [wCurPartyMon]
-	ld hl, wOTPartyMon1
+	ld hl, wOTPartyMon1AbilitySlot
 	call GetPartyLocation
-	call GetMonAbilitySlot
+	ld a, [hl]
 .set_slot
 	ld [wEnemyAbilitySlot], a
 .got_slot
 	ld a, [wEnemyAbilitySlot]
+	and ABILITY_SLOT_MASK
 	ld b, a
 	ld a, [wEnemyMonSpecies]
 	call GetSpeciesIDAbility

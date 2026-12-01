@@ -171,8 +171,7 @@ def case_battle(mapc, x, y, how, shiny=False):
         return
     dv = tuple(g.rd('wEnemyMonDVs', 2))
     lvl = g.rd('wEnemyMonLevel')
-    # a non-shiny may get type colors in battle (its spd/spc DV becomes HP_SPDSPC_DV)
-    check(f'{label}: battle has the spawn\'s DVs and level', (dv == t['dvs'] or dv[1] == 0xfe) and lvl == t['lvl'],
+    check(f'{label}: battle has the spawn\'s DVs and level', dv == t['dvs'] and lvl == t['lvl'],
           f'spawn {t["dvs"]} L{t["lvl"]}, battle {dv} L{lvl}')
     run_away(g)
     m = g.rd(addr(g, 'wMapObjects') + t['obj'] * MOLEN, 2)

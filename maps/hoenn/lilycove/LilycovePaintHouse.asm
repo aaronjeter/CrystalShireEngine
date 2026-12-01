@@ -30,7 +30,7 @@ LilycovePaintHouse_Clea:
 	end
 
 .Service:
-	monpal_item MARVEL_SCALE, HP_MAX_DARK, MONPAL_SHINY, LilycoveCleaPaintsText
+	monpal_item MARVEL_SCALE, HP_TYPE_DARK, MONPAL_SHINY, LilycoveCleaPaintsText
 	monpal_end
 
 LilycoveCleaWelcomeText:

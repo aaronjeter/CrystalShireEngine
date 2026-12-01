@@ -189,9 +189,10 @@ endr
 	dec b
 	jr nz, .loop
 
-	; Initialize the ability slot. Trainer Pokemon keep ability 1 unless
-	; ReadTrainerParty sets one (a party's ability line). A Pokemon caught in
-	; battle keeps the slot it had there; any other new Pokemon rolls one.
+	; Initialize the ability slot and the Hidden Power type. Trainer Pokemon
+	; keep ability 1 unless ReadTrainerParty sets one (a party's ability line).
+	; A Pokemon caught in battle keeps what it had there; any other new
+	; Pokemon rolls both.
 	pop hl
 	push hl
 	ld a, [wMonType]
@@ -202,9 +203,9 @@ endr
 	ld a, [wEnemyAbilitySlot]
 	jr nz, .got_ability_slot
 	ld a, [wCurPartySpecies]
-	farcall RollAbilitySlot
+	farcall RollNewMonAbilityByte
 .got_ability_slot
-	farcall SetMonAbilitySlot
+	farcall SetMonAbilityByte
 .ability_slot_done
 
 	pop hl

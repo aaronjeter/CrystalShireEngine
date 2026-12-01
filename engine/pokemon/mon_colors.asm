@@ -1,32 +1,35 @@
-; Hidden Power's type, and a Pokémon's colors (MON_COLOR, the byte right before
-; the DVs in the party, box and save structs; 0 keeps the species' colors).
+; Hidden Power's type (stored in MON_ABILITY_SLOT, MON_HIDDEN_POWER_MASK), and a
+; Pokémon's colors (MON_COLOR, the byte right before the DVs in the party, box
+; and save structs; 0 keeps the species' colors).
 ; The colors themselves are MonColorPalettes (engine/gfx/color.asm).
 
-GetHiddenPowerType::
-; a = Hidden Power's type for the DVs at hl. Preserves bc, de, hl.
-	ld a, [hl]
-	call GetHiddenPowerNumber
-	push hl
-	ld hl, HiddenPowerTypes
-	jr _MonColorsTableByte
-
-GetHiddenPowerNumber::
-; a = the atk/def DV byte -> a = Hidden Power's type number (0-16: Fighting ...
-; Dark, Fairy) = v * 17 / 32, with v = (Atk & 7) << 2 | (Def & 3).
+GetMonHiddenPowerType::
+; a = Hidden Power's type for the box_struct or party_struct at hl.
 ; Preserves bc, de, hl.
 	push hl
-	push de
-	ld d, a
-	swap a
-	and %0111
-	add a
-	add a
-	ld e, a
-	ld a, d
-	and %0011
-	or e
-	pop de
-	ld hl, HiddenPowerNumbers
+	push bc
+	ld bc, MON_ABILITY_SLOT
+	add hl, bc
+	ld a, [hl]
+	pop bc
+	pop hl
+	; fallthrough
+
+HiddenPowerTypeFromByte::
+; a = a MON_ABILITY_SLOT byte -> a = its Hidden Power type
+; (DEFAULT_HIDDEN_POWER's if none is stored). Preserves bc, de, hl.
+	and MON_HIDDEN_POWER_MASK
+	jr z, .default
+	rrca
+	rrca
+	dec a
+	cp NUM_HIDDEN_POWER_TYPES
+	jr c, .got_number
+.default
+	ld a, DEFAULT_HIDDEN_POWER
+.got_number
+	push hl
+	ld hl, HiddenPowerTypes
 	; fallthrough
 
 _MonColorsTableByte:
@@ -40,10 +43,28 @@ _MonColorsTableByte:
 	pop hl
 	ret
 
-HiddenPowerNumbers:
-	for v, 32
-		db v * NUM_HIDDEN_POWER_TYPES / 32
-	endr
+SetMonHiddenPower::
+; Store Hidden Power type number a (HP_TYPE_*) in the box_struct or party_struct
+; at hl. Preserves bc, de, hl.
+	push hl
+	push de
+	inc a
+	add a
+	add a
+	ld e, a
+	ld a, MON_ABILITY_SLOT
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	and LOW(~MON_HIDDEN_POWER_MASK)
+	or e
+	ld [hl], a
+	pop de
+	pop hl
+	ret
 
 HiddenPowerTypes:
 ; type number -> type
@@ -65,28 +86,6 @@ HiddenPowerTypes:
 	db DRAGON
 	db DARK
 	db FAIRY
-	assert_table_length NUM_HIDDEN_POWER_TYPES
-
-HiddenPowerMaxDVs:
-; type number -> HP_MAX_* (the highest atk/def DV byte for that type)
-	table_width 1
-	db HP_MAX_FIGHTING
-	db HP_MAX_FLYING
-	db HP_MAX_POISON
-	db HP_MAX_GROUND
-	db HP_MAX_ROCK
-	db HP_MAX_BUG
-	db HP_MAX_GHOST
-	db HP_MAX_STEEL
-	db HP_MAX_FIRE
-	db HP_MAX_WATER
-	db HP_MAX_GRASS
-	db HP_MAX_ELECTRIC
-	db HP_MAX_PSYCHIC
-	db HP_MAX_ICE
-	db HP_MAX_DRAGON
-	db HP_MAX_DARK
-	db HP_MAX_FAIRY
 	assert_table_length NUM_HIDDEN_POWER_TYPES
 
 HiddenPowerBlessings:
@@ -112,12 +111,9 @@ HiddenPowerBlessings:
 	assert_table_length NUM_HIDDEN_POWER_TYPES
 
 GetServiceMonColor::
-; The colors a palette service option gives: b = its atk/def DV byte, c = its
-; spd/spc option (MONPAL_*). Returns a = the new MON_COLOR, or carry to keep
-; the Pokémon's colors (MONPAL_ALIGN).
-	ld a, b
-	call GetHiddenPowerNumber
-	ld b, a
+; The colors a palette service option gives: b = its Hidden Power type number
+; (HP_TYPE_*), c = its kind (MONPAL_*). Returns a = the new MON_COLOR, or carry
+; to keep the Pokémon's colors (MONPAL_ALIGN).
 	ld a, c
 	cp MONPAL_TYPE_COLORS
 	jr z, .type
@@ -142,28 +138,56 @@ GetServiceMonColor::
 	and a
 	ret
 
-SetTrainerMonColor::
-; A trainer Pokémon whose spd/spc DV byte is HP_SPDSPC_DV gets its Hidden Power
-; type's colors. de = its spd/spc DV byte.
+SetTrainerMonHiddenPower::
+; A trainer Pokémon whose spd/spc DV byte is HP_SPDSPC_DV (a dvs HP_<TYPE>
+; preset): its atk/def byte is a Hidden Power type number, with HP_TYPE_COLOR_F
+; to also give it the type's colors. Its DVs become DVS_PERFECT.
+; de = its spd/spc DV byte. Preserves bc, de, hl.
+	assert MON_COLOR == MON_DVS - 1
+	assert MON_ABILITY_SLOT == MON_COLOR - 3
 	ld a, [de]
 	cp HP_SPDSPC_DV
 	ret nz
+	push bc
+	ld a, LOW(DVS_PERFECT)
+	ld [de], a
 	dec de
 	ld a, [de]
-	call GetHiddenPowerNumber
+	ld b, a
+	ld a, HIGH(DVS_PERFECT)
+	ld [de], a
+	dec de ; MON_COLOR
+	ld a, b
+	and %00011111
 	inc a ; MONCOLOR_FIGHTING + type number
+	ld c, a
+	bit HP_TYPE_COLOR_F, b
+	jr z, .no_colors
+	ld [de], a
+.no_colors
 	dec de
-	ld [de], a ; MON_COLOR
+	dec de
+	dec de ; MON_ABILITY_SLOT
+	ld a, c
+	add a
+	add a
+	ld c, a
+	ld a, [de]
+	and LOW(~MON_HIDDEN_POWER_MASK)
+	or c
+	ld [de], a
+rept 5
 	inc de
-	inc de
+endr
+	pop bc
 	ret
 
 SetWildMonColor::
 ; wWildMonColor for a wild Pokémon with DVs bc (copied to wWildMonDVs): a shiny
 ; one gets a random blessing with a 1 in WILD_BLESSING_ODDS chance. Any other
 ; (not roaming) gets a random type's colors with a 1 in WILD_TYPE_COLORS_ODDS
-; chance, with that type's Hidden Power DVs (HP_MAX_*, HP_SPDSPC_DV) as the
-; services give them. The rest keep their species' colors.
+; chance (SetEnemyMonAbility then gives it that type's Hidden Power). The rest
+; keep their species' colors.
 ; Its gender is rolled from the species' ratio (wBaseGender) and stored in
 ; wWildMonMarks, so it doesn't depend on the DVs.
 	ld hl, wWildMonDVs
@@ -220,18 +244,8 @@ SetWildMonColor::
 	sub NUM_HIDDEN_POWER_TYPES
 	jr .type_mod
 .got_type
-	ld c, a
 	inc a ; MONCOLOR_FIGHTING + type number
 	ld [wWildMonColor], a
-	ld b, 0
-	ld hl, HiddenPowerMaxDVs
-	add hl, bc
-	ld a, [hl]
-	ld [wEnemyMonDVs], a
-	ld [wWildMonDVs], a
-	ld a, HP_SPDSPC_DV
-	ld [wEnemyMonDVs + 1], a
-	ld [wWildMonDVs + 1], a
 	ret
 
 SetTempMonEnemyMarks::

@@ -84,8 +84,8 @@ SoulGuyScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_GHOST, MONPAL_ALIGN, SoulGuyAlignedWithGhostsText
-	monpal_item GOLD_LEAF, HP_MAX_GHOST, MONPAL_TYPE_COLORS, SoulGuyEtherialBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_GHOST, MONPAL_ALIGN, SoulGuyAlignedWithGhostsText
+	monpal_item GOLD_LEAF, HP_TYPE_GHOST, MONPAL_TYPE_COLORS, SoulGuyEtherialBlessingText
 	monpal_end
 
 

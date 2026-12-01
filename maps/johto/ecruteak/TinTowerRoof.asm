@@ -62,9 +62,9 @@ HoOhShrineScript:
 	end
 
 .Offerings:
-	monpal_item SILVER_LEAF, HP_MAX_FIRE, MONPAL_ALIGN, HoOhShrineAlignedWithFireText
-	monpal_item GOLD_LEAF, HP_MAX_FIRE, MONPAL_TYPE_COLORS, HoOhShrineFlameBlessingText
-	monpal_item MARVEL_SCALE, HP_MAX_FIRE, MONPAL_SHINY, HoOhShrineHoOhBlessingText
+	monpal_item SILVER_LEAF, HP_TYPE_FIRE, MONPAL_ALIGN, HoOhShrineAlignedWithFireText
+	monpal_item GOLD_LEAF, HP_TYPE_FIRE, MONPAL_TYPE_COLORS, HoOhShrineFlameBlessingText
+	monpal_item MARVEL_SCALE, HP_TYPE_FIRE, MONPAL_SHINY, HoOhShrineHoOhBlessingText
 	monpal_end
 
 
