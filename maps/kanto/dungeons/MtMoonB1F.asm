@@ -8,7 +8,7 @@ MtMoonB1F_MapScripts:
 	def_callbacks	
 
 MtMoonMoonstone3:
-	itemball TM_PLAY_ROUGH
+	itemball MOON_STONE
 
 MtMoonB1FWildRock:
 	jumpstd SmashRockScript
@@ -31,6 +31,6 @@ MtMoonB1F_MapEvents:
 	def_bg_events	
 
 	def_object_events
-	object_event  28, 15, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, MtMoonMoonstone1, EVENT_MOUNT_MOON_MOONSTONE3
+	object_event  28, 15, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, MtMoonMoonstone3, EVENT_MOUNT_MOON_MOONSTONE3
 	object_event 29,  4, SPRITE_ROCK, SPRITEMOVEDATA_SMASHABLE_ROCK, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, MtMoonB1FWildRock, -1
 	object_event 26,  7, SPRITE_ROCK, SPRITEMOVEDATA_SMASHABLE_ROCK, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, MtMoonB1FWildRock, -1
