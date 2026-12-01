@@ -700,15 +700,7 @@ GiveExperiencePoints:
 	jmp z, .next_mon
 
 ; Give EVs
-; e = 0 for no Pokérus, 1 for Pokérus
-	ld de, 0 ; e bit 0: Pokerus (x2), bit 1: Macho Brace (x2); d: a Power item's stat (NUM_STATS - index), or 0
-	ld hl, MON_POKERUS
-	add hl, bc
-	ld a, [hl]
-	and a
-	jr z, .no_pokerus
-	inc e
-.no_pokerus
+	ld de, 0 ; e bit 1: Macho Brace (x2); d: a Power item's stat (NUM_STATS - index), or 0
 	ld hl, MON_ITEM
 	add hl, bc
 	ld a, [hl]
@@ -761,10 +753,6 @@ GiveExperiencePoints:
 	jr nz, .no_power_item
 	add 8
 .no_power_item
-	bit 0, e
-	jr z, .no_pokerus_boost
-	add a
-.no_pokerus_boost
 	bit 1, e
 	jr z, .no_macho_brace_boost
 	add a

@@ -2903,7 +2903,7 @@ wStatusFlags::
 ; bit 0: pokedex
 ; bit 1: unown dex
 ; bit 2: flash
-; bit 3: caught pokerus
+; bit 3: unused
 ; bit 4: rocket signal
 ; bit 5: wild encounters on/off
 ; bit 6: hall of fame
@@ -3758,6 +3758,7 @@ wFollowerPickupItem:: dw ; the item the following Pokémon picked up (an item in
 wVsSeekerCharge:: db ; steps left until the Vs Seeker can be used again (0: charged)
 wJournalSeen2:: ds 1 ; as wJournalSeen, for missions JOURNAL_SEEN_MISSIONS and up
 	assert NUM_MISSIONS <= JOURNAL_SEEN_MISSIONS + 2, "wJournalSeen2 holds 2 missions"
+wMonFlagsFormat:: db ; nonzero once the saved party-side Pokémon have MON_FLAGS (0: they still hold the old Pokérus byte)
 wSaveExtensionUsed::
 	ds SAVE_EXTENSION_LENGTH - (wSaveExtensionUsed - wSaveExtension)
 wSaveExtensionEnd::

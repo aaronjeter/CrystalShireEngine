@@ -24,7 +24,7 @@ MACRO box_struct
 \1DVs::            dw
 \1PP::             ds NUM_MOVES
 \1Happiness::      db
-\1PokerusStatus::  db
+\1Flags::          db ; unused (0)
 \1CaughtData::
 \1CaughtLevel::
 \1CaughtGender::   db ; bits 0-6: level (0: none), bit 7: the OT's gender
@@ -55,13 +55,13 @@ MACRO savemon_struct
 \1MovesHigh::
 \1PPUps::          ds NUM_MOVES
 \1Happiness::      db
-\1PokerusStatus::  db
+\1Flags::          db ; unused (0)
 \1CaughtData::
 \1CaughtLevel::
 \1CaughtGender::   db ; bits 0-6: level (0: none), bit 7: the OT's gender
 \1CaughtLocation:: db ; a landmark, LANDMARK_GIFT or LANDMARK_EVENT
 \1Level::          db
-\1SpeciesHigh::    db
+\1SpeciesHigh::    db ; bit 7: SAVEMON_FORMAT_F
 \1ItemHigh::       db
 \1Nickname::       ds MON_NAME_LENGTH - 1 ; terminator is implicit
 \1OT::             ds PLAYER_NAME_LENGTH - 1 ; terminator is implicit

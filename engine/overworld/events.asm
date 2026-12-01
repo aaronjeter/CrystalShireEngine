@@ -454,7 +454,6 @@ CheckTimeEvents:
 
 .do_daily
 	farcall CheckDailyResetTimer
-	farcall CheckPokerusTick
 
 .nothing
 	xor a

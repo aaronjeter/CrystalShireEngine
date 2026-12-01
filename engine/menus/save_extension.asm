@@ -94,3 +94,50 @@ SaveExtensionChecksum:
 	or c
 	jr nz, .loop
 	ret
+
+UpgradeMonFlags::
+; A save from before MON_FLAGS replaced the Pokerus byte: clear that byte in
+; the party and the other saved party-side Pokemon, once. (Stored Pokemon are
+; handled when they are read: DecodeBufferMon.)
+	call GetMonFlagsFormat
+	ret nz
+	ld hl, wPartyMon1Flags
+	ld de, PARTYMON_STRUCT_LENGTH
+	ld c, PARTY_LENGTH
+	xor a
+.party
+	ld [hl], a
+	add hl, de
+	dec c
+	jr nz, .party
+	ld [wBreedMon1Flags], a
+	ld [wBreedMon2Flags], a
+	ld [wEggMonFlags], a
+	ld [wContestMonFlags], a
+	; fallthrough
+
+SetMonFlagsFormat::
+; a new game, or an upgraded save
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMonFlagsFormat)
+	ldh [rSVBK], a
+	ld a, 1
+	ld [wMonFlagsFormat], a
+	pop af
+	ldh [rSVBK], a
+	ret
+
+GetMonFlagsFormat:
+; a = [wMonFlagsFormat], with z if 0
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMonFlagsFormat)
+	ldh [rSVBK], a
+	ld a, [wMonFlagsFormat]
+	ld b, a
+	pop af
+	ldh [rSVBK], a
+	ld a, b
+	and a
+	ret

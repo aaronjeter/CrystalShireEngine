@@ -776,6 +776,7 @@ EncodeBufferMon:
 	ld a, l
 	ld [wEncodedBufferMonSpeciesLow], a
 	ld a, h
+	or 1 << SAVEMON_FORMAT_F
 	ld [wEncodedBufferMonSpeciesHigh], a
 
 	ld a, [wBufferMonItem]
@@ -987,6 +988,15 @@ DecodeBufferMon:
 	ld h, a
 	call GetItemIDFromIndex
 	ld [wBufferMonItem], a
+
+	; A Pokémon stored before MON_FLAGS existed has the old Pokérus byte there.
+	ld hl, wEncodedBufferMonSpeciesHigh
+	bit SAVEMON_FORMAT_F, [hl]
+	res SAVEMON_FORMAT_F, [hl]
+	jr nz, .flags_ok
+	xor a
+	ld [wBufferMonFlags], a
+.flags_ok
 
 	; Convert 16-bit species index back to 8-bit ID.
 	ld a, [wEncodedBufferMonSpeciesLow]

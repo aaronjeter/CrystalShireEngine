@@ -236,11 +236,6 @@ StoreSwarmMapIndices::
 	ld [wYanmaMapNumber], a
 	ret
 
-CheckPokerus:
-; Check if a monster in your party has Pokerus
-	farcall _CheckPokerus
-	jr ScriptReturnCarry
-
 ResetLuckyNumberShowFlag:
 	farcall RestartLuckyNumberCountdown
 	ld hl, wLuckyNumberShowFlag

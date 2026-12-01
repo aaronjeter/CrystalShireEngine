@@ -136,14 +136,6 @@ PokecenterNurseScript:
 	turnobject LAST_TALKED, DOWN
 	pause 10
 
-	checkphonecall ; elm already called about pokerus
-	iftrue .no
-	checkflag ENGINE_CAUGHT_POKERUS
-	iftrue .no
-	special CheckPokerus
-	iftrue .pokerus
-.no
-
 	farwritetext NurseReturnPokemonText
 	pause 20
 
@@ -157,25 +149,6 @@ PokecenterNurseScript:
 
 	waitbutton
 	closedialog
-	end
-
-.pokerus
-	; already cleared earlier in the script
-	checkevent EVENT_WELCOMED_TO_POKECOM_CENTER
-	iftrue .pokerus_comcenter
-	farwritetext NursePokerusText
-	waitbutton
-	closedialog
-	sjump .pokerus_done
-
-.pokerus_comcenter
-	farwritetext PokeComNursePokerusText
-	waitbutton
-	closedialog
-
-.pokerus_done
-	setflag ENGINE_CAUGHT_POKERUS
-	specialphonecall SPECIALCALL_POKERUS
 	end
 
 DifficultBookshelfScript:

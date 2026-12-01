@@ -288,15 +288,14 @@ if want('newitems'):
             if not g.in_battle(): break
         return sum(g.rd(sym['wPartyMon1'][1] + 11, 6))
     give = lambda it: (lambda g: (g.wr('wBattleMonItem', IDS[it]), g.wr(sym['wPartyMon1'][1] + 1, IDS[it])))
-    pokerus = lambda g: g.wr(sym['wPartyMon1'][1] + 28, 0x11)
+    flags = lambda g: g.wr(sym['wPartyMon1'][1] + 28, 0x11)  # the old Pokerus byte
     base = sum(H(ROM, None, SYM).rd(sym['wPartyMon1'][1] + 11, 6) for _ in [0]) if False else None
     g0 = H(ROM, None, SYM); g0.load(NS); ev0 = sum(g0.rd(sym['wPartyMon1'][1] + 11, 6))
     e_plain = ko_evs(None) - ev0
     e_brace = ko_evs(give('MACHO_BRACE')) - ev0
-    e_rus = ko_evs(pokerus) - ev0
-    e_both = ko_evs(both(pokerus, give('MACHO_BRACE'))) - ev0
-    check(e_plain > 0 and e_brace == 2 * e_plain and e_rus == 2 * e_plain and e_both == 4 * e_plain,
-          f'Macho Brace EVs: plain {e_plain}, brace {e_brace}, Pokerus {e_rus}, both {e_both}')
+    e_flags = ko_evs(flags) - ev0
+    check(e_plain > 0 and e_brace == 2 * e_plain and e_flags == e_plain,
+          f'Macho Brace EVs: plain {e_plain}, brace {e_brace}; a set MON_FLAGS byte changes nothing ({e_flags})')
 
     NS2 = 'hi_new2.state'
     if not os.path.exists(NS2): setup2(NS2, moves=['GIGA_DRAIN', 'WRAP', 'SPLASH', 'VICEGRIP'])
@@ -316,7 +315,7 @@ if want('newitems'):
           f"Binding Band: Wrap does 1/8 a turn instead of 1/16 ({d['dmg']} -> {e['dmg']}, max HP {emax})")
 
 if want('power'):
-    # Power items: +8 EVs in their stat per battle EV gain (doubled by Pokerus), halved Speed
+    # Power items: +8 EVs in their stat per battle EV gain, halved Speed
     PS = 'hi_power.state'
     POWER = ['POWER_WEIGHT', 'POWER_BRACER', 'POWER_BELT', 'POWER_ANKLET', 'POWER_LENS', 'POWER_BAND']  # EV order
     ITEMS[:] = ['MACHO_BRACE'] + POWER
@@ -334,7 +333,6 @@ if want('power'):
             if not g.in_battle(): break
         return g.rd(EV, 6)
     give = lambda it: (lambda g: (g.wr('wBattleMonItem', IDS[it]), g.wr(sym['wPartyMon1'][1] + 1, IDS[it])))
-    pokerus = lambda g: g.wr(sym['wPartyMon1'][1] + 28, 0x11)
     g0 = H(ROM, None, SYM); g0.load(PS); ev0 = g0.rd(EV, 6)
     plain = [a - b for a, b in zip(ko_vec(None), ev0)]
     check(sum(plain) > 0, f'Power items: plain EV gain {plain}')
@@ -342,9 +340,6 @@ if want('power'):
         got = [a - b for a, b in zip(ko_vec(give(it)), ev0)]
         want_ = [v + (8 if i == k else 0) for i, v in enumerate(plain)]
         check(got == want_, f'{it}: +8 in stat {k} ({got}, want {want_})')
-    got = [a - b for a, b in zip(ko_vec(both(pokerus, give('POWER_ANKLET'))), ev0)]
-    want_ = [2 * (v + (8 if i == 3 else 0)) for i, v in enumerate(plain)]
-    check(got == want_, f'Power Anklet + Pokerus: (yield + 8) x2 ({got}, want {want_})')
     def high_hp(g): g.wr(EV, 248)
     got = ko_vec(both(high_hp, give('POWER_WEIGHT')))[0]
     check(got == 252, f'Power Weight at 248 HP EVs: capped at 252 ({got})')

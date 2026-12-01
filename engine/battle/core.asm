@@ -4021,7 +4021,7 @@ InitBattleMon:
 	ld bc, MON_DVS - MON_OT_ID
 	add hl, bc
 	ld de, wBattleMonDVs
-	ld bc, MON_POKERUS - MON_DVS
+	ld bc, MON_FLAGS - MON_DVS
 	rst CopyBytes
 	inc hl
 	inc hl
@@ -4101,7 +4101,7 @@ InitEnemyMon:
 	ld bc, MON_DVS - MON_OT_ID
 	add hl, bc
 	ld de, wEnemyMonDVs
-	ld bc, MON_POKERUS - MON_DVS
+	ld bc, MON_FLAGS - MON_DVS
 	rst CopyBytes
 	inc hl
 	inc hl
@@ -7119,7 +7119,7 @@ ExitBattle:
 	xor a
 	ld [wForceEvolution], a
 	predef EvolveAfterBattle
-	farjp GivePokerusAndConvertBerries
+	ret
 
 CleanUpBattleRAM:
 	call BattleEnd_HandleRoamMons

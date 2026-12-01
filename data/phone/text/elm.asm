@@ -96,39 +96,6 @@ ElmPhoneInvestigatingEggMovesText:
 	line "ing that now."
 	done
 
-ElmPhoneDiscoveredPokerusText:
-	text "Hello, <PLAY_G>?"
-
-	para "I discovered an"
-	line "odd thing."
-
-	para "Apparently there's"
-	line "something called"
-
-	para "#rus that in-"
-	line "fects #mon."
-
-	para "Yes, it's like a"
-	line "virus, so it's"
-	cont "called #rus."
-
-	para "It multiplies fast"
-	line "and infects other"
-
-	para "#mon too. But"
-	line "that's all."
-
-	para "It doesn't seem to"
-	line "do anything, and"
-
-	para "it goes away over"
-	line "time."
-
-	para "I guess it's"
-	line "nothing to worry"
-	cont "about. Bye!"
-	done
-
 ElmPhoneDisasterText:
 	text "H-hello? <PLAY_G>?"
 	line "It's a disaster!"

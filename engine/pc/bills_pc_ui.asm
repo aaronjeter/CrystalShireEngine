@@ -220,7 +220,7 @@ UseBillsPC:
 	ld a, 2
 	call FillBoxWithByte
 
-	; Shiny and PkRs
+	; Shiny
 	hlcoord 5, 8, wAttrmap
 	ld a, $3
 	ld [hli], a
@@ -1162,15 +1162,6 @@ _GetCursorMon:
 	jr nc, .not_shiny
 	ld [hl], $43
 .not_shiny
-	ld a, [wBufferMonPokerusStatus]
-	and a
-	inc hl
-	jr z, .did_pokerus
-	ld [hl], "."
-	and $f
-	jr z, .did_pokerus
-	ld [hl], $40 ; Rs
-.did_pokerus
 
 	; Item
 	ld c, 2

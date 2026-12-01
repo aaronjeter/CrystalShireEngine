@@ -89,7 +89,6 @@ SpecialsPointers::
 	add_special GiveShuckle
 	add_special ReturnShuckie
 	add_special BillsGrandfather
-	add_special CheckPokerus
 	add_special DisplayCoinCaseBalance
 	add_special DisplayMoneyAndCoinBalance
 	add_special PlaceMoneyTopRight

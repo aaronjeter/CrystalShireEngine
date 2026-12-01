@@ -94,18 +94,6 @@ InitializeStartDay:
 	ld hl, wTimerEventStartDay
 	jmp CopyDayToHL
 
-CheckPokerusTick::
-	ld hl, wTimerEventStartDay
-	call CalcDaysSince
-	call GetDaysSince
-	and a
-	jr z, .done ; not even a day has passed since game start
-	ld b, a
-	call ApplyPokerusTick
-.done
-	xor a
-	ret
-
 CheckUnusedTwoDayTimer:
 	ld hl, wUnusedTwoDayTimerStartDate
 	call CalcDaysSince

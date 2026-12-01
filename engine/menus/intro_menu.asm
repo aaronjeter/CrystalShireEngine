@@ -115,6 +115,7 @@ _ResetWRAM:
 	ldh [rSVBK], a
 
 	farcall ClearSaveExtension
+	farcall SetMonFlagsFormat
 
 	ldh a, [rLY]
 	ldh [hUnusedBackup], a
@@ -306,6 +307,7 @@ Continue:
 	farcall TryLoadSaveFile
 	ret c
 	farcall LoadSaveExtension
+	farcall UpgradeMonFlags
 	call LoadStandardMenuHeader
 	call DisplaySaveInfoOnContinue
 	ld a, $1

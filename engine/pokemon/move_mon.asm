@@ -264,7 +264,7 @@ endr
 	inc de
 
 	xor a
-	; PokerusStatus
+	; Flags
 	ld [de], a
 	inc de
 	; CaughtLevel (and CaughtGender)
@@ -344,7 +344,7 @@ endr
 	inc de
 
 	xor a
-	; PokerusStatus
+	; Flags
 	ld [de], a
 	inc de
 	; CaughtLevel (and CaughtGender)

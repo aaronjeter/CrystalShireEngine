@@ -92,7 +92,7 @@ DEF MON_COLOR              rb ; MONCOLOR_* (0: the species' colors); right befor
 DEF MON_DVS                rw
 DEF MON_PP                 rb NUM_MOVES
 DEF MON_HAPPINESS          rb
-DEF MON_POKERUS            rb
+DEF MON_FLAGS              rb ; unused (0)
 DEF MON_CAUGHTDATA         rw
 rsset MON_CAUGHTDATA
 DEF MON_CAUGHTLEVEL        rb ; also the OT's gender (CAUGHT_GENDER_MASK)
@@ -143,7 +143,7 @@ rsset SAVEMON_MOVES_HIGH
 DEF SAVEMON_PP_UPS             rb NUM_MOVES
 ; savemon_struct is shifted from party_struct beyond this point
 DEF SAVEMON_HAPPINESS          rb
-DEF SAVEMON_PKRUS              rb
+DEF SAVEMON_FLAGS              rb ; same as MON_FLAGS
 DEF SAVEMON_CAUGHTDATA         rw
 rsset SAVEMON_CAUGHTDATA
 DEF SAVEMON_CAUGHTLEVEL        rb
@@ -174,6 +174,9 @@ DEF IS_EGG_F EQU 7
 
 ; savemon Move High Mask
 DEF MOVES_HIGH_MASK EQU %00111111
+; SAVEMON_SPECIES_HIGH bit 7: stored since MON_FLAGS replaced the Pokérus byte.
+; A stored Pokémon without it gets MON_FLAGS = 0 when it's read (DecodeBufferMon).
+DEF SAVEMON_FORMAT_F EQU 7
 
 ; caught data
 

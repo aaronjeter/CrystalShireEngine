@@ -160,16 +160,6 @@ LoadPinkPage:
 	ld de, .Status_Type
 	hlcoord 0, 12
 	rst PlaceString
-	ld a, [wTempMonPokerusStatus]
-	ld b, a
-	and $f
-	jr nz, .HasPokerus
-	ld a, b
-	and $f0
-	jr z, .NotImmuneToPkrs
-	hlcoord 8, 8
-	ld [hl], "." ; Pokérus immunity dot
-.NotImmuneToPkrs:
 	ld a, [wMonType]
 	cp BOXMON
 	jr z, .StatusOK
@@ -179,12 +169,7 @@ LoadPinkPage:
 	predef PlaceStatusString
 	pop hl
 	jr nz, .done_status
-	jr .StatusOK
-.HasPokerus:
-	ld de, .PkrsStr
-	hlcoord 1, 13
-	rst PlaceString
-	jr .done_status
+	; fallthrough
 .StatusOK:
 	ld de, .OK_str
 	rst PlaceString
@@ -296,9 +281,6 @@ LoadPinkPage:
 
 .ToStr:
 	db "To@"
-
-.PkrsStr:
-	db "#rus@"
 
 ; Blue page
 

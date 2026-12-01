@@ -12,7 +12,7 @@ DEF NUM_PHONE_CONTACTS EQU const_value - 1
 ; SpecialPhoneCallList indexes (see data/phone/special_calls.asm)
 	const_def
 	const SPECIALCALL_NONE
-	const SPECIALCALL_POKERUS
+	const SPECIALCALL_UNUSED
 	const SPECIALCALL_ROBBED
 	const SPECIALCALL_ASSISTANT
 	const SPECIALCALL_WEIRDBROADCAST

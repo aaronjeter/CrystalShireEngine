@@ -286,7 +286,7 @@ DEF GAME_TIME_CAPPED EQU 0
 	const STATUSFLAGS_POKEDEX_F                  ; 0
 	const STATUSFLAGS_UNOWN_DEX_F                ; 1
 	const STATUSFLAGS_FLASH_F                    ; 2
-	const STATUSFLAGS_CAUGHT_POKERUS_F           ; 3
+	const_skip                                   ; 3 (unused)
 	const STATUSFLAGS_ROCKET_SIGNAL_F            ; 4
 	const STATUSFLAGS_NO_WILD_ENCOUNTERS_F       ; 5
 	const STATUSFLAGS_HALL_OF_FAME_F             ; 6
