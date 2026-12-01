@@ -192,11 +192,12 @@ NationalParkPersianText:
 	done
 
 NationalParkGameboyKidText:
-	text "I'm printing out"
-	line "my #dex."
+	text "I'm checking my"
+	line "#dex."
 
-	para "You can also print"
-	line "out your PC Boxes."
+	para "The Bug-Catching"
+	line "Contest is a great"
+	cont "way to fill it."
 	done
 
 SchoolboyJack1SeenText:

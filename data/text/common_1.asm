@@ -1032,8 +1032,8 @@ _NoCoinCaseText::
 	prompt
 
 _NPCTradeCableText::
-	text "OK, connect the"
-	line "Game Link Cable."
+	text "OK, let's trade"
+	line "our #mon!"
 	prompt
 
 Text_NPCTraded::

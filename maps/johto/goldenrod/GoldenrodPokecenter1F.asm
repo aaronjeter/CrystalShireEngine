@@ -114,15 +114,12 @@ GoldenrodPokeCenter1FLinkReceptionistWalkToStairsFromRightDoorwayTileMovement:
 	step_end
 
 GoldenrodPokecenter1FGameboyKidText:
-	text "The Colosseum"
-	line "upstairs is for"
-	cont "link battles."
+	text "Have you tried"
+	line "Wonder Trade yet?"
 
-	para "Battle records are"
-	line "posted on the"
-
-	para "wall, so I can't"
-	line "afford to lose."
+	para "You never know"
+	line "what #mon"
+	cont "you'll get back."
 	done
 
 GoldenrodPokecenter1FLassText:
