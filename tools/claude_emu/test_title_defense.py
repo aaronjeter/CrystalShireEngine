@@ -115,8 +115,8 @@ def open_list(g):
             continue
         g.press('A', after=40)
     g.frames(40)
-    n = g.rd('wStringBuffer4')
-    return [i - 1 for i in g.rd('wStringBuffer4+1', n)] if n else []
+    n = g.rd('wTitleDefenseListCount')
+    return [i - 1 for i in g.rd('wTitleDefenseList', n)] if n else []
 
 
 def core(g, lst):
@@ -126,13 +126,13 @@ def core(g, lst):
 
 def list_end(g):
     """The byte after the menu list (its -1 end mark)."""
-    return g.rd(f'wStringBuffer4+{1 + g.rd("wStringBuffer4")}')
+    return g.rd(f'wTitleDefenseList+{g.rd("wTitleDefenseListCount")}')
 
 
 def marks(g):
     """The challengers shown on the menu's first page with their mark (TD_* index -> bool)."""
     tm = g.sym['wTilemap'][1]
-    shown = g.rd('wStringBuffer4+1', min(4, g.rd('wStringBuffer4')))
+    shown = g.rd('wTitleDefenseList', min(4, g.rd('wTitleDefenseListCount')))
     return {i - 1: g.rd(tm + r * 20 + MARK_COL) == MARK_TILE for i, r in zip(shown, LIST_ROWS)}
 
 
@@ -262,12 +262,13 @@ def case_playtesters():
 def case_full_list():
     """Every challenger unlocked: more than the old 14-entry list held."""
     g = setup(flags=ALL_UNLOCKS)
-    after = g.rd('wStringBuffer5+18')  # the last byte the list may use
+    after = g.rd('wTitleDefenseList+{}'.format(len(ORDER) + 1))  # the byte after the list's room
     lst = open_list(g)
     want = [td(g, n) for n in ORDER]
     check(f'every challenger unlocked: all {len(want)} in TitleDefenseOrder, then the end mark',
           lst == want and list_end(g) == 0xff, f'{lst} end={list_end(g):#x}')
-    check('the list stays inside wStringBuffer4/5', 1 + len(lst) + 1 <= 38, str(len(lst)))
+    check('the list fits its buffer (every challenger and the end mark)',
+          len(lst) + 1 <= g.const('NUM_TITLE_CHALLENGERS') + 1, str(len(lst)))
     for _ in range(len(lst) - 1):
         g.press('D', after=12)
     t = ' '.join(g.screen_text().split())
@@ -315,7 +316,7 @@ def case_not_champion():
     bank, addr = g.sym['TitleDefenseBuildList']
     g.run_script(f'\tdb callasm_command\n\tdb {bank}\n\tdw {addr}\n\tend')
     g.frames(10)
-    check('the challenger list is empty without the title', g.rd('wStringBuffer4') == 0, str(g.rd('wStringBuffer4')))
+    check('the challenger list is empty without the title', g.rd('wTitleDefenseListCount') == 0, str(g.rd('wTitleDefenseListCount')))
 
 
 def case_passport():

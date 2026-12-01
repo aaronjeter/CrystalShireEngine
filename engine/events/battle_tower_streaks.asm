@@ -9,12 +9,8 @@
 ; TowerPickTrainer, TowerLoadTrainer, TowerWon; after a set TowerSetBP and
 ; TowerMilestone; TowerRest + a save, or TowerEndStreak; FacilityEndRun.
 
-; wStringBuffer3 and wStringBuffer4 (together 2 * STRING_BUFFER_LENGTH bytes) hold
-; a copy of wTowerTeam; wStringBuffer5 one Pokémon's identity
-DEF wTowerTeamBuffer EQUS "wStringBuffer3"
-DEF wTowerMonScratch EQUS "wStringBuffer5"
-	assert FACILITY_TEAM_SIZE * TOWER_TEAM_MON_LENGTH <= 2 * STRING_BUFFER_LENGTH
-	assert TOWER_TEAM_MON_LENGTH <= STRING_BUFFER_LENGTH
+; wTowerTeamBuffer holds a copy of wTowerTeam and wTowerMonScratch one Pokémon's
+; identity, inside these routines (ram/wram.asm)
 
 TowerGetState:
 ; a = wTowerState

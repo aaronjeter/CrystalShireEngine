@@ -2034,6 +2034,20 @@ wDecoShopTmp:: db
 
 SECTION UNION "Miscellaneous WRAM 1", WRAMX
 
+; Battle Tower streaks (engine/events/battle_tower_streaks.asm): used inside its routines
+wTowerTeamBuffer:: ds FACILITY_TEAM_SIZE * TOWER_TEAM_MON_LENGTH ; a copy of wTowerTeam
+wTowerMonScratch:: ds TOWER_TEAM_MON_LENGTH ; one Pokemon's identity
+
+
+SECTION UNION "Miscellaneous WRAM 1", WRAMX
+
+; the Challenger Lobby menu's list (engine/events/title_defense.asm)
+wTitleDefenseListCount:: db
+wTitleDefenseList:: ds NUM_TITLE_CHALLENGERS + 1 ; the challengers + 1, then -1
+
+
+SECTION UNION "Miscellaneous WRAM 1", WRAMX
+
 ; mobile?
 wd002:: ds 1
 wd003:: ds 1

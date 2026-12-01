@@ -5,11 +5,8 @@
 
 DEF TITLE_DEFENSE_MARK_TILE EQU $72 ; the "『" slot; in the overworld it holds a tileset tile
 
-; the Challenger Lobby menu's list: a count, the challengers + 1, then -1
-DEF wTitleDefenseListCount EQUS "wStringBuffer4"
-DEF wTitleDefenseList EQUS "(wStringBuffer4 + 1)"
-	assert NUM_TITLE_CHALLENGERS + 2 <= 2 * STRING_BUFFER_LENGTH, \
-		"the challenger list doesn't fit in wStringBuffer4 and wStringBuffer5"
+; the Challenger Lobby menu's list is wTitleDefenseListCount, then
+; wTitleDefenseList: the challengers + 1, then -1 (ram/wram.asm)
 
 TitleDefenseGetChallenger:
 ; hl = the TitleDefenseChallengers entry of challenger a
