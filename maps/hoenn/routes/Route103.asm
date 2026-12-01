@@ -123,7 +123,9 @@ Route103NerdScript:
 	writetext Route103NerdGiveBeakText
 	waitbutton 
 	verbosegiveitem SHARP_BEAK
+	iffalse .NoRoom
 	setevent EVENT_GOT_HOENN_SHARP_BEAK
+.NoRoom:
 	waitbutton
 	closetext
 	end

@@ -112,7 +112,9 @@ RustboroTwinScript:
 	writetext RustboroTwinGiveBowText
 	waitbutton 
 	verbosegiveitem POLKADOT_BOW
+	iffalse .NoRoom
 	setevent EVENT_GOT_HOENN_POLKADOT_BOW
+.NoRoom:
 	waitbutton
 	closetext
 	end

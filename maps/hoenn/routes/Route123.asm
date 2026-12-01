@@ -38,7 +38,9 @@ Route123TeacherScript:
 	writetext Route123TeacherGiveSeedText
 	waitbutton 
 	verbosegiveitem MIRACLE_SEED
+	iffalse .NoRoom
 	setevent EVENT_GOT_HOENN_MIRACLE_SEED
+.NoRoom:
 	waitbutton
 	closetext
 	end

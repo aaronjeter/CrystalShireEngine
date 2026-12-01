@@ -101,14 +101,17 @@ BattleResortTowerRoomBattlesScript:
 
 .LifeOrb:
 	verbosegiveitem LIFE_ORB
+	iffalse .ChoosePrize
 	sjump .Candy7
 
 .Leftovers:
 	verbosegiveitem LEFTOVERS
+	iffalse .ChoosePrize
 	sjump .Candy7
 
 .Eviolite:
 	verbosegiveitem EVIOLITE
+	iffalse .ChoosePrize
 .Candy7:
 	verbosegiveitem EXP_CANDY_XL
 	sjump .NextSet
@@ -135,14 +138,17 @@ BattleResortTowerRoomBattlesScript:
 
 .ChoiceBand:
 	verbosegiveitem CHOICE_BAND
+	iffalse .ChooseChoiceItem
 	sjump .NextSet
 
 .ChoiceSpecs:
 	verbosegiveitem CHOICE_SPECS
+	iffalse .ChooseChoiceItem
 	sjump .NextSet
 
 .ChoiceScarf:
 	verbosegiveitem CHOICE_SCARF
+	iffalse .ChooseChoiceItem
 	sjump .NextSet
 
 .Bonus49:

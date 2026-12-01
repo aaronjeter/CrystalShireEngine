@@ -142,6 +142,10 @@ BirchTravelScript::
 .delivery
 	checkitem BIRCH_PARCEL
 	iffalse TravelNothing
+	; the thanks include a held item: the parcel stays until the Pack has room
+	giveitem SHELL_BELL
+	iffalse TravelDeliveryNoRoom
+	takeitem SHELL_BELL
 	writetext TravelDeliveryText
 	promptbutton
 	takeitem BIRCH_PARCEL
@@ -187,6 +191,12 @@ TravelErrandDone:
 
 TravelDeliveryDone:
 	writetext TravelDeliveryAfterText
+	waitbutton
+	setval TRUE
+	end
+
+TravelDeliveryNoRoom:
+	writetext TravelDeliveryNoRoomText
 	waitbutton
 	setval TRUE
 	end
@@ -504,6 +514,15 @@ BirchShipText:
 TravelDeliveryText:
 	text "Is that a parcel"
 	line "for me?"
+	done
+
+TravelDeliveryNoRoomText:
+	text "I have a gift for"
+	line "you, but your Pack"
+	cont "is full."
+
+	para "Make some room and"
+	line "come back!"
 	done
 
 ElmThanksText:

@@ -46,7 +46,9 @@ Route115ShadesScript:
 	writetext Route115GiveShadesText
 	waitbutton 
 	verbosegiveitem BLACKGLASSES
+	iffalse .NoRoom
 	setevent EVENT_GOT_HOENN_BLACKGLASSES
+.NoRoom:
 	waitbutton
 	closetext
 	end
