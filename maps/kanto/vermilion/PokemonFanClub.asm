@@ -19,22 +19,23 @@ PokemonFanClubMonSpritesCallback:
 PokemonFanClubChairmanScript:
 	faceplayer
 	opentext
-	checkevent EVENT_LISTENED_TO_FAN_CLUB_PRESIDENT
+	checkevent EVENT_GOT_TM_FROM_FAN_CLUB_PRESIDENT
 	iftrue .HeardSpeech
-	checkevent EVENT_LISTENED_TO_FAN_CLUB_PRESIDENT_BUT_BAG_WAS_FULL
-	iftrue .HeardSpeechButBagFull
+	checkevent EVENT_LISTENED_TO_FAN_CLUB_PRESIDENT
+	iftrue .GiveTM
 	writetext PokemonFanClubChairmanDidYouVisitToHearAboutMyMonText
 	yesorno
 	iffalse .NotListening
 	writetext PokemonFanClubChairmanRapidashText
 	promptbutton
-.HeardSpeechButBagFull:
+	setevent EVENT_LISTENED_TO_FAN_CLUB_PRESIDENT
+.GiveTM:
 	writetext PokemonFanClubChairmanIWantYouToHaveThisText
 	promptbutton
-	verbosegiveitem RARE_CANDY
+	verbosegiveitem TM_PLAY_ROUGH
 	iffalse .BagFull
-	setevent EVENT_LISTENED_TO_FAN_CLUB_PRESIDENT
-	writetext PokemonFanClubChairmanItsARareCandyText
+	setevent EVENT_GOT_TM_FROM_FAN_CLUB_PRESIDENT
+	writetext PokemonFanClubChairmanItsPlayRoughText
 	waitbutton
 	closetext
 	end
@@ -172,16 +173,13 @@ PokemonFanClubChairmanIWantYouToHaveThisText:
 	cont "to have this!"
 	done
 
-PokemonFanClubChairmanItsARareCandyText:
-	text "It's a Rare Candy"
-	line "that makes #mon"
-	cont "stronger."
+PokemonFanClubChairmanItsPlayRoughText:
+	text "That TM contains"
+	line "Play Rough."
 
-	para "I prefer making my"
-	line "#mon stronger"
-
-	para "by battling, so"
-	line "you can have it."
+	para "My #mon and I"
+	line "love to play"
+	cont "rough together!"
 	done
 
 PokemonFanClubChairmanMoreTalesToTellText:
