@@ -309,8 +309,8 @@ def case_texts():
     secret = text('maps/kanto/safari/SafariHouseSecret.asm')
     check('Warden names Petra', 'That Petra woman' in secret)
     for p in ('maps/kanto/dungeons/MtMoonB2F.asm', 'maps/kanto/safari/SafariZoneNorth.asm',
-              'maps/kanto/safari/SafariZoneSouth.asm', 'maps/kanto/safari/SafariZoneEast.asm',
-              'maps/kanto/safari/SafariZoneWest.asm'):
+              'maps/kanto/safari/SafariZoneSouth.asm', 'maps/kanto/safari/SafariZoneEast.asm'):
+        # (Safari Zone West's grunts don't name her: the user reworded them on purpose.)
         check(f'{os.path.basename(p)} mentions Petra', 'Petra' in text(p))
     parties = text('data/trainers/parties.asm')
     check('party SAFARI_EXECUTIVEF is named Petra', 'party SAFARI_EXECUTIVEF, "Petra"' in parties)

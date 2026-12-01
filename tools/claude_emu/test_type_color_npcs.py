@@ -27,6 +27,9 @@ def visit(typ, choice, leaves=True, shot_name=None):
     """Talk to the NPC; pick LEAVES[choice] (None: just read the offer)."""
     mapc, x, y = NPCS[typ][:3]
     g = R.setup(badges=8)
+    # No overworld spawns: their scripts (WildSpawnScript, ShowEmoteScript) race the
+    # harness's item-count scripts (R.count) and once ate items mid-count.
+    g.wr('wStatusFlags', g.rd('wStatusFlags') | 1 << g.const('STATUSFLAGS_NO_WILD_ENCOUNTERS_F'))
     for item in LEAVES:
         if leaves:
             g.script(f'\tgiveitem {item}, 1', 20)

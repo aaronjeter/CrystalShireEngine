@@ -27,6 +27,9 @@ def offer(legend, choice, shot_name=None):
     """Offer OFFERINGS[choice] to the first party Pokemon; returns (g, texts)."""
     mapc, x, y, _, _ = SHRINES[legend]
     g = R.setup(badges=8)
+    # No overworld spawns: their scripts (WildSpawnScript, ShowEmoteScript) race the
+    # harness's item-count scripts (R.count) and once ate items mid-count.
+    g.wr('wStatusFlags', g.rd('wStatusFlags') | 1 << g.const('STATUSFLAGS_NO_WILD_ENCOUNTERS_F'))
     for item in OFFERINGS:
         g.script(f'\tgiveitem {item}, 1', 20)
     g.before = {item: R.count(g, item) for item in OFFERINGS}

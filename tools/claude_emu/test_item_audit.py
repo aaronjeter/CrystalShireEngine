@@ -79,7 +79,7 @@ def case_shops():
 
 
 def case_bp_tier1():
-    """BP Tier 1 (14 items now): the clerk's own script; scroll to the last item, Zoom Lens."""
+    """BP Tier 1 (12 items now, Exp. Candy L first): the clerk's own script; scroll to the last item, Zoom Lens."""
     g = game()
     bank, addr = g.sym['LilycoveChallengeHallClerkScript']
     g.run_script(f'TestScript:\n\tdb farsjump_command\n\tdb {bank}\n\tdw ${addr:04x}')
@@ -87,7 +87,7 @@ def case_bp_tier1():
     for i in range(80):
         g.frames(10)
         rows = g.screen_text().replace('\n', ' ')
-        if 'Exp. Candy S' in rows:
+        if 'Exp. Candy L' in rows:
             break
         g.press('A', after=10)
     seen = set()
@@ -100,7 +100,7 @@ def case_bp_tier1():
         g.press('D', after=40)
     want = {'Power Herb', 'Metronome', 'Loaded Dice', 'Absorb Bulb', 'Cell Battery', 'Snowball', 'LuminousMoss',
             'Safe Goggles', 'Zoom Lens'}
-    check('BP Tier 1 lists the 9 batch 4 items (scrolled to the 14th)', want <= seen, f'missing={sorted(want - seen)}')
+    check('BP Tier 1 lists the 9 batch 4 items (scrolled to the 12th)', want <= seen, f'missing={sorted(want - seen)}')
 
 
 CASES = [case_pickups, case_shops, case_bp_tier1]
