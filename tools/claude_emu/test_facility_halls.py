@@ -42,8 +42,8 @@ def shop(g):
     g.script('\ttakeitem EXP_CANDY_L, 99', 20)
     g.wr('wBattlePoints', [0, 1])
     g.press('U', hold=10, after=40)
-    for _ in range(12):  # the clerk's lines, until the shop list (its BP box) shows
-        if 'BP' in g.screen_text().split('\n')[1]:
+    for _ in range(12):  # the clerk's lines, until the shop list shows
+        if 'Owned' in g.screen_text():  # the shop's left panel
             break
         g.press('A', after=40)
     g.frames(30)
@@ -57,7 +57,7 @@ def shop(g):
         g.press('A', after=60)
     after_candy = bp(g)
     for _ in range(2):  # PP Up
-        g.press('D', after=40)
+        g.press('D', hold=8, after=40)
     g.press('A', after=150)  # Ability Capsule
     g.press('A', after=150)  # Yes: not enough
     text = ' '.join(g.screen_text().split('\n')[13:17])
@@ -77,12 +77,12 @@ def shop2(g):
     g.wr('wBattlePoints', [0, 3])
     g.press('U', hold=4, after=40)
     for _ in range(12):
-        if 'BP' in g.screen_text().split('\n')[1]:
+        if 'Owned' in g.screen_text():  # the shop's left panel
             break
         g.press('A', after=40)
     g.frames(30)
     for _ in range(12):  # Ability Patch, the last Tier 2 item (slow presses: none lost on a scroll)
-        g.press('D', after=40)
+        g.press('D', hold=8, after=40)
     g.press('A', after=150)
     g.press('A', after=150)
     g.press('A', after=60)
@@ -99,13 +99,13 @@ def shop_cosmetic(g, mapc):
     g.wr('wBattlePoints', [0, 3])
     g.press('U', hold=4, after=40)
     for _ in range(12):
-        if 'BP' in g.screen_text().split('\n')[1]:
+        if 'Owned' in g.screen_text():  # the shop's left panel
             break
         g.press('A', after=40)
     g.frames(30)
     for down in (0, 2):  # Gold Leaf, then Mirror Scale (past the Marvel Scale)
         for _ in range(down):
-            g.press('D', after=40)
+            g.press('D', hold=8, after=40)
         g.press('A', after=150)  # costs N BP. OK?
         g.press('A', after=150)  # Yes
         g.press('A', after=150)  # Here you go!

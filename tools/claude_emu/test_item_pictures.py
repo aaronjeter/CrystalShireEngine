@@ -1,6 +1,6 @@
 """Item pictures (engine/items/item_pictures.asm): every item's table row, and the picture the
 Pack shows for the item under the cursor (tiles in VRAM bank 1, the item's two colours in BG
-palette 6), in the field and in battle.
+palette 6), in the field and in battle; the shops' buy screen (picture, owned count, money).
 
 usage: test_item_pictures.py ROM SYM STATE [--shots DIR]
 """
@@ -16,7 +16,7 @@ ROM, SYM, STATE = sys.argv[1:4]
 SHOTS = sys.argv[sys.argv.index('--shots') + 1] if '--shots' in sys.argv else None
 CSE = os.environ.get('CSE', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 FAILS = []
-PIC_TILES, FRAME_TILES = 9, 5
+PIC_TILES, FRAME_TILES = 9, 9
 PAL = 6
 
 
@@ -371,6 +371,156 @@ def case_battle(rows):
     battle_pack(g, 'doubles', rows)
 
 
+# ---------------------------------------------------------------- shops
+SHOP_X, SHOP_Y = 1, 3
+
+
+def shop_box_ok(g):
+    """The picture's 3x3 tiles and attributes on a shop's buy screen, in its frame on the side
+    bar (VRAM bank 1 tiles in palette 5), under the top bar (palette 4)."""
+    v = vram(g)
+    ok = True
+    for row in range(3):
+        for col in range(3):
+            a = 0x1800 + (SHOP_Y + row) * 32 + SHOP_X + col
+            ok = ok and v[a] == 0x80 + row * 3 + col and v[0x2000 + a] == 0x08 | PAL
+    corner = 0x1800 + (SHOP_Y - 1) * 32 + SHOP_X - 1
+    bar = [v[0x2000 + 0x1800 + y * 32] for y in (1, 7, 10, 11)]
+    return (ok and v[corner] == 0x8f and v[0x2000 + corner] == 0x08 | 5 and bar == [0x08 | 5] * 4
+            and v[0x1800 + 32] == 0x8e and v[0x2000 + 0x1800] & 7 == 4 and v[0x2000 + 0x1800 + 8 * 32] & 0x0f == 7)
+
+
+def shop_matches(g, pic, c1, c2):
+    tiles, frame, pal = shown(g)
+    return tiles == picture_2bpp(pic) and pal == expect_palette(c1, c2), f'tiles {tiles == picture_2bpp(pic)} pal {pal}'
+
+
+def row_text(g, y, x0=0, x1=7):
+    return ''.join(DIGITS.get(t, '?') for t in g.rd(f'wTilemap+{y * 20 + x0}', x1 - x0))
+
+
+DIGITS = {0x7f: ' ', 0xf1: 'x', 0xf0: '$', **{0xf6 + d: str(d) for d in range(10)}}
+
+
+def owned(g):
+    t = row_text(g, 9, 0, 5).strip()
+    return int(t[1:]) if t.startswith('x') else None
+
+
+def mart_items(label):
+    s = read('data/items/marts.asm').decode()
+    block = s[s.index(f'mart_list {label}\n'):]
+    return re.findall(r'dw (\w+)', block[:block.index('end_mart_list')])
+
+
+def open_mart(g, mart):
+    g.run_script(f'\topentext\n\tpokemart MARTTYPE_STANDARD, {mart}\n\tclosetext\n\tend')
+    g.frames(150)
+    g.press('A', after=150)  # Buy
+
+
+def case_mart(rows):
+    items = mart_items('MartGoldenrod2F1')
+    g = new()
+    give(g, ['SUPER_POTION'])  # 2 of them
+    g.wr('wMoney', [0x00, 0xb6, 0x08])  # 46600
+    g.frames(60)
+    before = list(g.buf)
+    open_mart(g, 'MART_GOLDENROD_2F_1')
+    check('Mart: the top bar, the side bar and the frame of the picture', shop_box_ok(g))
+    check('Mart: "Owned" on the side bar, "Money" and the money in the top bar',
+          'Owned' in g.screen_text() and 'Money' in g.screen_text() and row_text(g, 0, 13, 20).strip() == '$46600', row_text(g, 0, 13, 20))
+    if SHOTS:
+        g.shot(os.path.join(SHOTS, 'mart.png'), 3)
+    bad = []
+    for it in items:
+        ok, info = shop_matches(g, *rows[it])
+        want = 2 if it == 'SUPER_POTION' else 0
+        if not ok or owned(g) != want:
+            bad.append((it, info, owned(g)))
+        g.press('D', hold=8, after=40)
+    check(f'Mart: each of the {len(items)} items shows its picture and how many are owned', not bad, bad)
+    tiles, frame, pal = shown(g)
+    check('Mart: Cancel shows no picture and no count', tiles == bytes(PIC_TILES * 16) and owned(g) is None, row_text(g, 9, 0, 5))
+    for _ in items[1:]:
+        g.press('U', hold=8, after=40)
+    ok, info = shop_matches(g, *rows['SUPER_POTION'])
+    check('Mart: back up to the Super Potion', ok and owned(g) == 2, info)
+    g.press('A', after=60)   # how many: 1
+    g.press('A', after=60)   # the price: Yes/No
+    g.press('A', after=120)  # Yes
+    for _ in range(4):
+        g.press('A', after=60)
+    ok, info = shop_matches(g, *rows['SUPER_POTION'])
+    check('Mart: after buying one, 3 are owned, the money went down and the picture is back',
+          ok and owned(g) == 3 and row_text(g, 0, 13, 20).strip() == '$45900' and shop_box_ok(g), f'{owned(g)} {row_text(g, 0, 13, 20)} {info}')
+    for _ in range(3):
+        g.press('B', after=80)
+    g.press('B', after=80)
+    for _ in range(6):
+        g.press('B', after=40)
+    g.frames(90)
+    diff = sum(1 for a, b in zip(g.buf, before) if a != b)
+    check('Mart: the map screen is as before after leaving', diff == 0, f'{diff} pixels differ')
+
+
+def case_mart_tms():
+    colors = type_colors()
+    types = tm_types()
+    items = mart_items('MartGoldenrod5F1')
+    consts = read('constants/item_constants.asm').decode('latin-1')
+    moves = re.findall(r'^\s+add_(?:tm|hm)\s+(\w+)', consts, re.M)
+    g = new()
+    nbytes = (g.const('NUM_TMHM_BITS') + 7) // 8
+    g.wr('wTMsHMs', [0] * nbytes)  # an owned TM isn't listed
+    g.wr('wMoney', [0x0f, 0x42, 0x3f])
+    open_mart(g, 'MART_GOLDENROD_5F_1')
+    bad = []
+    for i, it in enumerate(items):
+        t = types[moves.index(it[3:])]
+        ok, info = shop_matches(g, 'tm_hm', *colors[KEYS.get(t, t)])
+        if not ok or owned(g) != 0:
+            bad.append((it, info, owned(g)))
+        g.press('D', hold=8, after=40)
+    check(f'Mart: {len(items)} TMs show the disc in their type\'s colours, none owned', not bad, bad)
+
+
+def case_bp_shop(rows):
+    s = read('data/events/bp_shops.asm').decode()
+    block = s[s.index('BPShopTier1:'):]
+    items = re.findall(r'bp_item (\w+), (\d+)', block[:block.index('dw -1')])
+    g = new()
+    give(g, ['PP_UP'])
+    g.wr('wBattlePoints', [0, 57])
+    a = g.sym['BPShopSpecial'][1]
+    base = g.sym['SpecialsPointers'][1]
+    g.run_script(f'\topentext\n\tsetval BPSHOP_TIER1\n\tdb special_command\n\tdw {(a - base) // 3}\n\tclosetext\n\tend')
+    g.frames(240)
+    check('BP shop: the picture box, "Owned", "BP" and the balance',
+          shop_box_ok(g) and 'Owned' in g.screen_text() and 'BP' in g.screen_text().split('\n')[0]
+          and row_text(g, 0, 13, 20).strip() == '57', row_text(g, 0, 13, 20))
+    if SHOTS:
+        g.shot(os.path.join(SHOTS, 'bp_shop.png'), 3)
+    bad = []
+    for it, price in items:
+        ok, info = shop_matches(g, *rows[it])
+        if not ok or owned(g) != (2 if it == 'PP_UP' else 0):
+            bad.append((it, info, owned(g)))
+        g.press('D', hold=8, after=40)
+    check(f'BP shop: each of the {len(items)} items shows its picture and how many are owned', not bad, bad)
+    for _ in items:
+        g.press('U', hold=8, after=40)
+    g.press('A', after=150)  # Exp. Candy L: costs 1 BP. OK?
+    g.press('A', after=150)  # Yes
+    g.press('A', after=150)  # Here you go!
+    for _ in range(10):  # until the list is back
+        if 'Here you go' not in g.screen_text():
+            break
+        g.press('A', after=60)
+    check('BP shop: after buying an Exp. Candy L, 1 is owned and 56 BP are left',
+          owned(g) == 1 and row_text(g, 0, 13, 20).strip() == '56', f'{owned(g)} {row_text(g, 0, 13, 20)}')
+
+
 def main():
     files, rows, order = table()
     case_table(files, rows, order)
@@ -380,6 +530,9 @@ def main():
     case_tms()
     case_leave_pack(rows)
     case_battle(rows)
+    case_mart(rows)
+    case_mart_tms()
+    case_bp_shop(rows)
     print(f'{len(FAILS)} failure(s)')
     sys.exit(1 if FAILS else 0)
 

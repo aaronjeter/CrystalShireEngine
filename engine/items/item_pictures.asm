@@ -6,12 +6,20 @@ DEF ITEM_PICTURE_ENTRY_LENGTH EQU 1 + PAL_COLOR_SIZE * 2
 DEF NUM_ITEM_PICTURE_TYPES    EQU 20 ; the types without the unused gap, then one for "none"
 
 ; the Pack's picture: tiles in VRAM bank 1, its own BG palette
-DEF PACK_PICTURE_FRAME_TILES EQU 5
+DEF PACK_PICTURE_FRAME_TILES EQU 9 ; the Pack uses the first 5
 DEF PACK_PICTURE_TILE        EQU $80 ; vTiles4 tile 0
 DEF PACK_PICTURE_FRAME_TILE  EQU PACK_PICTURE_TILE + ITEM_PICTURE_TILES
 DEF PAL_PACK_ITEM_PICTURE    EQU 6
 DEF PACK_PICTURE_X           EQU 1
 DEF PACK_PICTURE_Y           EQU 8
+
+; the shops' buy screen: a panel left of the item list
+DEF SHOP_BAR_WIDTH     EQU 5
+DEF SHOP_PICTURE_X     EQU 1
+DEF SHOP_PICTURE_Y     EQU 3
+DEF SHOP_OWNED_Y       EQU 8
+DEF PAL_SHOP_TOP_BAR   EQU 4
+DEF PAL_SHOP_SIDE_BAR  EQU 5
 
 MACRO item_picture_file
 ; picture name, an INCBIN of the picture's compressed 2bpp
@@ -163,38 +171,61 @@ ShowPackTMHMPicture::
 
 ShowPackPicture:
 ; The Pack shows picture a in the two colours at hl.
+	push af
+	push hl
+	call PlacePackPictureBox
+	pop hl
+	pop af
+	ld b, PACK_PICTURE_Y
+	; fallthrough
+ShowItemPicture:
+; Show picture a in the two colours at hl, in the picture tiles placed with their top at
+; tile row b.
+	push bc
 	push hl
 	call DecompressItemPicture
 	pop hl
 	call .SetColors
-	push hl
-	call PlacePackPictureBox
-	pop hl
+	pop bc
 	; fallthrough
 .CopyToVRAM:
-; Copy the picture and its frame to VRAM bank 1 and the two colours at hl to the BG palette,
-; while the LCD is drawing lines away from the picture so it never shows half-changed.
+; Copy the picture and the Pack's frame to VRAM bank 1 and the two colours at hl to the BG
+; palette, while the LCD is drawing lines away from the picture so it never shows half-changed.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wDecompressScratch)
 	ldh [rSVBK], a
+	push bc
 	push hl
 	ld hl, PackPictureFrameGFX
 	ld de, wDecompressScratch tile ITEM_PICTURE_TILES
 	ld bc, PACK_PICTURE_FRAME_TILES tiles
 	call CopyBytes
 	pop hl
+	pop bc
 	ldh a, [rLCDC]
 	bit rLCDC_ENABLE, a
 	jr z, .lcd_off
+	ld a, b
+	add a
+	add a
+	add a
+	ld d, a ; the picture's first line
 .wait_line
+; go ahead more than 2 rows above the picture, or 5 rows or more below its top (the picture
+; and the Pack's frame), but not in the last lines before VBlank
 	ldh a, [rLY]
-	cp (PACK_PICTURE_Y - 2) * TILE_WIDTH
-	jr c, .go
-	cp (PACK_PICTURE_Y + 4) * TILE_WIDTH
-	jr c, .wait_line
 	cp SCREEN_HEIGHT_PX - 8
 	jr nc, .wait_line
+	ld e, a
+	add 2 * TILE_WIDTH
+	cp d
+	jr c, .go
+	ld a, e
+	sub 5 * TILE_WIDTH
+	jr c, .wait_line
+	cp d
+	jr c, .wait_line
 .go
 	di
 	call .WaitHBlank
@@ -332,6 +363,254 @@ endr
 	inc a ; bottom right corner
 	ld [hl], a
 	ret
+
+ShopUpdateItemDescription::
+; A shop's buy screen: the description, the picture and how many are owned of the item under
+; the cursor.
+	farcall UpdateItemDescription
+	call ShopShowOwned
+	ld a, [wMenuSelection] ; the item (a TM's description leaves its move in wCurSpecies)
+	cp -1
+	jr z, .none
+	call GetItemPictureEntry
+	jr .show
+
+.none
+	call NoItemPicture
+.show
+	ld b, SHOP_PICTURE_Y
+	jmp ShowItemPicture
+
+ShopShowOwned:
+; "x N" under "Owned": how many of item [wMenuSelection] are in the Pack (1 or 0 for a TM or HM).
+	hlcoord 0, SHOP_OWNED_Y + 1
+	ld bc, SHOP_BAR_WIDTH
+	ld a, " "
+	rst ByteFill
+	ld a, [wMenuSelection]
+	inc a
+	ret z
+	ld a, [wCurItem]
+	push af
+	ld a, [wMenuSelection]
+	ld [wCurItem], a
+	call .Count
+	pop af
+	ld [wCurItem], a
+	ld hl, wStringBuffer3 ; the count, for printing
+	ld a, d
+	ld [hli], a
+	ld [hl], e
+	hlcoord 1, SHOP_OWNED_Y + 1
+	ld [hl], "×"
+	inc hl
+	ld de, wStringBuffer3
+	lb bc, 2, 3
+	jmp PrintNum
+
+.Count:
+; de = the count, 999 at most
+	farcall GetBagListForItem
+	jr nc, .list
+	ld hl, wNumItems
+	farcall _CheckItem
+	ld de, 0
+	ret nc
+	inc e
+	ret
+
+.list
+	push hl
+	ld a, [wCurItem]
+	call GetItemIndexFromID
+	ld c, l
+	pop hl
+	inc hl
+	ld de, 0
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .done
+	cp c
+	ld a, [hli]
+	jr nz, .loop
+	add e
+	ld e, a
+	jr nc, .loop
+	inc d
+	jr .loop
+
+.done
+	ld a, d
+	cp HIGH(999)
+	ret c
+	jr nz, .cap
+	ld a, e
+	cp LOW(999)
+	ret c
+.cap
+	ld de, 999
+	ret
+
+ShopDrawPanel::
+; A Mart's buy screen: the side bar, and the player's money in the top bar.
+	call ShopDrawSideBar
+	hlcoord 1, 0
+	ld de, .MoneyString
+	rst PlaceString
+	hlcoord 13, 0
+	ld de, wMoney
+	lb bc, PRINTNUM_MONEY | 3, 6
+	jmp PrintNum
+
+.MoneyString:
+	db "Money@"
+
+ShopDrawPanelBP::
+; A BP shop's buy screen: the side bar, and wBPShopBalance in the top bar.
+	call ShopDrawSideBar
+	hlcoord 1, 0
+	ld de, .BPString
+	rst PlaceString
+	hlcoord 15, 0
+	ld de, wBPShopBalance
+	lb bc, 2, 4
+	jmp PrintNum
+
+.BPString:
+	db "BP@"
+
+ShopDrawSideBar:
+; The buy screen around the item list: a top bar in inverted colours, and a patterned bar on
+; the left like the Pack's with the framed picture and "Owned".
+	hlcoord 0, 1
+	lb bc, TEXTBOX_Y - 1, SHOP_BAR_WIDTH
+	ld a, PACK_PICTURE_FRAME_TILE + 5 ; the pattern
+	call PackItemPictureAttrs.Fill
+	hlcoord SHOP_PICTURE_X - 1, SHOP_PICTURE_Y - 1
+	ld a, PACK_PICTURE_FRAME_TILE + 6 ; top left corner
+	ld [hli], a
+	inc a ; top edge
+rept 3
+	ld [hli], a
+endr
+	inc a ; top right corner
+	ld [hl], a
+	ld de, SCREEN_WIDTH - 4
+	add hl, de
+	ld a, PACK_PICTURE_TILE
+	ld b, 3
+.row
+	ld [hl], PACK_PICTURE_FRAME_TILE ; left edge
+	inc hl
+rept 3
+	ld [hli], a
+	inc a
+endr
+	ld [hl], PACK_PICTURE_FRAME_TILE + 1 ; right edge
+	add hl, de
+	dec b
+	jr nz, .row
+	ld a, PACK_PICTURE_FRAME_TILE + 2 ; bottom left corner
+	ld [hli], a
+	inc a ; bottom edge
+rept 3
+	ld [hli], a
+endr
+	inc a ; bottom right corner
+	ld [hl], a
+	hlcoord 0, SHOP_OWNED_Y
+	lb bc, 2, SHOP_BAR_WIDTH
+	ld a, " "
+	call PackItemPictureAttrs.Fill
+	hlcoord 0, SHOP_OWNED_Y
+	ld de, .OwnedString
+	rst PlaceString
+; the attributes, colours and tiles, the first time
+	hlcoord 0, 0, wAttrmap
+	ld a, [hl]
+	cp PAL_SHOP_TOP_BAR
+	ret z
+	ld bc, SCREEN_WIDTH
+	ld a, PAL_SHOP_TOP_BAR
+	rst ByteFill
+	hlcoord 0, 1, wAttrmap
+	lb bc, TEXTBOX_Y - 1, SHOP_BAR_WIDTH
+	ld a, VRAM_BANK_1 | PAL_SHOP_SIDE_BAR
+	call PackItemPictureAttrs.Fill
+	hlcoord SHOP_PICTURE_X, SHOP_PICTURE_Y, wAttrmap
+	lb bc, 3, 3
+	ld a, VRAM_BANK_1 | PAL_PACK_ITEM_PICTURE
+	call PackItemPictureAttrs.Fill
+	hlcoord 0, SHOP_OWNED_Y, wAttrmap
+	lb bc, 2, SHOP_BAR_WIDTH
+	ld a, PAL_BG_TEXT
+	call PackItemPictureAttrs.Fill
+	call .SetColors
+	call NoItemPicture
+	ld b, SHOP_PICTURE_Y
+	call ShowItemPicture ; the frame's tiles, and no picture yet
+	ldh a, [hBGMapMode]
+	push af
+	call WaitBGMap2
+	pop af
+	ldh [hBGMapMode], a
+	ret
+
+.SetColors:
+; the top bar: text in white on black; the side bar: the Pack's colours
+	ld hl, .MaleColors
+	ld a, [wPlayerGender]
+	bit PLAYERGENDER_FEMALE_F, a
+	jr z, .got_colors
+	ld hl, .FemaleColors
+.got_colors
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	push hl
+	ld de, wBGPals1 palette PAL_SHOP_SIDE_BAR
+	ld bc, 1 palettes
+	call CopyBytes
+	pop hl
+	ld de, wBGPals2 palette PAL_SHOP_SIDE_BAR
+	ld bc, 1 palettes
+	call CopyBytes
+	ld hl, .TopBarColors
+	ld de, wBGPals1 palette PAL_SHOP_TOP_BAR
+	ld bc, 1 palettes
+	call CopyBytes
+	ld hl, .TopBarColors
+	ld de, wBGPals2 palette PAL_SHOP_TOP_BAR
+	ld bc, 1 palettes
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+.OwnedString:
+	db "Owned@"
+
+.MaleColors:
+	RGB 31, 31, 31
+	RGB 15, 15, 31
+	RGB 00, 00, 31
+	RGB 00, 00, 00
+
+.FemaleColors:
+	RGB 31, 31, 31
+	RGB 31, 14, 31
+	RGB 31, 07, 31
+	RGB 00, 00, 00
+
+.TopBarColors:
+	RGB 00, 00, 00
+	RGB 10, 10, 10
+	RGB 21, 21, 21
+	RGB 31, 31, 31
 
 PackItemPictureAttrs::
 ; The attributes of the Pack's picture box: VRAM bank 1 tiles, the picture in its own palette.

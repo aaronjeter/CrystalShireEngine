@@ -184,34 +184,22 @@ BPShop::
 	ld [wBPShopBalance], a
 	ld a, l
 	ld [wBPShopBalance + 1], a
-	hlcoord 11, 0
-	lb bc, 1, 7
-	call Textbox
-	hlcoord 12, 1
-	ld de, .BPString
-	rst PlaceString
-	ld de, wBPShopBalance
-	lb bc, 2, 4
-	hlcoord 15, 1
-	jmp PrintNum
-
-.BPString:
-	db "BP@"
+	farjp ShopDrawPanelBP
 
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags
-	menu_coords 1, 3, SCREEN_WIDTH - 1, TEXTBOX_Y - 1
+	menu_coords 7, 1, SCREEN_WIDTH - 1, TEXTBOX_Y - 1
 	dw .MenuData
 	db 1 ; default option
 
 .MenuData:
 	db SCROLLINGMENU_DISPLAY_ARROWS | SCROLLINGMENU_ENABLE_FUNCTION3 ; flags
-	db 4, 8 ; rows, columns
+	db 5, 8 ; rows, columns
 	db SCROLLINGMENU_ITEMS_NORMAL ; item format
 	dbw 0, wCurMartCount
 	dba PlaceMenuItemName
 	dba .PrintPrice
-	dba UpdateItemDescription
+	dba ShopUpdateItemDescription
 
 .PrintPrice:
 ; "  N BP" under the item's name
@@ -222,7 +210,7 @@ BPShop::
 	add hl, bc
 	ld a, [hl]
 	ld [wBPShopPrice], a
-	ld hl, SCREEN_WIDTH + 3
+	ld hl, SCREEN_WIDTH - 6
 	add hl, de
 	push hl
 	ld de, wBPShopPrice
@@ -234,6 +222,9 @@ BPShop::
 	ld de, .BPString
 	rst PlaceString
 	ret
+
+.BPString:
+	db "BP@"
 
 .CostsText:
 	text_far _BPShopCostsText
