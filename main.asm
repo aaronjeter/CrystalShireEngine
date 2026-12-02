@@ -822,3 +822,8 @@ INCLUDE "engine/events/paintress.asm"
 SECTION "Trainer Wildcard", ROMX
 
 INCLUDE "engine/battle/trainer_wildcard.asm"
+
+
+SECTION "Natures", ROMX
+
+INCLUDE "engine/pokemon/natures.asm"

@@ -191,6 +191,7 @@ TrainingNames::
 	li "Exp. Candy M"
 	li "Exp. Candy L"
 	li "Exp.Candy XL"
+	li "Mint"
 	assert_list_length NUM_TRAINING_POCKET
 
 TreasuresNames::

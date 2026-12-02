@@ -396,7 +396,49 @@ LoadBluePage:
 	ld de, .HintStr
 	hlcoord 1, 16
 	rst PlaceString
+; the nature on row 15, and marks beside the stats it raises and lowers
+	ld a, [wTempMonMarks]
+	farcall CopyNatureName ; d, e = the raised and lowered stats
+	push de
+	ld de, wStringBuffer1
+	hlcoord 1, 15
+	rst PlaceString
+	ld h, b
+	ld l, c
+	ld de, .NatureStr
+	rst PlaceString
+	pop de
+	ld a, d
+	cp e
+	ret z
+	ld b, "▲"
+	call .NatureMark
+	ld d, e
+	ld b, "▼"
+.NatureMark:
+; b at column 4 of the row of nature stat d
+	ld a, d
+	ld hl, .NatureStatRows
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	hlcoord 4, 9
+	push bc
+	ld bc, SCREEN_WIDTH
+	rst AddNTimes
+	pop bc
+	ld [hl], b
 	ret
+
+.NatureStatRows:
+; the stat rows (from HP's) of Attack, Defense, Speed, Sp. Atk, Sp. Def
+	db 1, 2, 5, 3, 4
+
+.NatureStr:
+	db " nature@"
 
 .DVsStr:
 	db "DVs@"

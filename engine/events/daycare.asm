@@ -623,6 +623,7 @@ DayCare_InitBreeding:
 	ld a, [wEggMonSpecies]
 	farcall RollNewMonAbilityByte
 	ld [wEggMonAbilitySlot], a
+	farcall SetEggNature
 	ld hl, DITTO
 	call GetPokemonIDFromIndex
 	ld b, a

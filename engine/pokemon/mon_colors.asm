@@ -192,7 +192,7 @@ SetWildMonColor::
 ; chance (SetEnemyMonAbility then gives it that type's Hidden Power). The rest
 ; keep their species' colors.
 ; Its gender is rolled from the species' ratio (wBaseGender) and stored in
-; wWildMonMarks, so it doesn't depend on the DVs.
+; wWildMonMarks, so it doesn't depend on the DVs; its nature goes there too.
 	ld hl, wWildMonDVs
 	ld a, b
 	ld [hli], a
@@ -205,6 +205,9 @@ SetWildMonColor::
 	jr c, .got_gender
 	ld a, MON_GENDER_MASK ; female
 .got_gender
+	ld d, a
+	farcall RollWildNatureBits
+	or d
 	ld [wWildMonMarks], a
 	xor a
 	ld [wWildMonAbilitySlot], a

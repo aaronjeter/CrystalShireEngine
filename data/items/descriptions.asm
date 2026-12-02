@@ -206,6 +206,7 @@ ItemDescriptionsTraining:
 	dw ExpCandyMDesc   ; 00B2
 	dw ExpCandyLDesc   ; 00B3
 	dw ExpCandyXLDesc  ; 00B4
+	dw MintDesc
 .IndirectEnd::
 
 ItemDescriptionsTreasures:
@@ -912,6 +913,10 @@ QuestionMarkDesc:
 MirrorScaleDesc:
 	db   "A scale that shows"
 	next "colors reversed.@"
+
+MintDesc:
+	db   "Changes a #mon's"
+	next "nature.@"
 
 AbilityCapsuleDesc:
 	db   "Swaps a #mon's"

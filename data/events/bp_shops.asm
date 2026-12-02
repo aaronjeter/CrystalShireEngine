@@ -20,6 +20,7 @@ BPShopTier1: ; cheap
 	bp_item EXP_CANDY_L, 1
 	bp_item PP_UP, 1
 	bp_item ABILITY_CAPSULE, 1
+	bp_item MINT, 1
 	bp_item POWER_HERB, 2
 	bp_item METRONOME_ITEM, 2
 	bp_item LOADED_DICE, 2

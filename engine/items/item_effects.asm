@@ -226,6 +226,7 @@ ItemEffectsTraining:
 	dw ExpCandyEffect      ; EXP_CANDY_M
 	dw ExpCandyEffect      ; EXP_CANDY_L
 	dw ExpCandyEffect      ; EXP_CANDY_XL
+	dw MintEffect          ; MINT
 .IndirectEnd::
 
 ItemEffectsTreasures:
@@ -1402,6 +1403,20 @@ RareCandy_StatBooster_GetParameters:
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
 	jmp GetNickname
+
+MintEffect:
+; Pick a party Pokemon and the stats its nature raises and lowers (MintChooseNature)
+	ld b, PARTYMENUACTION_HEALING_ITEM
+	call UseItem_SelectMon
+	jmp c, RareCandy_StatBooster_ExitMenu
+	call RareCandy_StatBooster_GetParameters ; nickname in wStringBuffer1
+	farcall MintChooseNature
+	jmp c, RareCandy_StatBooster_ExitMenu
+	jmp nz, NoEffectMessage
+	call UpdateStatsAfterItem
+	call Play_SFX_FULL_HEAL
+	farcall MintPrintChanged
+	jmp UseDisposableItem
 
 AbilityCapsuleEffect:
 	xor a

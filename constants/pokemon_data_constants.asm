@@ -165,6 +165,10 @@ DEF MON_FAVORITE_F EQU 0 ; follows the player (one party Pokémon at most; clear
 DEF MON_GENDER_SET_F EQU 1 ; the gender is stored here (else GetGender uses the DVs)
 DEF MON_FEMALE_F     EQU 2 ; the stored gender is female
 DEF MON_GENDER_MASK  EQU (1 << MON_GENDER_SET_F) | (1 << MON_FEMALE_F)
+DEF MON_NATURE_MASK  EQU %11111000 ; the nature (engine/pokemon/natures.asm)
+DEF MON_NATURE_SHIFT EQU 3
+DEF NUM_NATURE_STATS EQU 5 ; Attack, Defense, Speed, Sp. Atk, Sp. Def
+DEF NUM_NATURES      EQU NUM_NATURE_STATS * NUM_NATURE_STATS ; raised stat * NUM_NATURE_STATS + lowered stat
 
 ; savemon Exp masks
 DEF IS_EGG_MASK EQU %10000000

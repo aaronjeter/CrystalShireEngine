@@ -160,7 +160,7 @@ def enemy_hits(slot):
     # Machamp asleep: the enemy's move can't add a status (a burn's damage would skew the numbers)
     return lambda g: (enemy_uses(slot)(g), g.wr('wBattleMonStatus', 3))
 x, y = pair(M, 0, 'enemy', 'ABILITY_THICK_FAT'); check(0.4 <= y[0] / x[0] <= 0.6, f'Thick Fat (target): {x[0]} -> {y[0]}')
-x, y = pair(M, 1, 'enemy', 'ABILITY_DURABLE'); check(0.6 <= y[0] / x[0] <= 0.85, f'Durable: {x[0]} -> {y[0]}')
+x, y = pair(M, 1, 'enemy', 'ABILITY_DURABLE'); check(0.6 <= y[0] / x[0] <= 0.9, f'Durable: {x[0]} -> {y[0]}')  # 3/4, and each hit has its own damage roll
 x, y = pair(M, 1, 'enemy', 'ABILITY_LEVITATE'); check(x[0] > 0 and y[0] == 0, f'Levitate: {x[0]} -> {y[0]}')
 x, y = pair(M, 2, 'enemy', 'ABILITY_WATERPROOF'); check(x[0] > 0 and y[0] == 0, f'Waterproof: {x[0]} -> {y[0]}')
 x, y = pair(M, 3, 'enemy', 'ABILITY_CLEAR_BODY'); check(x[2] < 7 and y[2] == 7, f'Clear Body: Attack level {x[2]} -> {y[2]}')
@@ -274,7 +274,11 @@ def item_use(item, start_slot, answer='yes'):
     g.wr('wPartyMon1AbilitySlot', start_slot)
     g.press('START', after=40); g.press('D', after=15); g.press('A', after=60)
     for i in range(item): g.press('D', after=20)
-    g.press('A', after=40); g.press('A', after=60); g.press('A', after=200)
+    # open the item's menu (the press can land on a frame the pack ignores), Use, then the Pokemon
+    for i in range(4):
+        g.press('A', after=40)
+        if 'Use' in g.screen_text(): break
+    g.press('A', after=60); g.press('A', after=200)
     if 'Yes' in g.screen_text():
         g.press('A' if answer == 'yes' else 'B', after=200)
     for i in range(12): g.press('B', after=30)

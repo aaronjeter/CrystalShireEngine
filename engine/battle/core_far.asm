@@ -368,9 +368,17 @@ _LoadEnemyMon:
 	cp TRAINER_BATTLE
 	jr z, .trainer_evs
 	and a ; WILD_BATTLE
+	jr nz, .wild_stats
+; not in battle (a gift sent to the box): no EVs, and no nature in these stats
+	ld [wWildMonMarks], a
+	ld a, [wEnemyMonDVs]
+	ld [wWildMonDVs], a
+	ld a, [wEnemyMonDVs + 1]
+	ld [wWildMonDVs + 1], a
 	ld b, FALSE
-	ld hl, wEnemyMonDVs - (MON_DVS - MON_EVS + 1)
-	jr z, .fill_stats ; not in battle (a gift sent to the box): no EVs
+	ld hl, wWildMonEVs - 1
+	jr .fill_stats
+.wild_stats
 	ld a, [wEnemyMonDVs]
 	ld [wWildMonDVs], a
 	ld a, [wEnemyMonDVs + 1]

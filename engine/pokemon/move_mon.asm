@@ -204,6 +204,7 @@ endr
 	jr nz, .got_ability_slot
 	ld a, [wCurPartySpecies]
 	farcall RollNewMonAbilityByte
+	farcall SetNewMonNature
 .got_ability_slot
 	farcall SetMonAbilityByte
 .ability_slot_done
@@ -314,7 +315,7 @@ endr
 	dec de
 	dec de
 	ld a, [wWildMonMarks]
-	and MON_GENDER_MASK
+	and MON_GENDER_MASK | MON_NATURE_MASK
 	ld [de], a
 	inc de
 	inc de
@@ -818,9 +819,16 @@ SendMonIntoBox:
 	ld a, [wWildMonColor]
 	ld [wBufferMonColor], a
 	ld a, [wWildMonMarks]
-	and MON_GENDER_MASK
+	and MON_GENDER_MASK | MON_NATURE_MASK
 	ld [wBufferMonMarks], a
 .no_wild_color
+	; a gift Pokémon gets a nature
+	ld a, [wBattleMode]
+	and a
+	jr nz, .no_gift_nature
+	farcall RollNatureBits
+	ld [wBufferMonMarks], a
+.no_gift_nature
 
 	ld hl, wEnemyMonDVs
 	ld b, 2 + NUM_MOVES ; DVs and PP ; wEnemyMonHappiness - wEnemyMonDVs
@@ -1264,6 +1272,12 @@ CalcMonStatC:
 	ldh [hMultiplicand + 2], a
 
 .stat_value_okay
+; the nature's effect on the stat
+	ld hl, sp + 4
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	farcall ApplyNatureToStat
 	jmp PopBCDEHL
 
 GivePoke::
