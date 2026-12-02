@@ -292,6 +292,11 @@ HOF_ShowTeam:
 	and e
 	inc a
 	jr z, .no_mon ; species $ffff: end of the team
+	ld a, d
+	ld [wTempMonAbilitySlot], a ; the shiny bits (HOF_SetTempMonShiny)
+	and HOF_SPECIES_HIGH_MASK
+	ld d, a
+	ld [wHOFTeamSpecies + 1], a
 	push hl
 	ld h, d
 	ld l, e
@@ -305,6 +310,7 @@ HOF_ShowTeam:
 	ld [wTempMonDVs], a
 	ld a, [hl]
 	ld [wTempMonDVs + 1], a
+	farcall HOF_SetTempMonShiny
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
 	and a

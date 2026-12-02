@@ -165,7 +165,16 @@ GetHallOfFameParty:
 	ld a, l
 	ld [de], a
 	inc de
+	push hl
+	ld hl, MON_ABILITY_SLOT
+	add hl, bc
+	bit MON_SHINY_F, [hl]
+	pop hl
 	ld a, h
+	jr z, .hof_not_shiny
+	or 1 << HOF_SHINY_F
+.hof_not_shiny
+	or 1 << HOF_SHINY_KNOWN_F
 	ld [de], a
 	inc de
 
@@ -228,6 +237,7 @@ AnimateHOFMonEntrance:
 	push hl
 	ld h, [hl]
 	ld l, a
+	call HOF_SpeciesHigh
 	call GetPokemonIDFromIndex
 	pop hl
 	inc hl
@@ -242,6 +252,7 @@ AnimateHOFMonEntrance:
 	ld [wTempMonDVs], a
 	ld a, [hl]
 	ld [wTempMonDVs + 1], a
+	call HOF_SetTempMonShiny
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
 	hlcoord 0, 0
@@ -445,6 +456,7 @@ DisplayHOFMon:
 	push hl
 	ld h, [hl]
 	ld l, a
+	call HOF_SpeciesHigh
 	call GetPokemonIDFromIndex
 	pop hl
 	inc hl
@@ -460,6 +472,7 @@ DisplayHOFMon:
 	ld [wTempMonDVs], a
 	ld a, [hli]
 	ld [wTempMonDVs + 1], a
+	call HOF_SetTempMonShiny
 	ld a, [hli]
 	ld [wTempMonLevel], a
 	ld de, wStringBuffer2
@@ -623,3 +636,33 @@ HOF_AnimatePlayerPic:
 
 .PlayTime:
 	db "Play Time@"
+
+HOF_SpeciesHigh:
+; hl = a record's species word: keep its shiny bits (wTempMonAbilitySlot, for
+; HOF_SetTempMonShiny) and clear them in h.
+	ld a, h
+	ld [wTempMonAbilitySlot], a
+	and HOF_SPECIES_HIGH_MASK
+	ld h, a
+	ret
+
+HOF_SetTempMonShiny::
+; wTempMonAbilitySlot = MON_SHINY_F for the record whose species high byte
+; HOF_SpeciesHigh kept and whose DVs are in wTempMonDVs. A record from before
+; the bit was stored is shiny by its DVs. Preserves bc, de, hl.
+	ld a, [wTempMonAbilitySlot]
+	bit HOF_SHINY_KNOWN_F, a
+	jr nz, .known
+	ld a, [wTempMonDVs + 1]
+	cp SHINY_SPDSPC_DV
+	ld a, 1 << MON_SHINY_F
+	jr z, .set
+	xor a
+	jr .set
+.known
+	assert HOF_SHINY_F == MON_SHINY_F - 1
+	add a
+	and 1 << MON_SHINY_F
+.set
+	ld [wTempMonAbilitySlot], a
+	ret

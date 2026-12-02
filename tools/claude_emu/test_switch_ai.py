@@ -57,7 +57,9 @@ CASES = {
     'immune': dict(party=PIKA, trainer=[LEAD, (50, 'GYARADOS', None, ['SURF']), (50, 'GOLEM', None, ['EARTHQUAKE']),
                                         (50, 'STARMIE', None, ['SURF']), DRAGONITE], expect=2),
     # Cross Chop: Gengar (immune) over Snorlax and Tyranitar (weak)
-    'fighting': dict(party=CHAMP, trainer=[LEAD, (50, 'SNORLAX', None, ['BODY_SLAM']), TTAR, GENGAR, DRAGONITE], expect=3),
+    # (Machamp's stats are fixed: with less bulk, Snorlax needs fewer hits and outscores Gengar)
+    'fighting': dict(party=CHAMP, trainer=[LEAD, (50, 'SNORLAX', None, ['BODY_SLAM']), TTAR, GENGAR, DRAGONITE], expect=3,
+                     stats=dict(HP=310, MaxHP=310, Attack=271, Defense=193, Speed=121, SpclAtk=151, SpclDef=191)),
     # the ace comes last: Gyarados, though Golem (last) is better
     'ace_last': dict(party=PIKA, trainer=[LEAD, (50, 'GYARADOS', None, ['SURF']), (50, 'GOLEM', None, ['EARTHQUAKE'])], expect=1),
     # only the ace is left: it comes in (not the fainted lead)
@@ -140,6 +142,8 @@ def run(name):
     g.seed()
     g.clear_bag()
     g.set_party(c['party'])
+    for k, v in c.get('stats', {}).items():  # the lead's party stats
+        g.wr(f'wPartyMon1{k}', [v >> 8, v & 0xFF])
     g.seed()
     g.set_trainer(cls, 'Test', c['trainer'], doubles=c.get('doubles', False))
     g.seed()

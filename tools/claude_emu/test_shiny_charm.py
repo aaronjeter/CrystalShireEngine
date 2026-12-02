@@ -44,15 +44,15 @@ def wild_spd_dv(charm):
         g.frames(10)
         if g.rd('wBattleMode'):
             break
-    return ok, g.rd('wEnemyMonDVs', 2)
+    return ok, g.rd('wEnemyAbilitySlot') & 0x80
 
 
 def main():
-    ok, dv = wild_spd_dv(False)
+    ok, shiny = wild_spd_dv(False)
     check('patch found', ok)
-    check('no charm: the first roll stands (not shiny)', dv[1] != 0xFF, f'DVs {dv}')
-    ok, dv = wild_spd_dv(True)
-    check('with the charm: re-rolled (shiny with the patched roll)', dv[1] == 0xFF, f'DVs {dv}')
+    check('no charm: the first roll stands (not shiny)', not shiny)
+    ok, shiny = wild_spd_dv(True)
+    check('with the charm: re-rolled (shiny with the patched roll)', bool(shiny))
 
     # overworld spawns (Route 29): all shiny with the charm and the patched re-roll
     import test_spawns as TS

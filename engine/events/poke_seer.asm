@@ -167,7 +167,7 @@ GetCaughtTime:
 	ld a, MON_CAUGHTTIME
 	call GetPartyParamLocation
 	ld a, [hl]
-	and a
+	and CAUGHT_TIME_MASK
 	jr nz, .known
 	ld de, wSeerTimeOfDay
 	call UnknownCaughtData

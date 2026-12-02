@@ -202,7 +202,7 @@ def slots(g):
     return [g.rd(f'wPartyMon{i + 1}AbilitySlot') & 3 for i in range(g.rd('wPartyCount'))]
 
 g = new_patched()
-check(all(g.rd(f'wPartyMon{i + 1}AbilitySlot') == 0 for i in range(g.rd('wPartyCount'))), 'the boot save\'s party has a zero ability slot byte (ability 1)')
+check(all(g.rd(f'wPartyMon{i + 1}AbilitySlot') & 0x7f == 0 for i in range(g.rd('wPartyCount'))), 'the boot save\'s party has ability 1 and no Hidden Power type stored (only the shiny bit may be set)')
 g.wr('wPartyCount', 0); g.wr('wPartySpecies', 0xFF)
 g.run_script('\tgivepoke MACHAMP, 20\n' * 4 + '\tsetnextability ABILITY_SLOT_HIDDEN\n\tgivepoke MACHAMP, 20\n\tgivepoke WOBBUFFET, 20\n\tend')
 settle(g, 60)

@@ -165,10 +165,16 @@ AbilityChange_NoEffect:
 
 RollNewMonAbilityByte::
 ; The MON_ABILITY_SLOT byte for a newly created Pokemon of species a (8-bit ID):
-; RollAbilitySlot and a random Hidden Power type. Preserves bc, de and hl.
+; RollAbilitySlot, a random Hidden Power type, and shiny 1 time in 256.
+; Preserves bc, de and hl.
 	call RollAbilitySlot
 	push bc
 	ld b, a
+	call Random
+	cp SHINY_SPDSPC_DV
+	jr nz, .not_shiny
+	set MON_SHINY_F, b
+.not_shiny
 	call RollHiddenPowerBits
 	or b
 	pop bc
@@ -289,12 +295,12 @@ SetBattleMonAbility::
 
 SetEnemyMonAbility::
 ; Called by LoadEnemyMon. Set wEnemyAbilitySlot (the enemy's MON_ABILITY_SLOT
-; byte: its ability slot and its Hidden Power type), then wEnemyMonAbility.
+; byte: its ability slot, its Hidden Power type and MON_SHINY_F), then wEnemyMonAbility.
 ; - Trainer and link battles: the byte from party struct wOTPartyMon[wCurPartyMon].
 ; - A wild Pokemon re-loaded in battle to catch it (SUBSTATUS_TRANSFORMED is
 ;   set then): keep the slot.
 ; - A new wild Pokemon: RollWildAbilitySlot (10% hidden ability) and a random
-;   Hidden Power type (in a type's colors: that type).
+;   Hidden Power type (in a type's colors: that type); shiny as SetWildMonColor found.
 ; - Otherwise (a gift Pokemon going to the PC): RollNewMonAbilityByte.
 ; Preserves bc, de and hl.
 	push hl
@@ -327,6 +333,11 @@ SetEnemyMonAbility::
 	call RollHiddenPowerBits
 .got_hidden_power
 	or b
+	ld b, a
+	ld a, [wWildMonAbilitySlot]
+	and 1 << MON_SHINY_F
+	or b
+	ld [wWildMonAbilitySlot], a
 	jr .set_slot
 
 .not_wild

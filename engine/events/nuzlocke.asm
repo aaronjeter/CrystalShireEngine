@@ -30,9 +30,9 @@ NuzlockeWildEncounter::
 	ld a, e
 	and a
 	ret z ; forced battles are always catchable
-	ld a, [wEnemyMonDVs + 1]
-	cp SHINY_SPDSPC_DV
-	ret z ; shinies are always catchable
+	ld a, [wWildMonAbilitySlot]
+	bit MON_SHINY_F, a
+	ret nz ; shinies are always catchable
 	ld a, [wTempEnemyMonSpecies]
 	call GetPokemonIndexFromID
 	ld b, h

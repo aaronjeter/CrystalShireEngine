@@ -4,24 +4,14 @@ DEF SHINY_SPD_DV EQU 10
 DEF SHINY_SPC_DV EQU 15
 
 CheckShininess:
-; Check if a mon is shiny by DVs at bc.
-; Return carry if shiny.
-
-	ld l, c
-	ld h, b
-
-; Special
-	ld a, [hli] ; skip to the second iv byte
+; Carry if the Pokémon with its DVs at bc is shiny. The DVs must be in a party,
+; box or save struct, or in a copy laid out like one (wTempMon, wWildMonDVs):
+; MON_ABILITY_SLOT is read from before them.
+	assert MON_SHINY_F == 7
+	ld hl, MON_ABILITY_SLOT - MON_DVS
+	add hl, bc
 	ld a, [hl]
-	cp SHINY_SPDSPC_DV
-	jr nz, .not_shiny
-
-; shiny
-	scf
-	ret
-
-.not_shiny
-	and a
+	add a
 	ret
 
 InitPartyMenuPalettes:

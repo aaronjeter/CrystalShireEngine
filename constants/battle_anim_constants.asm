@@ -243,6 +243,7 @@ DEF BATTLEANIM_BASE_TILE EQU 7 * 7  ; Maximum size of a pokemon picture
 	const BATTLE_ANIM_OBJ_WEATHER_BALL_HIT_RED
 	const BATTLE_ANIM_OBJ_WEATHER_BALL_HIT_BLUE
 	const BATTLE_ANIM_OBJ_WEATHER_BALL_HIT_BROWN
+	const BATTLE_ANIM_OBJ_SEND_OUT_POOF
 DEF NUM_BATTLE_ANIM_OBJS EQU const_value
 
 ; DoBattleAnimFrame arguments (see engine/battle_anims/functions.asm)

@@ -676,7 +676,7 @@ PokeBallEffect:
 
 	predef TryAddMonToParty
 
-	farcall SetCaughtData
+	farcall SetCaughtDataWithBall
 
 	ld a, [wCurItem]
 	call GetItemIndexFromID
@@ -726,7 +726,7 @@ PokeBallEffect:
 
 	predef SendMonIntoBox
 
-	farcall SetBoxMonCaughtData
+	farcall SetBoxMonCaughtDataWithBall
 
 	farcall NewStorageBoxPointer
 	jr nc, .BoxNotFullYet

@@ -71,6 +71,12 @@ CheckPartyFullAfterContest:
 	call SetCaughtData
 	ld a, [wPartyCount]
 	dec a
+	ld hl, wPartyMon1CaughtTime
+	call GetPartyLocation
+	ld a, CAUGHT_BALL_PARK
+	call SetCaughtBall
+	ld a, [wPartyCount]
+	dec a
 	ld hl, wPartyMon1CaughtLocation
 	call GetPartyLocation
 	ld [hl], LANDMARK_NATIONAL_PARK
@@ -123,6 +129,9 @@ CheckPartyFullAfterContest:
 	ld a, [wBufferMonLevel]
 	ld [wCurPartyLevel], a
 	call SetBoxMonCaughtData
+	ld hl, wBufferMonCaughtTime
+	ld a, CAUGHT_BALL_PARK
+	call SetCaughtBall
 	ld hl, wBufferMonCaughtLocation
 	ld [hl], LANDMARK_NATIONAL_PARK
 	farcall UpdateStorageBoxMonFromTemp
@@ -152,12 +161,14 @@ SetCaughtData:
 	ld hl, wPartyMon1CaughtLevel
 	call GetPartyLocation
 SetBoxmonOrEggmonCaughtData:
-; hl = the Pokémon's caught level byte
+; hl = the Pokémon's caught level byte. The ball is the Poké Ball
+; (SetCaughtBall changes it).
 	push hl
 	ld bc, CAUGHT_TIME_OFFSET
 	add hl, bc
 	ld a, [wTimeOfDay]
 	inc a
+	or CAUGHT_BALL_DEFAULT
 	ld [hl], a
 	pop hl
 	ld a, [wPlayerGender]
@@ -174,6 +185,92 @@ SetBoxmonOrEggmonCaughtData:
 	ld c, a
 	call GetWorldMapLocation
 	ld [hl], a
+	ret
+
+SetCaughtDataWithBall::
+; SetCaughtData for a Pokémon just caught with the ball [wCurItem]
+	call SetCaughtData
+	ld a, [wPartyCount]
+	dec a
+	ld hl, wPartyMon1CaughtTime
+	call GetPartyLocation
+	call CurItemBallBits
+	jr SetCaughtBall
+
+SetBoxMonCaughtDataWithBall::
+; SetBoxMonCaughtData for a Pokémon just caught with the ball [wCurItem]
+	ld hl, wBufferMonCaughtData
+	call SetBoxmonOrEggmonCaughtData
+	ld hl, wBufferMonCaughtTime
+	call CurItemBallBits
+	call SetCaughtBall
+	farjp UpdateStorageBoxMonFromTemp
+
+CurItemBallBits:
+; a = the CAUGHT_BALL_MASK bits for the ball [wCurItem] (the Poké Ball's if it
+; isn't a ball). Preserves bc, de, hl.
+	push hl
+	ld a, [wCurItem]
+	call GetItemIndexFromID
+	ld a, h
+	cp HIGH(FIRST_BALL_ITEM)
+	ld a, l
+	pop hl
+	jr nz, .default
+	cp NUM_BALL_ITEM_POCKET
+	jr nc, .default
+	inc a
+rept CAUGHT_BALL_SHIFT
+	add a
+endr
+	ret
+.default
+	ld a, CAUGHT_BALL_DEFAULT
+	ret
+
+SetCaughtBall:
+; hl = a MON_CAUGHTTIME byte, a = CAUGHT_BALL_MASK bits: store the ball, keep the time
+	push bc
+	ld b, a
+	ld a, [hl]
+	and CAUGHT_TIME_MASK
+	or b
+	ld [hl], a
+	pop bc
+	ret
+
+GetCaughtBallItem::
+; a = a MON_CAUGHTTIME byte -> a = the item ID of its ball (the Poké Ball if
+; none is stored). Preserves bc, de, hl.
+	and CAUGHT_BALL_MASK
+	jr nz, .got_ball
+	ld a, CAUGHT_BALL_DEFAULT
+.got_ball
+rept CAUGHT_BALL_SHIFT
+	rrca
+endr
+	dec a
+	push hl
+	ld l, a
+	ld h, HIGH(FIRST_BALL_ITEM)
+	call GetItemIDFromIndex
+	pop hl
+	ret
+
+SetSendOutBallItem::
+; [wCurItem] = the ball of the Pokémon being sent out (a = 0: the player's
+; wCurBattleMon; else the enemy's wCurOTMon), for the send-out animation's colors.
+	and a
+	ld hl, wPartyMon1CaughtTime
+	ld a, [wCurBattleMon]
+	jr z, .got_mon
+	ld hl, wOTPartyMon1CaughtTime
+	ld a, [wCurOTMon]
+.got_mon
+	call GetPartyLocation
+	ld a, [hl]
+	call GetCaughtBallItem
+	ld [wCurItem], a
 	ret
 
 SetBoxMonCaughtData:
@@ -198,7 +295,7 @@ SetGiftMonCaughtData:
 	push hl
 	ld de, CAUGHT_TIME_OFFSET
 	add hl, de
-	ld [hl], 0
+	ld [hl], CAUGHT_BALL_DEFAULT ; no time
 	pop hl
 	ld a, b
 	rrca

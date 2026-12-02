@@ -17,14 +17,14 @@ PassportTrainerBeaten::
 	ret
 
 PassportCaughtMon::
-; A Pokémon was caught: caught +1, and shinies +1 if wEnemyMonDVs are shiny.
+; A Pokémon was caught: caught +1, and shinies +1 if the enemy (wEnemyAbilitySlot) is shiny.
 	push af
 	push bc
 	push hl
 	ld a, PASSPORT_CAUGHT
 	call PassportAddStat
-	ld bc, wEnemyMonDVs
-	farcall CheckShininess
+	ld a, [wEnemyAbilitySlot]
+	add a ; MON_SHINY_F
 	jr nc, .done
 	ld a, PASSPORT_SHINIES
 	call PassportAddStat

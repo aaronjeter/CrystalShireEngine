@@ -3507,7 +3507,8 @@ SECTION "Wild Mon EVs", WRAMX, BANK[1]
 
 ; laid out like a party mon's EVs and DVs, for CalcMonStats
 wWildMonEVs:: ds NUM_STATS ; the wild Pokemon's EVs (RollWildMonEVs), kept if it's caught
-	ds MON_MARKS - (MON_EVS + NUM_STATS)
+wWildMonAbilitySlot:: db ; the wild Pokemon's MON_ABILITY_SLOT byte (MON_SHINY_F from SetWildMonColor, the rest from SetEnemyMonAbility)
+	assert wWildMonAbilitySlot - wWildMonEVs == MON_ABILITY_SLOT - MON_EVS
 wWildMonMarks:: db ; the wild Pokemon's stored gender (MON_GENDER_MASK bits), kept if it's caught
 	ds MON_COLOR - (MON_MARKS + 1)
 wWildMonColor:: db ; the wild Pokemon's MON_COLOR (SetWildMonColor), kept if it's caught
@@ -3758,7 +3759,7 @@ wFollowerPickupItem:: dw ; the item the following Pokémon picked up (an item in
 wVsSeekerCharge:: db ; steps left until the Vs Seeker can be used again (0: charged)
 wJournalSeen2:: ds 1 ; as wJournalSeen, for missions JOURNAL_SEEN_MISSIONS and up
 	assert NUM_MISSIONS <= JOURNAL_SEEN_MISSIONS + 2, "wJournalSeen2 holds 2 missions"
-wMonFlagsFormat:: db ; nonzero once the saved party-side Pokémon have MON_FLAGS (0: they still hold the old Pokérus byte)
+wMonFlagsFormat:: db ; MON_FLAGS_FORMAT once the saved party-side Pokémon are up to date (UpgradeMonFlags)
 wSaveExtensionUsed::
 	ds SAVE_EXTENSION_LENGTH - (wSaveExtensionUsed - wSaveExtension)
 wSaveExtensionEnd::

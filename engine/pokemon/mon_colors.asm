@@ -183,7 +183,10 @@ endr
 	ret
 
 SetWildMonColor::
-; wWildMonColor for a wild Pokémon with DVs bc (copied to wWildMonDVs): a shiny
+; wWildMonColor for a wild Pokémon with DVs bc (copied to wWildMonDVs). A
+; spd/spc byte of SHINY_SPDSPC_DV makes it shiny (MON_SHINY_F in
+; wWildMonAbilitySlot); it then gets a new spd/spc byte, unless its DVs are
+; kept with it (roaming) or set (BATTLETYPE_FORCESHINY). A shiny
 ; one gets a random blessing with a 1 in WILD_BLESSING_ODDS chance. Any other
 ; (not roaming) gets a random type's colors with a 1 in WILD_TYPE_COLORS_ODDS
 ; chance (SetEnemyMonAbility then gives it that type's Hidden Power). The rest
@@ -203,9 +206,22 @@ SetWildMonColor::
 	ld a, MON_GENDER_MASK ; female
 .got_gender
 	ld [wWildMonMarks], a
+	xor a
+	ld [wWildMonAbilitySlot], a
 	ld a, c
 	cp SHINY_SPDSPC_DV
 	jr nz, .not_shiny
+	ld a, 1 << MON_SHINY_F
+	ld [wWildMonAbilitySlot], a
+	ld a, [wBattleType]
+	cp BATTLETYPE_ROAMING
+	jr z, .shiny_dvs_done
+	cp BATTLETYPE_FORCESHINY
+	jr z, .shiny_dvs_done
+	call BattleRandom
+	ld [wEnemyMonDVs + 1], a
+	ld [wWildMonDVs + 1], a
+.shiny_dvs_done
 	call BattleRandom
 	cp 256 / WILD_BLESSING_ODDS
 	ld a, 0

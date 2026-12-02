@@ -40,6 +40,8 @@ NewPokedexEntry:
 	call LoadStandardFont
 	farcall Pokedex_PlaceFrontpicTopLeftCorner
 	call WaitBGMap2
+	ld a, [wEnemyAbilitySlot]
+	ld [wTempMonAbilitySlot], a ; shiny
 	farcall GetEnemyMonDVs
 	ld a, [hli]
 	ld [wTempMonDVs], a

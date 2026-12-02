@@ -753,6 +753,26 @@ LoadOrangePage:
 	ld de, wTempMonID
 	call PrintNum
 
+; the ball it was caught in, right-aligned on the same row
+	ld a, [wTempMonCaughtTime]
+	farcall GetCaughtBallItem
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	ld hl, wStringBuffer1
+	ld c, SCREEN_WIDTH
+.ball_length
+	ld a, [hli]
+	cp "@"
+	jr z, .got_ball_length
+	dec c
+	jr .ball_length
+.got_ball_length
+	ld b, 0
+	hlcoord 0, 15
+	add hl, bc
+	ld de, wStringBuffer1
+	rst PlaceString
+
 ; Met/ level and time; the place on the next row
 	ld de, .MetStr
 	hlcoord 1, 16
@@ -799,7 +819,7 @@ LoadOrangePage:
 	inc hl
 .time
 	ld a, [wTempMonCaughtTime]
-	and a
+	and CAUGHT_TIME_MASK
 	jr z, .location ; unknown
 	cp NUM_DAYTIMES + 1
 	jr nc, .location

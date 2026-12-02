@@ -60,6 +60,7 @@ _UnownPrinter:
 	call GetPokemonIDFromIndex
 	ld [wCurPartySpecies], a
 	xor a
+	ld [wTempMonAbilitySlot], a
 	ld [wTempMonDVs], a
 	ld [wTempMonDVs + 1], a
 

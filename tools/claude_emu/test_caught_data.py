@@ -56,7 +56,7 @@ def main():
     want_loc = g.const('LANDMARK_ROUTE_120')
     check('catch: level 100 kept with the gender bit', lv == 100 | 0x80, f'{lv:#x}')
     check('catch: Route 120 stored whole', loc == want_loc and want_loc >= 0x80, f'{loc:#x} want {want_loc:#x}')
-    check('catch: evening stored', tm == eve + 1, str(tm))
+    check('catch: evening stored, with the Poké Ball as the ball', tm & 7 == eve + 1 and tm >> 3 == (g.const('LOW(POKE_BALL)') + 1), str(tm))
 
     # the Poké Seer's reading of it
     g.wr('wCurPartyMon', [last])
@@ -92,7 +92,7 @@ def main():
                  f'\tdb ${g.sym["SetGiftPartyMonCaughtData"][0]:02x}\n\tdw ${g.sym["SetGiftPartyMonCaughtData"][1]:04x}\n\tend\n')
     g.frames(30)
     lv, loc, tm = g.rd(p + 'CaughtLevel'), g.rd(p + 'CaughtLocation'), g.rd(p + 'CaughtTime')
-    check('gift: no level, LANDMARK_GIFT, no time', lv & 0x7f == 0 and loc == g.const('LANDMARK_GIFT') and tm == 0,
+    check('gift: no level, LANDMARK_GIFT, no time', lv & 0x7f == 0 and loc == g.const('LANDMARK_GIFT') and tm & 7 == 0 and tm >> 3 == (g.const('LOW(POKE_BALL)') + 1),
           f'{lv:#x} {loc:#x} {tm}')
     for f in ('CaughtLevel', 'CaughtLocation', 'CaughtTime'):
         g.wr('wPartyMon1' + f, [g.rd(p + f)])

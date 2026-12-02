@@ -171,7 +171,9 @@ def case_battle(mapc, x, y, how, shiny=False):
         return
     dv = tuple(g.rd('wEnemyMonDVs', 2))
     lvl = g.rd('wEnemyMonLevel')
-    check(f'{label}: battle has the spawn\'s DVs and level', dv == t['dvs'] and lvl == t['lvl'],
+    # a shiny spawn is shiny in battle (MON_SHINY_F) and gets a new spd/spc DV byte
+    same = dv[0] == t['dvs'][0] and bool(g.rd('wEnemyAbilitySlot') & 0x80) if shiny else dv == t['dvs']
+    check(f'{label}: battle has the spawn\'s DVs and level', same and lvl == t['lvl'],
           f'spawn {t["dvs"]} L{t["lvl"]}, battle {dv} L{lvl}')
     run_away(g)
     m = g.rd(addr(g, 'wMapObjects') + t['obj'] * MOLEN, 2)

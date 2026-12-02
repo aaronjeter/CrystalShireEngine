@@ -85,9 +85,9 @@ DEF MON_DEF_EV             rb
 DEF MON_SPD_EV             rb
 DEF MON_SAT_EV             rb
 DEF MON_SDF_EV             rb
-DEF MON_ABILITY_SLOT       rb ; bits 0-1: ABILITY_SLOT_* (ABILITY_SLOT_MASK); bits 2-6: Hidden Power (MON_HIDDEN_POWER_MASK)
+DEF MON_ABILITY_SLOT       rb ; bits 0-1: ABILITY_SLOT_* (ABILITY_SLOT_MASK); bits 2-6: Hidden Power (MON_HIDDEN_POWER_MASK); bit 7: shiny (MON_SHINY_F)
 DEF MON_MARKS              rb ; MON_*_F flags below
-DEF MON_CAUGHTTIME         rb ; the time of day caught + 1 (0: unknown)
+DEF MON_CAUGHTTIME         rb ; bits 0-2: the time of day caught + 1 (0: unknown); bits 3-7: the ball (CAUGHT_BALL_MASK)
 DEF MON_COLOR              rb ; MONCOLOR_* (0: the species' colors); right before the DVs
 DEF MON_DVS                rw
 DEF MON_PP                 rb NUM_MOVES
@@ -174,9 +174,15 @@ DEF IS_EGG_F EQU 7
 
 ; savemon Move High Mask
 DEF MOVES_HIGH_MASK EQU %00111111
-; SAVEMON_SPECIES_HIGH bit 7: stored since MON_FLAGS replaced the Pokérus byte.
-; A stored Pokémon without it gets MON_FLAGS = 0 when it's read (DecodeBufferMon).
+; SAVEMON_SPECIES_HIGH's top bits mark how a Pokémon was stored (DecodeBufferMon
+; brings an older one up to date when it's read):
+; bit 7: since MON_FLAGS replaced the Pokérus byte (without it: MON_FLAGS = 0)
+; bit 6: since shininess is MON_SHINY_F (without it: shiny if its spd/spc DV byte is SHINY_SPDSPC_DV)
 DEF SAVEMON_FORMAT_F EQU 7
+DEF SAVEMON_SHINY_FORMAT_F EQU 6
+DEF SAVEMON_FORMAT_MASK EQU 1 << SAVEMON_FORMAT_F | 1 << SAVEMON_SHINY_FORMAT_F
+; wMonFlagsFormat: the same steps for the saved party-side Pokémon (UpgradeMonFlags)
+DEF MON_FLAGS_FORMAT EQU 2
 
 ; caught data
 
@@ -184,6 +190,14 @@ DEF SAVEMON_FORMAT_F EQU 7
 ; OT's gender; MON_CAUGHTLOCATION: the landmark; MON_CAUGHTTIME: the time of day + 1
 DEF CAUGHT_LEVEL_MASK  EQU %01111111
 DEF CAUGHT_GENDER_MASK EQU %10000000
+; MON_CAUGHTTIME: the time of day + 1 and the ball: its number among the ball
+; items (from FIRST_BALL_ITEM) + 1; 0 (none stored) shows as CAUGHT_BALL_DEFAULT
+DEF CAUGHT_TIME_MASK   EQU %00000111
+DEF CAUGHT_BALL_MASK   EQU %11111000
+DEF CAUGHT_BALL_SHIFT  EQU 3
+DEF CAUGHT_BALL_DEFAULT EQU (LOW(POKE_BALL) + 1) << CAUGHT_BALL_SHIFT
+DEF CAUGHT_BALL_PARK    EQU (LOW(PARK_BALL) + 1) << CAUGHT_BALL_SHIFT
+	assert LOW(FIRST_BALL_ITEM) == 0 && NUM_BALL_ITEM_POCKET < 1 << (8 - CAUGHT_BALL_SHIFT)
 ; MON_CAUGHTTIME relative to MON_CAUGHTLEVEL (the same in both structs)
 DEF CAUGHT_TIME_OFFSET EQU MON_CAUGHTTIME - MON_CAUGHTLEVEL
 	assert SAVEMON_CAUGHTTIME - SAVEMON_CAUGHTLEVEL == CAUGHT_TIME_OFFSET
@@ -307,7 +321,15 @@ DEF MAX_EV EQU 252
 DEF MAX_TOTAL_EV EQU 510
 DEF VITAMIN_EV_CAP EQU 200 ; vitamins raise an EV up to this
 
+; A Pokémon is shiny if MON_SHINY_F is set in its MON_ABILITY_SLOT byte.
+DEF MON_SHINY_F EQU 7
+; a rolled spd/spc DV byte of this value makes a wild Pokémon or an overworld spawn shiny
+; (it then gets a new byte); Pokémon from older saves were shiny by this DV byte
 DEF SHINY_SPDSPC_DV EQU $ff
+; Hall of Fame records (hof_mon): the species index's high byte
+DEF HOF_SHINY_KNOWN_F EQU 7 ; set: HOF_SHINY_F holds the shininess (else: by the DVs, as before)
+DEF HOF_SHINY_F EQU 6
+DEF HOF_SPECIES_HIGH_MASK EQU %00111111
 DEF SHINY_CHARM_REROLLS EQU 3 ; extra tries at a shiny Speed/Special DV byte with the Shiny Charm (x4 odds)
 DEF HP_SPDSPC_DV EQU $fe ; trainer parties: a spd/spc DV byte marking a dvs HP_<TYPE> preset (SetTrainerMonHiddenPower)
 

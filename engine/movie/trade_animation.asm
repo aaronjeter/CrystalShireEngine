@@ -739,6 +739,8 @@ TradeAnim_ShowGivemonData:
 	call ShowPlayerTrademonStats
 	ld a, [wPlayerTrademonSpecies]
 	ld [wCurPartySpecies], a
+	xor a
+	ld [wTempMonAbilitySlot], a ; not shiny
 	ld a, [wPlayerTrademonDVs]
 	ld [wTempMonDVs], a
 	ld a, [wPlayerTrademonDVs + 1]

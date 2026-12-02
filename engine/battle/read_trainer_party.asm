@@ -416,9 +416,10 @@ ReadTrainerMon:
 	ld a, [wTrainerMonFlags]
 	bit MONFLAG_SHINY_F, a
 	jr z, .no_shiny
-	ld bc, MON_DVS + 1
+	ld bc, MON_ABILITY_SLOT
 	call TrainerMonField
-	ld a, SHINY_SPDSPC_DV
+	ld a, [de]
+	or 1 << MON_SHINY_F
 	ld [de], a
 .no_shiny
 

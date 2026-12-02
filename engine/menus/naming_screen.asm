@@ -95,6 +95,9 @@ NamingScreen:
 	dec hl
 	dec hl
 	dec hl
+	dec hl
+	ld a, [hli] ; MON_ABILITY_SLOT (shiny)
+	ld [wTempMonAbilitySlot], a
 	ld a, [hli] ; MON_MARKS (a stored gender)
 	ld [wTempMonMarks], a
 	inc hl

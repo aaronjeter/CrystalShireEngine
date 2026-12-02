@@ -3704,8 +3704,14 @@ ShowSetEnemyMonAndSendOutAnimation:
 	farcall DoublesRevealAreaPic ; (with the shiny sparkle sound)
 	jr .not_shiny
 .singles_anim
+	ld a, [wCurItem]
+	push af
+	ld a, 1 ; the enemy's
+	farcall SetSendOutBallItem
 	ld de, ANIM_SEND_OUT_MON
 	call Call_PlayBattleAnim
+	pop af
+	ld [wCurItem], a
 
 	call BattleCheckEnemyShininess
 	jr nc, .not_shiny
@@ -4202,8 +4208,14 @@ SendOutPlayerMon:
 	farcall DoublesRevealAreaPic ; (with the shiny sparkle sound)
 	jr .not_shiny
 .singles_anim
+	ld a, [wCurItem]
+	push af
+	xor a ; the player's
+	farcall SetSendOutBallItem
 	ld de, ANIM_SEND_OUT_MON
 	call Call_PlayBattleAnim
+	pop af
+	ld [wCurItem], a
 	call BattleCheckPlayerShininess
 	jr nc, .not_shiny
 	ld a, 1

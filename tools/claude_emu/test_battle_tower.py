@@ -61,12 +61,12 @@ def run(g, win=True, rest=True, limit=1500):
     """Talks to the receptionist and plays until back in the lobby. Returns the
     battles fought, their results and the trainer IDs met."""
     battles, results, ids = 0, [], []
-    head = g.const('TOWER_HEAD')
+    head = (g.const('RANGERM'), g.const('TOWER_HEAD'))
     g.press('A', after=40)
     asked_rest = False
     for _ in range(limit):
         if g.rd('wBattleMode'):
-            ids.append(g.rd('wOtherTrainerID'))
+            ids.append((g.rd('wOtherTrainerClass'), g.rd('wOtherTrainerID')))
             b = (I.Win if win else I.Lose)(g, [])
             b.round = 9
             b.run()

@@ -76,14 +76,13 @@ DEF TIER3_BADGES EQU 14
 	const MONFLAG_DVS_F      ; 3: db atk/def, spd/spc
 	const MONFLAG_EVS_F      ; 4: db EV spread (EVS_* preset)
 	const MONFLAG_NICKNAME_F ; 5: "NAME@"
-	const MONFLAG_SHINY_F    ; 6: no data; sets the spd/spc DVs to SHINY_SPDSPC_DV
+	const MONFLAG_SHINY_F    ; 6: no data; the Pokemon is shiny (MON_SHINY_F)
 	const MONFLAG_BOSS_F     ; 7: db BOSS_* record: the trainer's boss Pokemon (engine/battle/boss.asm)
 DEF END_PARTY_MONS EQU $ff ; in place of a flags byte: no more Pokemon (no Pokemon has these flags)
 DEF RANDOM_TEAM EQU $fe    ; in place of the first flags byte: count, random list follow
 
 ; dvs presets (dvs PRESET): atk/def byte << 8 | spd/spc byte
-; A spd/spc byte of SHINY_SPDSPC_DV ($ff) makes a Pokemon shiny, HP_SPDSPC_DV ($fe)
-; marks a HP_<TYPE> preset, so plain presets avoid both.
+; A spd/spc byte of HP_SPDSPC_DV ($fe) marks a HP_<TYPE> preset, so plain presets avoid it.
 ; PERFECT: 15 everywhere but Special 13 (keeps the HP DV at 15).
 DEF DVS_PERFECT EQU $fffd
 ; ALIGN: what a MONPAL_ALIGN service gives (Attack 11, Defense 10, Speed 11, Special 10: HP DV 10)

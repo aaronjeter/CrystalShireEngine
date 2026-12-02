@@ -96,25 +96,52 @@ SaveExtensionChecksum:
 	ret
 
 UpgradeMonFlags::
-; A save from before MON_FLAGS replaced the Pokerus byte: clear that byte in
-; the party and the other saved party-side Pokemon, once. (Stored Pokemon are
-; handled when they are read: DecodeBufferMon.)
+; Bring the saved party-side Pokemon of an older save up to date, once
+; (wMonFlagsFormat; stored Pokemon are handled when they are read:
+; DecodeBufferMon):
+; - before format 1: MON_FLAGS holds the old Pokerus byte: clear it
+; - before format 2: a Pokemon is shiny by its spd/spc DV byte: set MON_SHINY_F
 	call GetMonFlagsFormat
-	ret nz
-	ld hl, wPartyMon1Flags
-	ld de, PARTYMON_STRUCT_LENGTH
-	ld c, PARTY_LENGTH
-	xor a
-.party
-	ld [hl], a
+	cp MON_FLAGS_FORMAT
+	ret nc
+	ld b, a
+	ld hl, .Mons
+.loop
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	or e
+	jr z, SetMonFlagsFormat
+	push hl
+	inc b
+	dec b
+	jr nz, .flags_ok
+	ld hl, MON_FLAGS
 	add hl, de
-	dec c
-	jr nz, .party
-	ld [wBreedMon1Flags], a
-	ld [wBreedMon2Flags], a
-	ld [wEggMonFlags], a
-	ld [wContestMonFlags], a
-	; fallthrough
+	ld [hl], 0
+.flags_ok
+	ld hl, MON_DVS + 1
+	add hl, de
+	ld a, [hl]
+	cp SHINY_SPDSPC_DV
+	jr nz, .next
+	ld hl, MON_ABILITY_SLOT
+	add hl, de
+	set MON_SHINY_F, [hl]
+.next
+	pop hl
+	jr .loop
+
+.Mons:
+for n, 1, PARTY_LENGTH + 1
+	dw wPartyMon{d:n}
+endr
+	dw wBreedMon1
+	dw wBreedMon2
+	dw wEggMon
+	dw wContestMon
+	dw 0
 
 SetMonFlagsFormat::
 ; a new game, or an upgraded save
@@ -122,14 +149,14 @@ SetMonFlagsFormat::
 	push af
 	ld a, BANK(wMonFlagsFormat)
 	ldh [rSVBK], a
-	ld a, 1
+	ld a, MON_FLAGS_FORMAT
 	ld [wMonFlagsFormat], a
 	pop af
 	ldh [rSVBK], a
 	ret
 
 GetMonFlagsFormat:
-; a = [wMonFlagsFormat], with z if 0
+; a = [wMonFlagsFormat]
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wMonFlagsFormat)
@@ -139,5 +166,4 @@ GetMonFlagsFormat:
 	pop af
 	ldh [rSVBK], a
 	ld a, b
-	and a
 	ret

@@ -422,7 +422,7 @@ DEF UNOWN_WALL_MENU_HEADER_SIZE EQU 5
 ; monpal_item/monpal_money: what the option gives, with its Hidden Power type (HP_TYPE_*)
 DEF MONPAL_ALIGN       EQU $aa             ; Hidden Power type only
 DEF MONPAL_TYPE_COLORS EQU HP_SPDSPC_DV    ; Hidden Power type and its colors
-DEF MONPAL_SHINY       EQU SHINY_SPDSPC_DV ; shiny (legendary colors for some types)
+DEF MONPAL_SHINY       EQU $ff             ; shiny (legendary colors for some types)
 
 ; monpal option structure
 	const_def

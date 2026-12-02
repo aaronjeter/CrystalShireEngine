@@ -269,8 +269,7 @@ MonPaletteService:
 	or [hl]
 	ld [hl], a
 .gender_stored
-; the DVs: DVS_ALIGN for MONPAL_ALIGN, else DVS_PERFECT (MONPAL_SHINY: with
-; the shiny spd/spc byte)
+; the DVs: DVS_ALIGN for MONPAL_ALIGN, else DVS_PERFECT
 	ld a, MON_DVS
 	call GetPartyParamLocation
 	ld a, [wMonPalOption + MONPAL_OPTION_KIND]
@@ -278,9 +277,6 @@ MonPaletteService:
 	cp MONPAL_ALIGN
 	jr z, .got_dvs
 	lb bc, HIGH(DVS_PERFECT), LOW(DVS_PERFECT)
-	cp MONPAL_SHINY
-	jr nz, .got_dvs
-	ld c, SHINY_SPDSPC_DV
 .got_dvs
 	ld a, b
 	ld [hli], a
@@ -290,6 +286,14 @@ MonPaletteService:
 	call GetPartyParamLocation
 	ld a, [wMonPalOption + MONPAL_OPTION_HP_TYPE]
 	farcall SetMonHiddenPower
+; MONPAL_SHINY makes it shiny (the other kinds leave that alone)
+	ld a, [wMonPalOption + MONPAL_OPTION_KIND]
+	cp MONPAL_SHINY
+	jr nz, .shiny_done
+	ld bc, MON_ABILITY_SLOT
+	add hl, bc
+	set MON_SHINY_F, [hl]
+.shiny_done
 ; the colors (MON_COLOR): the type's, a blessing, or kept (MONPAL_ALIGN)
 	ld a, [wMonPalOption + MONPAL_OPTION_HP_TYPE]
 	ld b, a

@@ -199,9 +199,9 @@ BattleAnim_SendOutMon:
 	anim_ret
 
 .Normal:
-	anim_1gfx BATTLE_ANIM_GFX_SMOKE
+	anim_2gfx BATTLE_ANIM_GFX_SMOKE, BATTLE_ANIM_GFX_POKE_BALL ; the ball's colors ([wCurItem])
 	anim_sound 0, 0, SFX_BALL_POOF
-	anim_obj BATTLE_ANIM_OBJ_BALL_POOF, 44, 96, $0
+	anim_obj BATTLE_ANIM_OBJ_SEND_OUT_POOF, 44, 96, $0
 	anim_wait 4
 	anim_bgeffect BATTLE_BG_EFFECT_ENTER_MON, $0, BG_EFFECT_USER, $0
 	anim_wait 32

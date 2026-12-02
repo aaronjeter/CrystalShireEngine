@@ -589,6 +589,7 @@ if !DEF(_DEBUG)
 	call PrepMonFrontpic
 
 	xor a
+	ld [wTempMonAbilitySlot], a
 	ld [wTempMonMarks], a
 	ld [wTempMonColor], a
 	ld [wTempMonDVs], a

@@ -1,16 +1,9 @@
 MakeLastPartyMonShiny:
-; Give the last party Pokémon shiny DVs, then recalculate its stats at full HP.
+; Make the last party Pokémon shiny.
 	ld a, [wPartyCount]
 	dec a
-	ld [wCurPartyMon], a
-	ld hl, wPartyMon1DVs
+	ld hl, wPartyMon1AbilitySlot
 	ld bc, PARTYMON_STRUCT_LENGTH
 	rst AddNTimes
-	ld a, ATKDEFDV_SHINY
-	ld [hli], a
-	ld [hl], SPDSPCDV_SHINY
-	ld a, MON_LEVEL
-	call GetPartyParamLocation
-	ld a, [hl]
-	ld [wCurPartyLevel], a
-	farjp ComputeNPCTrademonStats
+	set MON_SHINY_F, [hl]
+	ret
