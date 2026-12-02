@@ -472,6 +472,17 @@ MACRO getstring
 ENDM
 
 	const itemnotify_command ; $45
+MACRO showitempicture
+; a box with the picture of the item last given (wCurItem), until the next itemnotify,
+; pocketisfull or closetext; nothing for an item without a picture
+	callasm ShowItemPicturePopup
+ENDM
+
+MACRO hideitempicture
+; take the item's picture box away before a menu comes back
+	callasm HideItemPicturePopup
+ENDM
+
 MACRO itemnotify
 	db itemnotify_command
 ENDM

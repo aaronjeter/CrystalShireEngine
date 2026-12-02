@@ -137,10 +137,12 @@ GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript:
 	end
 
 GoldenrodGameCornerTMVendor_FinishScript:
+	showitempicture
 	waitsfx
 	playsound SFX_TRANSACTION
 	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
 	waitbutton
+	hideitempicture
 	sjump GoldenrodGameCornerTMVendor_LoopScript
 
 GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript:

@@ -84,6 +84,7 @@ PokemonFanClubClefairyGuyScript:
 	giveitem LOST_ITEM
 	iffalse .NoRoom
 	disappear POKEMONFANCLUB_FAIRY
+	showitempicture
 	writetext PokemonFanClubPlayerReceivedDollText
 	playsound SFX_KEY_ITEM
 	waitsfx

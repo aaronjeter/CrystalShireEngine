@@ -727,6 +727,73 @@ def case_popup_follower(rows):
     check('follower\'s Pickup: afterwards no box', not popup_shown(g) and g.rd('wScriptRunning') == 0)
 
 
+GIFT_SCRIPTS = [
+    # (script label, setup lines, the item)
+    ('GoldenrodBikeShopClerkScript', ['clearevent EVENT_GOT_BICYCLE'], 'BICYCLE'),
+    ('MauvilleBikeShopClerkScript', ['clearevent EVENT_GOT_BICYCLE'], 'BICYCLE'),
+    ('CeruleanBikeShopClerkScript', ['clearevent EVENT_GOT_BICYCLE'], 'BICYCLE'),
+    ('CianwoodPharmacist', ['clearevent EVENT_GOT_SECRETPOTION_FROM_PHARMACY', 'setevent EVENT_JASMINE_EXPLAINED_AMPHYS_SICKNESS'],
+     'SECRETPOTION'),
+    ('CeladonCafeTrashcan', ['clearevent EVENT_FOUND_LEFTOVERS_IN_CELADON_CAFE'], 'LEFTOVERS'),
+    ('DragonsDenB1FDragonFangScript', [], 'DRAGON_FANG'),
+    ('PokemonFanClubClefairyGuyScript', ['clearevent EVENT_GOT_LOST_ITEM_FROM_FAN_CLUB', 'setevent EVENT_RETURNED_MACHINE_PART',
+                                         'setevent EVENT_MET_COPYCAT_FOUND_OUT_ABOUT_LOST_ITEM'], 'LOST_ITEM'),
+    ('RageCandyBarMerchantScript', ['clearevent EVENT_CLEARED_ROCKET_HIDEOUT'], 'RAGECANDYBAR'),
+    ('PokefanM_DairyFarmer', ['setevent EVENT_HEALED_MOOMOO'], 'MOOMOO_MILK'),
+    ('AideScript_GiveYouBalls', [], 'POKE_BALL'),
+    # counters and machines: the first entry of their menu; the box goes before the menu is back
+    ('GoldenrodGameCornerTMVendorScript', ['giveitem COIN_CASE', 'givecoins 5000'], 'RARE_CANDY'),
+    ('MauvilleGameCornerTMVendorScript', ['giveitem COIN_CASE', 'givecoins 5000'], 'RARE_CANDY'),
+    ('CeladonGameCornerPrizeRoomTMVendor', ['giveitem COIN_CASE', 'givecoins 5000'], 'TM_SUBSTITUTE'),
+    ('CeladonDeptStore6FVendingMachine', [], 'FRESH_WATER'),
+    ('GoldenrodVendingMachine', [], 'FRESH_WATER'),
+    ('LilycoveDeptStore6FVendingMachine', [], 'FRESH_WATER'),
+]
+GIFT_LINES = 23  # showitempicture lines in the map scripts
+
+
+def expected(rows, item):
+    """(picture, light colour, dark colour) of an item or a TM."""
+    if not item.startswith('TM_'):
+        return rows[item]
+    moves = re.findall(r'^\s+add_(?:tm|hm)\s+(\w+)', read('constants/item_constants.asm').decode('latin-1'), re.M)
+    t = tm_types()[moves.index(item[3:])]
+    return ('tm_hm',) + tuple(type_colors()[KEYS.get(t, t)])
+
+
+def case_popup_scripts(rows):
+    """Gifts with their own text: the box comes up in each script and is gone at its end."""
+    import glob
+    count = sum(open(f, encoding='latin-1').read().count('\tshowitempicture\n')
+                for f in glob.glob(os.path.join(CSE, 'maps', '**', '*.asm'), recursive=True))
+    check(f'{GIFT_LINES} showitempicture lines in the map scripts', count == GIFT_LINES, count)
+    for label, setup, item in GIFT_SCRIPTS:
+        g = new()
+        g.wr('wNumKeyItems', 0); g.wr('wKeyItems', 0xff)
+        g.wr('wMoney', [0x01, 0x86, 0xa0])
+        b, a = g.sym[label]
+        body = ''.join(f'\t{l}\n' for l in setup)
+        g.run_script(f'TestScript:\n{body}\tdb farsjump_command\n\tdb {b}\n\tdw {a}\n')
+        shown, info = False, ''
+        for _ in range(30):
+            g.frames(30)
+            if popup_shown(g):
+                g.frames(30)
+                shown, info = popup_matches(g, *expected(rows, item))
+                break
+            g.press('A', after=20)
+        check(f'{label}: the box shows {item}', shown, info + ' ' + ' '.join(g.screen_text().split())[-50:])
+        for _ in range(40):  # B through the rest: it also leaves a menu that comes back
+            if g.rd('wScriptRunning') == 0:
+                break
+            g.press('B', after=50)
+            if 'Cancel' in g.screen_text() and popup_shown(g):
+                check(f'{label}: the box is gone when the menu is back', False)
+        g.frames(60)
+        check(f'{label}: at the end no box, the text palette has its own colours',
+              g.rd('wScriptRunning') == 0 and not popup_shown(g) and text_palette(g)[2:6] == TEXT_MIDDLE, text_palette(g))
+
+
 def main():
     files, rows, order = table()
     case_table(files, rows, order)
@@ -743,6 +810,7 @@ def main():
     case_popup_ground(rows)
     case_popup_fruit(rows)
     case_popup_follower(rows)
+    case_popup_scripts(rows)
     print(f'{len(FAILS)} failure(s)')
     sys.exit(1 if FAILS else 0)
 

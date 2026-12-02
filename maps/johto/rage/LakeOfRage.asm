@@ -106,6 +106,7 @@ RedGyarados:
 	reloadmapafterbattle
 	opentext
 	giveitem RED_SCALE
+	showitempicture
 	waitsfx
 	writetext LakeOfRageGotRedScaleText
 	playsound SFX_ITEM

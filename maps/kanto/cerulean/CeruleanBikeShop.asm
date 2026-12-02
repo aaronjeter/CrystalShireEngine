@@ -18,6 +18,7 @@ CeruleanBikeShopClerkScript:
 	promptbutton
 	waitsfx
 	giveitem BICYCLE
+	showitempicture
 	writetext CeruleanBorrowedABicycleText
 	playsound SFX_KEY_ITEM
 	waitsfx

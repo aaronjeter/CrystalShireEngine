@@ -18,6 +18,7 @@ MauvilleBikeShopClerkScript:
 	promptbutton
 	waitsfx
 	giveitem BICYCLE
+	showitempicture
 	writetext MauvilleBorrowedABicycleText
 	playsound SFX_KEY_ITEM
 	waitsfx

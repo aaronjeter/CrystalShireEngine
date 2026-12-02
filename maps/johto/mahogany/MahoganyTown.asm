@@ -64,6 +64,7 @@ RageCandyBarMerchantScript:
 	playsound SFX_TRANSACTION
 	takemoney YOUR_MONEY, MAHOGANYTOWN_RAGECANDYBAR_PRICE
 	special PlaceMoneyTopRight
+	showitempicture
 	writetext RageCandyBarMerchantSavorItText
 	waitbutton
 	closetext

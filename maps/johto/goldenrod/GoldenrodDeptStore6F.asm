@@ -52,6 +52,7 @@ GoldenrodVendingMachine:
 	getitemname STRING_BUFFER_3, LEMONADE
 ; fallthrough
 .VendItem:
+	showitempicture
 	pause 10
 	playsound SFX_ENTER_DOOR
 	writetext GoldenrodClangText

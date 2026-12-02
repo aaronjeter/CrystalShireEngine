@@ -75,10 +75,12 @@ CeladonPrizeRoom_askbuy:
 	end
 
 CeladonPrizeRoom_purchased:
+	showitempicture
 	waitsfx
 	playsound SFX_TRANSACTION
 	writetext CeladonPrizeRoom_HereYouGoText
 	waitbutton
+	hideitempicture
 	sjump CeladonPrizeRoom_tmcounterloop
 
 CeladonPrizeRoom_notenoughcoins:

@@ -55,6 +55,7 @@ DragonsDenB1F_ClairScene:
 	promptbutton
 	giveitem TM_DRAGONBREATH
 	iffalse .BagFull
+	showitempicture
 	getitemname STRING_BUFFER_3, TM_DRAGONBREATH
 	writetext Text_ReceivedTM24
 	playsound SFX_ITEM
@@ -112,6 +113,7 @@ DragonsDenB1FDragonFangScript:
 	iffalse .BagFull
 	disappear DRAGONSDENB1F_POKE_BALL1
 	opentext
+	showitempicture
 	getitemname STRING_BUFFER_3, DRAGON_FANG
 	writetext Text_FoundDragonFang
 	playsound SFX_ITEM

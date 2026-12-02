@@ -18,6 +18,7 @@ GoldenrodBikeShopClerkScript:
 	promptbutton
 	waitsfx
 	giveitem BICYCLE
+	showitempicture
 	writetext BorrowedABicycleText
 	playsound SFX_KEY_ITEM
 	waitsfx

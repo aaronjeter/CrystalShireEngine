@@ -39,6 +39,7 @@ MrPokemonsHouseMrPokemonEventScript:
 	promptbutton
 	waitsfx
 	giveitem MYSTERY_EGG
+	showitempicture
 	writetext MrPokemonsHouse_GotEggText
 	playsound SFX_KEY_ITEM
 	waitsfx

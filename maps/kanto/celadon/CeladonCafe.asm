@@ -94,6 +94,7 @@ CeladonCafeTrashcan:
 	giveitem LEFTOVERS
 	iffalse .PackFull
 	opentext
+	showitempicture
 	getitemname STRING_BUFFER_3, LEFTOVERS
 	writetext FoundLeftoversText
 	playsound SFX_ITEM

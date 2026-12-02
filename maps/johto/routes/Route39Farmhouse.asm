@@ -35,6 +35,7 @@ FarmerMScript_SellMilk:
 	special PlaceMoneyTopRight
 	waitsfx
 	playsound SFX_TRANSACTION
+	showitempicture
 	writetext FarmerMText_GotMilk
 	promptbutton
 	itemnotify

@@ -74,6 +74,7 @@ RadioTower1FLuckyNumberManScript:
 	promptbutton
 	giveitem MASTER_BALL
 	iffalse .BagFull
+	showitempicture
 	itemnotify
 	setflag ENGINE_LUCKY_NUMBER_SHOW
 	sjump .GameOver
@@ -85,6 +86,7 @@ RadioTower1FLuckyNumberManScript:
 	promptbutton
 	giveitem LUCKY_EGG
 	iffalse .BagFull
+	showitempicture
 	itemnotify
 	setflag ENGINE_LUCKY_NUMBER_SHOW
 	sjump .GameOver
@@ -96,6 +98,7 @@ RadioTower1FLuckyNumberManScript:
 	promptbutton
 	giveitem PP_UP
 	iffalse .BagFull
+	showitempicture
 	itemnotify
 	setflag ENGINE_LUCKY_NUMBER_SHOW
 	sjump .GameOver

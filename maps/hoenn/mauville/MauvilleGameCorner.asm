@@ -344,10 +344,12 @@ MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript:
 	end
 
 MauvilleGameCornerTMVendor_FinishScript:
+	showitempicture
 	waitsfx
 	playsound SFX_TRANSACTION
 	writetext MauvilleGameCornerPrizeVendorHereYouGoText
 	waitbutton
+	hideitempicture
 	sjump MauvilleGameCornerTMVendor_LoopScript
 
 MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript:
