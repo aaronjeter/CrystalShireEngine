@@ -2580,9 +2580,8 @@ wTrainerMonFlags:: db ; ReadTrainerMon: MONFLAG_* of the Pokemon being read
 wScaledMonEvolved:: db ; ReadTrainerMon: TRUE if a scaled party's Pokemon evolved (its listed moves are skipped)
 wOtherTrainerType:: db
 wTrainerGroupBank:: db
-wRandomTrainerNumPokemon:: db
-wRandomTrainerTotalPokemon:: db
-wRandomTrainerRandomNumbers:: ds 6
+wTrainerWildcardDraws:: db ; TrainerWildcardPick: draws left before a repeated species is accepted
+	ds 7 ; unused
 
 ENDU
 

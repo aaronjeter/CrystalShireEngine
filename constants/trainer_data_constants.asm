@@ -79,7 +79,8 @@ DEF TIER3_BADGES EQU 14
 	const MONFLAG_SHINY_F    ; 6: no data; the Pokemon is shiny (MON_SHINY_F)
 	const MONFLAG_BOSS_F     ; 7: db BOSS_* record: the trainer's boss Pokemon (engine/battle/boss.asm)
 DEF END_PARTY_MONS EQU $ff ; in place of a flags byte: no more Pokemon (no Pokemon has these flags)
-DEF RANDOM_TEAM EQU $fe    ; in place of the first flags byte: count, random list follow
+DEF WILDCARD_MON EQU $fd   ; in place of a flags byte: a level byte and a random list follow (`wildcard`; no Pokemon has these flags)
+DEF ENTRY_LEVEL EQU TRAINER_LEVEL_MASK ; a wildcard's level: the drawn entry's own level
 
 ; dvs presets (dvs PRESET): atk/def byte << 8 | spd/spc byte
 ; A spd/spc byte of HP_SPDSPC_DV ($fe) marks a HP_<TYPE> preset, so plain presets avoid it.

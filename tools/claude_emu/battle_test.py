@@ -210,6 +210,25 @@ class Game(H):
         idx = self.const(cls) - 1
         self.poke_rom(self.rom_addr('TrainerGroups') + 3 * idx, [bank, org & 0xFF, org >> 8])
 
+    def set_trainer_lines(self, cls, name, lines, options=''):
+        """Makes trainer cls #1 a party written as party macro lines (macros/data.asm),
+        e.g. ['mon 5, ABRA', 'wildcard 3, POOL, PSYCHIC_EASY', '\ttier 2'].
+        options: 'DOUBLES', 'SCALED' or both, comma-separated. Levels are offsets
+        from wBaseLevel."""
+        import re as _re
+        text = '\n'.join(lines)
+        lists = sorted(set(_re.findall(r'wildcard\s+[^,]+,\s*\w+,\s*(\w+)', text)) |
+                       set(_re.findall(r'random_mons\s+[^,]+,\s*(\w+)', text)))
+        body = ''.join(f'DEF _rl_count_{l} EQU 255\n' for l in lists)
+        body += f'TestGroup:\n\tparty 1, "{name}"' + (f', {options}' if options else '') + '\n'
+        body += '\n'.join('\t' + l for l in lines) + '\n\tend_party\n\tend_list_items'
+        bank = 127
+        org = free_space(self.map, bank, 0x200)
+        data = assemble_block(body, bank, org)
+        self.poke_rom(bank * 0x4000 + org - 0x4000, data)
+        idx = self.const(cls) - 1
+        self.poke_rom(self.rom_addr('TrainerGroups') + 3 * idx, [bank, org & 0xFF, org >> 8])
+
     def set_party(self, mons, items=()):
         """mons: list of (species, level, item or None, [moves]); items: list of (ITEM, qty)."""
         self.wr('wPartyCount', 0); self.wr('wPartySpecies', 0xFF)

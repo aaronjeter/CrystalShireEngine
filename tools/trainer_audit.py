@@ -179,6 +179,8 @@ class Data:
             a = args_of(a)
             if kw == 'mon':
                 team['mons'].append({'level': int(a[0]), 'species': a[1], 'line': n})
+            elif kw == 'wildcard':  # one random entry of a random list, at this level
+                team['mons'].append({'level': int(a[0]), 'species': f'<{a[2]}>', 'wildcard': a[2], 'line': n})
             elif kw == 'random_mons':
                 team['random'] = (int(a[0]), a[1])
             elif kw in ('item', 'ability', 'ev_spread', 'nickname'):
@@ -451,6 +453,8 @@ def team_findings(d, p, team, mode, band):
         if lvl is not None and m.get('tier'):  # a tier Pokemon is shown at its tier's first badge count
             lvl = base_level(max(band, TIER_BADGES[m['tier']])) + m['level']
         s = m['species']
+        if m.get('wildcard'):
+            continue  # drawn at load time: its list's entries apply as they are
         # policies (user, Nov 1): route trainers strict (moves and evolution); elites may have
         # moves early; bosses may also break a rule occasionally (shown as "rule break");
         # bosses and elites may evolve early freely
@@ -552,6 +556,8 @@ def fmt_team(d, team, base):
     for m in team['mons']:
         lv = f'L{base + m["level"]}' if base is not None else f'+{m["level"]}'
         bits = [f'{m["species"]} {lv} (+{m["level"]})']
+        if m.get('wildcard'):
+            bits[0] = f'wildcard of {m["wildcard"]} {lv} (+{m["level"]})'
         for k in ('item', 'ability', 'ev_spread', 'nickname'):
             if k in m:
                 bits.append(f'{k} {m[k]}')

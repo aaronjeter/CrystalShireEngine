@@ -167,7 +167,12 @@ ENDM
 ;	hard                           ; optional: the Hard mode team follows (same lines);
 ;	mon 10, SKARMORY               ; without it, Hard uses the team above
 ;	end_party
-; A random team: random_mons COUNT, LIST instead of mon lines (either team).
+; A random Pokemon: wildcard LEVEL, POOL, LIST in place of a mon line: one entry of
+; random_list LIST as the list defines it, at this level (ENTRY_LEVEL: at the
+; entry's own level); an entry whose species is already on the team is drawn
+; again, so list the fixed Pokemon first. Only `tier` may follow it.
+; A random team: random_mons COUNT, LIST instead of mon lines (either team):
+; COUNT wildcards from LIST at ENTRY_LEVEL.
 ; Lists: random_list LIST, then mon lines (with optional lines), then end_random_list.
 
 DEF _pm_open = 0
@@ -178,7 +183,16 @@ DEF _party_n = 0
 
 MACRO _pm_flush
 ; writes the open Pokemon: [size if in a random list], flags, level, species, fields
+; (a wildcard: WILDCARD_MON, level, list)
+	if _pm_open == 2
+		db WILDCARD_MON, _pm_level | (_pm_tier << 6), _pm_list
+		if !_pm_tier
+			DEF _party_untiered += 1
+		endc
+		DEF _pm_open = 0
+	endc
 	if _pm_open
+		assert _pm_flags != WILDCARD_MON, "{_pm_where}: these fields together can't be stored"
 		if _pm_flags & (1 << MONFLAG_SHINY_F) && _pm_flags & (1 << MONFLAG_DVS_F)
 			assert LOW(_pm_dvs) != HP_SPDSPC_DV, "{_pm_where}: shiny can't use a _COLOR dvs preset"
 		endc
@@ -214,7 +228,7 @@ MACRO _pm_flush
 			db "{_pm_nick}@"
 		endc
 		if _pm_flags & (1 << MONFLAG_BOSS_F)
-			assert _pm_flags != END_PARTY_MONS && _pm_flags != RANDOM_TEAM, "{_pm_where}: too many fields for a boss"
+			assert _pm_flags != END_PARTY_MONS, "{_pm_where}: too many fields for a boss"
 			db _pm_boss
 		endc
 		if _rl_open
@@ -230,8 +244,8 @@ MACRO party
 ; Pokemon evolve as far as their level allows, and a random team draws more
 ; Pokemon at the higher badge tiers.
 ; Data: dw size (after this word), "NAME@", flags (TRAINERTYPE_*_F), the team,
-; then the Hard team if the HARD flag is set. A team is Pokemon ending in
-; END_PARTY_MONS, or RANDOM_TEAM, count, list.
+; then the Hard team if the HARD flag is set. A team is Pokemon (or wildcards:
+; WILDCARD_MON, level, list) ending in END_PARTY_MONS.
 	assert !_party_open, "party \1: the previous party has no end_party"
 	assert !_rl_open, "party \1: the previous random list has no end_random_list"
 	DEF _party_expected = current_list_item + 1
@@ -265,6 +279,7 @@ MACRO _team_start
 	DEF _party_mons = 0
 	DEF _party_untiered = 0
 	DEF _party_random = 0
+	DEF _party_wildcards = 0
 	DEF _party_boss = 0
 ENDM
 
@@ -272,9 +287,7 @@ MACRO _team_end
 ; closes the current team and checks its size
 	_pm_flush
 	assert _party_mons, "{_party_name}{_party_team} has no Pokemon"
-	if !_party_random
-		db END_PARTY_MONS
-	endc
+	db END_PARTY_MONS
 	assert _party_mons <= PARTY_LENGTH, "{_party_name}{_party_team} has {d:_party_mons} Pokemon (1-6)"
 	if _party_flags & (1 << TRAINERTYPE_DOUBLE_F)
 		if _party_random
@@ -296,11 +309,26 @@ MACRO hard
 ENDM
 
 MACRO random_mons
-; random_mons COUNT, LIST: COUNT different Pokemon from random_list LIST
+; random_mons COUNT, LIST: COUNT different Pokemon from random_list LIST, each at
+; its entry's level. In a SCALED party one more joins at each higher badge tier
+; (up to PARTY_LENGTH).
 	assert _party_open && !_party_mons, "random_mons must start a team"
-	db RANDOM_TEAM, \1, \2
-	assert (\1) >= 1 && (\1) <= _rl_count_\2, "{_party_name}: random_mons \1 from \2"
+	assert (\1) >= 1 && (\1) <= PARTY_LENGTH, "{_party_name}: random_mons \1"
+	DEF _rm_total = \1
+	rept \1
+		db WILDCARD_MON, ENTRY_LEVEL, \2
+	endr
+	if _party_flags & (1 << TRAINERTYPE_SCALED_F)
+		for _i, 2, 4
+			if _rm_total < PARTY_LENGTH
+				db WILDCARD_MON, ENTRY_LEVEL | (_i << 6), \2
+				DEF _rm_total += 1
+			endc
+		endr
+	endc
+	assert _rm_total <= _rl_count_\2, "{_party_name}: random_mons \1 from \2"
 	DEF _party_mons = \1
+	DEF _party_untiered = \1
 	DEF _party_random = 1
 ENDM
 
@@ -313,6 +341,9 @@ MACRO mon
 	else
 		assert _party_open, "mon \2 outside a party or random list"
 		assert !_party_random, "{_party_name}: a random team can't list Pokemon"
+		if _party_wildcards
+			warn "{_party_name}{_party_team}: \2 comes after a wildcard, which can't avoid drawing its species"
+		endc
 		DEF _party_mons += 1
 		REDEF _pm_where EQUS "{_party_name}{_party_team} Pokemon {d:_party_mons} (\2)"
 	endc
@@ -322,6 +353,24 @@ MACRO mon
 	DEF _pm_species = \2
 	DEF _pm_tier = 0
 	assert (\1) >= 0 && (\1) <= TRAINER_LEVEL_MASK, "{_pm_where}: the level must be 0-{d:TRAINER_LEVEL_MASK}"
+ENDM
+
+MACRO wildcard
+; wildcard LEVEL, POOL, LIST: one random entry of random_list LIST, at LEVEL
+; (added to wBaseLevel; the entry's own level isn't used)
+	_pm_flush
+	assert _party_open && !_rl_open, "wildcard: only in a party"
+	assert !_party_random, "{_party_name}: a random team can't list Pokemon"
+	assert !STRCMP("\2", "POOL"), "{_party_name}: wildcard kind \2 (only POOL)"
+	assert _rl_count_\3 >= 1, "{_party_name}: wildcard from \3, which isn't a random list"
+	assert (\1) >= 0 && (\1) <= TRAINER_LEVEL_MASK, "{_party_name}: a wildcard's level must be 0-62, or ENTRY_LEVEL"
+	DEF _party_mons += 1
+	DEF _party_wildcards += 1
+	REDEF _pm_where EQUS "{_party_name}{_party_team} Pokemon {d:_party_mons} (wildcard)"
+	DEF _pm_open = 2
+	DEF _pm_level = \1
+	DEF _pm_list = \3
+	DEF _pm_tier = 0
 ENDM
 
 MACRO tier
@@ -337,6 +386,7 @@ ENDM
 MACRO _pm_field
 ; marks optional field \1 (MONFLAG_\1_F) as set; it may appear once per Pokemon
 	assert _pm_open, "\2: not after a mon line"
+	assert _pm_open != 2, "{_pm_where}: a wildcard takes its list entry as it is (\2)"
 	assert !(_pm_flags & (1 << MONFLAG_\1_F)), "{_pm_where}: \2 given twice"
 	DEF _pm_flags |= 1 << MONFLAG_\1_F
 ENDM

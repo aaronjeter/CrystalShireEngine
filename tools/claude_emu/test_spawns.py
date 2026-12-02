@@ -176,8 +176,10 @@ def case_battle(mapc, x, y, how, shiny=False):
     check(f'{label}: battle has the spawn\'s DVs and level', same and lvl == t['lvl'],
           f'spawn {t["dvs"]} L{t["lvl"]}, battle {dv} L{lvl}')
     run_away(g)
-    m = g.rd(addr(g, 'wMapObjects') + t['obj'] * MOLEN, 2)
-    check(f'{label}: spawn removed after the battle', m[1] == 0 and g.rd('wWildSpawnBattle') == 0,
+    # the slot is empty, or a new spawn has already taken it (other DVs)
+    m = g.rd(addr(g, 'wMapObjects') + t['obj'] * MOLEN, 12)
+    check(f'{label}: spawn removed after the battle',
+          (m[1] == 0 or (m[10], m[11]) != tuple(t['dvs'])) and g.rd('wWildSpawnBattle') == 0,
           f'slot {list(m)}, {len(spawns(g))} left')
 
 

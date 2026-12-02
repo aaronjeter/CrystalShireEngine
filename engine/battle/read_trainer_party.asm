@@ -30,98 +30,11 @@ ReadTrainerParty:
 	ld c, a
 	call FindTrainerParty
 	call FindTrainerTeam
-	ld a, [wTrainerGroupBank]
-	call GetFarByte
-	cp RANDOM_TEAM
-	jr z, .random
 
 .loop
 	call ReadTrainerMon
 	jr nc, .loop
 	jmp ComputeTrainerReward
-
-.random
-; RANDOM_TEAM, count, list: pick count different entries of the list
-	inc hl
-	call GetNextTrainerDataByte
-	ld [wRandomTrainerNumPokemon], a
-	call GetNextTrainerDataByte
-	ld e, a
-	ld d, 0
-	ld hl, RandomPartyLists
-	add hl, de
-	add hl, de
-	ld a, BANK(RandomPartyLists)
-	ld [wTrainerGroupBank], a
-	call GetNextTrainerDataWord
-	ld h, d
-	ld l, e
-	call GetNextTrainerDataByte
-	ld [wRandomTrainerTotalPokemon], a
-	push hl ; the list's first entry
-	ld a, [wOtherTrainerType]
-	bit TRAINERTYPE_SCALED_F, a
-	call nz, .ScaledCount
-.start_random
-	ld hl, wRandomTrainerRandomNumbers
-	ld a, [wRandomTrainerTotalPokemon]
-	call RandomRange
-	ld b, a
-	ld a, [wOTPartyCount]
-	ld c, a
-	inc c
-.repeats_loop
-	dec c
-	jr z, .no_repeats
-	ld a, [hli]
-	cp b
-	jr z, .start_random
-	jr .repeats_loop
-.no_repeats
-	ld [hl], b
-	pop hl
-	push hl
-; each entry starts with its size (after the size byte)
-.skip_entries
-	call GetNextTrainerDataByte
-	dec b
-	inc b
-	jr z, .got_entry
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
-	dec b
-	jr .skip_entries
-.got_entry
-	call ReadTrainerMon
-	ld hl, wRandomTrainerNumPokemon
-	dec [hl]
-	jr nz, .start_random
-	pop hl
-	jmp ComputeTrainerReward
-
-.ScaledCount:
-; a scaled random team draws one more Pokemon per badge tier above the first,
-; up to the list's size and PARTY_LENGTH
-	call GetTrainerBadgeTier
-	dec a
-	ld b, a
-	ld a, [wRandomTrainerNumPokemon]
-	add b
-	cp PARTY_LENGTH + 1
-	jr c, .count_fits_party
-	ld a, PARTY_LENGTH
-.count_fits_party
-	ld b, a
-	ld a, [wRandomTrainerTotalPokemon]
-	cp b
-	jr c, .got_count
-	ld a, b
-.got_count
-	ld [wRandomTrainerNumPokemon], a
-	ret
 
 GetTrainerBadgeTier:
 ; a = the badge tier (1-3) that scaled parties and `tier` Pokemon go by: 2 from
@@ -192,20 +105,22 @@ FindTrainerTeam:
 	; fallthrough
 
 SkipTrainerTeam:
-; hl = past the team at hl (RANDOM_TEAM, count, list; or Pokemon up to END_PARTY_MONS)
+; hl = past the team at hl (Pokemon up to END_PARTY_MONS)
 	call GetNextTrainerDataByte
-	cp RANDOM_TEAM
-	jr nz, .mon
-	inc hl
-	inc hl
-	ret
 .mon
 	cp END_PARTY_MONS
 	ret z
+	cp WILDCARD_MON
+	jr z, .wildcard
 	ld b, a ; flags
 	call SkipTrainerMonFields
+.next
 	call GetNextTrainerDataByte
 	jr .mon
+.wildcard
+	inc hl
+	inc hl
+	jr .next
 
 SkipTrainerMonFields:
 ; hl = past the Pokemon whose flags (b) were just read: its level, species and fields
@@ -255,23 +170,21 @@ SkipTrainerMonFields:
 ReadTrainerMon:
 ; Adds the Pokemon at hl (bank wTrainerGroupBank) to the OT party: flags, level,
 ; species, then the fields the flags name (MONFLAG_*, constants/trainer_data_constants.asm).
+; WILDCARD_MON, level, list in their place: a random entry of that random list,
+; at the wildcard's level, or its own for ENTRY_LEVEL (TrainerWildcardPick).
 ; Returns carry at END_PARTY_MONS; else hl points past the Pokemon.
 	call GetNextTrainerDataByte
 	cp END_PARTY_MONS
 	scf
 	ret z
+	cp WILDCARD_MON
+	jr z, .wildcard
 	ld [wTrainerMonFlags], a
 
 ; a Pokemon with a tier mark joins only from that badge tier
 	call GetNextTrainerDataByte
 	ld b, a
-	and TRAINER_TIER_MASK
-	jr z, .in_tier
-	rlca
-	rlca
-	ld c, a
-	call GetTrainerBadgeTier
-	cp c
+	call .InTier
 	jr nc, .in_tier
 	dec hl
 	ld a, [wTrainerMonFlags]
@@ -279,19 +192,48 @@ ReadTrainerMon:
 	call SkipTrainerMonFields
 	jr ReadTrainerMon
 
-.in_tier
-; the level is added to wBaseLevel; a Cup battle uses the level cap
+.wildcard
+	call GetNextTrainerDataByte
+	ld b, a ; level and tier
+	call GetNextTrainerDataByte
+	ld e, a ; list
+	call .InTier
+	jr c, ReadTrainerMon
+	push de
+	call TrainerMonSetLevel
+	pop de
+	push hl
+	ld a, [wTrainerGroupBank]
+	push af
+	ld a, e
+	farcall TrainerWildcardPick ; b = the wildcard's level
+	ld a, BANK(RandomPartyLists)
+	ld [wTrainerGroupBank], a
+	call GetNextTrainerDataByte
+	ld [wTrainerMonFlags], a
+	inc hl ; the entry's own level isn't used
+	call .got_level
+	pop af
+	ld [wTrainerGroupBank], a
+	pop hl
+	and a
+	ret
+
+.InTier:
+; b = a level byte -> carry if its tier mark keeps the Pokemon out for now.
+; Preserves b, de, hl.
 	ld a, b
-	and TRAINER_LEVEL_MASK
-	ld b, a
-	ld a, [wBaseLevel]
-	add b
-	ld [wCurPartyLevel], a
-	ld a, [wBattleType]
-	cp BATTLETYPE_CUP
-	jr nz, .got_level
-	call CupBattleLevel
-	ld [wCurPartyLevel], a
+	and TRAINER_TIER_MASK
+	ret z
+	rlca
+	rlca
+	ld c, a
+	call GetTrainerBadgeTier
+	cp c
+	ret
+
+.in_tier
+	call TrainerMonSetLevel
 .got_level
 
 	call GetNextTrainerDataWord
@@ -684,6 +626,29 @@ ReadTrainerMon:
 	ld [wTrainerMonFlags], a
 	ret
 
+TrainerMonSetLevel::
+; wCurPartyLevel for level byte b: the level is added to wBaseLevel; a Cup
+; battle uses the level cap. Returns b = the level without its tier mark.
+; Preserves de, hl.
+	ld a, b
+	and TRAINER_LEVEL_MASK
+	ld b, a
+	ld a, [wBaseLevel]
+	add b
+	ld [wCurPartyLevel], a
+	ld a, [wBattleType]
+	cp BATTLETYPE_CUP
+	ret nz
+	push hl
+	push de
+	push bc
+	call CupBattleLevel
+	pop bc
+	pop de
+	pop hl
+	ld [wCurPartyLevel], a
+	ret
+
 TrainerMonField:
 ; de = field bc of the last Pokemon in the OT party. Preserves hl.
 	push hl
@@ -769,7 +734,7 @@ INCLUDE "data/trainers/party_pointers.asm"
 SetTrainerBattleLevel:
 ; wCurPartyLevel = the level of the trainer's lead (for the battle transition), found as
 ; ReadTrainerParty does (this mode's team), the listed level added to wBaseLevel (the level cap in a Cup
-; battle). A random party's lead isn't chosen yet, so it counts as wBaseLevel.
+; battle). A wildcard lead with ENTRY_LEVEL isn't chosen yet, so it counts as wBaseLevel.
 	ld a, 255
 	ld [wCurPartyLevel], a
 
@@ -787,13 +752,18 @@ SetTrainerBattleLevel:
 	ld c, a
 	call FindTrainerParty
 	call FindTrainerTeam
-	call GetNextTrainerDataByte ; the lead's flags, or RANDOM_TEAM
-	ld b, 0
-	cp RANDOM_TEAM
-	jr z, .got_level
+	call GetNextTrainerDataByte ; the lead's flags, or WILDCARD_MON
+	ld c, a
 	call GetNextTrainerDataByte ; the lead's level (added to wBaseLevel)
 	and TRAINER_LEVEL_MASK
 	ld b, a
+	ld a, c
+	cp WILDCARD_MON
+	jr nz, .got_level
+	ld a, b
+	cp ENTRY_LEVEL
+	jr nz, .got_level
+	ld b, 0
 .got_level
 	ld a, [wBaseLevel]
 	add b

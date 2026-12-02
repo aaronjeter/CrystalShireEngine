@@ -817,3 +817,8 @@ INCLUDE "engine/battle/scaled_trainers.asm"
 SECTION "Paintress", ROMX
 
 INCLUDE "engine/events/paintress.asm"
+
+
+SECTION "Trainer Wildcard", ROMX
+
+INCLUDE "engine/battle/trainer_wildcard.asm"

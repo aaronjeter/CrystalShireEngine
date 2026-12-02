@@ -97,6 +97,8 @@ def main():
     lv_ot = battle_levels()
     check('Cup battle without a facility level, caps off: the would-be cap (41)',
           lv_ot and all(x == 41 for x in lv_ot), str(lv_ot))
+    sp = [g.rd(f'wOTPartySpecies+{i}') for i in range(g.rd('wOTPartyCount'))]
+    check('... and the party is read whole (no species twice)', len(sp) == len(set(sp)) and 0 not in sp, str(sp))
     check('wLevelCap still 100 with caps off', g.rd('wLevelCap') == 100)
 
     bad = [n for n, ok in RESULTS if not ok]
