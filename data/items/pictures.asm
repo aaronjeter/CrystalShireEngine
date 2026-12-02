@@ -138,7 +138,7 @@ ItemPicturesHeldItems:
 	item_picture NEVERMELTICE, 20, 26, 28,  14, 20, 24 ; NEVERMELTICE
 	item_picture MAGNET,       18, 20, 18,  27, 07, 07 ; MAGNET
 	item_picture EVERSTONE,    22, 25, 26,  13, 17, 19 ; EVERSTONE
-	item_picture CLEANSE_TAG,  18, 18, 18,  31, 16, 16 ; SPELL_TAG
+	item_picture SPELL_TAG,    18, 18, 18,  31, 16, 16 ; SPELL_TAG
 	item_picture MIRACLE_SEED, 29, 29, 11,  24, 24, 06 ; MIRACLE_SEED
 	item_picture BONE,         26, 26, 21,  19, 19, 16 ; THICK_CLUB
 	item_picture FOCUS_BAND,   23, 10, 10,  28, 21, 06 ; FOCUS_BAND
@@ -147,24 +147,24 @@ ItemPicturesHeldItems:
 	item_picture CHARCOAL,     17, 17, 17,  08, 08, 08 ; CHARCOAL
 	item_picture SCOPE_LENS,   18, 20, 22,  29, 24, 09 ; SCOPE_LENS
 	item_picture METAL_COAT,   22, 24, 24,  13, 16, 16 ; METAL_COAT
-	item_picture QUICK_CLAW,   23, 20, 19,  16, 13, 12 ; DRAGON_FANG
+	item_picture DRAGON_FANG,  23, 20, 19,  16, 13, 12 ; DRAGON_FANG
 	item_picture LEFTOVERS,    28, 10, 10,  15, 18, 04 ; LEFTOVERS
 	item_picture DRAGON_SCALE, 19, 27, 31,  13, 21, 25 ; DRAGON_SCALE
 	item_picture BERSERK_GENE, 31, 22, 16,  17, 14, 18 ; BERSERK_GENE
 	item_picture LIGHT_BALL,   28, 27, 05,  20, 20, 02 ; LIGHT_BALL
 	item_picture SCARF,        31, 27, 28,  27, 06, 08 ; POLKADOT_BOW
 	item_picture UPGRADE,      20, 26, 20,  31, 27, 00 ; UP_GRADE
-	item_picture LIFE_ORB,     31, 17, 12,  31, 07, 07 ; FLAME_ORB
-	item_picture LIFE_ORB,     24, 12, 29,  14, 05, 27 ; TOXIC_ORB
+	item_picture FLAME_ORB,    31, 17, 12,  31, 07, 07 ; FLAME_ORB
+	item_picture TOXIC_ORB,    24, 12, 29,  14, 05, 27 ; TOXIC_ORB
 	item_picture EVIOLITE,     26, 18, 29,  22, 15, 28 ; EVIOLITE
 	item_picture WIDE_LENS,    27, 14, 06,  03, 25, 31 ; WIDE_LENS
 	item_picture BLACK_SLUDGE, 17, 17, 21,  14, 14, 17 ; BLACK_SLUDGE
 	item_picture LIFE_ORB,     28, 08, 28,  24, 06, 25 ; LIFE_ORB
-	item_picture BLACK_BELT,   31, 28, 10,  23, 06, 06 ; FOCUS_SASH
+	item_picture FOCUS_SASH,   31, 28, 10,  23, 06, 06 ; FOCUS_SASH
 	item_picture ROCKY_HELMET, 31, 25, 00,  19, 19, 19 ; ROCKY_HELMET
-	item_picture BLACK_BELT,   30, 24, 08,  09, 09, 11 ; EXPERT_BELT
-	item_picture FOCUS_BAND,   26, 23, 03,  26, 04, 04 ; MUSCLE_BAND
-	item_picture BLACKGLASSES, 22, 27, 31,  10, 14, 26 ; WISE_GLASSES
+	item_picture EXPERT_BELT,  12, 11, 12,  09, 08, 09 ; EXPERT_BELT
+	item_picture MUSCLE_BAND,  26, 23, 03,  26, 04, 04 ; MUSCLE_BAND
+	item_picture WISE_GLASSES, 12, 11, 12,  09, 08, 09 ; WISE_GLASSES
 	item_picture SHELL_BELL,   19, 25, 24,  15, 17, 17 ; SHELL_BELL
 	item_picture BIG_ROOT,     22, 16, 07,  17, 11, 02 ; BIG_ROOT
 	item_picture BINDING_BAND, 26, 20, 10,  19, 12, 04 ; BINDING_BAND
@@ -175,8 +175,8 @@ ItemPicturesHeldItems:
 	item_picture POWER_WEIGHT, 12, 26, 29,  04, 18, 24 ; POWER_ANKLET
 	item_picture POWER_LENS,   31, 12, 31,  24, 08, 26 ; POWER_LENS
 	item_picture POWER_WEIGHT, 29, 28, 12,  24, 20, 03 ; POWER_BAND
-	item_picture FOCUS_BAND,   22, 22, 24,  27, 11, 11 ; CHOICE_BAND
-	item_picture BLACKGLASSES, 31, 31, 11,  30, 03, 03 ; CHOICE_SPECS
+	item_picture CHOICE_BAND,  22, 22, 24,  27, 11, 11 ; CHOICE_BAND
+	item_picture CHOICE_SPECS, 31, 31, 11,  30, 03, 03 ; CHOICE_SPECS
 	item_picture SCARF,        19, 27, 31,  10, 21, 30 ; CHOICE_SCARF
 	item_picture ASSAULT_VEST, 26, 10, 10,  18, 06, 07 ; ASSAULT_VEST
 	item_picture POLICY,       21, 25, 27,  29, 18, 18 ; WEAKNESS_POLICY
@@ -240,8 +240,8 @@ ItemPicturesKeyItems:
 	item_picture COIN_CASE,    24, 21, 07,  21, 07, 07 ; COIN_CASE
 	item_picture ITEMFINDER,   08, 17, 25,  26, 12, 12 ; ITEMFINDER
 	item_picture OLD_ROD,      24, 19, 08,  19, 13, 01 ; OLD_ROD
-	item_picture OLD_ROD,      22, 25, 08,  25, 11, 07 ; GOOD_ROD
-	item_picture OLD_ROD,      18, 16, 16,  10, 10, 17 ; SUPER_ROD
+	item_picture GOOD_ROD,     22, 25, 08,  25, 11, 07 ; GOOD_ROD
+	item_picture SUPER_ROD,    18, 16, 16,  10, 10, 17 ; SUPER_ROD
 	item_picture RED_SCALE,    31, 18, 18,  29, 07, 07 ; RED_SCALE
 	item_picture SECRETPOTION, 23, 13, 04,  28, 27, 02 ; SECRETPOTION
 	item_picture S_S_TICKET,   12, 22, 29,  06, 13, 17 ; S_S_TICKET
