@@ -7,6 +7,7 @@
 	const UNIONCAVEB1F_BOULDER
 	const UNIONCAVEB1F_POKE_BALL2
 	const UNIONCAVEB1F_FIZZ
+	const UNIONCAVEB1F_POKE_BALL3
 
 UnionCaveB1F_MapScripts:
 	def_scene_scripts
@@ -47,6 +48,9 @@ UnionCaveB1FTMSwift:
 
 UnionCaveB1FExpCandyM:
 	itemball EXP_CANDY_M
+
+UnionCaveB1FMirrorScale:
+	itemball MIRROR_SCALE
 
 UnionCaveB1FBoulder:
 	jumpstd StrengthBoulderScript
@@ -166,3 +170,4 @@ UnionCaveB1F_MapEvents:
 	object_event  7, 10, SPRITE_BOULDER, SPRITEMOVEDATA_STRENGTH_BOULDER, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, UnionCaveB1FBoulder, -1
 	object_event 17, 23, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, UnionCaveB1FExpCandyM, EVENT_UNION_CAVE_B1F_X_DEFEND
 	object_event 11, 20, SPRITE_MON_1, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Djinn_FizzScript, EVENT_GOT_FIZZ
+	object_event  5, 18, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, UnionCaveB1FMirrorScale, EVENT_UNION_CAVE_B1F_MIRROR_SCALE

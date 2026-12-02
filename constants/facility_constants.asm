@@ -62,7 +62,7 @@ DEF FACILITY_RECORD_LENGTH EQU FACILITY_TRAINERS + FACILITY_ROUNDS * FACILITY_TR
 	const BPSHOP_TIER2    ; utility
 	const BPSHOP_TIER3    ; solid held items
 	const BPSHOP_TIER4    ; premium
-	const BPSHOP_COSMETIC ; Silver Leaf, Gold Leaf, Marvel Scale
+	const BPSHOP_COSMETIC ; Gold Leaf, Marvel Scale, Mirror Scale
 DEF NUM_BPSHOPS EQU const_value
 
 ; decoration shops (data/events/deco_shops.asm)

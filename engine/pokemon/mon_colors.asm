@@ -277,8 +277,20 @@ SetTempMonEnemyMarks::
 	ret
 
 GetMonColorIconColors::
-; a = MON_COLOR (1 to NUM_MONCOLORS) -> bc, de = its light and dark colors
-; (menu icons and followers). Preserves hl.
+; a = a MON_COLOR byte -> bc, de = its light and dark colors (menu icons and
+; followers; exchanged with MON_COLOR_INVERT_F), or carry with bc and de as
+; they were if it has no MONCOLOR_*. Preserves hl.
+	push af
+	and MON_COLOR_MASK
+	jr z, .none
+	cp NUM_MONCOLORS + 1
+	jr c, .colors
+.none
+	pop af
+	scf
+	ret
+
+.colors
 	push hl
 	dec a
 	ld l, a
@@ -300,11 +312,23 @@ GetMonColorIconColors::
 	ld d, h
 	ld e, l
 	pop hl
+	pop af
+	assert MON_COLOR_INVERT_F == 7
+	add a
+	ret nc
+; exchange bc and de
+	push bc
+	ld b, d
+	ld c, e
+	pop de
+	and a
 	ret
 
 LoadMonColorFollowerColors::
-; wFollowerColors = the 2 colors of MON_COLOR a.
+; wFollowerColors = the 2 colors of the MON_COLOR byte a, or carry if it has
+; no MONCOLOR_* (bc and de as they were).
 	call GetMonColorIconColors
+	ret c
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wFollowerColors)
@@ -319,4 +343,5 @@ LoadMonColorFollowerColors::
 	ld [hl], d
 	pop af
 	ldh [rSVBK], a
+	and a
 	ret

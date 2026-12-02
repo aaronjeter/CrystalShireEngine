@@ -812,3 +812,8 @@ INCLUDE "engine/events/vs_seeker.asm"
 SECTION "Scaled Trainers", ROMX
 
 INCLUDE "engine/battle/scaled_trainers.asm"
+
+
+SECTION "Paintress", ROMX
+
+INCLUDE "engine/events/paintress.asm"

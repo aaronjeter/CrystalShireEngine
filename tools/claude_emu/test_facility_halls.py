@@ -8,7 +8,7 @@ Capsules, an Ability Patch; hard 5 BP, the held item, 3 Exp. Candy XL, 3
 Ability Patches; the cleared flag), or lose the first. Then the BP
 shops: Tier 1, an Exp. Candy L for 1 BP and "not enough BP" when short; Tier 2
 (the hard halls' second clerk), an Ability Patch for 2 BP; Cosmetic (the
-intermediate halls' second clerk), a Silver Leaf for 1 BP and a Gold Leaf for 2.
+intermediate halls' second clerk), a Gold Leaf for 2 BP and a Mirror Scale for 1.
 
 usage: test_facility_halls.py ROM SYM STATE
 """
@@ -92,10 +92,10 @@ def shop2(g):
 
 
 def shop_cosmetic(g, mapc):
-    """With 3 BP at an intermediate hall's second clerk: a Silver Leaf (1 BP), then a Gold Leaf (2 BP)."""
+    """With 3 BP at an intermediate hall's second clerk: a Gold Leaf (2 BP), then a Mirror Scale (1 BP)."""
     g.run_script(warp_script(mapc, 9, 9))
     g.frames(200)
-    leaves = [I.item_count(g, 'SILVER_LEAF'), I.item_count(g, 'GOLD_LEAF')]
+    leaves = [I.item_count(g, 'GOLD_LEAF'), I.item_count(g, 'MIRROR_SCALE')]
     g.wr('wBattlePoints', [0, 3])
     g.press('U', hold=4, after=40)
     for _ in range(12):
@@ -103,7 +103,7 @@ def shop_cosmetic(g, mapc):
             break
         g.press('A', after=40)
     g.frames(30)
-    for down in (0, 1):  # Silver Leaf, then Gold Leaf
+    for down in (0, 2):  # Gold Leaf, then Mirror Scale (past the Marvel Scale)
         for _ in range(down):
             g.press('D', after=40)
         g.press('A', after=150)  # costs N BP. OK?
@@ -115,7 +115,7 @@ def shop_cosmetic(g, mapc):
             g.press('A', after=60)
     for _ in range(6):
         g.press('B', after=40)
-    return bp(g) == 0 and [I.item_count(g, 'SILVER_LEAF'), I.item_count(g, 'GOLD_LEAF')] == [leaves[0] + 1, leaves[1] + 1]
+    return bp(g) == 0 and [I.item_count(g, 'GOLD_LEAF'), I.item_count(g, 'MIRROR_SCALE')] == [leaves[0] + 1, leaves[1] + 1]
 
 
 def main():
@@ -144,7 +144,7 @@ def main():
                        ('Hoenn', 'MAUVILLE_CHALLENGE_HALL')):
         g = T.G(ROM, None, SYM)
         g.load(STATE)
-        check(f'{name} cosmetic BP shop: a Silver Leaf for 1 BP, a Gold Leaf for 2', shop_cosmetic(g, mapc),
+        check(f'{name} cosmetic BP shop: a Gold Leaf for 2 BP, a Mirror Scale for 1', shop_cosmetic(g, mapc),
               f'BP {bp(g)}')
     bad = [n for n, ok in T.RESULTS if not ok]
     print(f'{len(T.RESULTS) - len(bad)}/{len(T.RESULTS)} passed')

@@ -109,6 +109,12 @@ wMapMusic:: db
 wDontPlayMapMusicOnReload:: db
 
 
+SECTION "Inverted Mon Colors", WRAM0
+
+; a MON_COLOR_INVERT_F Pokemon's 2 colors, dark first (GetMonNormalOrShinyPalettePointer)
+wInvertedMonColors:: ds PAL_COLOR_SIZE * 2
+
+
 SECTION "WRAM", WRAM0
 
 	ds 2

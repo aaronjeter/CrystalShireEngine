@@ -238,15 +238,8 @@ LoadFollowerColors:
 	pop hl
 	ld d, a
 	ld a, e
-	and a
-	jr z, .species_colors
-	cp NUM_MONCOLORS + 1
-	jr nc, .species_colors
 	farcall LoadMonColorFollowerColors
-	and a
-	ret
-
-.species_colors
+	ret nc
 	ld a, d
 	push hl
 	call GetPokemonIndexFromID

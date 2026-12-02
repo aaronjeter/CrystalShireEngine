@@ -4,6 +4,9 @@
 	const GRANITECAVEB2F_ROCK
 	const GRANITECAVEB2F_NEVERMELTICE
 	const GRANITECAVEB2F_RIME
+	const GRANITECAVEB2F_ROCK2
+	const GRANITECAVEB2F_ROCK3
+	const GRANITECAVEB2F_MIRROR_SCALE
 
 GraniteCaveB2F_MapScripts:
 	def_scene_scripts
@@ -44,6 +47,9 @@ GraniteCaveB2FHiddenNugget2:
 
 GraniteCaveB2FNeverMeltIce:
 	itemball NEVERMELTICE
+
+GraniteCaveB2FMirrorScale:
+	itemball MIRROR_SCALE
 
 Djinn_RimeScript:
 	cry MERCURY
@@ -104,4 +110,5 @@ GraniteCaveB2F_MapEvents:
 	object_event  14, 33, SPRITE_MON_3, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Djinn_RimeScript, EVENT_GOT_RIME
 	object_event 20, 27, SPRITE_ROCK, SPRITEMOVEDATA_SMASHABLE_ROCK, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, GraniteCaveB2FWildRock, -1
 	object_event 22, 34, SPRITE_ROCK, SPRITEMOVEDATA_SMASHABLE_ROCK, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, GraniteCaveB2FWildRock, -1
+	object_event 16, 44, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, GraniteCaveB2FMirrorScale, EVENT_GRANITE_CAVE_B2F_MIRROR_SCALE
 	

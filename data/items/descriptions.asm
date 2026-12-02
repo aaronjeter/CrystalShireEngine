@@ -48,7 +48,7 @@ ItemDescriptions1:
 	dw NormalBoxDesc    ; 0088
 	dw GorgeousBoxDesc  ; 0089
 	dw SunStoneDesc     ; 008A
-	dw QuestionMarkDesc ; 008C
+	dw MirrorScaleDesc  ; 008C
 	dw QuestionMarkDesc ; 009C
 	dw QuestionMarkDesc ; 009D
 	dw QuestionMarkDesc ; 009E
@@ -908,6 +908,10 @@ RainbowWingDesc:
 
 QuestionMarkDesc:
 	db   "?@"
+
+MirrorScaleDesc:
+	db   "A scale that shows"
+	next "colors reversed.@"
 
 AbilityCapsuleDesc:
 	db   "Swaps a #mon's"

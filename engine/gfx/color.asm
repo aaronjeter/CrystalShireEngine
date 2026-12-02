@@ -422,7 +422,8 @@ GetMonPalettePointer:
 
 GetMonNormalOrShinyPalettePointer:
 ; hl = the palette of species a with the DVs at bc: MON_COLOR (the byte before the
-; DVs) if it's set, else the species' normal or shiny colors.
+; DVs) if it's set, else the species' normal or shiny colors. With
+; MON_COLOR_INVERT_F, hl = wInvertedMonColors: the same 2 colors, exchanged.
 	push bc
 	call GetMonPalettePointer
 	pop bc
@@ -437,11 +438,33 @@ endr
 	dec bc
 	ld a, [bc] ; MON_COLOR
 	inc bc
-	and a
-	ret z
+	push af
+	and MON_COLOR_MASK
+	jr z, .got_colors
 	cp NUM_MONCOLORS + 1
+	call c, GetMonColorPalettePointer
+.got_colors
+	pop af
+	assert MON_COLOR_INVERT_F == 7
+	add a
 	ret nc
-	jp GetMonColorPalettePointer
+; the dark color first, then the light one
+	push de
+	ld de, wInvertedMonColors + PAL_COLOR_SIZE
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hli]
+	ld [de], a
+	ld de, wInvertedMonColors
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hl]
+	ld [de], a
+	pop de
+	ld hl, wInvertedMonColors
+	ret
 
 InitCGBPals::
 	call CheckCGB

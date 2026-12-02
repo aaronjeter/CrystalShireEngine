@@ -29,7 +29,7 @@ ItemNames::
 	li "Normal Box"
 	li "Gorgeous Box"
 	li "Sun Stone"
-	li "Teru-Sama"
+	li "Mirror Scale"
 	li "Teru-Sama"
 	li "Teru-Sama"
 	li "Teru-Sama"

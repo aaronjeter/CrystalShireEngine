@@ -7,7 +7,7 @@
 	db NORMAL, NORMAL ; type
 	db 200 ; catch rate
 	db 132 ; base exp
-	dw NO_ITEM, NO_ITEM ; items
+	dw MIRROR_SCALE, MIRROR_SCALE ; items
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/kecleon/front.dimensions"

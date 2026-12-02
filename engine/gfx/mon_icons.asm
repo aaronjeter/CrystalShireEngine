@@ -364,13 +364,8 @@ GetMenuMonIconColors:
 ; MON_COLOR's (the byte before the DVs) if set.
 	dec hl
 	ld a, [hli]
-	and a
-	jr z, .species_colors
-	cp NUM_MONCOLORS + 1
-	jr nc, .species_colors
-	farjp GetMonColorIconColors
-
-.species_colors
+	farcall GetMonColorIconColors
+	ret nc
 	ld b, h
 	ld c, l
 	farcall CheckShininess

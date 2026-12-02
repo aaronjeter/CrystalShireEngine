@@ -88,7 +88,7 @@ DEF MON_SDF_EV             rb
 DEF MON_ABILITY_SLOT       rb ; bits 0-1: ABILITY_SLOT_* (ABILITY_SLOT_MASK); bits 2-6: Hidden Power (MON_HIDDEN_POWER_MASK); bit 7: shiny (MON_SHINY_F)
 DEF MON_MARKS              rb ; MON_*_F flags below
 DEF MON_CAUGHTTIME         rb ; bits 0-2: the time of day caught + 1 (0: unknown); bits 3-7: the ball (CAUGHT_BALL_MASK)
-DEF MON_COLOR              rb ; MONCOLOR_* (0: the species' colors); right before the DVs
+DEF MON_COLOR              rb ; MONCOLOR_* (0: the species' colors) + MON_COLOR_INVERT_F; right before the DVs
 DEF MON_DVS                rw
 DEF MON_PP                 rb NUM_MOVES
 DEF MON_HAPPINESS          rb
@@ -389,6 +389,11 @@ DEF MONCOLOR_FIRST_BLESSING EQU const_value
 	const MONCOLOR_MEWTWO
 	const MONCOLOR_MEW
 DEF NUM_MONCOLORS EQU const_value - 1
+
+; MON_COLOR bits
+DEF MON_COLOR_MASK     EQU %01111111 ; MONCOLOR_*
+DEF MON_COLOR_INVERT_F EQU 7         ; its light and dark colors change places
+	assert NUM_MONCOLORS <= MON_COLOR_MASK
 DEF NUM_BLESSINGS EQU const_value - MONCOLOR_FIRST_BLESSING
 	assert MONCOLOR_FAIRY == NUM_HIDDEN_POWER_TYPES
 ; a wild shiny gets a random blessing with a 1 in WILD_BLESSING_ODDS chance

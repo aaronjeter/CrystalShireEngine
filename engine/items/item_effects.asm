@@ -68,7 +68,7 @@ ItemEffects1:
 	dw NormalBoxEffect     ; NORMAL_BOX
 	dw GorgeousBoxEffect   ; GORGEOUS_BOX
 	dw EvoStoneEffect      ; SUN_STONE
-	dw NoEffect            ; ITEM_AB
+	dw NoEffect            ; MIRROR_SCALE
 	dw NoEffect            ; ITEM_BE
 	dw NoEffect            ; ITEM_DC
 	dw NoEffect            ; ITEM_C3

@@ -1083,9 +1083,9 @@
 	const EVENT_GOT_HOENN_DAY_CARE_EGG ; Route 117 Day-Care: Azurill Egg
 	const_skip ; unused
 	const EVENT_BEAT_COUPLE_TED_ERIN
-	const_skip ; unused
-	const_skip ; unused
-	const_skip ; unused
+	const EVENT_UNION_CAVE_B1F_MIRROR_SCALE
+	const EVENT_CERULEAN_CAVE_1F_MIRROR_SCALE
+	const EVENT_GRANITE_CAVE_B2F_MIRROR_SCALE
 	const_skip ; unused
 	const_skip ; unused
 	const EVENT_BEAT_COUPLE_LIAM_MIA

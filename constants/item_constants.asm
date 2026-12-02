@@ -35,7 +35,7 @@
 	const NORMAL_BOX
 	const GORGEOUS_BOX
 	const SUN_STONE
-	const ITEM_AB
+	const MIRROR_SCALE
 	const ITEM_BE
 	const ITEM_DC
 	const ITEM_C3

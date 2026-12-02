@@ -418,11 +418,17 @@ DEF UNOWN_WALL_MENU_HEADER_SIZE EQU 5
 	const MONPALSERVICE_CANCELLED ; 0
 	const MONPALSERVICE_DONE      ; 1
 	const MONPALSERVICE_CANT_PAY  ; 2
+	const MONPALSERVICE_RESTORED  ; 3 (MONPAL_INVERT: inverted colors are back in order; nothing was paid)
+	const MONPALSERVICE_NO_CHANGE ; 4 (MONPAL_WASH: the Pokémon isn't shiny, recolored or inverted)
+	const MONPALSERVICE_INVERTED_FREE ; 5 (MONPAL_INVERT: a shiny or recolored Pokémon's colors exchanged; nothing was paid)
+	const MONPALSERVICE_WASHED    ; 6 (MONPAL_WASH: no longer shiny, recolored or inverted)
 
 ; monpal_item/monpal_money: what the option gives, with its Hidden Power type (HP_TYPE_*)
 DEF MONPAL_ALIGN       EQU $aa             ; Hidden Power type only
 DEF MONPAL_TYPE_COLORS EQU HP_SPDSPC_DV    ; Hidden Power type and its colors
 DEF MONPAL_SHINY       EQU $ff             ; shiny (legendary colors for some types)
+DEF MONPAL_INVERT      EQU $01             ; only exchanges its light and dark colors (its Hidden Power type isn't used)
+DEF MONPAL_WASH        EQU $02             ; back to its species' normal colors: not shiny, recolored or inverted
 
 ; monpal option structure
 	const_def

@@ -14,6 +14,15 @@
 ; or "Money"). Then the player picks a party Pokémon and confirms; the cost
 ; is paid, the type, colors and DVs are set, the stats are recalculated, and the option's text
 ; is printed (wStringBuffer1 holds the Pokémon's nickname).
+;
+; MONPAL_INVERT only changes MON_COLOR_INVERT_F, and its cost is checked after
+; the Pokémon is picked: one that has the flag gets it cleared
+; (MONPALSERVICE_RESTORED), a shiny one or one with a MONCOLOR_* gets it set
+; (MONPALSERVICE_INVERTED_FREE), both for nothing and without the option's
+; text; any other Pokémon pays for it (or MONPALSERVICE_CANT_PAY).
+; MONPAL_WASH (a monpal_money 0 option) asks again, then clears MON_COLOR and
+; MON_SHINY_F (MONPALSERVICE_WASHED, no text), or does nothing if neither is
+; set (MONPALSERVICE_NO_CHANGE).
 
 ; scratch (wStringBuffer2): the options table, then the chosen option
 DEF wMonPalOptions EQUS "wStringBuffer2"
@@ -38,7 +47,7 @@ MonPaletteService:
 	dec a
 	jr z, .got_option ; a = 0: the only option
 	call .ChooseOption
-	jr c, .cancelled
+	jp c, .cancelled
 .got_option
 ; copy the chosen option (a) to wMonPalOption
 	ld hl, wMonPalOptions
@@ -54,25 +63,77 @@ MonPaletteService:
 	ld a, [wScriptBank]
 	call FarCopyBytes
 
+	ld a, [wMonPalOption + MONPAL_OPTION_KIND]
+	cp MONPAL_INVERT
+	jr z, .pick
 	call .CheckCost
-	jr c, .cant_pay
-
+	jp c, .cant_pay
+.pick
 	ld hl, .WhichMonText
 	call PrintText
 	farcall SelectMonFromParty
-	jr c, .cancelled
+	jp c, .cancelled
 	ld a, [wCurPartySpecies]
 	cp EGG
-	jr z, .egg
+	jp z, .egg
 
 	ld hl, wPartyMonNicknames
 	ld a, [wCurPartyMon]
 	call GetNickname
+	ld a, [wMonPalOption + MONPAL_OPTION_KIND]
+	cp MONPAL_WASH
+	jr z, .wash
 	ld hl, .ConfirmText
 	call PrintText
 	call YesNoBox
-	jr c, .cancelled
+	jp c, .cancelled
 
+	ld a, [wMonPalOption + MONPAL_OPTION_KIND]
+	cp MONPAL_INVERT
+	jr nz, .change
+	call .IsPainted
+	jr z, .pay
+	bit MON_COLOR_INVERT_F, [hl]
+	jr nz, .restore
+	jr .invert_free
+
+.pay
+	call .CheckCost
+	jp c, .cant_pay
+	jr .change
+
+.invert_free
+	set MON_COLOR_INVERT_F, [hl]
+	ld a, MONPALSERVICE_INVERTED_FREE
+	jr .refresh
+
+.restore
+	res MON_COLOR_INVERT_F, [hl]
+	ld a, MONPALSERVICE_RESTORED
+	jr .refresh
+
+.wash
+	call .IsPainted
+	ld a, MONPALSERVICE_NO_CHANGE
+	jp z, .done
+	ld hl, .ConfirmWashText
+	call PrintText
+	call YesNoBox
+	jp c, .cancelled
+	call .IsPainted
+	ld [hl], 0
+	dec hl
+	dec hl
+	dec hl
+	res MON_SHINY_F, [hl]
+	ld a, MONPALSERVICE_WASHED
+.refresh
+	push af
+	farcall RefreshFollower
+	pop af
+	jp .done
+
+.change
 	call .Pay
 	call .ApplyDVs
 	call .PlaySound
@@ -98,6 +159,20 @@ MonPaletteService:
 	ld a, MONPALSERVICE_CANT_PAY
 .done
 	ld [wScriptVar], a
+	ret
+
+.IsPainted:
+; hl = the picked Pokémon's MON_COLOR; nz if it's shiny or MON_COLOR isn't 0
+	ld a, MON_ABILITY_SLOT
+	call GetPartyParamLocation
+	ld a, [hl]
+	assert MON_SHINY_F == 7
+	and 1 << MON_SHINY_F
+	assert MON_COLOR == MON_ABILITY_SLOT + 3
+	inc hl
+	inc hl
+	inc hl
+	or [hl]
 	ret
 
 .CountOptions:
@@ -249,6 +324,16 @@ MonPaletteService:
 	jmp WaitSFX
 
 .ApplyDVs:
+; MONPAL_INVERT changes nothing else
+	ld a, [wMonPalOption + MONPAL_OPTION_KIND]
+	cp MONPAL_INVERT
+	jr nz, .not_invert
+	ld a, MON_COLOR
+	call GetPartyParamLocation
+	set MON_COLOR_INVERT_F, [hl]
+	ret
+
+.not_invert
 ; keep the Pokémon's gender: store it (from the current DVs) before they change
 	ld a, MON_MARKS
 	call GetPartyParamLocation
@@ -305,6 +390,10 @@ MonPaletteService:
 	ld a, MON_COLOR
 	call GetPartyParamLocation
 	pop af
+; MON_COLOR_INVERT_F stays as it is
+	xor [hl]
+	and MON_COLOR_MASK
+	xor [hl]
 	ld [hl], a
 .keep_colors
 ; the DVs changed, so recalculate the stats
@@ -376,6 +465,16 @@ MonPaletteService:
 	text_ram wStringBuffer1
 	text ","
 	line "is that right?"
+	done
+
+.ConfirmWashText:
+	text "Wash everything"
+	line "off @"
+	text_ram wStringBuffer1
+	text "?"
+
+	para "It won't be shiny"
+	line "or recolored!"
 	done
 
 .EggText:

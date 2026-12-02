@@ -48,7 +48,7 @@ ALLOW = {
     ('count does not match', 'rooftop_sale.asm'): 'item and price pairs',
     ('count does not match', 'bargain_shop.asm'): 'item and price pairs',
 }
-NO_SOURCE_OK = {'POKE_FLUTE', 'EXP_SHARE', 'NORMAL_BOX', 'GORGEOUS_BOX', 'ITEM_AB', 'ITEM_BE',
+NO_SOURCE_OK = {'POKE_FLUTE', 'EXP_SHARE', 'NORMAL_BOX', 'GORGEOUS_BOX', 'ITEM_BE',
                 'ITEM_DC', 'ITEM_C3', 'ITEM_FA', 'TM_', 'HM_', 'NO_ITEM'}
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]

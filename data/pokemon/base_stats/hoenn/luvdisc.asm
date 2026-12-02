@@ -7,7 +7,7 @@
 	db WATER, WATER ; type
 	db 225 ; catch rate
 	db 110 ; base exp
-	dw NO_ITEM, NO_ITEM ; items
+	dw NO_ITEM, MIRROR_SCALE ; items
 	db GENDER_F75 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/luvdisc/front.dimensions"
