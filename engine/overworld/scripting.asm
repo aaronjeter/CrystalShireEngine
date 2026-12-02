@@ -444,6 +444,7 @@ Script_verbosegiveitem:
 	jmp ScriptCall
 
 GiveItemScript:
+	callasm ShowItemPicturePopup
 	writetext .ReceivedItemText
 	iffalse .Full
 	waitsfx
@@ -500,14 +501,16 @@ Script_itemnotify:
 	call CurItemName
 	ld b, BANK(PutItemInPocketText)
 	ld hl, PutItemInPocketText
-	jmp MapTextbox
+	call MapTextbox
+	farjp HideItemPicturePopup
 
 Script_pocketisfull:
 	call GetPocketName
 	call CurItemName
 	ld b, BANK(PocketIsFullText)
 	ld hl, PocketIsFullText
-	jmp MapTextbox
+	call MapTextbox
+	farjp HideItemPicturePopup
 
 Script_specialsound:
 	farcall CheckItemPocket
@@ -2191,6 +2194,7 @@ Script_writeunusedbyte:
 	ret
 
 Script_closetext:
+	farcall HideItemPicturePopup
 	call HDMATransferTilemapAndAttrmap_Menu
 	jmp CloseText
 

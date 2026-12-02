@@ -52,6 +52,7 @@ _FollowerScript::
 	opentext
 	callasm FollowerTalkPrintLine
 	iffalse .done
+	callasm ShowItemPicturePopup
 	farwritetext _ReceivedItemText
 	waitsfx
 	specialsound

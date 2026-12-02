@@ -1,6 +1,7 @@
 """Item pictures (engine/items/item_pictures.asm): every item's table row, and the picture the
 Pack shows for the item under the cursor (tiles in VRAM bank 1, the item's two colours in BG
-palette 6), in the field and in battle; the shops' buy screen (picture, owned count, money).
+palette 6), in the field and in battle; the shops' buy screen (picture, owned count, money);
+the box shown when an item is found or received.
 
 usage: test_item_pictures.py ROM SYM STATE [--shots DIR]
 """
@@ -86,9 +87,15 @@ def expect_palette(c1, c2):
     return [0xff, 0x7f] + c1 + c2 + [0, 0]
 
 
+def buffers(g, pal=PAL):
+    """The palette as both palette buffers hold it (what the next full palette update shows)."""
+    return [[b & 0x7f if i % 2 else b for i, b in enumerate(g.rd(f'{buf}+{pal * 8}', 8))] for buf in ('wBGPals1', 'wBGPals2')]
+
+
 def matches(g, pic, c1, c2):
     tiles, frame, pal = shown(g)
-    ok = tiles == picture_2bpp(pic) and frame == read('gfx/pack/item_picture_frame.2bpp') and pal == expect_palette(c1, c2)
+    ok = (tiles == picture_2bpp(pic) and frame == read('gfx/pack/item_picture_frame.2bpp') and pal == expect_palette(c1, c2)
+          and buffers(g) == [expect_palette(c1, c2)] * 2)
     return ok, f'tiles {tiles == picture_2bpp(pic)} frame {frame == read("gfx/pack/item_picture_frame.2bpp")} pal {pal}'
 
 
@@ -392,7 +399,8 @@ def shop_box_ok(g):
 
 def shop_matches(g, pic, c1, c2):
     tiles, frame, pal = shown(g)
-    return tiles == picture_2bpp(pic) and pal == expect_palette(c1, c2), f'tiles {tiles == picture_2bpp(pic)} pal {pal}'
+    ok = tiles == picture_2bpp(pic) and pal == expect_palette(c1, c2) and buffers(g) == [expect_palette(c1, c2)] * 2
+    return ok, f'tiles {tiles == picture_2bpp(pic)} pal {pal} buffers {buffers(g)}'
 
 
 def row_text(g, y, x0=0, x1=7):
@@ -521,6 +529,204 @@ def case_bp_shop(rows):
           owned(g) == 1 and row_text(g, 0, 13, 20).strip() == '56', f'{owned(g)} {row_text(g, 0, 13, 20)}')
 
 
+# ---------------------------------------------------------------- the box when an item is found or received
+POPUP_X, POPUP_Y = 15, 7
+TEXT_MIDDLE = rgb(8, 19, 28) + rgb(5, 5, 16)  # gfx/font/bg_text.pal
+
+
+def text_palette(g):
+    size = C.c_size_t(); bank = C.c_uint16()
+    p = LIB.GB_get_direct_access(g.gb, 8, C.byref(size), C.byref(bank))
+    pal = bytes((C.c_uint8 * size.value).from_address(p))[56:64]
+    return [b & 0x7f if i % 2 else b for i, b in enumerate(pal)]
+
+
+def popup_shown(g):
+    """The box's frame, the picture's tiles and their attributes in the tilemap."""
+    t = lambda x, y: g.rd(f'wTilemap+{y * 20 + x}')
+    a = lambda x, y: g.rd(f'wAttrmap+{y * 20 + x}')
+    tiles = all(t(POPUP_X + 1 + c, POPUP_Y + 1 + r) == 0x80 + r * 3 + c and a(POPUP_X + 1 + c, POPUP_Y + 1 + r) == 0x0f
+                for r in range(3) for c in range(3))
+    return tiles and t(POPUP_X, POPUP_Y) == 0xba  # the frame's top left corner
+
+
+def popup_matches(g, pic, c1, c2):
+    tiles = vram(g)[0x2800:0x2800 + PIC_TILES * 16]
+    pal = text_palette(g)
+    # on screen: the picture's area holds only the palette's four colours, and more than white
+    colours = {g.buf[y * 160 + x] for y in range((POPUP_Y + 1) * 8, (POPUP_Y + 4) * 8)
+               for x in range((POPUP_X + 1) * 8, (POPUP_X + 4) * 8)}
+    ok = (popup_shown(g) and tiles == picture_2bpp(pic) and pal == expect_palette(c1, c2) and 2 <= len(colours) <= 4
+          and buffers(g, 7) == [expect_palette(c1, c2)] * 2)
+    return ok, f'box {popup_shown(g)} tiles {tiles == picture_2bpp(pic)} pal {pal} colours {len(colours)}'
+
+
+def wait_text(g, word, frames=400):
+    for _ in range(frames // 5):
+        if word in ' '.join(g.screen_text().split()):
+            return True
+        g.frames(5)
+    return False
+
+
+def gift(item, extra=''):
+    g = new()
+    g.frames(60)
+    before = list(g.buf)
+    g.run_script(f'TestScript:\n\topentext\n{extra}\tverbosegiveitem {item}\n\twritetext .t\n\twaitbutton\n'
+                 '\tclosetext\n\tend\n.t\n\ttext "Use it well."\n\tdone')
+    return g, before
+
+
+def finish(g, before, name):
+    for _ in range(12):
+        if g.rd('wScriptRunning') == 0:
+            break
+        g.press('A', after=60)
+    g.frames(90)
+    diff = sum(1 for a, b in zip(g.buf, before) if a != b)
+    check(f'{name}: afterwards the map screen is as before and the text palette has its own colours',
+          diff == 0 and text_palette(g)[2:6] == TEXT_MIDDLE and not popup_shown(g), f'{diff} pixels differ, {text_palette(g)}')
+
+
+def case_popup_gift(rows):
+    g, before = gift('SUPER_POTION')
+    wait_text(g, 'received')
+    g.frames(30)
+    ok, info = popup_matches(g, *rows['SUPER_POTION'])
+    check('gift: the box shows the item\'s picture while "received" is up', ok, info)
+    if SHOTS:
+        g.shot(os.path.join(SHOTS, 'popup_gift.png'), 3)
+    for _ in range(6):
+        if wait_text(g, 'put the', 10):
+            break
+        g.press('A', after=40)
+    ok, info = popup_matches(g, *rows['SUPER_POTION'])
+    check('gift: the box stays through "put the item in the pocket"', ok, info)
+    for _ in range(6):
+        if wait_text(g, 'Use it well', 10):
+            break
+        g.press('A', after=40)
+    g.frames(20)
+    check('gift: the box is gone when the dialogue goes on', not popup_shown(g) and wait_text(g, 'Use it well', 10),
+          ' '.join(g.screen_text().split())[-40:])
+    finish(g, before, 'gift')
+
+    g, before = gift('HATCHET')
+    wait_text(g, 'received')
+    g.frames(30)
+    check('gift of an item without a picture: no box', not popup_shown(g))
+    finish(g, before, 'gift without a picture')
+
+    colors = type_colors()
+    types = tm_types()
+    moves = re.findall(r'^\s+add_(?:tm|hm)\s+(\w+)', read('constants/item_constants.asm').decode('latin-1'), re.M)
+    t = types[moves.index('HEADBUTT')]
+    g, before = gift('TM_HEADBUTT')
+    wait_text(g, 'received')
+    g.frames(30)
+    ok, info = popup_matches(g, 'tm_hm', *colors[KEYS.get(t, t)])
+    check('gift of a TM: the disc in its type\'s colours', ok, info)
+    finish(g, before, 'gift of a TM')
+
+    # a full pocket: 20 stacks of other Medicine items
+    num, lst = POCKET_LISTS[1]
+    g, before = gift('SUPER_POTION')
+    lo = g.const16('SUPER_POTION') & 0xff
+    size = g.const('MAX_MEDICINE')
+    if size:
+        others = [x for x in range(1, 2 * size) if x != lo][:size]
+        g.wr(num, size)
+        g.wr(lst, sum(([x, 99] for x in others), []) + [0xff])
+        wait_text(g, 'received')
+        g.frames(30)
+        ok, info = popup_matches(g, *rows['SUPER_POTION'])
+        for _ in range(8):
+            if wait_text(g, 'Use it well', 10):
+                break
+            g.press('A', after=40)
+        g.frames(20)
+        check('gift with a full pocket: the box shows, then goes with the "full" text', ok and not popup_shown(g), info)
+        finish(g, before, 'gift with a full pocket')
+
+
+def ground_item(name, mapc, x, y, item, rows):
+    """The item ball or hidden item at (x, y), taken from a side tile."""
+    for dx, dy, face in [(0, 1, 'U'), (0, -1, 'D'), (1, 0, 'L'), (-1, 0, 'R')]:
+        g = new()
+        g.run_script(f'TestScript:\n\twarp {mapc}, {x + dx}, {y + dy}\n\tend')
+        g.frames(240)
+        g.press(face, hold=1, after=20)
+        g.press('A', after=30)
+        if not wait_text(g, 'found', 200):
+            continue
+        g.frames(40)
+        ok, info = popup_matches(g, *rows[item])
+        check(f'{name}: the box shows {item} with the "found" text', ok, info)
+        if SHOTS:
+            g.shot(os.path.join(SHOTS, f'popup_{name.replace(" ", "_")}.png'), 3)
+        for _ in range(40):
+            g.press('B', after=12)
+        g.frames(60)
+        check(f'{name}: afterwards no box, the text palette has its own colours',
+              not popup_shown(g) and text_palette(g)[2:6] == TEXT_MIDDLE and g.rd('wScriptRunning') == 0, text_palette(g))
+        return
+    check(f'{name}: the item was found', False, 'no side worked')
+
+
+def case_popup_ground(rows):
+    ground_item('item ball', 'ROUTE_46', 1, 15, 'EXP_CANDY_S', rows)
+    ground_item('hidden item', 'ROCK_TUNNEL_1F', 21, 15, 'POWER_BELT', rows)
+
+
+def case_popup_fruit(rows):
+    g = new()
+    g.frames(60)
+    before = list(g.buf)
+    trees = re.findall(r'dw (\w+)\s*;', read('data/items/fruit_trees.asm').decode())
+    tree = trees.index('MINT') + 1
+    nflags = (len(trees) + 7) // 8
+    g.wr('wFruitTreeFlags', [0] * nflags)
+    b, a = g.sym['FruitTreeScript']
+    g.wr('wCurFruitTree', tree)
+    g.run_script(f'TestScript:\n\tdb farsjump_command\n\tdb {b}\n\tdw {a}\n')
+    shown = False
+    for _ in range(20):
+        if wait_text(g, 'Obtained', 10) or wait_text(g, 'obtained', 10):
+            g.frames(40)
+            shown, info = popup_matches(g, *rows['MINT'])
+            break
+        g.press('A', after=40)
+    check('fruit tree: the box shows the Mint with the "obtained" text', shown, ' '.join(g.screen_text().split())[-60:])
+    finish(g, before, 'fruit tree')
+
+
+def case_popup_follower(rows):
+    g = new()
+    g.run_script('\tsetevent EVENT_TRAVEL_PROF_CALLED\n\tend')
+    g.frames(30)
+    item = g.const16('NUGGET')
+    g.wr('wFollowerPickupItem', [item & 0xff, item >> 8])
+    g.wr('hLastTalked', g.const('FOLLOWER_OBJECT'))
+    b, a = g.sym['_FollowerScript']
+    g.run_script(f'\tdb farsjump_command\n\tdb {b}\n\tdw {a}\n')
+    shown, info = False, ''
+    for _ in range(40):
+        if wait_text(g, 'received', 20):
+            g.frames(40)
+            shown, info = popup_matches(g, *rows['NUGGET'])
+            break
+        g.press('A', after=10)
+    check('follower\'s Pickup: the box shows the Nugget with the "received" text', shown,
+          info + ' ' + ' '.join(g.screen_text().split())[-60:])
+    for _ in range(12):
+        if g.rd('wScriptRunning') == 0:
+            break
+        g.press('A', after=60)
+    g.frames(60)
+    check('follower\'s Pickup: afterwards no box', not popup_shown(g) and g.rd('wScriptRunning') == 0)
+
+
 def main():
     files, rows, order = table()
     case_table(files, rows, order)
@@ -533,6 +739,10 @@ def main():
     case_mart(rows)
     case_mart_tms()
     case_bp_shop(rows)
+    case_popup_gift(rows)
+    case_popup_ground(rows)
+    case_popup_fruit(rows)
+    case_popup_follower(rows)
     print(f'{len(FAILS)} failure(s)')
     sys.exit(1 if FAILS else 0)
 

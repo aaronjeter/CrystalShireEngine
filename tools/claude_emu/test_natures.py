@@ -90,9 +90,12 @@ def use_mint(g, rows, confirm=True, back_at=None):
             break
         g.press('D', after=15)
     g.press('A', after=90)
-    g.press('A', after=30)
-    g.press('A', after=120)
-    g.press('A', after=80)   # the first Pokemon
+    for _ in range(4):  # the Mint's menu (a short press can land on a frame the Pack ignores)
+        g.press('A', hold=8, after=30)
+        if 'Use' in g.screen_text():
+            break
+    g.press('A', hold=8, after=120)
+    g.press('A', hold=8, after=80)   # the first Pokemon
     texts = []
     step = 0
     for _ in range(40):
@@ -105,8 +108,8 @@ def use_mint(g, rows, confirm=True, back_at=None):
             if step == 0 and R.SHOTS:
                 R.shot(g, 'mint_menu.png')
             for _ in range(rows[step]):
-                g.press('D', after=12)
-            g.press('A', after=60)
+                g.press('D', hold=8, after=16)
+            g.press('A', hold=8, after=60)
             step += 1
             continue
         if 'Make' in t and '?' in t:

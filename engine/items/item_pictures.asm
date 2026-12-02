@@ -21,6 +21,10 @@ DEF SHOP_OWNED_Y       EQU 8
 DEF PAL_SHOP_TOP_BAR   EQU 4
 DEF PAL_SHOP_SIDE_BAR  EQU 5
 
+; the box shown over the map when an item is found or received
+DEF ITEM_POPUP_X EQU 15
+DEF ITEM_POPUP_Y EQU 7
+
 MACRO item_picture_file
 ; picture name, an INCBIN of the picture's compressed 2bpp
 	const ITEMPIC_\1
@@ -176,17 +180,17 @@ ShowPackPicture:
 	call PlacePackPictureBox
 	pop hl
 	pop af
-	ld b, PACK_PICTURE_Y
+	lb bc, PACK_PICTURE_Y, PAL_PACK_ITEM_PICTURE
 	; fallthrough
 ShowItemPicture:
-; Show picture a in the two colours at hl, in the picture tiles placed with their top at
-; tile row b.
+; Show picture a in the two colours at hl, in BG palette c, in the picture tiles placed with
+; their top at tile row b.
 	push bc
 	push hl
 	call DecompressItemPicture
 	pop hl
-	call .SetColors
 	pop bc
+	call .SetColors
 	; fallthrough
 .CopyToVRAM:
 ; Copy the picture and the Pack's frame to VRAM bank 1 and the two colours at hl to the BG
@@ -291,7 +295,12 @@ ShowItemPicture:
 
 .WriteColors:
 ; the palette's two middle colours, from hl
-	ld a, (1 << rBGPI_AUTO_INCREMENT) | (PAL_PACK_ITEM_PICTURE * PALETTE_SIZE + PAL_COLOR_SIZE)
+	ld a, c
+	add a
+	add a
+	add a
+	assert PALETTE_SIZE == 8
+	add (1 << rBGPI_AUTO_INCREMENT) | PAL_COLOR_SIZE
 	ldh [rBGPI], a
 	ld b, PAL_COLOR_SIZE * 2
 .color_loop
@@ -302,33 +311,45 @@ ShowItemPicture:
 	ret
 
 .SetColors:
-; The picture's palette in the palette buffers: white, the two colours at hl, black.
+; BG palette c in the palette buffers: white, the two colours at hl, black.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
-	ld de, wBGPals1 palette PAL_PACK_ITEM_PICTURE
+	push bc
+	ld de, wBGPals1
 	call .SetPalette
-	ld de, wBGPals2 palette PAL_PACK_ITEM_PICTURE
+	ld de, wBGPals2
 	call .SetPalette
+	pop bc
 	pop af
 	ldh [rSVBK], a
 	ret
 
 .SetPalette:
+; de = the palette buffer
 	push hl
+	ld a, c
+	add a
+	add a
+	add a
+	add e
+	ld e, a
+	adc d
+	sub e
+	ld d, a
 	ld a, LOW(PALRGB_WHITE)
 	ld [de], a
 	inc de
 	ld a, HIGH(PALRGB_WHITE)
 	ld [de], a
 	inc de
-	ld c, PAL_COLOR_SIZE * 2
+	ld b, PAL_COLOR_SIZE * 2
 .palette_loop
 	ld a, [hli]
 	ld [de], a
 	inc de
-	dec c
+	dec b
 	jr nz, .palette_loop
 	xor a
 	ld [de], a
@@ -378,7 +399,7 @@ ShopUpdateItemDescription::
 .none
 	call NoItemPicture
 .show
-	ld b, SHOP_PICTURE_Y
+	lb bc, SHOP_PICTURE_Y, PAL_PACK_ITEM_PICTURE
 	jmp ShowItemPicture
 
 ShopShowOwned:
@@ -548,7 +569,7 @@ endr
 	call PackItemPictureAttrs.Fill
 	call .SetColors
 	call NoItemPicture
-	ld b, SHOP_PICTURE_Y
+	lb bc, SHOP_PICTURE_Y, PAL_PACK_ITEM_PICTURE
 	call ShowItemPicture ; the frame's tiles, and no picture yet
 	ldh a, [hBGMapMode]
 	push af
@@ -611,6 +632,75 @@ endr
 	RGB 10, 10, 10
 	RGB 21, 21, 21
 	RGB 31, 31, 31
+
+ShowItemPicturePopup::
+; A box above the right end of the text box with the picture of item [wCurItem], until
+; HideItemPicturePopup. Nothing for an item without a picture. The picture uses the text
+; palette, whose two middle colours the font and the frames don't use.
+	call IsItemPicturePopupShown
+	ret z
+	ld a, [wCurItem]
+	call GetItemPictureEntry
+	and a ; ITEMPIC_NO_ITEM
+	ret z
+	lb bc, ITEM_POPUP_Y + 1, PAL_BG_TEXT
+	call ShowItemPicture
+	ld hl, .MenuHeader
+	call LoadMenuHeader
+	call MenuBox
+	hlcoord ITEM_POPUP_X + 1, ITEM_POPUP_Y + 1
+	ld a, PACK_PICTURE_TILE
+	ld de, SCREEN_WIDTH - 3
+	ld b, 3
+.row
+rept 3
+	ld [hli], a
+	inc a
+endr
+	add hl, de
+	dec b
+	jr nz, .row
+	hlcoord ITEM_POPUP_X + 1, ITEM_POPUP_Y + 1, wAttrmap
+	lb bc, 3, 3
+	ld a, VRAM_BANK_1 | PAL_BG_TEXT
+	call PackItemPictureAttrs.Fill
+	call UpdateSprites
+	jmp ApplyTilemap
+
+.MenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords ITEM_POPUP_X, ITEM_POPUP_Y, ITEM_POPUP_X + 4, ITEM_POPUP_Y + 4
+	dw NULL
+	db 1 ; default option
+
+HideItemPicturePopup::
+; Take the picture's box away, if it is shown, and give the text palette its own colours back.
+	call IsItemPicturePopupShown
+	ret nz
+	call CloseWindow
+	ld hl, .TextColors
+	ld c, PAL_BG_TEXT
+	call ShowItemPicture.SetColors
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+.TextColors:
+; the middle colours of gfx/font/bg_text.pal
+	RGB 08, 19, 28
+	RGB 05, 05, 16
+
+IsItemPicturePopupShown:
+; z if the picture's box is on screen: its first tile is where the box puts it, in VRAM bank 1
+; with the text palette.
+	hlcoord ITEM_POPUP_X + 1, ITEM_POPUP_Y + 1
+	ld a, [hl]
+	cp PACK_PICTURE_TILE
+	ret nz
+	hlcoord ITEM_POPUP_X + 1, ITEM_POPUP_Y + 1, wAttrmap
+	ld a, [hl]
+	cp VRAM_BANK_1 | PAL_BG_TEXT
+	ret
 
 PackItemPictureAttrs::
 ; The attributes of the Pack's picture box: VRAM bank 1 tiles, the picture in its own palette.

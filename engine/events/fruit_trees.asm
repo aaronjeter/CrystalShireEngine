@@ -18,6 +18,7 @@ FruitTreeScript::
 	giveitem ITEM_FROM_MEM
 	iffalse .packisfull
 	promptbutton
+	callasm ShowItemPicturePopup
 	writetext ObtainedFruitText
 	callasm PickedFruitTree
 	specialsound

@@ -11,6 +11,7 @@ FindItemInBallScript::
 	iffalse .no_room
 	disappear LAST_TALKED
 	opentext
+	callasm ShowItemPicturePopup
 	writetext .FoundItemText
 	playsound SFX_ITEM
 	pause 60
