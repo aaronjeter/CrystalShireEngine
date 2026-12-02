@@ -1,0 +1,388 @@
+"""Item pictures (engine/items/item_pictures.asm): every item's table row, and the picture the
+Pack shows for the item under the cursor (tiles in VRAM bank 1, the item's two colours in BG
+palette 6), in the field and in battle.
+
+usage: test_item_pictures.py ROM SYM STATE [--shots DIR]
+"""
+import os
+import re
+import sys
+import ctypes as C
+from battle_test import Game, POCKET_LISTS, BLOCK_POCKET
+from gb import LIB
+from harness import vram
+
+ROM, SYM, STATE = sys.argv[1:4]
+SHOTS = sys.argv[sys.argv.index('--shots') + 1] if '--shots' in sys.argv else None
+CSE = os.environ.get('CSE', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+FAILS = []
+PIC_TILES, FRAME_TILES = 9, 5
+PAL = 6
+
+
+def check(name, ok, info=''):
+    print(('ok   ' if ok else 'FAIL ') + name + (f'  [{info}]' if info and not ok else ''))
+    if not ok:
+        FAILS.append(name)
+
+
+def rgb(r, g, b):
+    v = r | g << 5 | b << 10
+    return [v & 0xff, v >> 8]
+
+
+def read(path):
+    return open(os.path.join(CSE, path), 'rb').read()
+
+
+def table():
+    """item -> (picture file, light colour bytes, dark colour bytes), from the data files."""
+    files = dict(re.findall(r'item_picture_file (\w+),\s+INCBIN "gfx/items/(\w+)\.2bpp\.lz"',
+                            read('data/items/picture_files.asm').decode()))
+    rows, order = {}, []
+    for m in re.finditer(r'item_picture (\w+),\s*(\d+), (\d+), (\d+),\s+(\d+), (\d+), (\d+) ; (\w+)',
+                         read('data/items/pictures.asm').decode()):
+        c = [int(x) for x in m.groups()[1:7]]
+        rows[m.group(8)] = (files[m.group(1)], rgb(*c[:3]), rgb(*c[3:]))
+        order.append(m.group(8))
+    return files, rows, order
+
+
+def type_colors():
+    s = read('data/items/pictures.asm').decode()
+    s = s[s.index('ItemPictureTypeColors:'):]
+    cs = [rgb(*map(int, m)) for m in re.findall(r'RGB (\d+), (\d+), (\d+)', s)]
+    names = re.findall(r'; (\w+)\n', s[s.index('table_width'):])
+    return {n: (cs[2 * i], cs[2 * i + 1]) for i, n in enumerate(names)}
+
+
+def item_constants():
+    out = []
+    for l in read('constants/item_constants.asm').decode('latin-1').splitlines():
+        if 'DEF NUM_ITEMS' in l:
+            break
+        m = re.match(r'\s+const\s+(\w+)', l)
+        if m and m.group(1) != 'NO_ITEM':
+            out.append(m.group(1))
+    return out
+
+
+def picture_2bpp(name):
+    return read(f'gfx/items/{name}.2bpp')
+
+
+def shown(g):
+    """(the picture's 9 tiles, the frame's 5 tiles) in VRAM bank 1, and palette 6 as shown."""
+    v = vram(g)
+    base = 0x2000 + 0x0800
+    size = C.c_size_t(); bank = C.c_uint16()
+    p = LIB.GB_get_direct_access(g.gb, 8, C.byref(size), C.byref(bank))  # BG palettes
+    pals = bytes((C.c_uint8 * size.value).from_address(p))
+    return (v[base:base + PIC_TILES * 16], v[base + PIC_TILES * 16:base + (PIC_TILES + FRAME_TILES) * 16],
+            [b & 0x7f if i % 2 else b for i, b in enumerate(pals[PAL * 8:PAL * 8 + 8])])  # bit 15 of a colour is unused
+
+
+def expect_palette(c1, c2):
+    return [0xff, 0x7f] + c1 + c2 + [0, 0]
+
+
+def matches(g, pic, c1, c2):
+    tiles, frame, pal = shown(g)
+    ok = tiles == picture_2bpp(pic) and frame == read('gfx/pack/item_picture_frame.2bpp') and pal == expect_palette(c1, c2)
+    return ok, f'tiles {tiles == picture_2bpp(pic)} frame {frame == read("gfx/pack/item_picture_frame.2bpp")} pal {pal}'
+
+
+def new():
+    g = Game(ROM, SYM, STATE)
+    LIB.GB_set_rendering_disabled(g.gb, False)  # the screen comparisons need the picture drawn
+    g.seed()
+    g.clear_bag()
+    return g
+
+
+def give(g, items):
+    g.run_script('\n'.join(f'\tgiveitem {i}, 2' for i in items) + '\n\tend')
+    for _ in range(12):
+        g.frames(20); g.press('B', after=10)
+
+
+# Cursor presses are held 8 frames: the list reads the buttons only every few frames, so a
+# shorter press can be missed.
+def open_pack(g, pocket):
+    p = g.const(pocket)
+    g.wr('wLastPocket', p)
+    g.wr(f'wPocketCursors+{p}', 1); g.wr(f'wPocketScrollPositions+{p}', 0)
+    g.wr('wTMHMPocketCursor', 0); g.wr('wTMHMPocketScrollPosition', 0)
+    g.press('START', after=30)
+    g.press('D', hold=8, after=15)  # Pack: the second entry
+    g.press('A', after=120)
+    assert g.rd('wCurPocket') == p, (g.rd('wCurPocket'), p)
+
+
+def close_pack(g):
+    for _ in range(4):
+        g.press('B', after=60)
+
+
+def box_ok(g):
+    """The tilemap and attribute map of the picture box as the screen has them."""
+    v = vram(g)
+    ok = True
+    for row in range(4):
+        for col in range(5):
+            a = 0x1800 + (8 + row) * 32 + col
+            tile, attr = v[a], v[0x2000 + a]
+            inner = row < 3 and 1 <= col <= 3
+            want_tile = (0x80 + row * 3 + col - 1) if inner else (0x89 + (0 if col == 0 else 1) if row < 3
+                                                                  else 0x8b + (0 if col == 0 else 2 if col == 4 else 1))
+            want_attr = 0x08 | (PAL if inner else 0)
+            ok = ok and tile == want_tile and attr == want_attr
+    return ok
+
+
+def case_table(files, rows, order):
+    consts = item_constants()
+    check('every item constant has a row, in order', order == consts, f'{len(order)} rows, {len(consts)} items')
+    missing = [f for f in set(files.values()) if not os.path.exists(os.path.join(CSE, f'gfx/items/{f}.png'))]
+    check('every listed picture file exists', not missing, missing)
+    sizes = {f: len(picture_2bpp(f)) for f in set(files.values())}
+    check('every picture is 9 tiles', all(s == PIC_TILES * 16 for s in sizes.values()),
+          [f for f, s in sizes.items() if s != PIC_TILES * 16])
+    unused = set(files.values()) - {r[0] for r in rows.values()} - {'tm_hm', 'no_item'}
+    check('no picture file is unused', not unused, unused)
+    same = {}
+    for it, r in rows.items():
+        if r[0] != 'no_item':
+            same.setdefault((r[0], tuple(r[1]), tuple(r[2])), []).append(it)
+    dup = [v for v in same.values() if len(v) > 1]
+    check('no two items look the same (picture and both colours)', not dup, dup)
+
+
+POCKETS = [
+    ('ITEM_POCKET', ['MAX_REPEL', 'FIRE_STONE', 'KANTOITE_X', 'MIRROR_SCALE']),
+    ('MEDICINE_POCKET', ['POTION', 'SUPER_POTION', 'FULL_HEAL', 'SACRED_ASH']),
+    ('BALL_POCKET', ['POKE_BALL', 'ULTRA_BALL', 'LOVE_BALL']),
+    ('BERRY_POCKET', ['ORAN_BERRY', 'LUM_BERRY']),
+    ('HELD_POCKET', ['LEFTOVERS', 'EXPERT_BELT', 'CHOICE_SCARF', 'LIFE_ORB']),
+    ('TRAINING_POCKET', ['MINT', 'RARE_CANDY', 'EXP_CANDY_XL', 'PP_UP']),
+    ('KEY_ITEM_POCKET', ['BICYCLE', 'SUPER_ROD', 'HATCHET', 'VS_SEEKER']),
+    ('TREASURE_POCKET', ['NUGGET', 'GOLD_LEAF', 'HELIX_FOSSIL']),
+]
+
+
+def case_pack(rows):
+    for pocket, items in POCKETS:
+        g = new()
+        if pocket == 'KEY_ITEM_POCKET':  # the save's own key items are replaced
+            g.wr('wNumKeyItems', len(items))
+            g.wr('wKeyItems', [g.const16(i) & 0xff for i in items] + [0xff])
+        else:
+            give(g, items)
+        open_pack(g, pocket)
+        check(f'{pocket}: the picture box (tiles in VRAM bank 1, the picture in palette {PAL})', box_ok(g))
+        for i, it in enumerate(items):
+            ok, info = matches(g, *rows[it])
+            check(f'{pocket}: {it} shows {rows[it][0]} in its colours', ok, info)
+            if SHOTS and i == 0:
+                g.shot(os.path.join(SHOTS, f'pack_{pocket.lower()}.png'), 3)
+            g.press('D', hold=8, after=30)
+        tiles, frame, pal = shown(g)
+        check(f'{pocket}: Cancel shows no picture', tiles == bytes(PIC_TILES * 16) and 'Cancel' in g.screen_text(), pal)
+        g.press('U', hold=8, after=30)
+        ok, info = matches(g, *rows[items[-1]])
+        check(f'{pocket}: back up from Cancel shows {items[-1]} again', ok, info)
+        close_pack(g)
+
+
+def case_every_item(rows, order):
+    """Every item's row as the Pack shows it: each pocket filled 16 items at a time."""
+    g = new()
+    key_block = g.const16('FIRST_KEY_ITEM') >> 8
+    groups = {}
+    for it in order:
+        i = g.const16(it)
+        p = 7 if i >> 8 == key_block else BLOCK_POCKET[i >> 8]
+        groups.setdefault(p, []).append((it, i & 0xff))
+    names = {g.const(n): n for n, _ in POCKETS}
+    bad, count = [], 0
+    for p, items in sorted(groups.items()):
+        for k in range(0, len(items), 16):
+            part = items[k:k + 16]
+            g = new()
+            if p == 7:
+                g.wr('wNumKeyItems', len(part))
+                g.wr('wKeyItems', [lo for _, lo in part] + [0xff])
+            else:
+                num, lst = POCKET_LISTS[p]
+                g.wr(num, len(part))
+                g.wr(lst, [b for _, lo in part for b in (lo, 1)] + [0xff])
+            open_pack(g, names[p])
+            for it, lo in part:
+                ok, info = matches(g, *rows[it])
+                count += 1
+                if not ok:
+                    bad.append((it, info))
+                g.press('D', hold=8, after=45)
+    check(f'every item ({count}) shows its row\'s picture and colours in the Pack', not bad and count == len(order), bad[:5])
+
+
+def case_switch_pockets(rows):
+    g = new()
+    give(g, ['MAX_REPEL', 'POTION', 'LEFTOVERS'])
+    open_pack(g, 'ITEM_POCKET')
+    ok, info = matches(g, *rows['MAX_REPEL'])
+    g.press('R', after=60)
+    ok2, info2 = matches(g, *rows['POTION'])
+    check('Right to the next pocket shows its first item', ok and ok2 and box_ok(g), info2)
+    g.press('L', after=60)
+    ok, info = matches(g, *rows['MAX_REPEL'])
+    check('Left back shows the first pocket\'s item', ok and box_ok(g), info)
+    # the Use/Give/Toss menu and the party menu, then back in the Pack
+    g.press('A', after=40); g.press('B', after=40)
+    ok, info = matches(g, *rows['MAX_REPEL'])
+    check('the picture stays through the item\'s menu', ok and box_ok(g), info)
+    g.press('R', after=60)
+    g.press('A', after=40); g.press('A', after=150)   # Potion: Use: the party menu
+    g.press('B', after=150)
+    ok, info = matches(g, *rows['POTION'])
+    check('the picture is back after the party menu', ok and box_ok(g), info + ' ' + ' '.join(g.screen_text().split())[:60])
+    # the font and the Pack's own tiles are untouched by many picture loads
+    before = vram(g)[0x0000:0x1800]
+    for _ in range(40):
+        g.press('D', hold=8, after=6); g.press('U', hold=8, after=6)
+    g.frames(30)
+    check('40 quick cursor moves leave VRAM bank 0\'s tiles alone', vram(g)[0x0000:0x1800] == before)
+    ok, info = matches(g, *rows['POTION'])
+    check('...and the right picture is shown at the end', ok, info)
+    close_pack(g)
+
+
+def tm_types():
+    """TM/HM number -> its move's type name."""
+    consts = read('constants/item_constants.asm').decode('latin-1')
+    moves = re.findall(r'^\s+add_(?:tm|hm)\s+(\w+)', consts, re.M)
+    names = re.findall(r'^\s+const\s+(\w+)', read('constants/move_constants.asm').decode('latin-1'), re.M)
+    names = names[names.index('NO_MOVE') + 1:]
+    kinds = re.findall(r'^\s+move \w+\s*,\s*\d+,\s*(\w+)', read('data/moves/moves.asm').decode('latin-1'), re.M)
+    types = dict(zip(names, kinds))  # the move data is in the constants' order
+    return [types[m] for m in moves]
+
+
+KEYS = {'PSYCHIC_TYPE': 'PSYCHIC', 'CURSE_TYPE': 'UNKNOWN', 'BIRD': 'UNKNOWN'}
+
+
+def case_tms():
+    colors = type_colors()
+    types = tm_types()
+    g = new()
+    nbytes = (g.const('NUM_TMHM_BITS') + 7) // 8
+    g.wr('wTMsHMs', [0xff] * nbytes)
+    open_pack(g, 'TM_HM_POCKET')
+    check('TM pocket: the picture box', box_ok(g))
+    seen = set()
+    for i in range(12):
+        num = g.rd('wCurItem')
+        t = types[num - 1]
+        key = KEYS.get(t, t)
+        ok, info = matches(g, 'tm_hm', *colors[key])
+        seen.add(key)
+        check(f'TM pocket: entry {num} shows the disc in {key} colours', ok, info)
+        if SHOTS and i == 0:
+            g.shot(os.path.join(SHOTS, 'pack_tm_hm_pocket.png'), 3)
+        g.press('D', hold=8, after=30)
+    check('TM pocket: several types seen', len(seen) >= 4, seen)
+    # only one TM: the cursor reaches Cancel
+    close_pack(g)
+    g = new()
+    g.wr('wTMsHMs', [1] + [0] * (nbytes - 1))
+    open_pack(g, 'TM_HM_POCKET')
+    key = KEYS.get(types[0], types[0])
+    ok, info = matches(g, 'tm_hm', *colors[key])
+    g.press('D', hold=8, after=40)
+    tiles, frame, pal = shown(g)
+    check('TM pocket: Cancel shows no picture', ok and tiles == bytes(PIC_TILES * 16), info)
+    g.press('U', hold=8, after=40)
+    ok, info = matches(g, 'tm_hm', *colors[key])
+    check('TM pocket: back up from Cancel shows the disc again', ok, info)
+    close_pack(g)
+
+
+def case_leave_pack(rows):
+    # the picture uses the first tiles of vTiles4 (VRAM bank 1): no tileset may have tiles there
+    d = os.path.join(CSE, 'gfx/tilesets')
+    used = [f for f in os.listdir(d) if f.endswith('.2bpp.vtiles4') and os.path.getsize(os.path.join(d, f))]
+    check('no tileset has graphics in vTiles4 (the picture\'s tiles)', not used, used)
+    g = new()
+    give(g, ['MAX_REPEL'])
+    g.frames(60)
+    before = list(g.buf)
+    open_pack(g, 'ITEM_POCKET')
+    close_pack(g)
+    g.frames(60)
+    diff = sum(1 for a, b in zip(g.buf, before) if a != b)
+    check('leaving the Pack: the map screen is as before', diff == 0, f'{diff} pixels differ')
+
+
+def battle_pack(g, name, rows):
+    for _ in range(400):
+        if 'Fight' in g.screen_text() or 'FIGHT' in g.screen_text():
+            break
+        g.press('A', after=10)
+    g.frames(60)
+    before_screen = list(g.buf)
+    g.wr('wMenuCursorY', 2); g.wr('wMenuCursorX', 1)  # Pack
+    g.press('A', after=150)
+    item = None
+    for it in ('POTION', 'POKE_BALL'):
+        ok, info = matches(g, *rows[it])
+        if ok:
+            item = it
+    check(f'{name}: the battle Pack shows the picture of the item under the cursor', item is not None and box_ok(g),
+          ' '.join(g.screen_text().split())[:80])
+    if SHOTS:
+        g.shot(os.path.join(SHOTS, f'battle_pack_{name}.png'), 3)
+    g.press('B', after=200)
+    for _ in range(20):
+        if 'Fight' in g.screen_text() or 'FIGHT' in g.screen_text():
+            break
+        g.frames(20)
+    g.frames(60)
+    # the menu's cursor has moved to Pack: compare everything above the text box rows
+    top = 12 * 8 * 160
+    diff = sum(1 for a, b in zip(g.buf[:top], before_screen[:top]) if a != b)
+    low = sum(1 for a, b in zip(g.buf[top:], before_screen[top:]) if a != b)
+    check(f'{name}: the battle screen is as before after leaving the Pack (but for the menu cursor)',
+          diff == 0 and low <= 2 * 64, f'{diff} pixels differ above the text box, {low} in it')
+    if SHOTS and diff:
+        g.shot(os.path.join(SHOTS, f'battle_after_{name}.png'), 3)
+
+
+def case_battle(rows):
+    g = new()
+    g.set_party([('SNORLAX', 50, None, ['TACKLE'])], [('POTION', 2), ('POKE_BALL', 2)])
+    g.start_wild('RATTATA', 5)
+    battle_pack(g, 'wild', rows)
+    g = new()
+    g.set_party([('SNORLAX', 50, None, ['TACKLE']), ('MILOTIC', 50, None, ['SURF']), ('PIKACHU', 50, None, ['TACKLE'])],
+                [('POTION', 2), ('POKE_BALL', 2)])
+    g.set_trainer('YOUNGSTER', 'Pics', [(5, 'RATTATA', None, ['TACKLE']), (5, 'PIDGEY', None, ['TACKLE']),
+                                        (5, 'SENTRET', None, ['TACKLE'])], doubles=True)
+    g.start_battle('YOUNGSTER')
+    battle_pack(g, 'doubles', rows)
+
+
+def main():
+    files, rows, order = table()
+    case_table(files, rows, order)
+    case_pack(rows)
+    case_every_item(rows, order)
+    case_switch_pockets(rows)
+    case_tms()
+    case_leave_pack(rows)
+    case_battle(rows)
+    print(f'{len(FAILS)} failure(s)')
+    sys.exit(1 if FAILS else 0)
+
+
+if __name__ == '__main__':
+    main()

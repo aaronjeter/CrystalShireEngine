@@ -229,7 +229,7 @@ TMHM_JoypadLoop:
 	ldh [hBGMapMode], a
 	ld a, [w2DMenuFlags2]
 	bit _2DMENU_EXITING_F, a
-	jr nz, TMHM_ScrollPocket
+	jmp nz, TMHM_ScrollPocket
 	ld a, b
 	ld [wMenuJoypad], a
 	bit A_BUTTON_F, a
@@ -242,6 +242,7 @@ TMHM_JoypadLoop:
 	jr nz, TMHM_ExitPocket
 TMHM_ShowTMMoveDescription:
 	call TMHM_CheckHoveringOverCancel
+	farcall ShowPackTMHMPicture
 	jr nc, TMHM_ExitPocket
 	hlcoord 0, 12
 	lb bc, 4, SCREEN_WIDTH - 2

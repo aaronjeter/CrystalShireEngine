@@ -827,3 +827,8 @@ INCLUDE "engine/battle/trainer_wildcard.asm"
 SECTION "Natures", ROMX
 
 INCLUDE "engine/pokemon/natures.asm"
+
+
+SECTION "Item Pictures", ROMX
+
+INCLUDE "engine/items/item_pictures.asm"

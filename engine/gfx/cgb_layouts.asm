@@ -1196,6 +1196,7 @@ _CGB_PackPals:
 	lb bc, 3, 7
 	ld a, $1
 	call FillBoxCGB
+	farcall PackItemPictureAttrs
 	call ApplyAttrmap
 	call ApplyPals
 	ld a, TRUE

@@ -943,7 +943,7 @@ TutorialPack:
 	dbw 0, wDudeNumItems
 	dba PlaceMenuItemName
 	dba PlaceMenuItemQuantity
-	dba UpdateItemDescription
+	dba PackUpdateItemDescription
 
 .KeyItems:
 	ld a, KEY_ITEM_POCKET
@@ -963,7 +963,7 @@ TutorialPack:
 	dbw 0, wDudeNumKeyItems
 	dba PlaceMenuKeyItemName
 	dba PlaceMenuKeyItemQuantity
-	dba UpdateKeyItemDescription
+	dba PackUpdateKeyItemDescription
 
 .TMHM:
 	ld a, TM_HM_POCKET
@@ -991,7 +991,7 @@ TutorialPack:
 	dbw 0, wDudeNumBalls
 	dba PlaceMenuItemBallName
 	dba PlaceMenuItemBallQuantity
-	dba UpdateItemBallDescription
+	dba PackUpdateItemBallDescription
 
 .DisplayPocket:
 	push hl
@@ -1354,7 +1354,7 @@ KeyItemsPocketMenuHeader:
 	dbw 0, wNumKeyItems
 	dba PlaceMenuKeyItemName
 	dba PackKeyItemQuantity
-	dba UpdateKeyItemDescription
+	dba PackUpdateKeyItemDescription
 
 PC_Mart_KeyItemsPocketMenuHeader:
 	db MENU_BACKUP_TILES ; flags
@@ -1369,7 +1369,7 @@ PC_Mart_KeyItemsPocketMenuHeader:
 	dbw 0, wNumKeyItems
 	dba PlaceMenuKeyItemName
 	dba PlaceMenuKeyItemQuantity
-	dba UpdateKeyItemDescription
+	dba PackUpdateKeyItemDescription
 
 MACRO list_pocket_menu_header
 ; \1: the pocket's list; \2: TRUE for the Pack (a cursor, the registered marks)
@@ -1391,7 +1391,7 @@ MACRO list_pocket_menu_header
 	else
 		dba PlaceMenuItemBallQuantity
 	endc
-	dba UpdateItemBallDescription
+	dba PackUpdateItemBallDescription
 ENDM
 
 PackPocketMenuHeaders:
