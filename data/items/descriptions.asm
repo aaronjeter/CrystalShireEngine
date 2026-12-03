@@ -318,7 +318,7 @@ BurnHealDesc:
 	next "#mon.@"
 
 IceHealDesc:
-	desc "Defrosts frozen"
+	desc "Heals frostbitten"
 	next "#mon.@"
 
 AwakeningDesc:
