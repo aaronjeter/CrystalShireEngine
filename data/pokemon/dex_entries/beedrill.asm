@@ -1,7 +1,7 @@
 	db "Poison Bee@" ; species name
 	dw 303, 650 ; height, weight
 
-	db   "It uses sharp,"
+	desc "It uses sharp,"
 	next "poisonous stings"
 	next "to defeat prey,"
 

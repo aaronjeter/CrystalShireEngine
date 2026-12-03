@@ -1,7 +1,7 @@
 	db "Little Bird@" ; species name
 	dw 8, 40 ; height, weight
 
-	db   "It is extremely"
+	desc "It is extremely"
 	next "good at climbing"
 	next "tree trunks and"
 

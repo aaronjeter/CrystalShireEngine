@@ -1,7 +1,7 @@
 	db "Electric@" ; species name
 	dw 200, 520 ; height, weight
 
-	db   "It loves violent"
+	desc "It loves violent"
 	next "thunder. The space"
 	next "between its horns"
 

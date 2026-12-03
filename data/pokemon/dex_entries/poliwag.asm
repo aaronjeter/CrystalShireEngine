@@ -1,7 +1,7 @@
 	db "Tadpole@" ; species name
 	dw 200, 270 ; height, weight
 
-	db   "The swirl on its"
+	desc "The swirl on its"
 	next "belly is its"
 	next "insides showing"
 

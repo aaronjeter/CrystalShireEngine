@@ -1,7 +1,7 @@
 	db "Star Shape@" ; species name
 	dw 207, 760 ; height, weight
 
-	db   "When the stars"
+	desc "When the stars"
 	next "twinkle at night,"
 	next "it floats up from"
 

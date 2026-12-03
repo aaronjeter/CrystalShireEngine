@@ -1,7 +1,7 @@
 	db "Iron Ball@" ; species name
 	dw 200, 2099 ; height, weight
 
-	db   "It converses with"
+	desc "It converses with"
 	next "others by using"
 	next "magnetic pulses."
 

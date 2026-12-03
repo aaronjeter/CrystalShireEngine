@@ -1,7 +1,7 @@
 	db "Fire Cat@" ; species name
 	dw 104, 95 ; height, weight
 
-	db   "It grooms itself"
+	desc "It grooms itself"
 	next "storing its"
 	next "flamable fur."
 

@@ -1,7 +1,7 @@
 	db "Rock Skin@" ; species name
 	dw 200, 1590 ; height, weight
 
-	db   "Born deep under-"
+	desc "Born deep under-"
 	next "ground, this"
 	next "#mon becomes a"
 

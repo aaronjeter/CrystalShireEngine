@@ -1,7 +1,7 @@
 	db "Fruit@" ; species name
 	dw 607, 2205 ; height, weight
 
-	db   "Delicious fruits"
+	desc "Delicious fruits"
 	next "grew out from"
 	next "around its neck"
 

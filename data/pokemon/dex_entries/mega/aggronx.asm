@@ -1,7 +1,7 @@
 	db "Mega@" ; species name
 	dw 611, 7937 ; height, weight
 
-	db   "While seeking iron"
+	desc "While seeking iron"
 	next "for food, it digs"
 	next "tunnels by break-"
 

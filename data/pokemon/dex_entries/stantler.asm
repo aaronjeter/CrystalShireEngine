@@ -1,7 +1,7 @@
 	db "Big Horn@" ; species name
 	dw 407, 1570 ; height, weight
 
-	db   "The round balls"
+	desc "The round balls"
 	next "found on the"
 	next "fallen antlers can"
 

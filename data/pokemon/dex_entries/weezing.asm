@@ -1,7 +1,7 @@
 	db "Poison Gas@" ; species name
 	dw 311, 210 ; height, weight
 
-	db   "When it inhales"
+	desc "When it inhales"
 	next "poisonous gases"
 	next "from garbage, its"
 

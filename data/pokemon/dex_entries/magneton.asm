@@ -1,7 +1,7 @@
 	db "Magnet@" ; species name
 	dw 303, 1320 ; height, weight
 
-	db   "When many"
+	desc "When many"
 	next "MAGNETON gather"
 	next "together, the"
 

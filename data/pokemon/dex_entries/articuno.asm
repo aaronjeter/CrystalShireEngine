@@ -1,7 +1,7 @@
 	db "Freeze@" ; species name
 	dw 507, 1220 ; height, weight
 
-	db   "Legendary bird"
+	desc "Legendary bird"
 	next "#mon. As it"
 	next "flies through the"
 

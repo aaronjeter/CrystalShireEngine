@@ -1,7 +1,7 @@
 	db "Mole@" ; species name
 	dw 8, 20 ; height, weight
 
-	db   "It digs under-"
+	desc "It digs under-"
 	next "ground and chews"
 	next "on tree roots,"
 

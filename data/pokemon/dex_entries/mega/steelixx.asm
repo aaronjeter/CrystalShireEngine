@@ -1,7 +1,7 @@
 	db "Mega@" ; species name
 	dw 3002, 8820 ; height, weight
 
-	db   "The many small"
+	desc "The many small"
 	next "metal particles"
 	next "that cover this"
 

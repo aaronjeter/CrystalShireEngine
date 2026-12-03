@@ -1,7 +1,7 @@
 	db "Mouse@" ; species name
 	dw 207, 660 ; height, weight
 
-	db   "If its electric"
+	desc "If its electric"
 	next "pouches run empty,"
 	next "it raises its tail"
 

@@ -1,7 +1,7 @@
 	db "Punching@" ; species name
 	dw 407, 1110 ; height, weight
 
-	db   "To increase the"
+	desc "To increase the"
 	next "strength of all"
 	next "its punch moves,"
 

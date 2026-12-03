@@ -1,7 +1,7 @@
 	db "Disaster@" ; species name
 	dw 311, 1036 ; height, weight
 
-	db   "Rumored to sense"
+	desc "Rumored to sense"
 	next "disasters with its"
 	next "horn, it became a"
 

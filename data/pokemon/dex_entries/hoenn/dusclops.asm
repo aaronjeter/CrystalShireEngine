@@ -1,7 +1,7 @@
 	db "Beckon@" ; species name
 	dw 503, 675 ; height, weight
 
-	db   "It seeks drifting"
+	desc "It seeks drifting"
 	next "will-o'-the-wisps"
 	next "and sucks them in"
 

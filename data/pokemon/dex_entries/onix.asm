@@ -1,7 +1,7 @@
 	db "Rock Snake@" ; species name
 	dw 2810, 4630 ; height, weight
 
-	db   "As it digs through"
+	desc "As it digs through"
 	next "the ground, it"
 	next "absorbs many hard"
 

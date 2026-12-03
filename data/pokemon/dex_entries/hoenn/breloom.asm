@@ -1,7 +1,7 @@
 	db "Mushroom@" ; species name
 	dw 311, 864 ; height, weight
 
-	db   "Its short arms"
+	desc "Its short arms"
 	next "stretch when it"
 	next "throws punches."
 

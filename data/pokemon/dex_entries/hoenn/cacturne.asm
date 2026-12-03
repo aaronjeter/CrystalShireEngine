@@ -1,7 +1,7 @@
 	db "Scarecrow@" ; species name
 	dw 403, 1706 ; height, weight
 
-	db   "It becomes active"
+	desc "It becomes active"
 	next "at night, seeking"
 	next "prey that is ex-"
 

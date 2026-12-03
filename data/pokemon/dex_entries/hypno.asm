@@ -1,7 +1,7 @@
 	db "Hypnosis@" ; species name
 	dw 503, 1670 ; height, weight
 
-	db   "The longer it"
+	desc "The longer it"
 	next "swings its"
 	next "pendulum, the"
 

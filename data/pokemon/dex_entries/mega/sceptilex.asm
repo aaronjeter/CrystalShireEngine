@@ -1,7 +1,7 @@
 	db "Forest@" ; species name
 	dw 507, 1151 ; height, weight
 
-	db   "The leaves that"
+	desc "The leaves that"
 	next "grow on its arms"
 	next "can slice down"
 

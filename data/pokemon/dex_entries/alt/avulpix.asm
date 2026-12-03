@@ -1,7 +1,7 @@
 	db "Psi@" ; species name
 	dw 211, 430 ; height, weight
 
-	db   "It hypnotizes"
+	desc "It hypnotizes"
 	next "itself so that it"
 	next "can teleport away"
 

@@ -1,7 +1,7 @@
 	db "Cactus@" ; species name
 	dw 104, 1131 ; height, weight
 
-	db   "By storing water"
+	desc "By storing water"
 	next "in its body, this"
 	next "desert dweller can"
 

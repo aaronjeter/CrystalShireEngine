@@ -1,7 +1,7 @@
 	db "Kite@" ; species name
 	dw 611, 4850 ; height, weight
 
-	db   "It swims along"
+	desc "It swims along"
 	next "freely, eating"
 	next "things that swim"
 

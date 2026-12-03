@@ -1,7 +1,7 @@
 	db "Bivalve@" ; species name
 	dw 104, 1157 ; height, weight
 
-	db   "It makes a single"
+	desc "It makes a single"
 	next "pearl during its"
 	next "lifetime. The"
 

@@ -1,7 +1,7 @@
 	db "Scuffle@" ; species name
 	dw 204, 460 ; height, weight
 
-	db   "To brush up on its"
+	desc "To brush up on its"
 	next "fighting skills,"
 	next "it will challenge"
 

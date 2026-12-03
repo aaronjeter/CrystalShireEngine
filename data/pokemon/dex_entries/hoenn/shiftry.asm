@@ -1,7 +1,7 @@
 	db "Wicked@" ; species name
 	dw 403, 1314 ; height, weight
 
-	db   "By flapping its"
+	desc "By flapping its"
 	next "leafy fan, it can"
 	next "whip up gusts of"
 

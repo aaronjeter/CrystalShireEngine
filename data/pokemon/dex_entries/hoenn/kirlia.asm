@@ -1,7 +1,7 @@
 	db "Emotion@" ; species name
 	dw 207, 445 ; height, weight
 
-	db   "If its Trainer be-"
+	desc "If its Trainer be-"
 	next "comes happy, it"
 	next "overflows with en-"
 

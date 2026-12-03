@@ -1,7 +1,7 @@
 	db "Virtual@" ; species name
 	dw 207, 800 ; height, weight
 
-	db   "An artificial"
+	desc "An artificial"
 	next "#mon created"
 	next "due to extensive"
 

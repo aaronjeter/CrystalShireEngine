@@ -1,7 +1,7 @@
 	db "Bird@" ; species name
 	dw 411, 870 ; height, weight
 
-	db   "Its outstanding"
+	desc "Its outstanding"
 	next "vision allows it"
 	next "to spot splashing"
 

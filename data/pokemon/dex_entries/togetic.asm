@@ -1,7 +1,7 @@
 	db "Happiness@" ; species name
 	dw 200, 70 ; height, weight
 
-	db   "Although it does"
+	desc "Although it does"
 	next "not flap its wings"
 	next "very much, it can"
 

@@ -1,7 +1,7 @@
 	db "Lava@" ; species name
 	dw 204, 770 ; height, weight
 
-	db   "These group to-"
+	desc "These group to-"
 	next "gether in areas"
 	next "that are hotter"
 

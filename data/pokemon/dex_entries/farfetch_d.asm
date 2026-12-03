@@ -1,7 +1,7 @@
 	db "Wild Duck@" ; species name
 	dw 207, 330 ; height, weight
 
-	db   "In order to pre-"
+	desc "In order to pre-"
 	next "vent their"
 	next "extinction, more"
 

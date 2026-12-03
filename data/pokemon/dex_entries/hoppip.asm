@@ -1,7 +1,7 @@
 	db "Cottonweed@" ; species name
 	dw 104, 10 ; height, weight
 
-	db   "It can be carried"
+	desc "It can be carried"
 	next "away on even the"
 	next "gentlest breeze."
 

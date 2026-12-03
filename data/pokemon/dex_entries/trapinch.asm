@@ -1,7 +1,7 @@
 	db "Ant Pit@" ; species name
 	dw 204, 331 ; height, weight
 
-	db   "It makes a conical"
+	desc "It makes a conical"
 	next "pit in desert sand"
 	next "and lies in wait"
 

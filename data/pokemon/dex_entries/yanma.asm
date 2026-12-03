@@ -1,7 +1,7 @@
 	db "Clear Wing@" ; species name
 	dw 311, 840 ; height, weight
 
-	db   "It can see in all"
+	desc "It can see in all"
 	next "directions without"
 	next "moving its big"
 

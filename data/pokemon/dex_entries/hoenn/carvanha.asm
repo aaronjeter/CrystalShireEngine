@@ -1,7 +1,7 @@
 	db "Savage@" ; species name
 	dw 207, 459 ; height, weight
 
-	db   "They swarm any foe"
+	desc "They swarm any foe"
 	next "that invades their"
 	next "territory. Their"
 

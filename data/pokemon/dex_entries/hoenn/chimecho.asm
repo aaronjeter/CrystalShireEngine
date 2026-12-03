@@ -1,7 +1,7 @@
 	db "Wind Chime@" ; species name
 	dw 200, 22 ; height, weight
 
-	db   "Its cries echo in-"
+	desc "Its cries echo in-"
 	next "side its hollow"
 	next "body to emerge as"
 

@@ -1,7 +1,7 @@
 	db "Guts@" ; species name
 	dw 303, 1905 ; height, weight
 
-	db   "It toughens its"
+	desc "It toughens its"
 	next "body by slamming"
 	next "into thick trees."
 

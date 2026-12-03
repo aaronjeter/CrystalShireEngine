@@ -1,7 +1,7 @@
 	db "Blade Quill@" ; species name
 	dw 204, 353 ; height, weight
 
-	db   "It spends its"
+	desc "It spends its"
 	next "free time preening"
 	next "its wings."
 

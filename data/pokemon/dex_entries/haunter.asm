@@ -1,7 +1,7 @@
 	db "Gas@" ; species name
 	dw 503, 2 ; height, weight
 
-	db   "It hides in the"
+	desc "It hides in the"
 	next "dark, planning to"
 	next "take the life of"
 

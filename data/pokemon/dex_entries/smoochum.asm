@@ -1,7 +1,7 @@
 	db "Kiss@" ; species name
 	dw 104, 130 ; height, weight
 
-	db   "The sensitivity of"
+	desc "The sensitivity of"
 	next "its lips develops"
 	next "most quickly."
 

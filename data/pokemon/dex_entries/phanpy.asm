@@ -1,7 +1,7 @@
 	db "Long Nose@" ; species name
 	dw 108, 740 ; height, weight
 
-	db   "During the desert-"
+	desc "During the desert-"
 	next "ed morning hours,"
 	next "it comes ashore"
 

@@ -1,7 +1,7 @@
 	db "Old Shrimp@" ; species name
 	dw 204, 276 ; height, weight
 
-	db   "A #mon ancestor"
+	desc "A #mon ancestor"
 	next "that was reani-"
 	next "mated from a fos-"
 

@@ -1,7 +1,7 @@
 	db "Fish@" ; species name
 	dw 200, 163 ; height, weight
 
-	db   "It is a shabby and"
+	desc "It is a shabby and"
 	next "ugly #mon. How-"
 	next "ever, it is very"
 

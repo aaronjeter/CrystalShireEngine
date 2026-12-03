@@ -1,7 +1,7 @@
 	db "Happiness@" ; species name
 	dw 411, 1030 ; height, weight
 
-	db   "Biting into one"
+	desc "Biting into one"
 	next "of the delicious"
 	next "eggs that BLISSEY"
 

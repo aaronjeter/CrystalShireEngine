@@ -1,7 +1,7 @@
 	db "Worm@" ; species name
 	dw 100, 79 ; height, weight
 
-	db   "Often targeted by"
+	desc "Often targeted by"
 	next "bird #mon, it"
 	next "desperately re-"
 

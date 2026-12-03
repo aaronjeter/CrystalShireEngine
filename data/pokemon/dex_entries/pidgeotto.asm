@@ -1,7 +1,7 @@
 	db "Bird@" ; species name
 	dw 307, 660 ; height, weight
 
-	db   "It slowly flies in"
+	desc "It slowly flies in"
 	next "a circular pat-"
 	next "tern, all the"
 

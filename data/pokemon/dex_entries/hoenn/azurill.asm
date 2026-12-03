@@ -1,7 +1,7 @@
 	db "Polka Dot@" ; species name
 	dw 08, 44 ; height, weight
 
-	db   "Its tail bounces"
+	desc "Its tail bounces"
 	next "like a rubber"
 	next "ball. It flings"
 

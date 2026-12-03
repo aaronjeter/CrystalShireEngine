@@ -1,7 +1,7 @@
 	db "Eyeball@" ; species name
 	dw 207, 79 ; height, weight
 
-	db   "Its antennae have"
+	desc "Its antennae have"
 	next "eye patterns on"
 	next "them. Its four"
 

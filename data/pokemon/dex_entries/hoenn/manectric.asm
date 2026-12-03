@@ -1,7 +1,7 @@
 	db "Discharge@" ; species name
 	dw 411, 886 ; height, weight
 
-	db   "It releases elec-"
+	desc "It releases elec-"
 	next "tricity from its"
 	next "mane. It creates a"
 

@@ -1,7 +1,7 @@
 	db "Superpower@" ; species name
 	dw 207, 430 ; height, weight
 
-	db   "It trains by"
+	desc "It trains by"
 	next "lifting rocks in"
 	next "the mountains. It"
 

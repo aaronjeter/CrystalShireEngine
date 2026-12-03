@@ -1,7 +1,7 @@
 	db "Scratch Cat@" ; species name
 	dw 104, 90 ; height, weight
 
-	db   "It loves things"
+	desc "It loves things"
 	next "that sparkle. When"
 	next "it sees a shiny"
 

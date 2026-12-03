@@ -114,441 +114,441 @@ AbilityDescriptions:
 	assert_table_length NUM_ABILITIES
 
 NoAbilityDesc:
-	db    "No special"
+	desc  "No special"
 	next  "ability.@"
 
 DroughtDesc:
-	db    "Causes harsh sun"
+	desc  "Causes harsh sun"
 	next  "upon entrance.@"
 
 DrizzleDesc:
-	db    "Causes heavy rain"
+	desc  "Causes heavy rain"
 	next  "upon entrance.@"
 
 SandStreamDesc:
-	db    "Causes a sandstorm"
+	desc  "Causes a sandstorm"
 	next  "upon entrance.@"
 
 SnowWarningDesc:
-	db    "Causes a hailstorm"
+	desc  "Causes a hailstorm"
 	next  "upon entrance.@"
 
 IntimidateDesc:
-	db    "Cuts the foe's"
+	desc  "Cuts the foe's"
 	next  "Attack.@"
 
 MystifyDesc:
-	db    "Cuts the foe's"
+	desc  "Cuts the foe's"
 	next  "Sp. Atk.@"
 
 SnareDesc:
-	db    "Cuts the foe's"
+	desc  "Cuts the foe's"
 	next  "Speed.@"
 
 LevitateDesc:
-	db    "Protects against"
+	desc  "Protects against"
 	next  "Ground moves.@"
 
 WaterproofDesc:
-	db    "Protects against"
+	desc  "Protects against"
 	next  "Water moves.@"
 
 ElementalFistDesc:
-	db    "Boosts off-type"
+	desc  "Boosts off-type"
 	next  "Punch moves.@"
 
 ElementalFangDesc:
-	db    "Boosts off-type"
+	desc  "Boosts off-type"
 	next  "Fang moves.@"
 
 ElementalBladeDesc:
-	db    "Boosts off-type"
+	desc  "Boosts off-type"
 	next  "Slice moves.@"
 
 StabilityDesc:
-	db    "Boosts same-type"
+	desc  "Boosts same-type"
 	next  "Attack moves.@"
 
 RegenerationDesc:
-	db    "Heals a little"
+	desc  "Heals a little"
 	next  "each turn.@"
 
 RainDishDesc:
-	db    "Heals during"
+	desc  "Heals during"
 	next  "Rain.@"
 
 SunbaskDesc:
-	db    "Heals during"
+	desc  "Heals during"
 	next  "Sun.@"
 
 SandBodyDesc:
-	db    "Heals during"
+	desc  "Heals during"
 	next  "Sandstorm.@"
 
 IceBodyDesc:
-	db    "Heals during"
+	desc  "Heals during"
 	next  "Hail.@"
 
 HasteDesc:
-	db    "Boosts speed"
+	desc  "Boosts speed"
 	next  "upon entrance.@"
 
 AimDesc:
-	db    "Boosts accuracy"
+	desc  "Boosts accuracy"
 	next  "upon entrance.@"
 
 FocusDesc:
-	db    "Boosts critial"
+	desc  "Boosts critial"
 	next  "hit ratio.@"
 
 VeiledDesc:
-	db    "Sets Safeguard"
+	desc  "Sets Safeguard"
 	next  "on entrance.@"
 
 InvisibleWallDesc:
-	db    "Sets Reflect"
+	desc  "Sets Reflect"
 	next  "on entrance.@"
 
 ImpostorDesc:
-	db    "Uses Transform"
+	desc  "Uses Transform"
 	next  "on entrance.@"
 
 DebrisDesc:
-	db    "Scatters Spikes"
+	desc  "Scatters Spikes"
 	next  "on entrance.@"
 
 SwiftSwimDesc:
-	db    "Doubles Speed"
+	desc  "Doubles Speed"
 	next  "in Rain.@"
 
 ChlorophyllDesc:
-	db    "Doubles Speed"
+	desc  "Doubles Speed"
 	next  "in Sun.@"
 
 SandRushDesc:
-	db    "Doubles Speed"
+	desc  "Doubles Speed"
 	next  "in Sandstorm.@"
 
 SlushRushDesc:
-	db    "Doubles Speed"
+	desc  "Doubles Speed"
 	next  "in Hail.@"
 
 DauntDesc:
-	db    "Cuts the foe's"
+	desc  "Cuts the foe's"
 	next  "Def.@"
 
 ThickFatDesc:
-	db    "Halves Fire and"
+	desc  "Halves Fire and"
 	next  "Ice damage taken.@"
 
 DurableDesc:
-	db    "Weakens super-"
+	desc  "Weakens super-"
 	next  "effective hits.@"
 
 PranksterDesc:
-	db    "Gives priority to"
+	desc  "Gives priority to"
 	next  "Status moves.@"
 
 SereneGraceDesc:
-	db    "Doubles the odds"
+	desc  "Doubles the odds"
 	next  "of added effects.@"
 
 TechnicianDesc:
-	db    "Boosts moves with"
+	desc  "Boosts moves with"
 	next  "60 power or less.@"
 
 GutsDesc:
-	db    "Status boosts Atk"
+	desc  "Status boosts Atk"
 	next  "and ignores burn.@"
 
 ShedSkinDesc:
-	db    "May cure its own"
+	desc  "May cure its own"
 	next  "status each turn.@"
 
 StaticDesc:
-	db    "Contact may"
+	desc  "Contact may"
 	next  "paralyze attacker.@"
 
 FlameBodyDesc:
-	db    "Contact may burn"
+	desc  "Contact may burn"
 	next  "the attacker.@"
 
 PoisonPointDesc:
-	db    "Contact may"
+	desc  "Contact may"
 	next  "poison attacker.@"
 
 MagicGuardDesc:
-	db    "Only takes damage"
+	desc  "Only takes damage"
 	next  "from attacks.@"
 
 ClearBodyDesc:
-	db    "Foes can't lower"
+	desc  "Foes can't lower"
 	next  "its stats.@"
 
 FrigidDesc:
-	db    "Contact may"
+	desc  "Contact may"
 	next  "frostbite foe.@"
 
 EffectSporeDesc:
-	db    "Contact may cause"
+	desc  "Contact may cause"
 	next  "PSN, PAR or SLP.@"
 
 SharpnessDesc:
-	db    "Boosts slicing"
+	desc  "Boosts slicing"
 	next  "moves.@"
 
 IronFistDesc:
-	db    "Boosts punching"
+	desc  "Boosts punching"
 	next  "moves.@"
 
 StrongJawDesc:
-	db    "Boosts biting"
+	desc  "Boosts biting"
 	next  "moves.@"
 
 LimberDesc:
-	db    "Prevents"
+	desc  "Prevents"
 	next  "paralysis.@"
 
 InsomniaDesc:
-	db    "Prevents"
+	desc  "Prevents"
 	next  "sleep.@"
 
 ImmunityDesc:
-	db    "Prevents"
+	desc  "Prevents"
 	next  "poisoning.@"
 
 WaterVeilDesc:
-	db    "Prevents"
+	desc  "Prevents"
 	next  "burns.@"
 
 MagmaArmorDesc:
-	db    "Prevents"
+	desc  "Prevents"
 	next  "frostbite.@"
 
 OwnTempoDesc:
-	db    "Prevents"
+	desc  "Prevents"
 	next  "confusion.@"
 
 InnerFocusDesc:
-	db    "Prevents"
+	desc  "Prevents"
 	next  "flinching.@"
 
 MultiscaleDesc:
-	db    "Halves damage"
+	desc  "Halves damage"
 	next  "while HP is full.@"
 
 BlazeDesc:
-	db    "Powers up Fire"
+	desc  "Powers up Fire"
 	next  "moves in a pinch.@"
 
 TorrentDesc:
-	db    "Powers up Water"
+	desc  "Powers up Water"
 	next  "moves in a pinch.@"
 
 OvergrowDesc:
-	db    "Powers up Grass"
+	desc  "Powers up Grass"
 	next  "moves in a pinch.@"
 
 SwarmDesc:
-	db    "Powers up Bug"
+	desc  "Powers up Bug"
 	next  "moves in a pinch.@"
 
 ToughClawsDesc:
-	db    "Boosts contact"
+	desc  "Boosts contact"
 	next  "moves.@"
 
 ShieldDustDesc:
-	db    "Blocks added"
+	desc  "Blocks added"
 	next  "effects of moves.@"
 
 RoughSkinDesc:
-	db    "Hurts foes that"
+	desc  "Hurts foes that"
 	next  "make contact.@"
 
 RockHeadDesc:
-	db    "Protects from"
+	desc  "Protects from"
 	next  "recoil damage.@"
 
 GaleWingsDesc:
-	db    "Gives priority to"
+	desc  "Gives priority to"
 	next  "Flying moves.@"
 
 LightningRodDesc:
-	db    "Draws in and"
+	desc  "Draws in and"
 	next  "absorbs Electric.@"
 
 StormDrainDesc:
-	db    "Draws in and"
+	desc  "Draws in and"
 	next  "absorbs Water.@"
 
 KeenEyeDesc:
-	db    "Raises accuracy;"
+	desc  "Raises accuracy;"
 	next  "can't lose it.@"
 
 SpeedBoostDesc:
-	db    "Raises Speed"
+	desc  "Raises Speed"
 	next  "each turn.@"
 
 SniperDesc:
-	db    "Crits more often"
+	desc  "Crits more often"
 	next  "and much harder.@"
 
 InsulatedDesc:
-	db    "Halves Water and"
+	desc  "Halves Water and"
 	next  "Electric damage.@"
 
 PlusDesc:
-	db    "Ups Sp.Atk with a"
+	desc  "Ups Sp.Atk with a"
 	next  "Plus/Minus ally.@"
 
 MinusDesc:
-	db    "Ups Sp.Atk with a"
+	desc  "Ups Sp.Atk with a"
 	next  "Plus/Minus ally.@"
 
 TelepathyDesc:
-	db    "Avoids attacks"
+	desc  "Avoids attacks"
 	next  "from its ally.@"
 
 AirLockDesc:
-	db    "Clears weather"
+	desc  "Clears weather"
 	next  "and blocks it.@"
 
 FriendGuardDesc:
-	db    "Cuts damage done"
+	desc  "Cuts damage done"
 	next  "to its ally.@"
 
 WaterAbsorbDesc:
-	db    "Heals when hit by"
+	desc  "Heals when hit by"
 	next  "Water moves.@"
 
 VoltAbsorbDesc:
-	db    "Heals when hit by"
+	desc  "Heals when hit by"
 	next  "Electric moves.@"
 
 SapSipperDesc:
-	db    "Grass moves raise"
+	desc  "Grass moves raise"
 	next  "its Attack.@"
 
 FlashFireDesc:
-	db    "Fire moves raise"
+	desc  "Fire moves raise"
 	next  "its Sp.Atk.@"
 
 SturdyDesc:
-	db    "Survives a hit"
+	desc  "Survives a hit"
 	next  "at full HP.@"
 
 IronBarbsDesc:
-	db    "Hurts foes that"
+	desc  "Hurts foes that"
 	next  "make contact.@"
 
 CloudNineDesc:
-	db    "Clears weather"
+	desc  "Clears weather"
 	next  "and blocks it.@"
 
 NaturalCureDesc:
-	db    "Heals status when"
+	desc  "Heals status when"
 	next  "switching out.@"
 
 PoisonTouchDesc:
-	db    "May poison foes"
+	desc  "May poison foes"
 	next  "it touches.@"
 
 CuteCharmDesc:
-	db    "Contact may cause"
+	desc  "Contact may cause"
 	next  "infatuation.@"
 
 GooeyDesc:
-	db    "Contact lowers"
+	desc  "Contact lowers"
 	next  "the foe's Speed.@"
 
 MoldBreakerDesc:
-	db    "Moves ignore the"
+	desc  "Moves ignore the"
 	next  "foe's abilities.@"
 
 RegeneratorDesc:
-	db    "Heals 1/3 HP when"
+	desc  "Heals 1/3 HP when"
 	next  "switching out.@"
 
 PixilateDesc:
-	db    "Normal moves"
+	desc  "Normal moves"
 	next  "become Fairy.@"
 
 GalvanizeDesc:
-	db    "Normal moves"
+	desc  "Normal moves"
 	next  "become Electric.@"
 
 AerilateDesc:
-	db    "Normal moves"
+	desc  "Normal moves"
 	next  "become Flying.@"
 
 RefrigerateDesc:
-	db    "Normal moves"
+	desc  "Normal moves"
 	next  "become Ice.@"
 
 DragonizeDesc:
-	db    "Normal moves"
+	desc  "Normal moves"
 	next  "become Dragon.@"
 
 NormalizeDesc:
-	db    "All its moves"
+	desc  "All its moves"
 	next  "become Normal.@"
 
 ImmolateDesc:
-	db    "Normal moves"
+	desc  "Normal moves"
 	next  "become Fire.@"
 
 HydrateDesc:
-	db    "Normal moves"
+	desc  "Normal moves"
 	next  "become Water.@"
 
 ContaminateDesc:
-	db    "Normal moves"
+	desc  "Normal moves"
 	next  "become Poison.@"
 
 VerdifyDesc:
-	db    "Normal moves"
+	desc  "Normal moves"
 	next  "become Grass.@"
 
 HydrationDesc:
-	db    "Heals its status"
+	desc  "Heals its status"
 	next  "in the rain.@"
 
 TintedLensDesc:
-	db    "Powers up"
+	desc  "Powers up"
 	next  "resisted moves.@"
 
 ScrappyDesc:
-	db    "Normal/Fighting"
+	desc  "Normal/Fighting"
 	next  "moves hit Ghosts.@"
 
 SheerForceDesc:
-	db    "No added effects,"
+	desc  "No added effects,"
 	next  "but more power.@"
 
 ShadowTagDesc:
-	db    "Foes can't"
+	desc  "Foes can't"
 	next  "switch or flee.@"
 
 ArenaTrapDesc:
-	db    "Grounded foes"
+	desc  "Grounded foes"
 	next  "can't escape.@"
 
 MagnetPullDesc:
-	db    "Steel-type foes"
+	desc  "Steel-type foes"
 	next  "can't escape.@"
 
 BattleArmorDesc:
-	db    "Blocks critical"
+	desc  "Blocks critical"
 	next  "hits.@"
 
 SynchronizeDesc:
-	db    "Shares burns,"
+	desc  "Shares burns,"
 	next  "poison, paralysis@"
 
 ShellArmorDesc:
-	db    "Blocks critical"
+	desc  "Blocks critical"
 	next  "hits.@"
 
 PoisonHealDesc:
-	db    "Poison restores HP"
+	desc  "Poison restores HP"
 	next  "instead of hurting.@"

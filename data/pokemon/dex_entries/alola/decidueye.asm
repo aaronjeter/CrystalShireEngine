@@ -1,7 +1,7 @@
 	db "Arrow Quill@" ; species name
 	dw 503, 807 ; height, weight
 
-	db   "It fires arrow"
+	desc "It fires arrow"
 	next "quills with great"
 	next "precision."
 

@@ -1,7 +1,7 @@
 	db "Water Bird@" ; species name
 	dw 311, 617 ; height, weight
 
-	db   "It is a messenger"
+	desc "It is a messenger"
 	next "of the skies, car-"
 	next "rying small"
 

@@ -1,7 +1,7 @@
 	db "Sea Lion@" ; species name
 	dw 507, 2650 ; height, weight
 
-	db   "It sleeps under"
+	desc "It sleeps under"
 	next "shallow ocean"
 	next "waters during the"
 

@@ -1,7 +1,7 @@
 	db "Tinyraccoon@" ; species name
 	dw 104, 386 ; height, weight
 
-	db   "It walks in zigzag"
+	desc "It walks in zigzag"
 	next "fashion. It is"
 	next "good at finding"
 

@@ -1,7 +1,7 @@
 	db "Tender@" ; species name
 	dw 2004, 3571 ; height, weight
 
-	db   "Its lovely scales"
+	desc "Its lovely scales"
 	next "are described as"
 	next "rainbow colored."
 

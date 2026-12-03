@@ -1,7 +1,7 @@
 	db "Fire Mouse@" ; species name
 	dw 108, 170 ; height, weight
 
-	db   "The fire that"
+	desc "The fire that"
 	next "spouts from its"
 	next "back burns hottest"
 

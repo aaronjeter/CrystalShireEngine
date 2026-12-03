@@ -1,7 +1,7 @@
 	db "Fire Cat@" ; species name
 	dw 204, 551 ; height, weight
 
-	db   "It bears a bell"
+	desc "It bears a bell"
 	next "of fire at its"
 	next "throat."
 

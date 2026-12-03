@@ -1,7 +1,7 @@
 	db "Fang Snake@" ; species name
 	dw 810, 1157 ; height, weight
 
-	db   "For many genera-"
+	desc "For many genera-"
 	next "tions, it has"
 	next "feuded with ZAN-"
 

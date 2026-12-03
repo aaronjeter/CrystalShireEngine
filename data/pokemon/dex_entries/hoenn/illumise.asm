@@ -1,7 +1,7 @@
 	db "Firefly@" ; species name
 	dw 200, 390 ; height, weight
 
-	db   "With its sweet"
+	desc "With its sweet"
 	next "aroma, it guides"
 	next "VOLBEAT to draw"
 

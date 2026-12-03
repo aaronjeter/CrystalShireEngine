@@ -1,7 +1,7 @@
 	db "Mega@" ; species name
 	dw 411, 1190 ; height, weight
 
-	db   "With its Herculean"
+	desc "With its Herculean"
 	next "powers, it can"
 	next "easily throw arou-"
 

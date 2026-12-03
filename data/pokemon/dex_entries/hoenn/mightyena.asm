@@ -1,7 +1,7 @@
 	db "Bite@" ; species name
 	dw 303, 816 ; height, weight
 
-	db   "It chases down"
+	desc "It chases down"
 	next "prey in a pack. It"
 	next "will never disobey"
 

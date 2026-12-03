@@ -1,7 +1,7 @@
 	db "Volcano@" ; species name
 	dw 211, 420 ; height, weight
 
-	db   "Before battle, it"
+	desc "Before battle, it"
 	next "turns its back on"
 	next "its opponent to"
 

@@ -1,7 +1,7 @@
 	db "Snow Hat@" ; species name
 	dw 204, 370 ; height, weight
 
-	db   "It is said that"
+	desc "It is said that"
 	next "several SNORUNT"
 	next "gather under giant"
 

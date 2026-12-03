@@ -379,1451 +379,1451 @@ MoveDescriptionsGen2:
 .IndirectEnd::
 
 InvalidMoveDescription:
-	db "?@"
+	desc "?@"
 
 PoundDescription:
-	db   "Pounds with fore-"
+	desc "Pounds with fore-"
 	next "legs or tail.@"
 
 KarateChopDescription:
-	db   "High crit ratio."
+	desc "High crit ratio."
 	next "May lower Defense@"
 
 DoubleslapDescription:
-	db   "Repeatedly slaps"
+	desc "Repeatedly slaps"
 	next "2-5 times.@"
 
 CometPunchDescription:
-	db   "Repeatedly punches"
+	desc "Repeatedly punches"
 	next "2-5 times.@"
 
 MegaPunchDescription:
-	db   "A powerful punch"
+	desc "A powerful punch"
 	next "thrown very hard.@"
 
 PayDayDescription:
-	db   "Throws coins. Gets"
+	desc "Throws coins. Gets"
 	next "them back later.@"
 
 FirePunchDescription:
-	db   "A fiery punch. May"
+	desc "A fiery punch. May"
 	next "cause a burn.@"
 
 IcePunchDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause frostbite.@"
 
 ThunderpunchDescription:
-	db   "An electric punch."
+	desc "An electric punch."
 	next "It may paralyze.@"
 
 ScratchDescription:
-	db   "Scratches with"
+	desc "Scratches with"
 	next "sharp claws.@"
 
 VicegripDescription:
-	db   "Grips with power-"
+	desc "Grips with power-"
 	next "ful pincers.@"
 
 GuillotineDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Defense.@"
 
 RazorWindDescription:
-	db   "High crit ratio."
+	desc "High crit ratio."
 	next "Lowers foe Spc.Def@"
 
 SwordsDanceDescription:
-	db   "Sharply raises"
+	desc "Sharply raises"
 	next "the user's Attack.@"
 
 CutDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Defense.@"
 
 GustDescription:
-	db   "Double damage on"
+	desc "Double damage on"
 	next "flying targets.@"
 
 WingAttackDescription:
-	db   "Strikes the target"
+	desc "Strikes the target"
 	next "with wings.@"
 
 WhirlwindDescription:
-	db   "Blows away the foe"
+	desc "Blows away the foe"
 	next "& ends battle.@"
 
 FlyDescription:
-	db   "1st turn: Fly"
+	desc "1st turn: Fly"
 	next "2nd turn: Attack@"
 
 BindDescription:
-	db   "Binds the target"
+	desc "Binds the target"
 	next "for 2-5 turns.@"
 
 SlamDescription:
-	db   "Slams the foe with"
+	desc "Slams the foe with"
 	next "a tail, vine, etc.@"
 
 VineWhipDescription:
-	db   "Whips the foe with"
+	desc "Whips the foe with"
 	next "slender vines.@"
 
 StompDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 DoubleKickDescription:
-	db   "A double kicking"
+	desc "A double kicking"
 	next "attack.@"
 
 MegaKickDescription:
-	db   "A powerful kicking"
+	desc "A powerful kicking"
 	next "attack.@"
 
 JumpKickDescription:
-	db   "May miss, damaging"
+	desc "May miss, damaging"
 	next "the user.@"
 
 RollingKickDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "make foe flinch.@"
 
 SandAttackDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "reduce accuracy.@"
 
 HeadbuttDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "make foe flinch.@"
 
 HornAttackDescription:
-	db   "An attack using a"
+	desc "An attack using a"
 	next "horn to jab.@"
 
 FuryAttackDescription:
-	db   "Jabs the target"
+	desc "Jabs the target"
 	next "2-5 times.@"
 
 HornDrillDescription:
-	db   "A one-hit KO,"
+	desc "A one-hit KO,"
 	next "drill attack.@"
 
 TackleDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "make foe flinch.@"
 
 BodySlamDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause paralysis.@"
 
 WrapDescription:
-	db   "Squeezes the foe"
+	desc "Squeezes the foe"
 	next "for 2-5 turns.@"
 
 TakeDownDescription:
-	db   "A tackle that also"
+	desc "A tackle that also"
 	next "hurts the user.@"
 
 ThrashDescription:
-	db   "Works 2-3 turns"
+	desc "Works 2-3 turns"
 	next "and confuses user.@"
 
 DoubleEdgeDescription:
-	db   "A tackle that also"
+	desc "A tackle that also"
 	next "hurts the user.@"
 
 TailWhipDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Defense.@"
 
 PoisonStingDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "poison the target.@"
 
 TwineedleDescription:
-	db   "Jabs the foe twice"
+	desc "Jabs the foe twice"
 	next "and may poison.@"
 
 PinMissileDescription:
-	db   "Fires pins that"
+	desc "Fires pins that"
 	next "strike 2-5 times.@"
 
 LeerDescription:
-	db   "Sharply reduces"
+	desc "Sharply reduces"
 	next "the foe's Defense.@"
 
 BiteDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 GrowlDescription:
-	db   "Lowers the foe's"
+	desc "Lowers the foe's"
 	next "Attack.@"
 
 RoarDescription:
-	db   "Scares wild foes"
+	desc "Scares wild foes"
 	next "to end battle.@"
 
 SingDescription:
-	db   "May cause the foe"
+	desc "May cause the foe"
 	next "to fall asleep.@"
 
 SupersonicDescription:
-	db   "Sound waves that"
+	desc "Sound waves that"
 	next "cause confusion.@"
 
 SonicboomDescription:
-	db   "Always inflicts"
+	desc "Always inflicts"
 	next "20HP damage.@"
 
 DisableDescription:
-	db   "Disables the foe's"
+	desc "Disables the foe's"
 	next "most recent move.@"
 
 AcidDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Defense.@"
 
 EmberDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "inflict a burn.@"
 
 FlamethrowerDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "inflict a burn.@"
 
 MistDescription:
-	db   "Prevents stat"
+	desc "Prevents stat"
 	next "reduction.@"
 
 WaterGunDescription:
-	db   "Squirts water to"
+	desc "Squirts water to"
 	next "attack.@"
 
 HydroPumpDescription:
-	db   "A powerful water-"
+	desc "A powerful water-"
 	next "type attack.@"
 
 SurfDescription:
-	db   "A big wave that"
+	desc "A big wave that"
 	next "hits both foes.@"
 
 IceBeamDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause frostbite.@"
 
 BlizzardDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause frostbite.@"
 
 PsybeamDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "confuse the foe.@"
 
 BubblebeamDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Speed.@"
 
 AuroraBeamDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Attack.@"
 
 HyperBeamDescription:
-	db   "1st turn: Attack"
+	desc "1st turn: Attack"
 	next "2nd turn: Rest@"
 
 PeckDescription:
-	db   "Jabs the foe with"
+	desc "Jabs the foe with"
 	next "a beak, etc.@"
 
 DrillPeckDescription:
-	db   "A strong, spin-"
+	desc "A strong, spin-"
 	next "ning-peck attack.@"
 
 SubmissionDescription:
-	db   "An attack that al-"
+	desc "An attack that al-"
 	next "so hurts the user.@"
 
 LowKickDescription: ; and Grass Knot
-	db   "Stronger against"
+	desc "Stronger against"
 	next "heavier foes.@"
 
 CounterDescription:
-	db   "Returns a physical"
+	desc "Returns a physical"
 	next "blow double.@"
 
 SeismicTossDescription:
-	db   "The user's level"
+	desc "The user's level"
 	next "equals damage HP.@"
 
 StrengthDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "raises Attack.@"
 
 AbsorbDescription:
-	db   "Steals 1/2 of the"
+	desc "Steals 1/2 of the"
 	next "damage inflicted.@"
 
 MegaDrainDescription:
-	db   "Steals 1/2 of the"
+	desc "Steals 1/2 of the"
 	next "damage inflicted.@"
 
 LeechSeedDescription:
-	db   "Steals HP from the"
+	desc "Steals HP from the"
 	next "foe on every turn.@"
 
 GrowthDescription:
-	db   "Raises the Spcl."
+	desc "Raises the Spcl."
 	next "Atk rating.@"
 
 RazorLeafDescription:
-	db   "High crit ratio."
+	desc "High crit ratio."
 	next "May lower Spcl.Def@"
 
 SolarbeamDescription:
-	db   "1st turn: Prepare"
+	desc "1st turn: Prepare"
 	next "2nd turn: Attack@"
 
 PoisonpowderDescription:
-	db   "A move that"
+	desc "A move that"
 	next "poisons the foe.@"
 
 StunSporeDescription:
-	db   "A move that"
+	desc "A move that"
 	next "paralyzes the foe.@"
 
 SleepPowderDescription:
-	db   "A move that"
+	desc "A move that"
 	next "induces sleep.@"
 
 PetalDanceDescription:
-	db   "Works 2-3 turns"
+	desc "Works 2-3 turns"
 	next "and confuses user.@"
 
 StringShotDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Speed.@"
 
 DragonRageDescription:
-	db   "Always inflicts"
+	desc "Always inflicts"
 	next "40HP damage.@"
 
 FireSpinDescription:
-	db   "Traps foe in fire"
+	desc "Traps foe in fire"
 	next "for 2-5 turns.@"
 
 ThundershockDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause paralysis.@"
 
 ThunderboltDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause paralysis.@"
 
 ThunderWaveDescription:
-	db   "A move that may"
+	desc "A move that may"
 	next "cause paralysis.@"
 
 ThunderDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause paralysis.@"
 
 RockThrowDescription:
-	db   "Drops rocks on the"
+	desc "Drops rocks on the"
 	next "enemy.@"
 
 EarthquakeDescription:
-	db   "Tough but useless"
+	desc "Tough but useless"
 	next "vs. flying foes.@"
 
 FissureDescription:
-	db   "A powerful ground-"
+	desc "A powerful ground-"
 	next "type attack.@"
 
 DigDescription:
-	db   "1st turn: Burrow"
+	desc "1st turn: Burrow"
 	next "2nd turn: Attack@"
 
 ToxicDescription:
-	db   "A poison move with"
+	desc "A poison move with"
 	next "increasing damage.@"
 
 ConfusionDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause confusion.@"
 
 PsychicMDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Spcl.Def.@"
 
 HypnosisDescription:
-	db   "May put the foe to"
+	desc "May put the foe to"
 	next "sleep.@"
 
 MeditateDescription:
-	db   "Sharply raises the"
+	desc "Sharply raises the"
 	next "user's Spcl.Atk.@"
 
 AgilityDescription:
-	db   "Sharply raises"
+	desc "Sharply raises"
 	next "the user's Speed.@"
 
 QuickAttackDescription:
-	db   "Lets the user get"
+	desc "Lets the user get"
 	next "in the first hit.@"
 
 RageDescription:
-	db   "Raises Attack if"
+	desc "Raises Attack if"
 	next "the user is hit.@"
 
 TeleportDescription:
-	db   "A move for fleeing"
+	desc "A move for fleeing"
 	next "from battle.@"
 
 NightShadeDescription:
-	db   "The user's level"
+	desc "The user's level"
 	next "equals damage HP.@"
 
 MimicDescription:
-	db   "Copies a move used"
+	desc "Copies a move used"
 	next "by the foe.@"
 
 ScreechDescription:
-	db   "Sharply reduces"
+	desc "Sharply reduces"
 	next "the foe's Defense.@"
 
 DoubleTeamDescription:
-	db   "Heightens evasive-"
+	desc "Heightens evasive-"
 	next "ness.@"
 
 RecoverDescription:
-	db   "Restores HP by 1/2"
+	desc "Restores HP by 1/2"
 	next "the max HP.@"
 
 HardenDescription:
-	db   "Raises the user's"
+	desc "Raises the user's"
 	next "Defense.@"
 
 MinimizeDescription:
-	db   "Heightens evasive-"
+	desc "Heightens evasive-"
 	next "ness.@"
 
 SmokescreenDescription:
-	db   "Lowers the foe's"
+	desc "Lowers the foe's"
 	next "accuracy.@"
 
 ConfuseRayDescription:
-	db   "A move that causes"
+	desc "A move that causes"
 	next "confusion.@"
 
 WithdrawDescription:
-	db   "Heightens the"
+	desc "Heightens the"
 	next "user's Defense.@"
 
 DefenseCurlDescription:
-	db   "Heightens the"
+	desc "Heightens the"
 	next "user's Defense.@"
 
 BarrierDescription:
-	db   "Sharply raises"
+	desc "Sharply raises"
 	next "user's Defense.@"
 
 LightScreenDescription:
-	db   "Ups Spcl.Def with"
+	desc "Ups Spcl.Def with"
 	next "a wall of light.@"
 
 HazeDescription:
-	db   "Eliminates all"
+	desc "Eliminates all"
 	next "stat changes.@"
 
 ReflectDescription:
-	db   "Raises Defense"
+	desc "Raises Defense"
 	next "with a barrier.@"
 
 FocusEnergyDescription:
-	db   "Raises the criti-"
+	desc "Raises the criti-"
 	next "cal hit ratio.@"
 
 BideDescription:
-	db   "Waits 2-3 turns &"
+	desc "Waits 2-3 turns &"
 	next "hits back double.@"
 
 MetronomeDescription:
-	db   "Randomly uses any"
+	desc "Randomly uses any"
 	next "#mon move.@"
 
 MirrorMoveDescription:
-	db   "Counters with the"
+	desc "Counters with the"
 	next "same move.@"
 
 SelfdestructDescription:
-	db   "Powerful but makes"
+	desc "Powerful but makes"
 	next "the user faint.@"
 
 EggBombDescription:
-	db   "Eggs are hurled at"
+	desc "Eggs are hurled at"
 	next "the foe.@"
 
 LickDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause paralysis.@"
 
 SmogDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "poison the foe.@"
 
 SludgeDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "poison the foe.@"
 
 BoneClubDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 FireBlastDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Spcl.Def.@"
 
 WaterfallDescription:
-	db   "An aquatic charge"
+	desc "An aquatic charge"
 	next "attack.@"
 
 ClampDescription:
-	db   "Traps the foe for"
+	desc "Traps the foe for"
 	next "2-5 turns.@"
 
 SwiftDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "never misses.@"
 
 SkullBashDescription:
-	db   "1st turn: Prepare"
+	desc "1st turn: Prepare"
 	next "2nd turn: Attack@"
 
 SpikeCannonDescription:
-	db   "Fires spikes to"
+	desc "Fires spikes to"
 	next "hit 2-5 times.@"
 
 ConstrictDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Speed.@"
 
 AmnesiaDescription:
-	db   "Sharply raises the"
+	desc "Sharply raises the"
 	next "user's Spcl.Def.@"
 
 KinesisDescription:
-	db   "Reduces the foe's"
+	desc "Reduces the foe's"
 	next "accuracy.@"
 
 SoftboiledDescription:
-	db   "Restores HP by 1/2"
+	desc "Restores HP by 1/2"
 	next "the user's max HP.@"
 
 HiJumpKickDescription:
-	db   "May miss and hurt"
+	desc "May miss and hurt"
 	next "the user.@"
 
 GlareDescription:
-	db   "A move that"
+	desc "A move that"
 	next "paralyzes the foe.@"
 
 DreamEaterDescription:
-	db   "Steals HP from a"
+	desc "Steals HP from a"
 	next "sleeping victim.@"
 
 PoisonGasDescription:
-	db   "A move that may"
+	desc "A move that may"
 	next "poison the foe.@"
 
 BarrageDescription:
-	db   "Throws orbs to hit"
+	desc "Throws orbs to hit"
 	next "2-5 times.@"
 
 LeechLifeDescription:
-	db   "Steals 1/2 of the"
+	desc "Steals 1/2 of the"
 	next "damage inflicted.@"
 
 LovelyKissDescription:
-	db   "A move that"
+	desc "A move that"
 	next "induces sleep.@"
 
 SkyAttackDescription:
-	db   "A powerful flying-"
+	desc "A powerful flying-"
 	next "type attack.@"
 
 TransformDescription:
-	db   "The user assumes"
+	desc "The user assumes"
 	next "the foe's guise.@"
 
 BubbleDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Speed.@"
 
 DizzyPunchDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause confusion.@"
 
 SporeDescription:
-	db   "A move that"
+	desc "A move that"
 	next "induces sleep.@"
 
 FlashDescription:
-	db   "Sharply reduces"
+	desc "Sharply reduces"
 	next "the foe's accuracy@"
 
 PsywaveDescription:
-	db   "An attack with"
+	desc "An attack with"
 	next "variable power.@"
 
 SplashDescription:
-	db   "Has no effect"
+	desc "Has no effect"
 	next "whatsoever.@"
 
 AcidArmorDescription:
-	db   "Sharply raises the"
+	desc "Sharply raises the"
 	next "user's Defense.@"
 
 CrabhammerDescription:
-	db   "Has a high criti-"
+	desc "Has a high criti-"
 	next "cal hit ratio.@"
 
 ExplosionDescription:
-	db   "Very powerful but"
+	desc "Very powerful but"
 	next "makes user faint.@"
 
 FurySwipesDescription:
-	db   "Quickly scratches"
+	desc "Quickly scratches"
 	next "2-5 times.@"
 
 BonemerangDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "strikes twice.@"
 
 RestDescription:
-	db   "Sleep for 2 turns"
+	desc "Sleep for 2 turns"
 	next "to fully recover.@"
 
 RockSlideDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 HyperFangDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 SharpenDescription:
-	db   "A move that raises"
+	desc "A move that raises"
 	next "the user's Attack.@"
 
 ConversionDescription:
-	db   "Change user's type"
+	desc "Change user's type"
 	next "to a move's type.@"
 
 TriAttackDescription:
-	db   "Fires three kinds"
+	desc "Fires three kinds"
 	next "of beams at once.@"
 
 SuperFangDescription:
-	db   "Cuts the foe's HP"
+	desc "Cuts the foe's HP"
 	next "by 1/2.@"
 
 SlashDescription:
 NightSlashDescription:
-	db   "Has a high criti-"
+	desc "Has a high criti-"
 	next "cal hit ratio.@"
 
 SubstituteDescription:
-	db   "Makes a decoy with"
+	desc "Makes a decoy with"
 	next "1/4 user's max HP.@"
 
 StruggleDescription:
-	db   "Used only if all"
+	desc "Used only if all"
 	next "PP are exhausted.@"
 
 SketchDescription:
-	db   "Copies the foe's"
+	desc "Copies the foe's"
 	next "move permanently.@"
 
 TripleKickDescription:
-	db   "Hits three times"
+	desc "Hits three times"
 	next "with rising power.@"
 
 ThiefDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "steal a held item.@"
 
 SpiderWebDescription:
-	db   "Prevents fleeing"
+	desc "Prevents fleeing"
 	next "or switching.@"
 
 MindReaderDescription:
-	db   "Ensures the next"
+	desc "Ensures the next"
 	next "attack will hit.@"
 
 NightmareDescription:
-	db   "A sleeper loses"
+	desc "A sleeper loses"
 	next "1/4 HP every turn.@"
 
 FlameWheelDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause a burn.@"
 
 SnoreDescription:
-	db   "An attack useable"
+	desc "An attack useable"
 	next "only while asleep.@"
 
 CurseDescription:
-	db   "Works differently"
+	desc "Works differently"
 	next "for ghost-types.@"
 
 FlailDescription:
-	db   "Stronger if the"
+	desc "Stronger if the"
 	next "user's HP is low.@"
 
 Conversion2Description:
-	db   "The user's type is"
+	desc "The user's type is"
 	next "made resistant.@"
 
 AeroblastDescription:
-	db   "Has a high criti-"
+	desc "Has a high criti-"
 	next "cal hit ratio.@"
 
 CottonSporeDescription:
-	db   "Sharply reduces"
+	desc "Sharply reduces"
 	next "the foe's Speed.@"
 
 ReversalDescription:
-	db   "Stronger if the"
+	desc "Stronger if the"
 	next "user's HP is low.@"
 
 SpiteDescription:
-	db   "Cuts the PP of the"
+	desc "Cuts the PP of the"
 	next "foe's last move.@"
 
 PowderSnowDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause frostbite.@"
 
 ProtectDescription:
-	db   "Foils attack that"
+	desc "Foils attack that"
 	next "turn. It may fail.@"
 
 MachPunchDescription:
-	db   "A fast punch that"
+	desc "A fast punch that"
 	next "lands first.@"
 
 ScaryFaceDescription:
-	db   "Sharply reduces"
+	desc "Sharply reduces"
 	next "the foe's Speed.@"
 
 FaintAttackDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "never misses.@"
 
 SweetKissDescription:
-	db   "A move that causes"
+	desc "A move that causes"
 	next "confusion.@"
 
 BellyDrumDescription:
-	db   "Reduces own HP to"
+	desc "Reduces own HP to"
 	next "maximize Attack.@"
 
 SludgeBombDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "poison the foe.@"
 
 MudSlapDescription:
-	db   "Reduces the foe's"
+	desc "Reduces the foe's"
 	next "accuracy.@"
 
 OctazookaDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "reduce accuracy.@"
 
 SpikesDescription:
-	db   "Hurts foes when"
+	desc "Hurts foes when"
 	next "they switch out.@"
 
 ZapCannonDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "always paralyzes.@"
 
 ForesightDescription:
-	db   "Negates accuracy"
+	desc "Negates accuracy"
 	next "reduction moves.@"
 
 DestinyBondDescription:
-	db   "The foe faints if"
+	desc "The foe faints if"
 	next "the user does.@"
 
 PerishSongDescription:
-	db   "Both user and foe"
+	desc "Both user and foe"
 	next "faint in 3 turns.@"
 
 IcyWindDescription:
-	db   "An icy attack that"
+	desc "An icy attack that"
 	next "lowers Speed.@"
 
 FrostbiteDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "causes frostbite.@"
 
 AcrobaticsDescription:
-	db   "Double damage if"
+	desc "Double damage if"
 	next "user has no item.@"
 
 KnockOffDescription:
-	db   "Knocks away the"
+	desc "Knocks away the"
 	next "foe's held item.@"
 
 DischargeDescription:
-	db   "An electric blast"
+	desc "An electric blast"
 	next "that may paralyze.@"
 
 BulldozeDescription:
-	db   "A stomping attack"
+	desc "A stomping attack"
 	next "that lowers Speed.@"
 
 ElectroWebDescription:
-	db   "An electric net"
+	desc "An electric net"
 	next "that lowers Speed.@"
 
 BreakingSwipeDescription:
-	db   "A tail swipe that"
+	desc "A tail swipe that"
 	next "lowers Attack.@"
 
 FacadeDescription:
-	db   "Double damage if"
+	desc "Double damage if"
 	next "user is statused.@"
 
 SuckerPunchDescription:
-	db   "Strikes first if"
+	desc "Strikes first if"
 	next "the foe attacks.@"
 
 LavaPlumeDescription:
-	db   "Scarlet flames"
+	desc "Scarlet flames"
 	next "that may burn.@"
 
 TauntDescription:
-	db   "Foe can only use"
+	desc "Foe can only use"
 	next "damaging moves.@"
 
 ChargeBeamDescription:
-	db   "May raise user's"
+	desc "May raise user's"
 	next "Special Attack.@"
 
 ElectroBallDescription:
-	db   "Stronger the more"
+	desc "Stronger the more"
 	next "the user outspeeds.@"
 
 GyroBallDescription:
-	db   "Stronger the more"
+	desc "Stronger the more"
 	next "the foe outspeeds.@"
 
 HeavySlamDescription:
-	db   "Stronger if user"
+	desc "Stronger if user"
 	next "outweighs the foe.@"
 
 IngrainDescription:
-	db   "Heals each turn,"
+	desc "Heals each turn,"
 	next "but can't switch.@"
 
 AquaRingDescription:
-	db   "A veil of water"
+	desc "A veil of water"
 	next "heals each turn.@"
 
 DrainPunchDescription:
-	db   "Steals half the"
+	desc "Steals half the"
 	next "damage it deals.@"
 
 ForcePalmDescription:
-	db   "A shock wave that"
+	desc "A shock wave that"
 	next "may paralyze.@"
 
 AcidSprayDescription:
-	db   "Acid that sharply"
+	desc "Acid that sharply"
 	next "lowers Sp. Def.@"
 
 BodyPressDescription:
-	db   "Uses Defense in"
+	desc "Uses Defense in"
 	next "place of Attack.@"
 
 FlameChargeDescription:
-	db   "A fiery charge"
+	desc "A fiery charge"
 	next "that raises Speed.@"
 
 MysticalFireDescription:
-	db   "Mystic flames that"
+	desc "Mystic flames that"
 	next "lower Sp. Atk.@"
 
 YawnDescription:
-	db   "The foe falls"
+	desc "The foe falls"
 	next "asleep next turn.@"
 
 StrengthSapDescription:
-	db   "Heals by foe's"
+	desc "Heals by foe's"
 	next "Attack, lowers it.@"
 
 EnervateDescription:
-	db   "Heals by foe's"
+	desc "Heals by foe's"
 	next "Sp.Atk, lowers it.@"
 
 AquaTailDescription:
-	db   "Swings its tail"
+	desc "Swings its tail"
 	next "like a raging wave.@"
 
 DetectDescription:
-	db   "Evades attack that"
+	desc "Evades attack that"
 	next "turn. It may fail.@"
 
 BoneRushDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "hits 2-5 times.@"
 
 LockOnDescription:
-	db   "Ensures the next"
+	desc "Ensures the next"
 	next "attack will hit.@"
 
 OutrageDescription:
-	db   "Works 2-3 turns"
+	desc "Works 2-3 turns"
 	next "and confuses user.@"
 
 SandstormDescription:
-	db   "Inflicts damage"
+	desc "Inflicts damage"
 	next "every turn.@"
 
 GigaDrainDescription:
-	db   "Steals 1/2 of the"
+	desc "Steals 1/2 of the"
 	next "damage inflicted.@"
 
 EndureDescription:
-	db   "Always leaves at"
+	desc "Always leaves at"
 	next "least 1HP.@"
 
 CharmDescription:
-	db   "Lowers the foe's"
+	desc "Lowers the foe's"
 	next "Spcl.Atk.@"
 
 RolloutDescription:
-	db   "Attacks 5 turns"
+	desc "Attacks 5 turns"
 	next "with rising power.@"
 
 FalseSwipeDescription:
-	db   "Leaves the foe"
+	desc "Leaves the foe"
 	next "with at least 1HP.@"
 
 SwaggerDescription:
-	db   "Causes confusion"
+	desc "Causes confusion"
 	next "and raises Attack.@"
 
 MilkDrinkDescription:
-	db   "Restores HP by 1/2"
+	desc "Restores HP by 1/2"
 	next "the max HP.@"
 
 SparkDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause paralysis.@"
 
 FuryCutterDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Defense.@"
 
 SteelWingDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "up user's Defense.@"
 
 MeanLookDescription:
-	db   "Prevents fleeing"
+	desc "Prevents fleeing"
 	next "or switching.@"
 
 AttractDescription:
-	db   "Makes the opposite"
+	desc "Makes the opposite"
 	next "gender infatuated.@"
 
 SleepTalkDescription:
-	db   "Randomly attacks"
+	desc "Randomly attacks"
 	next "while asleep.@"
 
 HealBellDescription:
-	db   "Eliminates all"
+	desc "Eliminates all"
 	next "status problems.@"
 
 ReturnDescription:
-	db   "An attack that is"
+	desc "An attack that is"
 	next "based on loyalty.@"
 
 PresentDescription:
-	db   "A bomb that may"
+	desc "A bomb that may"
 	next "restore HP.@"
 
 FrustrationDescription:
-	db   "An attack based on"
+	desc "An attack based on"
 	next "lack of loyalty.@"
 
 SafeguardDescription:
-	db   "Prevents all"
+	desc "Prevents all"
 	next "status problems.@"
 
 PainSplitDescription:
-	db   "Adds user & foe's"
+	desc "Adds user & foe's"
 	next "HPs. Shares total.@"
 
 SacredFireDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "inflict a burn.@"
 
 MagnitudeDescription:
-	db   "A ground attack"
+	desc "A ground attack"
 	next "with random power.@"
 
 DynamicpunchDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "always confuses.@"
 
 MegahornDescription:
-	db   "A powerful charge"
+	desc "A powerful charge"
 	next "attack.@"
 
 DragonbreathDescription:
-	db   "A strong breath"
+	desc "A strong breath"
 	next "attack.@"
 
 BatonPassDescription:
-	db   "Switches while"
+	desc "Switches while"
 	next "keeping effects.@"
 
 EncoreDescription:
-	db   "Makes the foe re-"
+	desc "Makes the foe re-"
 	next "peat 2-6 times.@"
 
 PursuitDescription:
-	db   "Heavily strikes"
+	desc "Heavily strikes"
 	next "switching #mon.@"
 
 RapidSpinDescription:
-	db   "A high-speed"
+	desc "A high-speed"
 	next "spinning attack.@"
 
 SweetScentDescription:
-	db   "Reduces the foe's"
+	desc "Reduces the foe's"
 	next "evasiveness.@"
 
 IronTailDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "reduce Defense.@"
 
 MetalClawDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "raises Attack.@"
 
 VitalThrowDescription:
-	db   "A 2nd-strike move"
+	desc "A 2nd-strike move"
 	next "that never misses.@"
 
 MorningSunDescription:
-	db   "Restores HP"
+	desc "Restores HP"
 	next "(varies by time).@"
 
 SynthesisDescription:
-	db   "Restores HP"
+	desc "Restores HP"
 	next "(varies by time).@"
 
 MoonlightDescription:
-	db   "Restores HP"
+	desc "Restores HP"
 	next "(varies by time).@"
 
 HiddenPowerDescription:
-	db   "The type varies"
+	desc "The type varies"
 	next "with the #mon.@"
 
 CrossChopDescription:
-	db   "Has a high criti-"
+	desc "Has a high criti-"
 	next "cal hit ratio.@"
 
 TwisterDescription:
-	db   "Attack that may"
+	desc "Attack that may"
 	next "cause flinch.@"
 
 RainDanceDescription:
-	db   "Boosts water-type"
+	desc "Boosts water-type"
 	next "moves for 5 turns.@"
 
 SunnyDayDescription:
-	db   "Boosts fire-type"
+	desc "Boosts fire-type"
 	next "moves for 5 turns.@"
 
 CrunchDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Defense.@"
 
 MirrorCoatDescription:
-	db   "Counters a Spcl."
+	desc "Counters a Spcl."
 	next "Atk move double.@"
 
 PsychUpDescription:
-	db   "Copies the foe's"
+	desc "Copies the foe's"
 	next "stat changes.@"
 
 ExtremespeedDescription:
-	db   "A powerful first-"
+	desc "A powerful first-"
 	next "strike move.@"
 
 AncientpowerDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "raise all stats.@"
 
 ShadowBallDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Spcl.Def.@"
 
 FutureSightDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "hits on 3rd turn.@"
 
 RockSmashDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Defense.@"
 
 WhirlpoolDescription:
-	db   "Traps the foe for"
+	desc "Traps the foe for"
 	next "2-5 turns.@"
 
 BeatUpDescription:
-	db   "Party #mon join"
+	desc "Party #mon join"
 	next "in the attack.@"
 
 WillowispDescription:
-	db   "Sinister flames"
+	desc "Sinister flames"
 	next "Burn the target.@"
 
 PixieDustDescription:
-	db   "Reduces accuracy"
+	desc "Reduces accuracy"
 	next "with glitter.@"
 
 FaeVoiceDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Spcl.Atk.@"
 
 ; Gen 3
 
 UproarDescription:
-	db   "Works 2-3 turns"
+	desc "Works 2-3 turns"
 	next "and confuses user.@"
 
 HeatWaveDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "may cause a burn.@"
 
 HailDescription:
-	db   "Inflicts damage"
+	desc "Inflicts damage"
 	next "every turn.@"
 
 FocusPunchDescription:
-	db   "Attack that may"
+	desc "Attack that may"
 	next "cause flinch.@"
 
 NaturePowerDescription:
-	db   "Strong Grass"
+	desc "Strong Grass"
 	next "type attack.@"
 
 ChargeDescription:
-	db   "Raises the user's"
+	desc "Raises the user's"
 	next "Speed and Spcl.Atk@"
 
 SuperpowerDescription:
-	db   "Strong, but lowers"
+	desc "Strong, but lowers"
 	next "physical stats.@"
 
 BrickBreakDescription:
-	db   "Breaks barriers"
+	desc "Breaks barriers"
 	next "such as Reflect.@"
 
 EruptionDescription:
-	db   "Strong, but lowers"
+	desc "Strong, but lowers"
 	next "special stats.@"
 
 ArmThrustDescription:
-	db   "Repeatedly punches"
+	desc "Repeatedly punches"
 	next "2-5 times.@"
 
 LusterPurgeDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Spcl.Def.@"
 
 MistBallDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Spcl.Def.@"
 
 BlazeKickDescription:
-	db   "High critical hit."
+	desc "High critical hit."
 	next "May cause burn.@"
 
 IceBallDescription:
-	db   "Attacks 5 turns"
+	desc "Attacks 5 turns"
 	next "with rising power.@"
 
 NeedleArmDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 HyperVoiceDescription:
-	db   "Sound waves that"
+	desc "Sound waves that"
 	next "deal damage.@"
 
 PoisonFangDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "poison foe.@"
 
 CrushClawDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Defense.@"
 
 BlastBurnDescription:
-	db   "1st turn: Attack"
+	desc "1st turn: Attack"
 	next "2nd turn: Rest@"
 
 HydroCannonDescription:
-	db   "1st turn: Attack"
+	desc "1st turn: Attack"
 	next "2nd turn: Rest@"
 
 MeteorMashDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "up user's Attack.@"
 
 AstonishDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 AirCutterDescription:
-	db   "Has a high criti-"
+	desc "Has a high criti-"
 	next "cal hit ratio.@"
 
 RockTombDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Speed.@"
 
 SilverWindDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "raise all stats.@"
 
 CosmicPowerDescription:
-	db   "Boosts speed and"
+	desc "Boosts speed and"
 	next "defensive stats.@"
 
 WaterSpoutDescription:
-	db   "Strong, but lowers"
+	desc "Strong, but lowers"
 	next "special stats.@"
 
 SignalBeamDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause confusion.@"
 
 ShadowPunchDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "never misses.@"
 
 ExtrasensoryDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 MuddyWaterDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "reduce accuracy.@"
 
 BulletSeedDescription:
-	db   "Fires seeds that"
+	desc "Fires seeds that"
 	next "strike 2-5 times.@"
 
 AerialAceDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "never misses.@"
 
 IcicleSpearDescription:
-	db   "Fires icicles that"
+	desc "Fires icicles that"
 	next "strike 2-5 times.@"
 
 DragonClawDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "up user's Attack.@"
 
 FrenzyPlantDescription:
-	db   "1st turn: Attack"
+	desc "1st turn: Attack"
 	next "2nd turn: Rest@"
 
 BulkUpDescription:
-	db   "Raises the user's"
+	desc "Raises the user's"
 	next "physical stats.@"
 
 MudShotDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "reduces Speed.@"
 
 PoisonTailDescription:
-	db   "High critical hit."
+	desc "High critical hit."
 	next "May poison foe.@"
 
 VoltTackleDescription:
-	db   "A tackle that also"
+	desc "A tackle that also"
 	next "hurts the user.@"
 
 MagicalLeafDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "never misses.@"
 
 CalmMindDescription:
-	db   "Raises the user's"
+	desc "Raises the user's"
 	next "special stats.@"
 
 LeafBladeDescription:
-	db   "Has a high criti-"
+	desc "Has a high criti-"
 	next "cal hit ratio.@"
 
 DragonDanceDescription:
-	db   "Raises the user's"
+	desc "Raises the user's"
 	next "Speed and Attack.@"
 
 RockBlastDescription:
-	db   "Fires rocks that"
+	desc "Fires rocks that"
 	next "strike 2-5 times.@"
 
 ShockWaveDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "never misses.@"
 
 WaterPulseDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause confusion.@"
 
 ThunderFangDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "paralyze foe.@"
 
 IceFangDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause frostbite.@"
 
 FireFangDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause burn.@"
 
 DrainingKissDescription:
-	db   "Steals 1/2 of the"
+	desc "Steals 1/2 of the"
 	next "damage inflicted.@"
 
 MoonBlastDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Spcl.Atk.@"
 
 PlayRoughDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Atk.@"
 
 AuraSphereDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "never misses.@"
 
 ShadowClawDescription:
-	db   "Has a high criti-"
+	desc "Has a high criti-"
 	next "cal hit ratio.@"
 
 IcicleCrashDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 PoisonJabDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "poison the target.@"
 
 PowerGemDescription:
-	db   "User attacks with"
+	desc "User attacks with"
 	next "a ray of light.@"
 
 PsychoCutDescription:
-	db   "Has a high criti-"
+	desc "Has a high criti-"
 	next "cal hit ratio.@"
 
 ZenHeadbuttDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 FlashCannonDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "lower Spcl.Def.@"
 
 AquaJetDescription:
-	db   "Lets the user get"
+	desc "Lets the user get"
 	next "in the first hit.@"
 
 DarkPulseDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause flinching.@"
 
 FaerieGleamDescription:
-	db   "Damages with a"
+	desc "Damages with a"
 	next "flash of light.@"
 
 SludgewaveDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "poison the target.@"
 
 BulletpunchDescription:
-	db   "Lets the user get"
+	desc "Lets the user get"
 	next "in the first hit.@"
 
 HurricaneDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "cause paralysis.@"
 
 ShadowsneakDescription:
-	db   "Lets the user get"
+	desc "Lets the user get"
 	next "in the first hit.@"
 
 ShadowforceDescription:
-	db   "A sinister"
+	desc "A sinister"
 	next "sneak attack.@"
 
 StoneedgeDescription:
-	db   "Slams the foe with"
+	desc "Slams the foe with"
 	next "a rock.@"
 
 ScaldDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "inflict a burn.@"
 
 RazorshellDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "reduce Defense.@"
 
 EarthpowerDescription:
-	db   "An attack that may"
+	desc "An attack that may"
 	next "reduce Spcl.Def.@"
 
 ShockslamDescription:
-	db   "May miss, damaging"
+	desc "May miss, damaging"
 	next "the user.@"
 
 SnarlDescription:
-	db   "An attack that"
+	desc "An attack that"
 	next "lowers Spcl.Atk.@"
 
 HexDescription:
-	db   "Double damage on"
+	desc "Double damage on"
 	next "statused targets.@"
 
 VenoshockDescription:
-	db   "Double damage on"
+	desc "Double damage on"
 	next "statused targets.@"
 
 FreezeDryDescription:
-	db   "Strong vs. Water."
+	desc "Strong vs. Water."
 	next "May frostbite.@"
 
 WeatherBallDescription:
-	db   "Type and power"
+	desc "Type and power"
 	next "change in weather.@"
 
 SwitchHitDescription:
-	db   "Strike then switch"
+	desc "Strike then switch"
 	next "#mon.@"

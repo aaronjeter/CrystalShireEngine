@@ -1,7 +1,7 @@
 	db "Slacker@" ; species name
 	dw 207, 529 ; height, weight
 
-	db   "It spends nearly"
+	desc "It spends nearly"
 	next "all its time in a"
 	next "day sprawled out."
 

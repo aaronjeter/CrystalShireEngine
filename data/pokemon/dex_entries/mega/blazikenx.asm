@@ -1,7 +1,7 @@
 	db "Blaze@" ; species name
 	dw 603, 1146 ; height, weight
 
-	db   "Flames spout from"
+	desc "Flames spout from"
 	next "its wrists, en-"
 	next "veloping its"
 

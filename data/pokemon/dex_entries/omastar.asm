@@ -1,7 +1,7 @@
 	db "Spiral@" ; species name
 	dw 303, 770 ; height, weight
 
-	db   "Its heavy shell"
+	desc "Its heavy shell"
 	next "allowed it to"
 	next "reach only nearby"
 

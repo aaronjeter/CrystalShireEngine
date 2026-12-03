@@ -1,7 +1,7 @@
 	db "Bivalve@" ; species name
 	dw 411, 2920 ; height, weight
 
-	db   "Even a missile"
+	desc "Even a missile"
 	next "can't break the"
 	next "spikes it uses to"
 

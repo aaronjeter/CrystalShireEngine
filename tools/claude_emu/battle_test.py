@@ -95,12 +95,17 @@ def assemble_block(body, bank, org):
 
 def free_space(map_path, bank, need):
     cur = None
+    listed = set()
     for l in open(map_path):
         m = re.match(r'ROMX bank #(\d+)', l)
-        if m: cur = int(m.group(1))
+        if m:
+            cur = int(m.group(1))
+            listed.add(cur)
         m = re.search(r'EMPTY: \$(\w+)-\$(\w+) \(\$(\w+) bytes', l)
         if m and cur == bank and int(m.group(3), 16) >= need and int(m.group(1), 16) < 0x8000:
             return int(m.group(1), 16)
+    if bank not in listed:  # the map leaves out a bank with nothing in it
+        return 0x4000
     raise RuntimeError(f'no {need} free bytes in bank {bank}')
 
 

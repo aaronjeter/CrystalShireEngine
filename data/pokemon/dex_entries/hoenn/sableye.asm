@@ -1,7 +1,7 @@
 	db "Darkness@" ; species name
 	dw 108, 243 ; height, weight
 
-	db   "It hides in the"
+	desc "It hides in the"
 	next "darkness of caves."
 	next "Its diet of gems"
 

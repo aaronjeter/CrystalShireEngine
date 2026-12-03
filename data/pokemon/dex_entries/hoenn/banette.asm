@@ -1,7 +1,7 @@
 	db "Marionette@" ; species name
 	dw 307, 276 ; height, weight
 
-	db   "A doll that became"
+	desc "A doll that became"
 	next "a #mon over its"
 	next "grudge from being"
 

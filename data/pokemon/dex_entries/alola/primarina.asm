@@ -1,7 +1,7 @@
 	db "Soloist@" ; species name
 	dw 511, 970 ; height, weight
 
-	db   "It controls water"
+	desc "It controls water"
 	next "with its songs"
 	next "during battle."
 

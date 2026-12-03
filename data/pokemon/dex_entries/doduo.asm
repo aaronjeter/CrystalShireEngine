@@ -1,7 +1,7 @@
 	db "Twin Bird@" ; species name
 	dw 407, 860 ; height, weight
 
-	db   "It lives on a"
+	desc "It lives on a"
 	next "grassy plain where"
 	next "it can see a long"
 

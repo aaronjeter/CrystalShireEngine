@@ -1,7 +1,7 @@
 	db "Brutal@" ; species name
 	dw 511, 1958 ; height, weight
 
-	db   "Its fangs rip"
+	desc "Its fangs rip"
 	next "through sheet"
 	next "iron. It swims at"
 

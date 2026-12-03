@@ -1,7 +1,7 @@
 	db "Big Voice@" ; species name
 	dw 303, 893 ; height, weight
 
-	db   "The shock waves"
+	desc "The shock waves"
 	next "from its cries can"
 	next "tip over trucks."
 

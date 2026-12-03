@@ -1,7 +1,7 @@
 	db "Meditate@" ; species name
 	dw 200, 247 ; height, weight
 
-	db   "It always trains"
+	desc "It always trains"
 	next "deep in mountains."
 	next "It levitates when"
 

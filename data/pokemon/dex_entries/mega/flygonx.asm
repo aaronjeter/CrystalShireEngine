@@ -1,7 +1,7 @@
 	db "Mystic@" ; species name
 	dw 607, 1808 ; height, weight
 
-	db   "It whips up sand-"
+	desc "It whips up sand-"
 	next "storms with power-"
 	next "ful flaps of its"
 

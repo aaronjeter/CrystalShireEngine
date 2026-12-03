@@ -1,7 +1,7 @@
 	db "Thorn@" ; species name
 	dw 100, 44 ; height, weight
 
-	db   "The more healthy"
+	desc "The more healthy"
 	next "the ROSELIA, the"
 	next "more pleasant its"
 

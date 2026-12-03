@@ -1,7 +1,7 @@
 	db "Tiny Bird@" ; species name
 	dw 100, 40 ; height, weight
 
-	db   "To protect its"
+	desc "To protect its"
 	next "territory, it"
 	next "flies around"
 

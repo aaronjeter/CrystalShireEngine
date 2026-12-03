@@ -1,7 +1,7 @@
 	db "Cottonweed@" ; species name
 	dw 200, 20 ; height, weight
 
-	db   "As soon as it"
+	desc "As soon as it"
 	next "rains, it closes"
 	next "its flower and"
 

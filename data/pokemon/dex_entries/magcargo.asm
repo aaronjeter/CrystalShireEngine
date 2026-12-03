@@ -1,7 +1,7 @@
 	db "Lava@" ; species name
 	dw 207, 1210 ; height, weight
 
-	db   "Its body is as hot"
+	desc "Its body is as hot"
 	next "as lava and is"
 	next "always billowing."
 

@@ -1,7 +1,7 @@
 	db "Tiny Turtle@" ; species name
 	dw 108, 200 ; height, weight
 
-	db   "When it feels"
+	desc "When it feels"
 	next "threatened, it"
 	next "draws its legs"
 

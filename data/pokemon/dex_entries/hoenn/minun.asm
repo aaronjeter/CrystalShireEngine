@@ -1,7 +1,7 @@
 	db "Cheering@" ; species name
 	dw 104, 93 ; height, weight
 
-	db   "It cheers on"
+	desc "It cheers on"
 	next "friends. If its"
 	next "friends are los-"
 

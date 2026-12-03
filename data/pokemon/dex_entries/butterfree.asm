@@ -1,7 +1,7 @@
 	db "Butterfly@" ; species name
 	dw 307, 710 ; height, weight
 
-	db   "It flits from"
+	desc "It flits from"
 	next "flower to flower,"
 	next "collecting honey."
 

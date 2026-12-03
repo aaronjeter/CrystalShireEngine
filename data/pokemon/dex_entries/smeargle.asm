@@ -1,7 +1,7 @@
 	db "Painter@" ; species name
 	dw 311, 1280 ; height, weight
 
-	db   "The color of the"
+	desc "The color of the"
 	next "mysterious fluid"
 	next "secreted from its"
 

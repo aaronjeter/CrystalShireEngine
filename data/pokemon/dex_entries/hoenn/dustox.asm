@@ -1,7 +1,7 @@
 	db "Poison Moth@" ; species name
 	dw 311, 697 ; height, weight
 
-	db   "Toxic powder is"
+	desc "Toxic powder is"
 	next "scattered with"
 	next "each flap. It is"
 

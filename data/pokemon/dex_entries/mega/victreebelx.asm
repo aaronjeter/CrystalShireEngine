@@ -1,7 +1,7 @@
 	db "Mega@" ; species name
 	dw 507, 340 ; height, weight
 
-	db   "Once ingested into"
+	desc "Once ingested into"
 	next "this #mon's"
 	next "body, even the"
 

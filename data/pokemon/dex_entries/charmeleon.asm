@@ -1,7 +1,7 @@
 	db "Flame@" ; species name
 	dw 307, 420 ; height, weight
 
-	db   "If it becomes"
+	desc "If it becomes"
 	next "agitated during"
 	next "battle, it spouts"
 

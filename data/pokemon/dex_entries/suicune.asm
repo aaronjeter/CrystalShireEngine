@@ -1,7 +1,7 @@
 	db "Aurora@" ; species name
 	dw 607, 4120 ; height, weight
 
-	db   "This divine"
+	desc "This divine"
 	next "#mon blows"
 	next "around the world,"
 

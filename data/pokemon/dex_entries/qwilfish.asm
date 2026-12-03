@@ -1,7 +1,7 @@
 	db "Balloon@" ; species name
 	dw 108, 90 ; height, weight
 
-	db   "When faced with a"
+	desc "When faced with a"
 	next "larger opponent,"
 	next "it swallows as"
 

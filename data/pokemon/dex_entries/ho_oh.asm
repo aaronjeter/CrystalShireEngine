@@ -1,7 +1,7 @@
 	db "Rainbow@" ; species name
 	dw 1206, 4390 ; height, weight
 
-	db   "It will reveal"
+	desc "It will reveal"
 	next "itself before a"
 	next "pure-hearted"
 

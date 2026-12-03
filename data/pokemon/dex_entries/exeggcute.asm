@@ -1,7 +1,7 @@
 	db "Egg@" ; species name
 	dw 104, 60 ; height, weight
 
-	db   "If even one is"
+	desc "If even one is"
 	next "separated from the"
 	next "group, the energy"
 

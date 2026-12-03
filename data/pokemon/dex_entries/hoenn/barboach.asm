@@ -1,7 +1,7 @@
 	db "Whiskers@" ; species name
 	dw 104, 42 ; height, weight
 
-	db   "Its slimy body is"
+	desc "Its slimy body is"
 	next "hard to grasp. In"
 	next "one region, it is"
 

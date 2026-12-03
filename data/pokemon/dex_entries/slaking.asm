@@ -1,7 +1,7 @@
 	db "Lazy@" ; species name
 	dw 607, 2877 ; height, weight
 
-	db   "The world's lazi-"
+	desc "The world's lazi-"
 	next "est #mon. When"
 	next "it is lounging, it"
 

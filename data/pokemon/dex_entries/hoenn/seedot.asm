@@ -1,7 +1,7 @@
 	db "Acorn@" ; species name
 	dw 108, 88 ; height, weight
 
-	db   "When it dangles"
+	desc "When it dangles"
 	next "from a tree, it"
 	next "looks just like an"
 

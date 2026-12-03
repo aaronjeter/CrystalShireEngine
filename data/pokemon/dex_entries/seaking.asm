@@ -1,7 +1,7 @@
 	db "Goldfish@" ; species name
 	dw 403, 860 ; height, weight
 
-	db   "When autumn comes,"
+	desc "When autumn comes,"
 	next "the males patrol"
 	next "the area around"
 

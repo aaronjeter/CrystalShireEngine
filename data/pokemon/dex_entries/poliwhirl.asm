@@ -1,7 +1,7 @@
 	db "Tadpole@" ; species name
 	dw 303, 440 ; height, weight
 
-	db   "Though it is"
+	desc "Though it is"
 	next "skilled at walk-"
 	next "ing, it prefers to"
 

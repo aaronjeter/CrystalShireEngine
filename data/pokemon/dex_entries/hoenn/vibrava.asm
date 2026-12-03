@@ -1,7 +1,7 @@
 	db "Vibration@" ; species name
 	dw 307, 337 ; height, weight
 
-	db   "It violently shud-"
+	desc "It violently shud-"
 	next "ders its wings,"
 	next "generating ultra-"
 

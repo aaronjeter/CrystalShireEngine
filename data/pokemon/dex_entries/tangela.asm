@@ -1,7 +1,7 @@
 	db "Vine@" ; species name
 	dw 303, 770 ; height, weight
 
-	db   "During battle, it"
+	desc "During battle, it"
 	next "constantly moves"
 	next "the vines that"
 

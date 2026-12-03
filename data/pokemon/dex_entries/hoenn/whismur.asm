@@ -1,7 +1,7 @@
 	db "Whisper@" ; species name
 	dw 200, 359 ; height, weight
 
-	db   "Usually, its cries"
+	desc "Usually, its cries"
 	next "are like quiet"
 	next "murmurs. If"
 

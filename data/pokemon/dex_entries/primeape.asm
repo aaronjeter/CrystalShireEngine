@@ -1,7 +1,7 @@
 	db "Pig Monkey@" ; species name
 	dw 303, 710 ; height, weight
 
-	db   "It will beat up"
+	desc "It will beat up"
 	next "anyone who makes"
 	next "it mad, even if it"
 

@@ -1,7 +1,7 @@
 	db "Rock Peak@" ; species name
 	dw 507, 5071 ; height, weight
 
-	db   "Its entire body is"
+	desc "Its entire body is"
 	next "made of rock. If"
 	next "any part chips off"
 

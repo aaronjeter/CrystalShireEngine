@@ -1,7 +1,7 @@
 	db "Wood Gecko@" ; species name
 	dw 108, 110 ; height, weight
 
-	db   "The soles of its"
+	desc "The soles of its"
 	next "feet are covered"
 	next "by tiny spikes,"
 

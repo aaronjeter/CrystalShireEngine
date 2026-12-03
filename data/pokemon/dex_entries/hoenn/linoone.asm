@@ -1,7 +1,7 @@
 	db "Rushing@" ; species name
 	dw 108, 717 ; height, weight
 
-	db   "It charges prey at"
+	desc "It charges prey at"
 	next "speeds over 60"
 	next "mph. However, be-"
 

@@ -1,7 +1,7 @@
 	db "Chick@" ; species name
 	dw 104, 55 ; height, weight
 
-	db   "A fire burns in-"
+	desc "A fire burns in-"
 	next "side, so it feels"
 	next "very warm to hug."
 

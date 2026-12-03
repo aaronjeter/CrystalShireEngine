@@ -1,7 +1,7 @@
 	db "Shellfish@" ; species name
 	dw 108, 250 ; height, weight
 
-	db   "Three hundred"
+	desc "Three hundred"
 	next "million years ago,"
 	next "it hid on the sea"
 

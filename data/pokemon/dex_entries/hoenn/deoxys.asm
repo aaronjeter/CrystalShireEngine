@@ -1,7 +1,7 @@
 	db "Dna@" ; species name
 	dw 507, 1340 ; height, weight
 
-	db   "An alien virus"
+	desc "An alien virus"
 	next "that fell to earth"
 	next "on a meteor under-"
 

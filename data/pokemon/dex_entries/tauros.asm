@@ -1,7 +1,7 @@
 	db "Wild Bull@" ; species name
 	dw 407, 1950 ; height, weight
 
-	db   "These violent"
+	desc "These violent"
 	next "#mon fight"
 	next "with other mem-"
 

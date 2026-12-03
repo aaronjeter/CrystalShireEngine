@@ -1,7 +1,7 @@
 	db "Sharp Claw@" ; species name
 	dw 211, 430 ; height, weight
 
-	db   "It lives in"
+	desc "It lives in"
 	next "snowy regions,"
 	next "hunting in packs"
 

@@ -1,7 +1,7 @@
 	db "South Sea@" ; species name
 	dw 511, 498 ; height, weight
 
-	db   "It lives at the"
+	desc "It lives at the"
 	next "bottom of the sea."
 	next "In the springtime,"
 

@@ -1,7 +1,7 @@
 	db "Stomach@" ; species name
 	dw 104, 227 ; height, weight
 
-	db   "Almost all its"
+	desc "Almost all its"
 	next "body is its stom-"
 	next "ach. Its digestive"
 

@@ -1,7 +1,7 @@
 	db "Spot Panda@" ; species name
 	dw 307, 110 ; height, weight
 
-	db   "No two SPINDA have"
+	desc "No two SPINDA have"
 	next "the same pattern"
 	next "of spots. Its tot-"
 

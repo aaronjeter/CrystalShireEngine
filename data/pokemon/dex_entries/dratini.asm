@@ -1,7 +1,7 @@
 	db "Dragon@" ; species name
 	dw 511, 70 ; height, weight
 
-	db   "It sheds many lay-"
+	desc "It sheds many lay-"
 	next "ers of skin as it"
 	next "grows larger. Dur-"
 

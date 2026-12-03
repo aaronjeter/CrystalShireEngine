@@ -1,7 +1,7 @@
 	db "Cocoon@" ; species name
 	dw 200, 220 ; height, weight
 
-	db   "Nearly incapable"
+	desc "Nearly incapable"
 	next "of movement, it"
 	next "leans against"
 

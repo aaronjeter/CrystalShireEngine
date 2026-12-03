@@ -1,7 +1,7 @@
 	db "Carefree@" ; species name
 	dw 411, 1213 ; height, weight
 
-	db   "If it hears fes-"
+	desc "If it hears fes-"
 	next "tive music, its"
 	next "muscles fill with"
 

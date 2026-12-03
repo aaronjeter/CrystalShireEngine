@@ -1,7 +1,7 @@
 	db "Diving@" ; species name
 	dw 1701, 4760 ; height, weight
 
-	db   "It has an incred-"
+	desc "It has an incred-"
 	next "ible ability to"
 	next "calm raging sto-"
 

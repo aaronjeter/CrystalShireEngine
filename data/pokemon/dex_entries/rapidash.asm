@@ -1,7 +1,7 @@
 	db "Fire Horse@" ; species name
 	dw 507, 2090 ; height, weight
 
-	db   "It just loves to"
+	desc "It just loves to"
 	next "gallop. The faster"
 	next "it goes, the long-"
 

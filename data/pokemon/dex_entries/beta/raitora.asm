@@ -1,7 +1,7 @@
 	db "???@" ; species name
 	dw 211, 430 ; height, weight
 
-	db   "---"
+	desc "---"
 	next "---"
 	next "---"
 

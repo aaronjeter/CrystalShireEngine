@@ -1,7 +1,7 @@
 	db "Poison Bag@" ; species name
 	dw 507, 1764 ; height, weight
 
-	db   "It swallows any-"
+	desc "It swallows any-"
 	next "thing whole. It"
 	next "sweats toxic flu-"
 

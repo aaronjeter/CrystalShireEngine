@@ -1,7 +1,7 @@
 	db "Mushroom@" ; species name
 	dw 100, 120 ; height, weight
 
-	db   "The tochukaso"
+	desc "The tochukaso"
 	next "growing on this"
 	next "#mon's back"
 

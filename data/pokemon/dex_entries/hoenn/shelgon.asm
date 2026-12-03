@@ -1,7 +1,7 @@
 	db "Endurance@" ; species name
 	dw 307, 2436 ; height, weight
 
-	db   "Within its rugged"
+	desc "Within its rugged"
 	next "shell, its cells"
 	next "have begun chang-"
 

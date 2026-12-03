@@ -1,7 +1,7 @@
 	db "Poison Pin@" ; species name
 	dw 108, 200 ; height, weight
 
-	db   "It constantly"
+	desc "It constantly"
 	next "moves its large"
 	next "ears in many"
 

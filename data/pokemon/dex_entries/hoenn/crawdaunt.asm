@@ -1,7 +1,7 @@
 	db "Rogue@" ; species name
 	dw 307, 723 ; height, weight
 
-	db   "It is a ruffian"
+	desc "It is a ruffian"
 	next "that uses its pin-"
 	next "cers to pick up"
 

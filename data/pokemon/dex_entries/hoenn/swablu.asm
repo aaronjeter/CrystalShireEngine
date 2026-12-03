@@ -1,7 +1,7 @@
 	db "Cotton Bird@" ; species name
 	dw 104, 26 ; height, weight
 
-	db   "It can't relax if"
+	desc "It can't relax if"
 	next "it or its sur-"
 	next "roundings are not"
 

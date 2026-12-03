@@ -1,7 +1,7 @@
 	db "Clay Doll@" ; species name
 	dw 108, 474 ; height, weight
 
-	db   "It moves by spin-"
+	desc "It moves by spin-"
 	next "ning on its foot."
 	next "It is a rare"
 

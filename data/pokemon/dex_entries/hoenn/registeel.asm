@@ -1,7 +1,7 @@
 	db "Iron@" ; species name
 	dw 603, 4519 ; height, weight
 
-	db   "Tempered by pres-"
+	desc "Tempered by pres-"
 	next "sure underground"
 	next "over tens of thou-"
 

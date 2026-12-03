@@ -1,7 +1,7 @@
 	db "Shed@" ; species name
 	dw 207, 26 ; height, weight
 
-	db   "A discarded bug"
+	desc "A discarded bug"
 	next "shell that came to"
 	next "life. Peering into"
 

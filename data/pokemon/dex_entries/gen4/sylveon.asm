@@ -1,7 +1,7 @@
 	db "Ribbon@" ; species name
 	dw 303, 518 ; height, weight
 
-	db   "Its ribbon-like"
+	desc "Its ribbon-like"
 	next "feelers radiate"
 	next "a soothing aura."
 

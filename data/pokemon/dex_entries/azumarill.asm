@@ -1,7 +1,7 @@
 	db "Aqua Rabbit@" ; species name
 	dw 207, 630 ; height, weight
 
-	db   "The bubble-like"
+	desc "The bubble-like"
 	next "pattern on its"
 	next "stomach helps it"
 

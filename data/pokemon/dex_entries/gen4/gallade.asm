@@ -1,7 +1,7 @@
 	db "Blade@" ; species name
 	dw 503, 1146 ; height, weight
 
-	db   "A master of"
+	desc "A master of"
 	next "courtesy and"
 	next "swordmanship."
 

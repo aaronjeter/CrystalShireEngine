@@ -1,7 +1,7 @@
 	db "Mud Fish@" ; species name
 	dw 104, 168 ; height, weight
 
-	db   "To alert it, the"
+	desc "To alert it, the"
 	next "fin on its head"
 	next "senses the flow of"
 

@@ -1,7 +1,7 @@
 	db "Snake@" ; species name
 	dw 607, 150 ; height, weight
 
-	db   "It flutters the"
+	desc "It flutters the"
 	next "tip of its tongue"
 	next "to seek out the"
 

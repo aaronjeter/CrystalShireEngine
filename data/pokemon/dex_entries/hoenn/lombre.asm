@@ -1,7 +1,7 @@
 	db "Jolly@" ; species name
 	dw 311, 717 ; height, weight
 
-	db   "It has a mis-"
+	desc "It has a mis-"
 	next "chievous spirit."
 	next "If it spots an an-"
 

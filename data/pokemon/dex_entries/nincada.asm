@@ -1,7 +1,7 @@
 	db "Trainee@" ; species name
 	dw 108, 121 ; height, weight
 
-	db   "It grows under-"
+	desc "It grows under-"
 	next "ground, sensing"
 	next "its surroundings"
 

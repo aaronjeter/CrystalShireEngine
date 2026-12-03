@@ -1,7 +1,7 @@
 	db "Fox@" ; species name
 	dw 200, 220 ; height, weight
 
-	db   "As its body grows"
+	desc "As its body grows"
 	next "larger, its six"
 	next "warm tails become"
 

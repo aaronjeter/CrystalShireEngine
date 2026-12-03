@@ -1,7 +1,7 @@
 	db "Fairy@" ; species name
 	dw 200, 170 ; height, weight
 
-	db   "Though rarely"
+	desc "Though rarely"
 	next "seen, it becomes"
 	next "easier to spot,"
 

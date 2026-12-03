@@ -1,7 +1,7 @@
 	db "Time Travel@" ; species name
 	dw 200, 110 ; height, weight
 
-	db   "Revered as a"
+	desc "Revered as a"
 	next "guardian of the"
 	next "forest, CELEBI"
 

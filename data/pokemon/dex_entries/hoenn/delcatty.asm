@@ -1,7 +1,7 @@
 	db "Prim@" ; species name
 	dw 307, 719 ; height, weight
 
-	db   "It is highly popu-"
+	desc "It is highly popu-"
 	next "lar among female"
 	next "Trainers for its"
 

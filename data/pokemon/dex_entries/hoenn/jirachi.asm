@@ -1,7 +1,7 @@
 	db "Wish@" ; species name
 	dw 100, 24 ; height, weight
 
-	db   "It is said to have"
+	desc "It is said to have"
 	next "the ability to"
 	next "grant any wish for"
 

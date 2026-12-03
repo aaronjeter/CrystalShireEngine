@@ -1,7 +1,7 @@
 	db "Lightning@" ; species name
 	dw 207, 540 ; height, weight
 
-	db   "The negatively"
+	desc "The negatively"
 	next "charged ions"
 	next "generated in its"
 

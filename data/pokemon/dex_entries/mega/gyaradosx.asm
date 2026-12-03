@@ -1,7 +1,7 @@
 	db "Mega@" ; species name
 	dw 2104, 5180 ; height, weight
 
-	db   "It appears when-"
+	desc "It appears when-"
 	next "ever there is"
 	next "world conflict,"
 

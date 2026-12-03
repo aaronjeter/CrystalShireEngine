@@ -1,7 +1,7 @@
 	db "Meteorite@" ; species name
 	dw 311, 3395 ; height, weight
 
-	db   "A new #mon"
+	desc "A new #mon"
 	next "species, rumored"
 	next "to be from the"
 

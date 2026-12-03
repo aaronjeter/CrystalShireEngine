@@ -1,7 +1,7 @@
 	db "Rock Head@" ; species name
 	dw 200, 928 ; height, weight
 
-	db   "Dreaming of one"
+	desc "Dreaming of one"
 	next "day flying, it"
 	next "practices by leap-"
 

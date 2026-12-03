@@ -1,7 +1,7 @@
 	db "Mantis@" ; species name
 	dw 411, 1230 ; height, weight
 
-	db   "It's very proud of"
+	desc "It's very proud of"
 	next "its speed. It"
 	next "moves so fast that"
 

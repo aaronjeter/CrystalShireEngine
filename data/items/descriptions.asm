@@ -282,930 +282,930 @@ ItemDescriptionsBalls:
 .IndirectEnd:
 
 MasterBallDesc:
-	db   "The best Ball. It"
+	desc "The best Ball. It"
 	next "never misses.@"
 
 UltraBallDesc:
-	db   "A Ball with a high"
+	desc "A Ball with a high"
 	next "rate of success.@"
 
 BrightpowderDesc:
-	db   "Lowers the foe's"
+	desc "Lowers the foe's"
 	next "accuracy. (Hold)@"
 
 GreatBallDesc:
-	db   "A Ball with a de-"
+	desc "A Ball with a de-"
 	next "cent success rate.@"
 
 PokeBallDesc:
-	db   "An item for catch-"
+	desc "An item for catch-"
 	next "ing #mon.@"
 
 BicycleDesc:
-	db   "A collapsible bike"
+	desc "A collapsible bike"
 	next "for fast movement.@"
 
 MoonStoneDesc:
-	db   "Evolves certain"
+	desc "Evolves certain"
 	next "kinds of #mon.@"
 
 AntidoteDesc:
-	db   "Cures poisoned"
+	desc "Cures poisoned"
 	next "#mon.@"
 
 BurnHealDesc:
-	db   "Heals burned"
+	desc "Heals burned"
 	next "#mon.@"
 
 IceHealDesc:
-	db   "Defrosts frozen"
+	desc "Defrosts frozen"
 	next "#mon.@"
 
 AwakeningDesc:
-	db   "Awakens sleeping"
+	desc "Awakens sleeping"
 	next "#mon.@"
 
 ParlyzHealDesc:
-	db   "Heals paralyzed"
+	desc "Heals paralyzed"
 	next "#mon.@"
 
 FullRestoreDesc:
-	db   "Fully restores HP"
+	desc "Fully restores HP"
 	next "& status.@"
 
 MaxPotionDesc:
-	db   "Fully restores"
+	desc "Fully restores"
 	next "#mon HP.@"
 
 HyperPotionDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 120.@"
 
 SuperPotionDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 60.@"
 
 PotionDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 20.@"
 
 EscapeRopeDesc:
-	db   "Use for escaping"
+	desc "Use for escaping"
 	next "from caves, etc.@"
 
 RepelDesc:
-	db   "Repels weak #-"
+	desc "Repels weak #-"
 	next "mon for 100 steps.@"
 
 MaxElixerDesc:
-	db   "Fully restores the"
+	desc "Fully restores the"
 	next "PP of one #mon.@"
 
 FireStoneDesc:
-	db   "Evolves certain"
+	desc "Evolves certain"
 	next "kinds of #mon.@"
 
 ThunderStoneDesc:
-	db   "Evolves certain"
+	desc "Evolves certain"
 	next "kinds of #mon.@"
 
 WaterStoneDesc:
-	db   "Evolves certain"
+	desc "Evolves certain"
 	next "kinds of #mon.@"
 
 HPUpDesc:
-	db   "Raises the Hp of"
+	desc "Raises the Hp of"
 	next "one #mon.@"
 
 ProteinDesc:
-	db   "Raises Attack of"
+	desc "Raises Attack of"
 	next "one #mon.@"
 
 IronDesc:
-	db   "Raises Defense of"
+	desc "Raises Defense of"
 	next "one #mon.@"
 
 CarbosDesc:
-	db   "Raises Speed of"
+	desc "Raises Speed of"
 	next "one #mon.@"
 
 LuckyPunchDesc:
-	db   "Ups critical hit"
+	desc "Ups critical hit"
 	next "ratio of Chansey.@"
 
 CalciumDesc:
-	db   "Raises Spcl.Atk"
+	desc "Raises Spcl.Atk"
 	next "of one #mon.@"
 
 RareCandyDesc:
-	db   "Raises level of a"
+	desc "Raises level of a"
 	next "#mon by one.@"
 
 XAccuracyDesc:
-	db   "Raises accuracy."
+	desc "Raises accuracy."
 	next "(1 BTL)@"
 
 LeafStoneDesc:
-	db   "Evolves certain"
+	desc "Evolves certain"
 	next "kinds of #mon.@"
 
 MetalPowderDesc:
-	db   "Raises Defense of"
+	desc "Raises Defense of"
 	next "Ditto. (Hold)@"
 
 NuggetDesc:
-	db   "Made of pure gold."
+	desc "Made of pure gold."
 	next "Sell high.@"
 
 PokeDollDesc:
-	db   "Use to escape from"
+	desc "Use to escape from"
 	next "a wild #mon.@"
 
 FullHealDesc:
-	db   "Eliminates all"
+	desc "Eliminates all"
 	next "status problems.@"
 
 ReviveDesc:
-	db   "Restores a fainted"
+	desc "Restores a fainted"
 	next "#mon to 1/2 HP.@"
 
 MaxReviveDesc:
-	db   "Fully restores a"
+	desc "Fully restores a"
 	next "fainted #mon.@"
 
 GuardSpecDesc:
-	db   "Prevents stats"
+	desc "Prevents stats"
 	next "reduction. (1 Btl)@"
 
 SuperRepelDesc:
-	db   "Repels weak #-"
+	desc "Repels weak #-"
 	next "mon for 200 steps.@"
 
 MaxRepelDesc:
-	db   "Repels weak #-"
+	desc "Repels weak #-"
 	next "mon for 250 steps.@"
 
 DireHitDesc:
-	db   "Ups critical hit"
+	desc "Ups critical hit"
 	next "ratio. (1 Btl)@"
 
 FreshWaterDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 50.@"
 
 SodaPopDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 60.@"
 
 LemonadeDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 80.@"
 
 XAttackDesc:
-	db   "Raises Attack."
+	desc "Raises Attack."
 	next "(1 BTL)@"
 
 XDefendDesc:
-	db   "Raises Defense."
+	desc "Raises Defense."
 	next "(1 Btl)@"
 
 XSpeedDesc:
-	db   "Raises Speed."
+	desc "Raises Speed."
 	next "(1 Btl)@"
 
 XSpecialDesc:
-	db   "Raises Special"
+	desc "Raises Special"
 	next "Attack. (1 Btl)@"
 
 CoinCaseDesc:
-	db   "Holds up to 9,999"
+	desc "Holds up to 9,999"
 	next "game coins.@"
 
 ItemfinderDesc:
-	db   "Checks for unseen"
+	desc "Checks for unseen"
 	next "items in the area.@"
 
 ExpShareDesc:
-	db   "Shares battle Exp."
+	desc "Shares battle Exp."
 	next "Points. (Hold)@"
 
 OldRodDesc:
-	db   "Use by water to"
+	desc "Use by water to"
 	next "fish for #mon.@"
 
 GoodRodDesc:
-	db   "A good Rod for"
+	desc "A good Rod for"
 	next "catching #mon.@"
 
 SilverLeafDesc:
-	db   "A strange, silver-"
+	desc "A strange, silver-"
 	next "colored leaf.@"
 
 SuperRodDesc:
-	db   "The best Rod for"
+	desc "The best Rod for"
 	next "catching #mon.@"
 
 PPUpDesc:
-	db   "Raises max PP of"
+	desc "Raises max PP of"
 	next "a selected move.@"
 
 EtherDesc:
-	db   "Restores PP of one"
+	desc "Restores PP of one"
 	next "move by 10.@"
 
 MaxEtherDesc:
-	db   "Fully restores PP"
+	desc "Fully restores PP"
 	next "of one move.@"
 
 ElixerDesc:
-	db   "Restores PP of all"
+	desc "Restores PP of all"
 	next "moves by 10.@"
 
 RedScaleDesc:
-	db   "A scale from the"
+	desc "A scale from the"
 	next "red Gyarados.@"
 
 SecretPotionDesc:
-	db   "Fully heals any"
+	desc "Fully heals any"
 	next "#mon.@"
 
 SSTicketDesc:
-	db   "A ticket for the"
+	desc "A ticket for the"
 	next "S.S.Aqua.@"
 
 MysteryEggDesc:
-	db   "An Egg obtained"
+	desc "An Egg obtained"
 	next "from Mr.#mon.@"
 
 ClearBellDesc:
-	db   "Makes a gentle"
+	desc "Makes a gentle"
 	next "ringing.@"
 
 SilverWingDesc:
-	db   "A strange, silver-"
+	desc "A strange, silver-"
 	next "colored feather.@"
 
 MoomooMilkDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 100.@"
 
 QuickClawDesc:
-	db   "Raises 1st strike"
+	desc "Raises 1st strike"
 	next "ratio. (Hold)@"
 
 PechaBerryDesc:
-	db   "A self-cure for"
+	desc "A self-cure for"
 	next "poison. (Hold)@"
 
 GoldLeafDesc:
-	db   "A strange, gold-"
+	desc "A strange, gold-"
 	next "colored leaf.@"
 
 SoftSandDesc:
-	db   "Powers up ground-"
+	desc "Powers up ground-"
 	next "type moves. (Hold)@"
 
 SharpBeakDesc:
-	db   "Powers up flying-"
+	desc "Powers up flying-"
 	next "type moves. (Hold)@"
 
 CheriBerryDesc:
-	db   "A self-cure for"
+	desc "A self-cure for"
 	next "paralysis. (Hold)@"
 
 AspearBerryDesc:
-	db   "A self-cure for"
+	desc "A self-cure for"
 	next "frostbite. (Hold)@"
 
 RawstBerryDesc:
-	db   "A self-heal for a"
+	desc "A self-heal for a"
 	next "burn. (Hold)@"
 
 PoisonBarbDesc:
-	db   "Powers up poison-"
+	desc "Powers up poison-"
 	next "type moves. (Hold)@"
 
 KingsRockDesc:
-	db   "May make the foe"
+	desc "May make the foe"
 	next "flinch. (Hold)@"
 
 PersimBerryDesc:
-	db   "A self-cure for"
+	desc "A self-cure for"
 	next "confusion. (Hold)@"
 
 ChestoBerryDesc:
-	db   "A self-awakening"
+	desc "A self-awakening"
 	next "for sleep. (Hold)@"
 
 RedApricornDesc:
-	db   "A red Apricorn.@"
+	desc "A red Apricorn.@"
 
 TinyMushroomDesc:
-	db   "An ordinary mush-"
+	desc "An ordinary mush-"
 	next "room. Sell low.@"
 
 BigMushroomDesc:
-	db   "A rare mushroom."
+	desc "A rare mushroom."
 	next "Sell high.@"
 
 SilverPowderDesc:
-	db   "Powers up bug-type"
+	desc "Powers up bug-type"
 	next "moves. (Hold)@"
 
 BluApricornDesc:
-	db   "A blue Apricorn.@"
+	desc "A blue Apricorn.@"
 
 AmuletCoinDesc:
-	db   "Doubles monetary"
+	desc "Doubles monetary"
 	next "earnings. (Hold)@"
 
 YlwApricornDesc:
-	db   "A yellow Apricorn.@"
+	desc "A yellow Apricorn.@"
 
 GrnApricornDesc:
-	db   "A green Apricorn.@"
+	desc "A green Apricorn.@"
 
 CleanseTagDesc:
-	db   "Helps repel wild"
+	desc "Helps repel wild"
 	next "#mon. (Hold)@"
 
 MysticWaterDesc:
-	db   "Powers up water-"
+	desc "Powers up water-"
 	next "type moves. (Hold)@"
 
 TwistedSpoonDesc:
-	db   "Powers up psychic-"
+	desc "Powers up psychic-"
 	next "type moves. (Hold)@"
 
 WhtApricornDesc:
-	db   "A white Apricorn.@"
+	desc "A white Apricorn.@"
 
 BlackbeltDesc:
-	db   "Boosts fighting-"
+	desc "Boosts fighting-"
 	next "type moves. (Hold)@"
 
 BlkApricornDesc:
-	db   "A black Apricorn."
+	desc "A black Apricorn."
 	next "@"
 
 PnkApricornDesc:
-	db   "A pink Apricorn."
+	desc "A pink Apricorn."
 	next "@"
 
 BlackGlassesDesc:
-	db   "Powers up dark-"
+	desc "Powers up dark-"
 	next "type moves. (Hold)@"
 
 SlowpokeTailDesc:
-	db   "Very tasty. Sell"
+	desc "Very tasty. Sell"
 	next "high.@"
 
 PinkBowDesc:
-	db   "Powers up normal-"
+	desc "Powers up normal-"
 	next "type moves. (Hold)@"
 
 StickDesc:
-	db   "An ordinary stick."
+	desc "An ordinary stick."
 	next "Sell low.@"
 
 SmokeBallDesc:
-	db   "Escape from wild"
+	desc "Escape from wild"
 	next "#mon. (Hold)@"
 
 NeverMeltIceDesc:
-	db   "Powers up ice-type"
+	desc "Powers up ice-type"
 	next "moves. (Hold)@"
 
 MagnetDesc:
-	db   "Boosts electric-"
+	desc "Boosts electric-"
 	next "type moves. (Hold)@"
 
 LumBerryDesc:
-	db   "Cures all status"
+	desc "Cures all status"
 	next "problems. (Hold)@"
 
 PearlDesc:
-	db   "A beautiful pearl."
+	desc "A beautiful pearl."
 	next "Sell low.@"
 
 BigPearlDesc:
-	db   "A big, beautiful"
+	desc "A big, beautiful"
 	next "pearl. Sell high.@"
 
 EverStoneDesc:
-	db   "Stops evolution."
+	desc "Stops evolution."
 	next "(Hold)@"
 
 SpellTagDesc:
-	db   "Powers up ghost-"
+	desc "Powers up ghost-"
 	next "type moves. (Hold)@"
 
 RageCandyBarDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 20.@"
 
 GSBallDesc:
-	db   "The mysterious"
+	desc "The mysterious"
 	next "Ball.@"
 
 BlueCardDesc:
-	db   "Card to save"
+	desc "Card to save"
 	next "points.@"
 
 MiracleSeedDesc:
-	db   "Powers up grass-"
+	desc "Powers up grass-"
 	next "type moves. (Hold)@"
 
 ThickClubDesc:
-	db   "A bone of some"
+	desc "A bone of some"
 	next "sort. Sell low.@"
 
 FocusBandDesc:
-	db   "May prevent faint-"
+	desc "May prevent faint-"
 	next "ing. (Hold)@"
 
 EnergyPowderDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 90. Bitter.@"
 
 EnergyRootDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 200. Bitter.@"
 
 HealPowderDesc:
-	db   "Cures all status"
+	desc "Cures all status"
 	next "problems. Bitter.@"
 
 RevivalHerbDesc:
-	db   "Revives fainted"
+	desc "Revives fainted"
 	next "#mon. Bitter.@"
 
 HardStoneDesc:
-	db   "Powers up rock-"
+	desc "Powers up rock-"
 	next "type moves. (Hold)@"
 
 LuckyEggDesc:
-	db   "Earns extra EXP."
+	desc "Earns extra EXP."
 	next "points. (Hold)@"
 
 CardKeyDesc:
-	db   "Opens shutters in"
+	desc "Opens shutters in"
 	next "the Radio Tower.@"
 
 MachinePartDesc:
-	db   "A machine part for"
+	desc "A machine part for"
 	next "the Power Plant.@"
 
 EggTicketDesc:
-	db   "May use at Golden-"
+	desc "May use at Golden-"
 	next "rod trade corner.@"
 
 LostItemDesc:
-	db   "The # Doll lost"
+	desc "The # Doll lost"
 	next "by the Copycat.@"
 
 StardustDesc:
-	db   "Pretty, red sand."
+	desc "Pretty, red sand."
 	next "Sell high.@"
 
 StarPieceDesc:
-	db   "A hunk of red gem."
+	desc "A hunk of red gem."
 	next "Sell very high.@"
 
 BasementKeyDesc:
-	db   "Opens doors.@"
+	desc "Opens doors.@"
 
 PassDesc:
-	db   "A ticket for the"
+	desc "A ticket for the"
 	next "Magnet Train.@"
 
 ZincDesc:
-	db   "Raises Spcl.Def"
+	desc "Raises Spcl.Def"
 	next "of one #mon.@"
 
 CharcoalDesc:
-	db   "Powers up fire-"
+	desc "Powers up fire-"
 	next "type moves. (Hold)@"
 
 BerryJuiceDesc:
-	db   "Restores #mon"
+	desc "Restores #mon"
 	next "HP by 20.@"
 
 ScopeLensDesc:
-	db   "Raises critical"
+	desc "Raises critical"
 	next "hit ratio. (Hold)@"
 
 DawnStoneDesc:
-	db   "Evolves certain"
+	desc "Evolves certain"
 	next "kinds of #mon.@"
 
 IceStoneDesc:
-	db   "Evolves certain"
+	desc "Evolves certain"
 	next "kinds of #mon.@"
 
 MetalCoatDesc:
-	db   "Powers up steel-"
+	desc "Powers up steel-"
 	next "type moves. (Hold)@"
 
 DragonFangDesc:
-	db   "Powers up dragon-"
+	desc "Powers up dragon-"
 	next "type moves. (Hold)@"
 
 LeftoversDesc:
-	db   "Restores HP during"
+	desc "Restores HP during"
 	next "battle. (Hold)@"
 
 LeppaBerryDesc:
-	db   "Restores 10 PP of"
+	desc "Restores 10 PP of"
 	next "a move. (Hold)@"
 
 DragonScaleDesc:
-	db   "A rare dragon-type"
+	desc "A rare dragon-type"
 	next "item.@"
 
 BerserkGeneDesc:
-	db   "Boosts Attack but"
+	desc "Boosts Attack but"
 	next "causes confusion.@"
 
 SacredAshDesc:
-	db   "Fully revives all"
+	desc "Fully revives all"
 	next "fainted #mon.@"
 
 HeavyBallDesc:
-	db   "A Ball for catch-"
+	desc "A Ball for catch-"
 	next "ing heavy #mon.@"
 
 LevelBallDesc:
-	db   "A Ball for lower-"
+	desc "A Ball for lower-"
 	next "level #mon.@"
 
 LureBallDesc:
-	db   "A Ball for #mon"
+	desc "A Ball for #mon"
 	next "hooked by a Rod.@"
 
 FastBallDesc:
-	db   "A Ball for catch-"
+	desc "A Ball for catch-"
 	next "ing fast #mon.@"
 
 LightBallDesc:
-	db   "An odd, electrical"
+	desc "An odd, electrical"
 	next "orb. (Hold)@"
 
 FriendBallDesc:
-	db   "A Ball that makes"
+	desc "A Ball that makes"
 	next "#mon friendly.@"
 
 MoonBallDesc:
-	db   "A Ball for Moon"
+	desc "A Ball for Moon"
 	next "Stone evolvers.@"
 
 LoveBallDesc:
-	db   "For catching the"
+	desc "For catching the"
 	next "opposite gender.@"
 
 NormalBoxDesc:
-	db   "Open it and see"
+	desc "Open it and see"
 	next "what's inside.@"
 
 GorgeousBoxDesc:
-	db   "Open it and see"
+	desc "Open it and see"
 	next "what's inside.@"
 
 SunStoneDesc:
-	db   "Evolves certain"
+	desc "Evolves certain"
 	next "kinds of #mon.@"
 
 PolkadotBowDesc:
-	db   "Powers up Fairy-"
+	desc "Powers up Fairy-"
 	next "type moves. (Hold)@"
 
 UpGradeDesc:
-	db   "A mysterious box"
+	desc "A mysterious box"
 	next "made by Silph Co.@"
 
 OranBerryDesc:
-	db   "A self-restore"
+	desc "A self-restore"
 	next "item. (10HP, Hold)@"
 
 SitrusBerryDesc:
-	db   "Restores 1/4 of"
+	desc "Restores 1/4 of"
 	next "max HP. (Hold)@"
 
 SquirtBottleDesc:
-	db   "A bottle used for"
+	desc "A bottle used for"
 	next "watering plants.@"
 
 ParkBallDesc:
-	db   "The Bug-Catching"
+	desc "The Bug-Catching"
 	next "Contest Ball.@"
 
 RainbowWingDesc:
-	db   "A mystical feather"
+	desc "A mystical feather"
 	next "of rainbow colors.@"
 
 QuestionMarkDesc:
-	db   "?@"
+	desc "?@"
 
 MirrorScaleDesc:
-	db   "A scale that shows"
+	desc "A scale that shows"
 	next "colors reversed.@"
 
 MintDesc:
-	db   "Changes a #mon's"
+	desc "Changes a #mon's"
 	next "nature.@"
 
 AbilityCapsuleDesc:
-	db   "Swaps a #mon's"
+	desc "Swaps a #mon's"
 	next "two Abilities.@"
 
 AbilityPatchDesc:
-	db   "Gives a #mon its"
+	desc "Gives a #mon its"
 	next "hidden Ability.@"
 
 FlameOrbDesc:
-	db   "Burns the holder"
+	desc "Burns the holder"
 	next "in battle. (Hold)@"
 
 ToxicOrbDesc:
-	db   "Badly poisons the"
+	desc "Badly poisons the"
 	next "holder. (Hold)@"
 
 EvioliteDesc:
-	db   "Ups Def/Sp.Def of"
+	desc "Ups Def/Sp.Def of"
 	next "unevolved. (Hold)@"
 
 WideLensDesc:
-	db   "Slightly raises"
+	desc "Slightly raises"
 	next "accuracy. (Hold)@"
 
 BlackSludgeDesc:
-	db   "Heals Poison types"
+	desc "Heals Poison types"
 	next "but hurts others.@"
 
 LifeOrbDesc:
-	db   "Ups power, but"
+	desc "Ups power, but"
 	next "costs HP. (Hold)@"
 
 FocusSashDesc:
-	db   "Survives a KO hit"
+	desc "Survives a KO hit"
 	next "at full HP. (Hold)@"
 
 RockyHelmetDesc:
-	db   "Hurts foes that"
+	desc "Hurts foes that"
 	next "touch it. (Hold)@"
 
 ExpertBeltDesc:
-	db   "Ups super-effec-"
+	desc "Ups super-effec-"
 	next "tive moves. (Hold)@"
 
 MuscleBandDesc:
-	db   "Ups physical"
+	desc "Ups physical"
 	next "moves. (Hold)@"
 
 WiseGlassesDesc:
-	db   "Ups special"
+	desc "Ups special"
 	next "moves. (Hold)@"
 
 ShellBellDesc:
-	db   "Restores HP from"
+	desc "Restores HP from"
 	next "damage. (Hold)@"
 
 BigRootDesc:
-	db   "Boosts HP from"
+	desc "Boosts HP from"
 	next "draining. (Hold)@"
 
 BindingBandDesc:
-	db   "Ups the damage of"
+	desc "Ups the damage of"
 	next "binding. (Hold)@"
 
 MachoBraceDesc:
-	db   "Doubles EV gains"
+	desc "Doubles EV gains"
 	next "but halves Speed.@"
 
 ExpCandySDesc:
-	db   "A candy that gives"
+	desc "A candy that gives"
 	next "800 Exp. Points.@"
 
 ExpCandyMDesc:
-	db   "A candy that gives"
+	desc "A candy that gives"
 	next "3000 Exp. Points.@"
 
 ExpCandyLDesc:
-	db   "A candy that gives"
+	desc "A candy that gives"
 	next "10000 Exp. Points.@"
 
 ExpCandyXLDesc:
-	db   "A candy that gives"
+	desc "A candy that gives"
 	next "30000 Exp. Points.@"
 
 PowerWeightDesc:
-	db   "Raises HP EVs"
+	desc "Raises HP EVs"
 	next "but halves Speed.@"
 
 PowerBracerDesc:
-	db   "Raises Attack EVs"
+	desc "Raises Attack EVs"
 	next "but halves Speed.@"
 
 PowerBeltDesc:
-	db   "Raises Defense EVs"
+	desc "Raises Defense EVs"
 	next "but halves Speed.@"
 
 PowerAnkletDesc:
-	db   "Raises Speed EVs"
+	desc "Raises Speed EVs"
 	next "but halves Speed.@"
 
 PowerLensDesc:
-	db   "Raises Sp. Atk EVs"
+	desc "Raises Sp. Atk EVs"
 	next "but halves Speed.@"
 
 PowerBandDesc:
-	db   "Raises Sp. Def EVs"
+	desc "Raises Sp. Def EVs"
 	next "but halves Speed.@"
 
 ChoiceBandDesc:
-	db   "Ups Attack, but"
+	desc "Ups Attack, but"
 	next "locks in one move.@"
 
 ChoiceSpecsDesc:
-	db   "Ups Sp. Atk, but"
+	desc "Ups Sp. Atk, but"
 	next "locks in one move.@"
 
 ChoiceScarfDesc:
-	db   "Ups Speed, but"
+	desc "Ups Speed, but"
 	next "locks in one move.@"
 
 AssaultVestDesc:
-	db   "Ups Sp. Def. Bars"
+	desc "Ups Sp. Def. Bars"
 	next "status moves.@"
 
 WeaknessPolicyDesc:
-	db   "Ups attacks a lot"
+	desc "Ups attacks a lot"
 	next "if hit on weakness@"
 
 AirBalloonDesc:
-	db   "Ground moves miss"
+	desc "Ground moves miss"
 	next "until it's hit.@"
 
 LightClayDesc:
-	db   "Extends Reflect &"
+	desc "Extends Reflect &"
 	next "Light Screen.@"
 
 WhiteHerbDesc:
-	db   "Restores lowered"
+	desc "Restores lowered"
 	next "stats once.@"
 
 MentalHerbDesc:
-	db   "Cures Taunt, love,"
+	desc "Cures Taunt, love,"
 	next "Encore, Disable.@"
 
 PowerHerbDesc:
-	db   "Skips a charge"
+	desc "Skips a charge"
 	next "turn once.@"
 
 MetronomeItemDesc:
-	db   "Ups a move used"
+	desc "Ups a move used"
 	next "again and again.@"
 
 LoadedDiceDesc:
-	db   "Multi-hit moves"
+	desc "Multi-hit moves"
 	next "hit 4 or 5 times.@"
 
 AbsorbBulbDesc:
-	db   "Ups Sp. Atk when"
+	desc "Ups Sp. Atk when"
 	next "hit by Water once.@"
 
 CellBatteryDesc:
-	db   "Ups Attack when"
+	desc "Ups Attack when"
 	next "hit by Electric.@"
 
 SnowballDesc:
-	db   "Ups Attack when"
+	desc "Ups Attack when"
 	next "hit by Ice once.@"
 
 LuminousMossDesc:
-	db   "Ups Sp. Def when"
+	desc "Ups Sp. Def when"
 	next "hit by Water once.@"
 
 SafetyGogglesDesc:
-	db   "Blocks weather and"
+	desc "Blocks weather and"
 	next "powder moves.@"
 
 ZoomLensDesc:
-	db   "Ups accuracy when"
+	desc "Ups accuracy when"
 	next "moving after foe.@"
 
 BrickPieceDesc:
-	db   "A rare chunk of"
+	desc "A rare chunk of"
 	next "tile.@"
 
 BirdWhistleDesc:
-	db   "A whistle to"
+	desc "A whistle to"
 	next "call Delibird.@"
 
 LanternDesc:
-	db   "A lantern to"
+	desc "A lantern to"
 	next "use Flash. @"
 
 HatchetDesc:
-	db   "A hatchet to"
+	desc "A hatchet to"
 	next "Cut with. @"
 
 PickaxeDesc:
-	db   "A tool to"
+	desc "A tool to"
 	next "Smash Rocks.@"
 
 FlippersDesc:
-	db   "Lets you"
+	desc "Lets you"
 	next "Swim.@"
 
 ShinyCharmDesc:
-	db   "Raises the odds of"
+	desc "Raises the odds of"
 	next "finding shinies.@"
 
 ElmParcelDesc:
-	db   "For Prof.Elm in"
+	desc "For Prof.Elm in"
 	next "New Bark Town.@"
 
 OakParcelDesc:
-	db   "For Prof.Oak in"
+	desc "For Prof.Oak in"
 	next "Pallet Town.@"
 
 BirchParcelDesc:
-	db   "For Prof.Birch in"
+	desc "For Prof.Birch in"
 	next "Littleroot Town.@"
 
 VsSeekerDesc:
-	db   "Calls trainers in"
+	desc "Calls trainers in"
 	next "view to a rematch.@"
 
 KantoiteXDesc:
-	db   "Empowers certain"
+	desc "Empowers certain"
 	next "Kanto #mon.@"
 
 KantoiteYDesc:
-	db   "Empowers certain"
+	desc "Empowers certain"
 	next "Kanto #mon.@"
 
 JohtoiteXDesc:
-	db   "Empowers certain"
+	desc "Empowers certain"
 	next "Johto #mon.@"
 
 HoenniteXDesc:
-	db   "Empowers certain"
+	desc "Empowers certain"
 	next "Hoenn #mon.@"
 
 LiechiBerryDesc:
-	db   "Ups Attack at low"
+	desc "Ups Attack at low"
 	next "HP. (Hold)@"
 
 GanlonBerryDesc:
-	db   "Ups Defense at low"
+	desc "Ups Defense at low"
 	next "HP. (Hold)@"
 
 SalacBerryDesc:
-	db   "Ups Speed at low"
+	desc "Ups Speed at low"
 	next "HP. (Hold)@"
 
 PetayaBerryDesc:
-	db   "Ups Sp. Atk at low"
+	desc "Ups Sp. Atk at low"
 	next "HP. (Hold)@"
 
 ApicotBerryDesc:
-	db   "Ups Sp. Def at low"
+	desc "Ups Sp. Def at low"
 	next "HP. (Hold)@"
 
 MarvelScaleDesc:
-	db   "A very shiny"
+	desc "A very shiny"
 	next "scale (Rare).@"
 
 HelixFossilDesc:
-	db   "A fossilized"
+	desc "A fossilized"
 	next "Helix (Rare).@"
 
 DomeFossilDesc:
-	db   "A fossilized"
+	desc "A fossilized"
 	next "Dome (Rare).@"
 
 OldAmberDesc:
-	db   "A fossilized"
+	desc "A fossilized"
 	next "Resin (Rare).@"
 
 RootFossilDesc:
-	db   "A fossilized"
+	desc "A fossilized"
 	next "Root (Rare).@"
 
 ClawFossilDesc:
-	db   "A fossilized"
+	desc "A fossilized"
 	next "Claw (Rare).@"
 
 UrsaFossilDesc:
-	db   "A fossilized"
+	desc "A fossilized"
 	next "Jawbone (Rare).@"
 
 FinFossilDesc:
-	db   "A fossilized"
+	desc "A fossilized"
 	next "Fin (Rare).@"
 
 FangFossilDesc:
-	db   "A fossilized"
+	desc "A fossilized"
 	next "Fang (Rare).@"

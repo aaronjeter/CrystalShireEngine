@@ -1,7 +1,7 @@
 	db "Numb@" ; species name
 	dw 204, 529 ; height, weight
 
-	db   "Its humped back"
+	desc "Its humped back"
 	next "stores intensely"
 	next "hot magma. In"
 

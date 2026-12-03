@@ -1,7 +1,7 @@
 	db "Electric@" ; species name
 	dw 307, 660 ; height, weight
 
-	db   "When two"
+	desc "When two"
 	next "ELECTABUZZ touch,"
 	next "they control the"
 

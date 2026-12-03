@@ -1,7 +1,7 @@
 	db "Mega@" ; species name
 	dw 511, 1300 ; height, weight
 
-	db   "In prehistoric"
+	desc "In prehistoric"
 	next "times, this"
 	next "#mon flew"
 

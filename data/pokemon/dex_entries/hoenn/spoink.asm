@@ -1,7 +1,7 @@
 	db "Bounce@" ; species name
 	dw 204, 675 ; height, weight
 
-	db   "It bounces con-"
+	desc "It bounces con-"
 	next "stantly, using its"
 	next "tail like a"
 

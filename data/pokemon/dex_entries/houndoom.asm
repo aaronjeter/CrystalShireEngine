@@ -1,7 +1,7 @@
 	db "Dark@" ; species name
 	dw 407, 770 ; height, weight
 
-	db   "The pungent-"
+	desc "The pungent-"
 	next "smelling flame"
 	next "that shoots from"
 

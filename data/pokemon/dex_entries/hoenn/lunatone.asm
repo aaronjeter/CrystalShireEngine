@@ -1,7 +1,7 @@
 	db "Meteorite@" ; species name
 	dw 303, 3704 ; height, weight
 
-	db   "Because it turns"
+	desc "Because it turns"
 	next "active on nights"
 	next "of the full moon,"
 

@@ -1,7 +1,7 @@
 	db "Twin Tusk@" ; species name
 	dw 802, 6415 ; height, weight
 
-	db   "An ancient PKMN"
+	desc "An ancient PKMN"
 	next "that nearly went"
 	next "extinct when"
 

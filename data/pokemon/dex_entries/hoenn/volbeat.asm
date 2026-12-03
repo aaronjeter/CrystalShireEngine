@@ -1,7 +1,7 @@
 	db "Firefly@" ; species name
 	dw 204, 390 ; height, weight
 
-	db   "It communicates"
+	desc "It communicates"
 	next "with others by"
 	next "lighting up its"
 

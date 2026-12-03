@@ -1,7 +1,7 @@
 	db "Rock@" ; species name
 	dw 104, 440 ; height, weight
 
-	db   "Proud of their"
+	desc "Proud of their"
 	next "sturdy bodies,"
 	next "they bash against"
 

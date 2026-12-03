@@ -1,7 +1,7 @@
 	db "Mega@" ; species name
 	dw 507, 2000 ; height, weight
 
-	db   "It uses its wings"
+	desc "It uses its wings"
 	next "to fly high. The"
 	next "temperature of its"
 

@@ -1,7 +1,7 @@
 	db "Flame@" ; species name
 	dw 607, 1320 ; height, weight
 
-	db   "Legendary bird"
+	desc "Legendary bird"
 	next "#mon. It is"
 	next "said to migrate"
 

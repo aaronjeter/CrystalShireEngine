@@ -1,7 +1,7 @@
 	db "Compass@" ; species name
 	dw 303, 2138 ; height, weight
 
-	db   "When endangered,"
+	desc "When endangered,"
 	next "it may protect it-"
 	next "self by raising"
 

@@ -1,7 +1,7 @@
 	db "Seagull@" ; species name
 	dw 200, 209 ; height, weight
 
-	db   "It soars high in"
+	desc "It soars high in"
 	next "the sky, riding on"
 	next "updrafts like a"
 

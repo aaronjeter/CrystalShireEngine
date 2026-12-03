@@ -1,7 +1,7 @@
 	db "Iron Leg@" ; species name
 	dw 503, 12125 ; height, weight
 
-	db   "METANG combined to"
+	desc "METANG combined to"
 	next "form it. With four"
 	next "brains, it has the"
 

@@ -1,7 +1,7 @@
 	db "Clap@" ; species name
 	dw 207, 871 ; height, weight
 
-	db   "It rolls across"
+	desc "It rolls across"
 	next "ice floes to reach"
 	next "shore because its"
 

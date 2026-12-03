@@ -1,7 +1,7 @@
 	db "Spitfire@" ; species name
 	dw 403, 980 ; height, weight
 
-	db   "It moves more"
+	desc "It moves more"
 	next "frequently in hot"
 	next "areas. It can heal"
 

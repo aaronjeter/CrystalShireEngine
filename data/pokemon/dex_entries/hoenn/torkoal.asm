@@ -1,7 +1,7 @@
 	db "Coal@" ; species name
 	dw 108, 1773 ; height, weight
 
-	db   "It burns coal in-"
+	desc "It burns coal in-"
 	next "side its shell for"
 	next "energy. It blows"
 

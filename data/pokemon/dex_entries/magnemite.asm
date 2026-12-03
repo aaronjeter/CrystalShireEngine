@@ -1,7 +1,7 @@
 	db "Magnet@" ; species name
 	dw 100, 130 ; height, weight
 
-	db   "The electricity"
+	desc "The electricity"
 	next "emitted by the"
 	next "units on each side"
 

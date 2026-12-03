@@ -1,7 +1,7 @@
 	db "Pop Star@" ; species name
 	dw 200, 386 ; height, weight
 
-	db   "A skillful dancer,"
+	desc "A skillful dancer,"
 	next "it briskly blasts"
 	next "foes with bubbles."
 

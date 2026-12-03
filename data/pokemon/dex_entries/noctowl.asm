@@ -1,7 +1,7 @@
 	db "Owl@" ; species name
 	dw 503, 900 ; height, weight
 
-	db   "Its extremely soft"
+	desc "Its extremely soft"
 	next "feathers make no"
 	next "sound in flight."
 

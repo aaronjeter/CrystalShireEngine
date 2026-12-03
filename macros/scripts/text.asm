@@ -8,6 +8,7 @@ MACRO dialog_db
 ENDM
 
 DEF text   EQUS "dialog_db TX_START,"    ; Start writing text.
+DEF desc   EQUS "dialog_db"             ; Start a description or Pokédex entry (no control character).
 DEF next   EQUS "dialog_db \"<NEXT>\","  ; Move a line down.
 DEF line   EQUS "dialog_db \"<LINE>\","  ; Start writing at the bottom line.
 DEF page   EQUS "dialog_db \"@\","       ; Start a new Pokédex page.

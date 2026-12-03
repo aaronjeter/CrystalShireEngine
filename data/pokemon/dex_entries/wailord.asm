@@ -1,7 +1,7 @@
 	db "Float Whale@" ; species name
 	dw 4707, 8774 ; height, weight
 
-	db   "The biggest of all"
+	desc "The biggest of all"
 	next "#mon. It can"
 	next "dive to a depth of"
 

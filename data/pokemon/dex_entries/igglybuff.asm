@@ -1,7 +1,7 @@
 	db "Balloon@" ; species name
 	dw 100, 20 ; height, weight
 
-	db   "Instead of walking"
+	desc "Instead of walking"
 	next "with its short"
 	next "legs, it moves"
 

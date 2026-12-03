@@ -1,7 +1,7 @@
 	db "Meditate@" ; species name
 	dw 403, 694 ; height, weight
 
-	db   "It gains the abil-"
+	desc "It gains the abil-"
 	next "ity to see the"
 	next "aura of its oppo-"
 

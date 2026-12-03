@@ -1,7 +1,7 @@
 	db "Mushroom@" ; species name
 	dw 303, 650 ; height, weight
 
-	db   "When nothing's"
+	desc "When nothing's"
 	next "left to extract"
 	next "from the bug, the"
 

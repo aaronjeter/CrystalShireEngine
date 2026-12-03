@@ -1,7 +1,7 @@
 	db "Goldfish@" ; species name
 	dw 200, 330 ; height, weight
 
-	db   "During spawning"
+	desc "During spawning"
 	next "season, they swim"
 	next "gracefully in the"
 
