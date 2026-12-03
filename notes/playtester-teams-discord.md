@@ -21,7 +21,7 @@ Mega Charizard X, Mega Aggron, Mega Tyranitar, Mega Kingler, Mega Gengar, Mega A
 Noctowl (Ghost/Flying form), Sharpedo, Raitora, Dynabea, Lunatone, Sandslash
 **Rossolon** · class?
 Mega Charizard X, Mega Altaria, Mega Sceptile, Mega Ampharos, Mega Gyarados, Mega Salamence
-**Barto** · class?
+**Barto** · Guitarist
 Sandslash, Gorochu, Rapidash, Alolan Muk, Sirfetch'd, Azumarill
 **Chaos** · class?
 Articuno, Mars, Kabutops, Porygon-Z, Farigiraf, Annihilape

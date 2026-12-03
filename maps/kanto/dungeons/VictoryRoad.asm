@@ -73,24 +73,24 @@ CooltrainerFMarinaVRAfterBattleText:
 	done
 
 TrainerPlaytesterBarto:
-	trainer COOLTRAINERM, BARTO_VR, EVENT_BEAT_PLAYTESTER_BARTO, CooltrainerMBartoVRSeenText, CooltrainerMBartoVRBeatenText, 0, .Script
+	trainer GUITARIST, BARTO_VR, EVENT_BEAT_PLAYTESTER_BARTO, GuitaristBartoVRSeenText, GuitaristBartoVRBeatenText, 0, .Script
 
 .Script:
-	trainerafter CooltrainerMBartoVRAfterBattleText
+	trainerafter GuitaristBartoVRAfterBattleText
 
-CooltrainerMBartoVRSeenText:
+GuitaristBartoVRSeenText:
 	text "My team's a bit of"
 	line "everything."
 	para "Let's see if you"
 	line "can handle it!"
 	done
 
-CooltrainerMBartoVRBeatenText:
+GuitaristBartoVRBeatenText:
 	text "Everything wasn't"
 	line "enough!"
 	done
 
-CooltrainerMBartoVRAfterBattleText:
+GuitaristBartoVRAfterBattleText:
 	text "One day they'll"
 	line "all evolve. Then"
 	cont "watch out!"
@@ -200,7 +200,7 @@ VictoryRoad_MapEvents:
 	object_event 10, 50, SPRITE_ROCK, SPRITEMOVEDATA_SMASHABLE_ROCK, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, VictoryRoadWildRock, -1
 	object_event  6,  8, SPRITE_ROCK, SPRITEMOVEDATA_SMASHABLE_ROCK, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, VictoryRoadWildRock, -1
 	object_event 12, 52, SPRITE_COOLTRAINER_F, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_TRAINER, 3, TrainerPlaytesterMarina, -1
-	object_event 16, 38, SPRITE_COOLTRAINER_M, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_TRAINER, 2, TrainerPlaytesterBarto, -1
+	object_event 16, 38, SPRITE_ROCKER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_TRAINER, 2, TrainerPlaytesterBarto, -1
 	object_event 11, 43, SPRITE_ROCKET_GIRL, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_TRAINER, 3, TrainerPlaytesterAmaya, -1
 	object_event  2, 26, SPRITE_COOLTRAINER_M, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_TRAINER, 3, TrainerPlaytesterChaos, -1
 	object_event  7, 21, SPRITE_COOLTRAINER_M, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_TRAINER, 3, TrainerPlaytesterKyle, -1

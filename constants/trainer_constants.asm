@@ -261,8 +261,6 @@ DEF NUM_NONTRAINER_PHONECONTACTS EQU const_value - 1
 	const EZRA
 	const ROSSOLON_TD
 	const ROSSOLON_VR
-	const BARTO_TD
-	const BARTO_VR
 	const CHAOS_TD
 	const CHAOS_VR
 	const KYLE_TD
@@ -552,6 +550,8 @@ DEF NUM_NONTRAINER_PHONECONTACTS EQU const_value - 1
 	const ROUTE110_JOSEPH
 	const ROUTE119_FABIAN
 	const FACILITY_HOENN_4 ; challenge facility (intermediate)
+	const BARTO_TD
+	const BARTO_VR
 
 	trainerclass HIKER ; 2c
 	const ANTHONY
