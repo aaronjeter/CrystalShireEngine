@@ -160,9 +160,10 @@ check(r['dmg'] > 0 and lv(g, 'Enemy', SPATK) == 7, f'Lightning Rod leaves Surf a
 S2 = 'mab_s2.state'
 setup(S2, ['THUNDER_WAVE', 'SMOKESCREEN', 'ZAP_CANNON', 'GROWL'])
 nomax = lambda g: g.wr('wPlayerStatLevels+5', 7)
-g, r = turn2(S2, 0, 3, extra=nomax)
+sure = lambda g: g.wr('wPlayerStatLevels+5', 13)  # max accuracy: Thunder Wave (90%) always hits
+g, r = turn2(S2, 0, 3, extra=sure)
 check(r['est'] == PAR, f'(control) Thunder Wave paralyzes: {r["est"]:#x}')
-g, r = turn2(S2, 0, 3, enemy_ab='ABILITY_LIGHTNING_ROD', extra=nomax)
+g, r = turn2(S2, 0, 3, enemy_ab='ABILITY_LIGHTNING_ROD', extra=sure)
 check(r['est'] == 0 and lv(g, 'Enemy', SPATK) == 8, f'Lightning Rod absorbs Thunder Wave: {r["est"]:#x} | {txt(r)[-200:]}')
 
 # 3. Keen Eye. Tauros uses Smokescreen (slot 1) on Machamp, which uses Growl.
@@ -240,7 +241,7 @@ for slot, ab, name, other in ((0, 'ABILITY_VOLT_ABSORB', 'Volt Absorb', 1), (1, 
     check(r['dmg'] == 0 and 'affect' in txt(r), f'{name} at full HP: dmg {r["dmg"]} | {txt(r)[-140:]}')
     g, r = turn2(S1, other, 3, enemy_ab=ab)
     check(r['dmg'] > 0, f'{name} leaves the other type alone: {r["dmg"]}')
-g, r = turn2(S2, 0, 3, enemy_ab='ABILITY_VOLT_ABSORB', extra=lambda g: (nomax(g), low(g)))
+g, r = turn2(S2, 0, 3, enemy_ab='ABILITY_VOLT_ABSORB', extra=lambda g: (sure(g), low(g)))
 check(r['est'] == 0 and hp(g, 'Enemy') > 10, f'Volt Absorb absorbs Thunder Wave: {r["est"]:#x}, HP {hp(g, "Enemy")}')
 
 # 9. Sap Sipper: Machamp's Mega Drain (Grass) does nothing, Tauros's Attack +1; Thunderbolt hits
@@ -315,7 +316,7 @@ g, r = turn2(S1, 3, 3, enemy_ab='ABILITY_CLEAR_BODY', player_ab='ABILITY_MOLD_BR
 check(lv(g, 'Enemy', 0) < 7, f'Mold Breaker: Growl through Clear Body: {lv(g, "Enemy", 0)}')
 g, r = turn2(S1, 2, 3, enemy_ab='ABILITY_ROUGH_SKIN', player_ab='ABILITY_MOLD_BREAKER')
 check(r['pdmg'] == 999 // 8, f'Mold Breaker: Rough Skin still hurts: {r["pdmg"]}')
-g, r = turn2(S2, 0, 3, enemy_ab='ABILITY_LIMBER', player_ab='ABILITY_MOLD_BREAKER', extra=nomax)
+g, r = turn2(S2, 0, 3, enemy_ab='ABILITY_LIMBER', player_ab='ABILITY_MOLD_BREAKER', extra=sure)
 check(r['est'] == PAR, f'Mold Breaker: Thunder Wave through Limber: {r["est"]:#x}')
 
 # 17. Pixilate: Horn Attack (Normal) x1.25 as Fairy; it then hits a Ghost (Gastly)
