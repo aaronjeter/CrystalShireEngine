@@ -132,13 +132,12 @@ _PutItemInPocketText::
 	line "@"
 	text_ram wStringBuffer1
 	text " in"
-	cont "the @"
+	cont "@"
 	text_ram wStringBuffer3
 	text "."
 	prompt
 
 _PocketIsFullText::
-	text "The @"
 	text_ram wStringBuffer3
 	text_start
 	line "is full…"

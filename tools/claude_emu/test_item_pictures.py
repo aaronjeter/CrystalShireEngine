@@ -9,7 +9,7 @@ import os
 import re
 import sys
 import ctypes as C
-from battle_test import Game, POCKET_LISTS, BLOCK_POCKET
+from battle_test import Game, POCKET_LISTS, BLOCK_POCKET, item_pocket
 from gb import LIB
 from harness import vram
 
@@ -735,6 +735,50 @@ def region_of(buf, x, y, w, h):
     return [buf[r * 160 + c] for r in range(y * 8, (y + h) * 8) for c in range(x * 8, (x + w) * 8)]
 
 
+POCKET_GIFTS = (('REPEL', 'Item Pocket', 'MAX_ITEMS'), ('SUPER_POTION', 'Medicine Pocket', 'MAX_MEDICINE'),
+                ('ULTRA_BALL', 'Ball Pocket', None), ('ORAN_BERRY', 'Berry Pocket', None),
+                ('LEFTOVERS', 'Held Item Pocket', 'MAX_HELD'), ('EXP_CANDY_XL', 'Training Pocket', 'MAX_TRAINING'),
+                ('TM_HEADBUTT', 'TM Pocket', None), ('BICYCLE', 'Key Pocket', None),
+                ('NUGGET', 'Treasure Pocket', 'MAX_TREASURES'))
+
+
+def box_rows(g):
+    return g.screen_text().split('\n')[13:17]
+
+
+def case_pocket_texts():
+    """The "put the item in the pocket" and "pocket is full" texts fit the text box for every
+    pocket's name."""
+    for item, pocket, size in POCKET_GIFTS:
+        g, _ = gift(item)
+        wait_text(g, 'received')
+        for _ in range(8):
+            if any(pocket + '.' in r for r in box_rows(g)):
+                break
+            g.press('A', after=50)
+        rows = box_rows(g)
+        ok = any(r[1:19].rstrip().endswith(' in') for r in rows) and any(r[1:19].strip() == pocket + '.' for r in rows)
+        check(f'{item}: "... in / {pocket}." inside the text box', ok, [r for r in rows if r.strip()])
+        if not size:
+            continue
+        g, _ = gift(item)
+        p, lo = item_pocket(g, item)
+        num, lst = POCKET_LISTS[p]
+        n = g.const(size)
+        others = [x for x in range(1, 2 * n) if x != lo][:n]
+        g.wr(num, n)
+        g.wr(lst, sum(([x, 99] for x in others), []) + [0xff])
+        wait_text(g, 'received')
+        for _ in range(8):
+            if wait_text(g, 'is full', 10):
+                break
+            g.press('A', after=50)
+        g.frames(40)
+        rows = box_rows(g)
+        ok = any(r[1:19].strip() == pocket for r in rows) and any(r[1:19].strip().startswith('is full') for r in rows)
+        check(f'{item}: "{pocket} / is full" inside the text box', ok, [r for r in rows if r.strip()])
+
+
 def case_popup_ground(rows):
     ground_item('item ball', 'ROUTE_46', 1, 15, 'EXP_CANDY_S', rows)
     ground_item('hidden item', 'ROCK_TUNNEL_1F', 21, 15, 'POWER_BELT', rows)
@@ -868,6 +912,7 @@ def main():
     case_mart_tms()
     case_bp_shop(rows)
     case_popup_gift(rows)
+    case_pocket_texts()
     case_popup_portrait(rows)
     case_popup_ground(rows)
     case_popup_fruit(rows)
