@@ -112,8 +112,9 @@ TrainerLimitStatusMoves::
 	ld hl, EvosAttacksPointers
 	ld a, BANK(EvosAttacksPointers)
 	call LoadDoubleIndirectPointer
+	call SkipEvolutions
+	ld a, b
 	ldh [hTemp], a
-	call .SkipEvolutions
 	pop de
 	push de
 	ld bc, 0 ; the best move's index so far
@@ -164,25 +165,6 @@ TrainerLimitStatusMoves::
 	or c
 	ret z
 	jmp GetMoveIDFromIndex
-
-.SkipEvolutions:
-; hTemp:hl = a species' evos and attacks; skips to the attacks (as SkipEvolutions,
-; which is in another bank)
-	ldh a, [hTemp]
-	call GetFarByte
-	inc hl
-	and a
-	ret z
-	cp EVOLVE_LEVEL
-	jr z, .one_byte_param
-	cp EVOLVE_HAPPINESS
-	jr z, .one_byte_param
-	inc hl
-.one_byte_param
-	inc hl
-	inc hl
-	inc hl
-	jr .SkipEvolutions
 
 .KnowsIndex:
 ; in: hl = move index, de = moves. out: z if one of the moves has that index; de preserved

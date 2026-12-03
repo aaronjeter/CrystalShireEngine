@@ -68,7 +68,7 @@ CanLearnTMHMMove:
 	ld hl, EvosAttacksPointers
 	ld a, BANK(EvosAttacksPointers)
 	call LoadDoubleIndirectPointer
-	call FarSkipEvolutions
+	call SkipEvolutions
 .learnset_loop
 	ld a, b
 	call GetFarByte ; level, 0 = end

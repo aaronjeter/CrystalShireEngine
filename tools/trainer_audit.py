@@ -103,6 +103,8 @@ class Data:
                     cur.append(code)
         self.evos = {}    # species -> [(method, param, target)]
         self.levelup = {} # species -> [(level, move)]
+        links = {}        # species -> the label of the learnset it shares
+        holders = {}      # learnset label -> the species that holds it
         for s, lab in zip(self.species, labels):
             ev, lu, phase = [], [], 0
             for c in bodies[lab]:
@@ -117,8 +119,15 @@ class Data:
                     ev.append((a[0], a[1], a[-1]))
                 elif kw == 'dbw':
                     lu.append((int(a[0]), a[1]))
+                elif kw == 'learnset_of':
+                    links[s] = a[0] + 'Learnset:'
+                    break
+                elif c.endswith('Learnset:'):
+                    holders[c] = s
             self.evos[s] = ev
             self.levelup[s] = lu
+        for s, lab in links.items():
+            self.levelup[s] = self.levelup[holders[lab]]
         self.pre = {}  # species -> (pre-evolution, method, param)
         for s, ev in self.evos.items():
             for method, param, tgt in ev:

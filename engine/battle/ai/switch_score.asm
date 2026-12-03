@@ -883,7 +883,7 @@ SAI_PrepareLearnset:
 	ld hl, EvosAttacksPointers
 	ld a, BANK(EvosAttacksPointers)
 	call LoadDoubleIndirectPointer ; b:hl
-	call FarSkipEvolutions
+	call SkipEvolutions
 .loop
 	ld a, b
 	call GetFarByte ; level (0: the end)

@@ -420,8 +420,9 @@ LearnLevelMoves:
 	ld hl, EvosAttacksPointers
 	ld a, BANK(EvosAttacksPointers)
 	call LoadDoubleIndirectPointer
-	ldh [hTemp], a
 	call SkipEvolutions
+	ld a, b
+	ldh [hTemp], a
 
 .find_move
 	call GetNextEvoAttackByte
@@ -488,8 +489,9 @@ FillMoves:
 	ld hl, EvosAttacksPointers
 	ld a, BANK(EvosAttacksPointers)
 	call LoadDoubleIndirectPointer
-	ldh [hTemp], a
 	call SkipEvolutions
+	ld a, b
+	ldh [hTemp], a
 	jr .GetLevel
 
 .NextMove:
@@ -615,24 +617,6 @@ GetLowestEvolutionStage:
 	call GetPokemonIDFromIndex
 	ld [wCurPartySpecies], a
 	ret
-
-SkipEvolutions::
-; Receives a pointer to the evos and attacks for a mon in b:hl, and skips to the attacks.
-	ld a, b
-	call GetFarByte
-	inc hl
-	and a
-	ret z
-	cp EVOLVE_LEVEL
-	jr z, .no_extra_skip
-	cp EVOLVE_HAPPINESS
-	jr z, .no_extra_skip
-	inc hl
-.no_extra_skip
-	inc hl
-	inc hl
-	inc hl
-	jr SkipEvolutions
 
 DetermineEvolutionItemResults::
 ; in: b:de: pointer to evos and attacks struct, wCurItem: item

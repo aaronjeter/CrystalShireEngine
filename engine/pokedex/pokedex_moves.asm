@@ -472,7 +472,7 @@ Pokedex_BuildMoveList:
 	ld a, h
 	or l
 	jr z, .level_done
-	call FarSkipEvolutions
+	call SkipEvolutions
 .level_loop
 	ld a, b
 	call GetFarByte ; level, 0 = end

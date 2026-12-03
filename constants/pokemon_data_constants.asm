@@ -239,6 +239,9 @@ DEF NUM_HOF_TEAMS EQU 20
 	const EVOLVE_HAPPINESS
 	const EVOLVE_STAT
 
+; in place of a level-up move list: the list is another species' (see learnset_of)
+DEF LEARNSET_LINK EQU $ff
+
 ; EVOLVE_HAPPINESS triggers
 	const_def 1
 	const TR_ANYTIME

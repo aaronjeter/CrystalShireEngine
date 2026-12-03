@@ -15,15 +15,40 @@ GetPartyLocation::
 	ld bc, PARTYMON_STRUCT_LENGTH
 	jmp AddNTimes
 
-FarSkipEvolutions::
-; Calls SkipEvolutions from another bank. It can't be a farcall because it uses hl.
-	ldh a, [hROMBank]
+SkipEvolutions::
+; in: b:hl = a species' evolutions and attacks
+; out: b:hl = its level-up moves (another species' list if it has a learnset_of link);
+; c and de preserved
+	ld a, b
+	call GetFarByte
+	inc hl
+	and a
+	jr z, .learnset
+	cp EVOLVE_LEVEL
+	jr z, .no_extra_skip
+	cp EVOLVE_HAPPINESS
+	jr z, .no_extra_skip
+	inc hl
+.no_extra_skip
+	inc hl
+	inc hl
+	inc hl
+	jr SkipEvolutions
+
+.learnset
+	ld a, b
+	call GetFarByte
+	cp LEARNSET_LINK
+	ret nz
+	inc hl
+	ld a, b
+	call GetFarByte ; the list's bank
+	inc hl
 	push af
-	ld a, BANK(SkipEvolutions)
-	rst Bankswitch
-	call SkipEvolutions
+	ld a, b
+	call GetFarWord
 	pop af
-	rst Bankswitch
+	ld b, a
 	ret
 
 UserPartyAttr::

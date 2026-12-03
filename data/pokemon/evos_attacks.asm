@@ -13,6 +13,14 @@ SECTION "Evolutions and Attacks Pointers", ROMX
 ; - Learnset (in increasing level order):
 ;    * dbw level, move
 ; - db 0 ; no more level-up moves
+; A species with the same learnset as another has one line in its place:
+;    * learnset_of Species ; the list after that species' SpeciesLearnset label
+; SkipEvolutions follows it, so the code that reads learnsets sees the list.
+
+MACRO learnset_of
+	db LEARNSET_LINK
+	dba \1Learnset
+ENDM
 
 EvosAttacksPointers::
 	indirect_table 2, 1

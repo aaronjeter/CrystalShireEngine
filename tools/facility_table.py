@@ -47,7 +47,7 @@ def evolutions(repo, names):
         text = open(os.path.join(repo, f'data/pokemon/evos_attacks_{p}.asm'), encoding='utf-8').read()
         labels = re.findall(r'^\s*dw (\w+EvosAttacks)\s*$', text, re.M)
         for lab in labels:
-            m = re.search(rf'^{lab}:\s*\n(.*?)\n\s*db 0', text, re.M | re.S)
+            m = re.search(rf'^{lab}:[^\n]*\n(.*?)^\s*db 0', text, re.M | re.S)
             targets = []
             if m:
                 for l in m[1].split('\n'):
