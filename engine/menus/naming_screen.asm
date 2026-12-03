@@ -436,6 +436,9 @@ NamingScreenJoypadLoop:
 	jr z, .end
 	call NamingScreen_GetLastCharacter
 	call NamingScreen_TryAddCharacter
+	push af
+	call .LowerCaseAfterFirstLetter
+	pop af
 	ret nc
 
 .start
@@ -455,7 +458,25 @@ NamingScreenJoypadLoop:
 	ret
 
 .b
-	jmp NamingScreen_DeleteCharacter
+; deleting the only letter goes back to upper case
+	ld a, [wNamingScreenCurNameLength]
+	dec a
+	jmp nz, NamingScreen_DeleteCharacter
+	call NamingScreen_DeleteCharacter
+	ld a, [wNamingScreenLetterCase]
+	and a
+	ret z
+	jr .select
+
+.LowerCaseAfterFirstLetter:
+; the first letter was typed in upper case: go on in lower case
+	ld a, [wNamingScreenCurNameLength]
+	dec a
+	ret nz
+	ld a, [wNamingScreenLetterCase]
+	and a
+	ret nz
+	jr .select
 
 .end
 	call NamingScreen_StoreEntry
