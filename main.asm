@@ -246,7 +246,6 @@ INCLUDE "engine/phone/phonering_copytilemapatonce.asm"
 
 SECTION "bank13_2", ROMX
 
-INCLUDE "engine/link/link_2.asm"
 INCLUDE "engine/rtc/reset_password.asm"
 INCLUDE "engine/menus/delete_save.asm"
 INCLUDE "data/tilesets.asm"
@@ -468,8 +467,6 @@ INCLUDE "engine/pokedex/unown_dex.asm"
 INCLUDE "engine/events/name_rater.asm"
 INCLUDE "engine/events/magikarp.asm"
 INCLUDE "engine/battle/hidden_power.asm"
-INCLUDE "engine/link/time_capsule_2.asm"
-INCLUDE "engine/link/time_capsule.asm"
 
 
 SECTION "bank3E.3", ROMX
@@ -519,8 +516,7 @@ INCLUDE "mobile/mobile_46.asm"
 
 SECTION "bank5B", ROMX
 
-INCLUDE "engine/link/link_trade.asm"
-INCLUDE "engine/link/link.asm"
+INCLUDE "engine/movie/trade_animation.asm"
 
 
 SECTION "Text Dictionary", ROMX

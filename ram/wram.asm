@@ -163,8 +163,7 @@ wScriptVar:: db
 wPlayerNextMovement:: db
 wPlayerMovement:: db
 
-wLinkOtherPlayerGender:: db
-	ds 1
+	ds 2 ; unused
 
 wMovementObject::
 	db
@@ -1416,20 +1415,12 @@ UNION
 wTileAnimBuffer:: ds 1 tiles
 ENDU
 
-; link data
-UNION
+; link data (read by the battle engine's link checks)
 wOtherPlayerLinkMode:: db
 wOtherPlayerLinkAction:: db
-	ds 3
+	ds 3 ; unused
 wPlayerLinkAction:: db
-wUnusedLinkAction:: db
-	ds 3
-NEXTU
-wLinkReceivedSyncBuffer:: ds 5
-wLinkPlayerSyncBuffer:: ds 5
-ENDU
-wLinkTimeoutFrames:: dw
-wLinkByteTimeout:: dw
+	ds 8 ; unused
 
 wMonType:: db
 
@@ -1656,7 +1647,7 @@ wPredefHL:: dw
 wPredefAddress:: dw
 wFarCallBC:: dw
 
-wUnusedLinkCommunicationByte:: db
+	ds 1 ; unused
 
 wGameTimerPaused::
 ; bit 0: game timer paused

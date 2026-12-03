@@ -123,10 +123,10 @@ hLCDCPointer::     db
 hLYOverrideStart:: db
 hLYOverrideEnd::   db
 
-hMobileReceive::             db
-hSerialReceivedNewData::     db
+	ds 1 ; unused
+	ds 1 ; unused
 hSerialConnectionStatus::    db
-hSerialIgnoringInitialData:: db
+	ds 1 ; unused
 hSerialSend::                db
 hSerialReceive::             db
 

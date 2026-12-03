@@ -53,14 +53,6 @@ PlaceHollowCursor::
 	ld [hl], "▷"
 	ret
 
-HideCursor::
-	ld hl, wCursorCurrentTile
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld [hl], " "
-	ret
-
 PushWindow::
 	farjp _PushWindow
 

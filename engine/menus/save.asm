@@ -22,18 +22,6 @@ SaveMenu:
 	scf
 	ret
 
-SaveAfterLinkTrade:
-	call PauseGameLogic
-	call StageRTCTimeForSave
-	call SavePokemonData
-	call SaveIndexTables
-	call SaveChecksum
-	call SaveBackupPokemonData
-	call SaveBackupIndexTables
-	call SaveBackupChecksum
-	call SaveRTC
-	jr ResumeGameLogic
-
 Link_SaveGame:
 	call AskOverwriteSaveFile
 	ret c
