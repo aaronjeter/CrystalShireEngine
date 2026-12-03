@@ -596,9 +596,9 @@ JasmineGroup: ;Gym Leader
 	mon 8, KRABBY
 		ability SHELL_ARMOR
 		moves RAZORSHELL, METAL_CLAW, CRUSH_CLAW, KNOCK_OFF
-	mon 9, SKARMORY
+	mon 9, STEELIX
 		ability STURDY
-		moves STEEL_WING, WING_ATTACK, SPIKES, RECOVER
+		moves GYRO_BALL, BULLDOZE, ROCK_TOMB, SCREECH
 	hard
 	mon 10, MAGNETON
 		ability STURDY
@@ -606,9 +606,9 @@ JasmineGroup: ;Gym Leader
 	mon 10, KRABBY
 		ability TOUGH_CLAWS
 		moves RAZORSHELL, METAL_CLAW, CRUSH_CLAW, KNOCK_OFF
-	mon 12, SKARMORY
+	mon 12, STEELIX
 		ability STURDY
-		moves STEEL_WING, WING_ATTACK, SPIKES, RECOVER
+		moves GYRO_BALL, BULLDOZE, ROCK_TOMB, CURSE
 	end_party
 	
 	party JASMINE2, "Jasmine"
@@ -621,9 +621,9 @@ JasmineGroup: ;Gym Leader
 	mon 9, KINGLER
 		ability SHELL_ARMOR
 		moves CRUSH_CLAW, VICEGRIP, CRABHAMMER, SWORDS_DANCE
-	mon 11, SKARMORY
+	mon 11, STEELIX
 		ability STURDY
-		moves STEEL_WING, DRILL_PECK, SPIKES, RECOVER
+		moves IRON_TAIL, BULLDOZE, ROCK_SLIDE, CRUNCH
 	hard
 	mon 12, MAWILE
 		ability STRONG_JAW
@@ -634,9 +634,9 @@ JasmineGroup: ;Gym Leader
 	mon 10, KINGLER
 		ability TOUGH_CLAWS
 		moves CRUSH_CLAW, VICEGRIP, CRABHAMMER, SWORDS_DANCE
-	mon 12, SKARMORY
-		ability IRON_BARBS
-		moves STEEL_WING, DRILL_PECK, SPIKES, RECOVER
+	mon 12, STEELIX
+		ability STURDY
+		moves IRON_TAIL, EARTHQUAKE, ROCK_SLIDE, CURSE
 	end_party
 	
 	party JASMINE3, "Jasmine"
