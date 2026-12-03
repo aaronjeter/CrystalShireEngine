@@ -415,8 +415,14 @@ SpawnSpriteSlotUsed:
 	ret
 
 FindUnusedSpawnSpriteSlot:
-; a = a sprite slot no spawn uses, or carry
-	ld e, 0
+; a = a sprite slot no spawn uses, or carry. Each of the map's own Pokémon on
+; show has a palette of its own too, so that many of the spawns' slots stay
+; unused (the spawns then share species sooner).
+	call CountMapMonSprites
+	ld a, e
+	cp NUM_SPAWN_SPRITE_SLOTS
+	ccf
+	ret c
 .loop
 	ld a, e
 	push de
@@ -429,6 +435,48 @@ FindUnusedSpawnSpriteSlot:
 	cp NUM_SPAWN_SPRITE_SLOTS
 	jr c, .loop
 	scf
+	ret
+
+CountMapMonSprites:
+; e = how many of the sprite slots below the spawns' (SPRITE_MON_1 and up) a
+; map object on show uses
+	ld e, 0
+	ld d, SPRITE_MON_1
+.slot
+	ld a, FIRST_SPAWN_OBJECT
+.object
+	push af
+	call GetMapObject
+	ld hl, MAPOBJECT_SPRITE
+	add hl, bc
+	ld a, [hl]
+	cp d
+	jr nz, .next
+	pop af
+	push af
+	ld hl, wObjectMasks
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	and a
+	jr nz, .next ; hidden
+	pop af
+	inc e
+	jr .next_slot
+
+.next
+	pop af
+	inc a
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .object
+.next_slot
+	inc d
+	ld a, d
+	cp SPRITE_MON_1 + FIRST_SPAWN_SPRITE_SLOT
+	jr c, .slot
 	ret
 
 ChooseSharedSpawnMon:
