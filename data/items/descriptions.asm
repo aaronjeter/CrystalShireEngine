@@ -835,10 +835,6 @@ HeavyBallDesc:
 	db   "A Ball for catch-"
 	next "ing heavy #mon.@"
 
-FlowerMailDesc:
-	db   "Flower-print Mail."
-	next "(Hold)@"
-
 LevelBallDesc:
 	db   "A Ball for lower-"
 	next "level #mon.@"
@@ -1101,42 +1097,6 @@ ZoomLensDesc:
 BrickPieceDesc:
 	db   "A rare chunk of"
 	next "tile.@"
-
-SurfMailDesc:
-	db   "Lapras-print Mail."
-	next "(Hold)@"
-
-LiteBlueMailDesc:
-	db   "Dratini-print"
-	next "Mail. (Hold)@"
-
-PortraitMailDesc:
-	db   "Mail featuring the"
-	next "holder's likeness.@"
-
-LovelyMailDesc:
-	db   "Heart-print Mail."
-	next "(Hold)@"
-
-EonMailDesc:
-	db   "Eevee-print Mail."
-	next "(Hold)@"
-
-MorphMailDesc:
-	db   "Ditto-print Mail."
-	next "(Hold)@"
-
-BlueSkyMailDesc:
-	db   "Sky-print Mail."
-	next "(Hold)@"
-
-MusicMailDesc:
-	db   "Natu-print Mail."
-	next "(Hold)@"
-
-MirageMailDesc:
-	db   "Mew-print Mail."
-	next "(Hold)@"
 
 BirdWhistleDesc:
 	db   "A whistle to"

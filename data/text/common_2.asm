@@ -196,53 +196,9 @@ _TMHMNotCompatibleText::
 	text "."
 	prompt
 
-_MysteryGiftCanceledText::
-	text "The link has been"
-	line "cancelled."
-	prompt
-
-_MysteryGiftCommErrorText::
-	text "Communication"
-	line "error."
-	prompt
-
-_RetrieveMysteryGiftText::
-	text "Must retrieve Gift"
-	line "at #mon Center."
-	prompt
-
 _YourFriendIsNotReadyText::
 	text "Your friend isn't"
 	line "ready."
-	prompt
-
-_MysteryGiftFiveADayText::
-	text "Sorry--only five"
-	line "Gifts a day."
-	prompt
-
-_MysteryGiftOneADayText::
-	text "Sorry. One Gift"
-	line "a day per person."
-	prompt
-
-_MysteryGiftSentText::
-	text_ram wMysteryGiftPartnerName
-	text " sent"
-	line "@"
-	text_ram wStringBuffer1
-	text "."
-	prompt
-
-_MysteryGiftSentHomeText::
-	text_ram wMysteryGiftPartnerName
-	text " sent"
-	line "@"
-	text_ram wStringBuffer1
-	text_start
-	cont "to @"
-	text_ram wMysteryGiftPlayerName
-	text "'s home."
 	prompt
 
 _CantUseItemText::
@@ -751,40 +707,6 @@ _BreedShowsInterestText::
 	text "."
 	prompt
 
-_EmptyMailboxText::
-	text "There's no Mail"
-	line "here."
-	prompt
-
-_MailClearedPutAwayText::
-	text "The cleared Mail"
-	line "was put away."
-	prompt
-
-_MailPackFullText::
-	text "The Pack is full."
-	prompt
-
-_MailMessageLostText::
-	text "The Mail's message"
-	line "will be lost. OK?"
-	done
-
-_MailAlreadyHoldingItemText::
-	text "It's already hold-"
-	line "ing an item."
-	prompt
-
-_MailEggText::
-	text "An Egg can't hold"
-	line "any Mail."
-	prompt
-
-_MailMovedFromBoxText::
-	text "The Mail was moved"
-	line "from the Mailbox."
-	prompt
-
 _WasSentToBillsPCText::
 	text_ram wStringBuffer1
 	text " was"
@@ -1256,11 +1178,6 @@ _PokemonHoldItemText::
 	text "."
 	prompt
 
-_PokemonRemoveMailText::
-	text "Please remove the"
-	line "Mail first."
-	prompt
-
 _PokemonNotHoldingText::
 	text_ram wMonOrItemNameBuffer
 	text " isn't"
@@ -1295,43 +1212,6 @@ _PokemonAskSwapItemText::
 _ItemCantHeldText::
 	text "This item can't be"
 	line "held."
-	prompt
-
-_CantPlaceMailInStorageText::
-	text "Can't place Mail in"
-	line "storage."
-	prompt
-
-_MailLoseMessageText::
-	text "The Mail will lose"
-	line "its message. OK?"
-	done
-
-_MailDetachedText::
-	text "Mail detached from"
-	line "@"
-	text_ram wStringBuffer1
-	text "."
-	prompt
-
-_MailNoSpaceText::
-	text "There's no space"
-	line "for removing Mail."
-	prompt
-
-_MailAskSendToPCText::
-	text "Send the removed"
-	line "Mail to your PC?"
-	done
-
-_MailboxFullText::
-	text "Your PC's Mailbox"
-	line "is full."
-	prompt
-
-_MailSentToPCText::
-	text "The Mail was sent"
-	line "to your PC."
 	prompt
 
 _PokemonNotEnoughHPText::

@@ -26,7 +26,7 @@ DoSpriteAnimFrame:
 	dw SpriteAnimFunc_SlotsGolem
 	dw SpriteAnimFunc_SlotsChansey
 	dw SpriteAnimFunc_SlotsChanseyEgg
-	dw SpriteAnimFunc_MailCursor
+	dw DoNothing ; SPRITE_ANIM_FUNC_MAIL_CURSOR (unused)
 	dw DoNothing
 	dw DoNothing ; SPRITE_ANIM_FUNC_MEMORY_GAME_CURSOR (unused)
 	dw SpriteAnimFunc_PokegearArrow
@@ -322,9 +322,6 @@ SpriteAnimFunc_GSIntroHoOhLugia:
 
 SpriteAnimFunc_NamingScreenCursor:
 	farjp NamingScreen_AnimateCursor
-
-SpriteAnimFunc_MailCursor:
-	farjp ComposeMail_AnimateCursor
 
 SpriteAnimFunc_GameFreakLogo:
 	farjp GameFreakLogoSpriteAnim
