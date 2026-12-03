@@ -2581,7 +2581,9 @@ wScaledMonEvolved:: db ; ReadTrainerMon: TRUE if a scaled party's Pokemon evolve
 wOtherTrainerType:: db
 wTrainerGroupBank:: db
 wTrainerWildcardDraws:: db ; TrainerWildcardPick: draws left before a repeated species is accepted
-	ds 7 ; unused
+	ds 5 ; unused
+wItemPopupHiddenPicture:: db ; ShowItemPicturePopup: HIDDEN_PICTURE_* taken away while the box is up
+wItemPopupHiddenPictureID:: db ; its trainer class or species
 
 ENDU
 

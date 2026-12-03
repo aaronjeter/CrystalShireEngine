@@ -578,13 +578,16 @@ def gift(item, extra=''):
     return g, before
 
 
-def finish(g, before, name):
+def finish(g, before, name, own_colours=True):
     for _ in range(12):
         if g.rd('wScriptRunning') == 0:
             break
         g.press('A', after=60)
     g.frames(90)
     diff = sum(1 for a, b in zip(g.buf, before) if a != b)
+    if not own_colours:  # a closed portrait leaves its colours in the text palette's unused middle
+        check(f'{name}: afterwards the map screen is as before', diff == 0 and not popup_shown(g), f'{diff} pixels differ')
+        return
     check(f'{name}: afterwards the map screen is as before and the text palette has its own colours',
           diff == 0 and text_palette(g)[2:6] == TEXT_MIDDLE and not popup_shown(g), f'{diff} pixels differ, {text_palette(g)}')
 
@@ -672,6 +675,64 @@ def ground_item(name, mapc, x, y, item, rows):
               not popup_shown(g) and text_palette(g)[2:6] == TEXT_MIDDLE and g.rd('wScriptRunning') == 0, text_palette(g))
         return
     check(f'{name}: the item was found', False, 'no side worked')
+
+
+def region(g, x, y, w, h):
+    return [g.buf[r * 160 + c] for r in range(y * 8, (y + h) * 8) for c in range(x * 8, (x + w) * 8)]
+
+
+def case_popup_portrait(rows):
+    """A gift during a portrait dialogue: the portrait (or Pokemon picture) makes way for the
+    box and comes back unchanged."""
+    for name, opener, box in (('trainer portrait', 'opendialog FALKNER', (0, 8, 5, 4)),
+                              ('Pokemon picture', 'openpokedialog CYNDAQUIL', (7, 4, 7, 7))):
+        g = new()
+        g.frames(60)
+        before = list(g.buf)
+        stack = g.rd16('wWindowStackPointer')
+        g.run_script(f'TestScript:\n\t{opener}\n\twritetext .t0\n\twaitbutton\n\tverbosegiveitem SUPER_POTION\n'
+                     '\twritetext .t\n\twaitbutton\n\tclosedialog\n\tend\n'
+                     '.t0\n\ttext "Take this."\n\tdone\n.t\n\ttext "Use it well."\n\tdone')
+        wait_text(g, 'Take this')
+        g.frames(40)
+        pic, pal, tiles = region(g, *box), text_palette(g), vram(g)[0x2800:0x2800 + 49 * 16]
+        check(f'{name}: shown before the gift', pic != region_of(before, *box) and pal[2:6] != TEXT_MIDDLE, str(pal))
+        g.press('A', after=40)
+        wait_text(g, 'received')
+        g.frames(30)
+        ok, info = popup_matches(g, *rows['SUPER_POTION'])
+        check(f'{name}: the box shows the item, and the picture has made way for the map',
+              ok and region(g, *box) == region_of(before, *box), info)
+        if SHOTS:
+            g.shot(os.path.join(SHOTS, f'popup_{name.split()[0]}.png'), 3)
+        for _ in range(6):
+            if wait_text(g, 'Use it well', 10):
+                break
+            g.press('A', after=40)
+        g.frames(40)
+        check(f'{name}: back unchanged (pixels, colours, tiles) when the dialogue goes on',
+              not popup_shown(g) and region(g, *box) == pic and text_palette(g) == pal
+              and vram(g)[0x2800:0x2800 + 49 * 16] == tiles, str(text_palette(g)))
+        finish(g, before, name, own_colours=False)
+        check(f'{name}: no window left open', g.rd16('wWindowStackPointer') == stack)
+    # the dialogue closes while the box is still up
+    g = new()
+    g.frames(60)
+    before = list(g.buf)
+    stack = g.rd16('wWindowStackPointer')
+    b, a = g.sym['ShowItemPicturePopup']
+    g.run_script(f'TestScript:\n\topendialog FALKNER\n\tgiveitem SUPER_POTION\n\tdb callasm_command\n\tdb {b}\n\tdw {a}\n\twritetext .t\n'
+                 '\twaitbutton\n\tclosedialog\n\tend\n.t\n\ttext "Use it well."\n\tdone')
+    wait_text(g, 'Use it well')
+    g.frames(30)
+    ok, info = popup_matches(g, *rows['SUPER_POTION'])
+    check('portrait, box still up at closedialog: the box shows', ok, info)
+    finish(g, before, 'portrait, box still up at closedialog', own_colours=False)
+    check('portrait, box still up at closedialog: no window left open', g.rd16('wWindowStackPointer') == stack)
+
+
+def region_of(buf, x, y, w, h):
+    return [buf[r * 160 + c] for r in range(y * 8, (y + h) * 8) for c in range(x * 8, (x + w) * 8)]
 
 
 def case_popup_ground(rows):
@@ -807,6 +868,7 @@ def main():
     case_mart_tms()
     case_bp_shop(rows)
     case_popup_gift(rows)
+    case_popup_portrait(rows)
     case_popup_ground(rows)
     case_popup_fruit(rows)
     case_popup_follower(rows)

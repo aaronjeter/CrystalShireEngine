@@ -65,7 +65,8 @@ Pokepic::
 	jmp CopyTilemapAtOnce
 
 ClosePokepic::
-	call ExitMenu
+	farcall CloseItemPopupOverHiddenPicture ; carry: the picture's window is already closed
+	call nc, ExitMenu
 	call GetMemSGBLayout
 	call CopyTilemapAtOnce     ; attrs + tiles in one go
 	call UpdateSprites

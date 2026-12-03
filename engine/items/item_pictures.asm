@@ -25,6 +25,16 @@ DEF PAL_SHOP_SIDE_BAR  EQU 5
 DEF ITEM_POPUP_X EQU 15
 DEF ITEM_POPUP_Y EQU 7
 
+; wItemPopupHiddenPicture
+	const_def
+	const HIDDEN_PICTURE_NONE
+	const HIDDEN_PICTURE_TRAINER ; a trainer portrait (wTrainerClass)
+	const HIDDEN_PICTURE_MON     ; a Pokemon picture (wCurPartySpecies)
+
+; the top-left tile of the Pokemon picture in its box
+DEF POKEPIC_X EQU 7
+DEF POKEPIC_Y EQU 4
+
 MACRO item_picture_file
 ; picture name, an INCBIN of the picture's compressed 2bpp
 	const ITEMPIC_\1
@@ -643,6 +653,11 @@ ShowItemPicturePopup::
 	call GetItemPictureEntry
 	and a ; ITEMPIC_NO_ITEM
 	ret z
+	push af
+	push hl
+	call HideDialogPicture
+	pop hl
+	pop af
 	lb bc, ITEM_POPUP_Y + 1, PAL_BG_TEXT
 	call ShowItemPicture
 	ld hl, .MenuHeader
@@ -675,6 +690,7 @@ endr
 
 HideItemPicturePopup::
 ; Take the picture's box away, if it is shown, and give the text palette its own colours back.
+; A trainer portrait or Pokemon picture that the box replaced comes back.
 	call IsItemPicturePopupShown
 	ret nz
 	call CloseWindow
@@ -683,12 +699,73 @@ HideItemPicturePopup::
 	call ShowItemPicture.SetColors
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
-	ret
+	ld hl, wItemPopupHiddenPicture
+	ld a, [hl]
+	and a ; HIDDEN_PICTURE_NONE
+	ret z
+	ld [hl], HIDDEN_PICTURE_NONE
+	dec a
+	ld a, [wItemPopupHiddenPictureID]
+	jr nz, .mon
+	assert HIDDEN_PICTURE_TRAINER == 1
+	ld [wTrainerClass], a
+	farjp Trainerpic
+
+.mon
+	ld [wCurPartySpecies], a
+	farjp Pokepic
 
 .TextColors:
 ; the middle colours of gfx/font/bg_text.pal
 	RGB 08, 19, 28
 	RGB 05, 05, 16
+
+HideDialogPicture:
+; A trainer portrait or a Pokemon picture on screen uses the text palette's middle colours and
+; the picture tiles too: close it and remember it for HideItemPicturePopup.
+	xor a ; HIDDEN_PICTURE_NONE
+	ld [wItemPopupHiddenPicture], a
+	hlcoord PORTRAIT_X, PORTRAIT_Y, wAttrmap
+	ld a, [hl]
+	cp VRAM_BANK_1 | PAL_BG_TEXT
+	jr nz, .not_trainer
+	ld a, [wTrainerClass]
+	ld b, HIDDEN_PICTURE_TRAINER
+	jr .hide
+
+.not_trainer
+	hlcoord POKEPIC_X, POKEPIC_Y
+	ld a, [hl]
+	cp PACK_PICTURE_TILE
+	ret nz
+	hlcoord POKEPIC_X, POKEPIC_Y, wAttrmap
+	bit OAM_TILE_BANK, [hl]
+	ret z
+	ld a, [wCurPartySpecies]
+	ld b, HIDDEN_PICTURE_MON
+.hide
+	ld [wItemPopupHiddenPictureID], a
+	ld a, b
+	ld [wItemPopupHiddenPicture], a
+	farjp ClosePokepic
+
+CloseItemPopupOverHiddenPicture::
+; If the picture's box is up in place of a portrait or Pokemon picture, take the box away
+; without bringing that picture back, and return carry.
+	call IsItemPicturePopupShown
+	jr nz, .no
+	ld hl, wItemPopupHiddenPicture
+	ld a, [hl]
+	and a ; HIDDEN_PICTURE_NONE
+	ret z
+	ld [hl], HIDDEN_PICTURE_NONE
+	call HideItemPicturePopup
+	scf
+	ret
+
+.no
+	and a
+	ret
 
 IsItemPicturePopupShown:
 ; z if the picture's box is on screen: its first tile is where the box puts it, in VRAM bank 1
