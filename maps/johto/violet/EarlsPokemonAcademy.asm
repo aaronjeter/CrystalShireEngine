@@ -561,15 +561,18 @@ AcademyBurnText:
 	done
 
 AcademyFreezeText:
-	text "If your #mon is"
-	line "frozen, it can't"
-	cont "do a thing."
+	text "Frostbite steadily"
+	line "consumes HP."
 
-	para "It remains frozen"
+	para "It also reduces"
+	line "special attack"
+	cont "power."
+
+	para "Frostbite lingers"
 	line "after battle."
 
-	para "Thaw it out with"
-	line "an Ice Heal."
+	para "Use an Ice Heal as"
+	line "the cure."
 	done
 
 AcademyNotebookText:
