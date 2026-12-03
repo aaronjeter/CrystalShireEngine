@@ -41,12 +41,13 @@ CherrygrovePokecenter1FGentlemanText:
 	done
 
 CherrygrovePokecenter1FTeacherText:
-	text "The Communication"
-	line "Center upstairs"
-	cont "was just built."
+	text "Heading north to"
+	line "Violet City?"
 
-	para "But they're still"
-	line "finishing it up."
+	para "It's a long walk."
+	line "Rest your #mon"
+	cont "here before you"
+	cont "set out."
 	done
 
 CherrygrovePokecenter1F_MapEvents:
