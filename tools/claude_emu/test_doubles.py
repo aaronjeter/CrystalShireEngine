@@ -269,6 +269,17 @@ CASES = {
         actions=[('move', 0), ('move', 0)] * 2 + [('move', 1), ('move', 0)] * 40,
         check=lambda recs, v: check_spread(recs, v),
         result=WIN),
+    # Surf, Acid, Bubble and Razor Leaf hit both foes and not the ally (no move hits the ally)
+    'doubles_spread_targets': dict(
+        cls='COOLTRAINERM',
+        party=[('BLASTOISE', 50, None, ['SURF', 'ACID', 'BUBBLE', 'RAZOR_LEAF']), ('SNORLAX', 50, None, ['SPLASH'])],
+        trainer=[(50, 'SNORLAX', None, ['SPLASH']), (50, 'CHANSEY', None, ['SPLASH'])],
+        abilities={'BLASTOISE': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY', 'CHANSEY': 'NO_ABILITY'},
+        fixed_damage=True,
+        actions=[('move', 0), ('move', 0), ('move', 1), ('move', 0), ('move', 2), ('move', 0), ('move', 3), ('move', 0)]
+        + [('move', 0), ('move', 0)] * 60,
+        check=lambda recs, v: check_spread_targets(recs, v),
+        result=WIN),
     # phase 3: Earthquake and Magnitude against a Flying foe (the first pass misses, the second
     # hits; Magnitude rolls once), Growl on both foes twice, Explosion knocking out both
     'doubles_spread_misc': dict(
@@ -745,6 +756,20 @@ def check_spread(recs, v):
     pp = lambda r: v.get(r, P1, 'wBattleMonPP')[0] & 0x3F
     if pp(recs[i1]) - pp(recs[i2]) != 1:
         p.append(f'Surf PP {pp(recs[i1])} -> {pp(recs[i2])} on turn 1')
+    return p
+
+
+def check_spread_targets(recs, v):
+    t = turns(recs, v)
+    p = []
+    idx = [i for i, _ in t[:5]]
+    for n, (move, ally) in enumerate((('Surf', False), ('Acid', False), ('Bubble', False), ('Razor Leaf', False))):
+        a, b = recs[idx[n]], recs[idx[n + 1]]
+        drop = {slot: v.hp(a, slot) - v.hp(b, slot) for slot in (P2, E1, E2)}
+        if not (drop[E1] > 0 and drop[E2] > 0):
+            p.append(f'{move}: damage to the foes {drop[E1]}, {drop[E2]} (expected both hit)')
+        if (drop[P2] > 0) != ally:
+            p.append(f'{move}: damage to the ally {drop[P2]} (expected {"a hit" if ally else "none"})')
     return p
 
 

@@ -3,8 +3,8 @@
 ;   move_attr <target>[, <flag>...]
 ; Targets (MOVE_TARGET_*, Gen 3 rules; singles ignores them):
 ;   SELECTED     one battler the user picks (most moves)
-;   BOTH_FOES    both foes, not the ally (Surf, Rock Slide, Growl...)
-;   ALL_OTHERS   both foes and the ally (Earthquake, Explosion...)
+;   BOTH_FOES    both foes, not the ally (Rock Slide, Growl...)
+;   ALL_OTHERS   both foes and the ally (Earthquake, Surf, Explosion...)
 ;   USER         the user itself
 ;   USER_SIDE    the user's side (Reflect, Light Screen, Safeguard, Mist)
 ;   FOE_SIDE     the foes' side (Spikes)
@@ -86,13 +86,13 @@ MoveAttributeData:
 	move_attr SELECTED, SOUND                      ; SUPERSONIC
 	move_attr SELECTED                             ; SONICBOOM
 	move_attr SELECTED                             ; DISABLE
-	move_attr SELECTED                             ; ACID
+	move_attr BOTH_FOES                            ; ACID
 	move_attr SELECTED                             ; EMBER
 	move_attr SELECTED                             ; FLAMETHROWER
 	move_attr USER_SIDE                            ; MIST
 	move_attr SELECTED                             ; WATER_GUN
 	move_attr SELECTED                             ; HYDRO_PUMP
-	move_attr BOTH_FOES                            ; SURF
+	move_attr ALL_OTHERS                           ; SURF
 	move_attr SELECTED                             ; ICE_BEAM
 	move_attr BOTH_FOES                            ; BLIZZARD
 	move_attr SELECTED                             ; PSYBEAM
@@ -110,7 +110,7 @@ MoveAttributeData:
 	move_attr SELECTED                             ; MEGA_DRAIN
 	move_attr SELECTED                             ; LEECH_SEED
 	move_attr USER                                 ; GROWTH
-	move_attr SELECTED                             ; RAZOR_LEAF
+	move_attr BOTH_FOES                            ; RAZOR_LEAF
 	move_attr SELECTED                             ; SOLARBEAM
 	move_attr SELECTED                             ; POISONPOWDER
 	move_attr SELECTED                             ; STUN_SPORE
@@ -174,13 +174,13 @@ MoveAttributeData:
 	move_attr SELECTED, CONTACT                    ; HI_JUMP_KICK
 	move_attr SELECTED                             ; GLARE
 	move_attr SELECTED                             ; DREAM_EATER
-	move_attr SELECTED                             ; POISON_GAS
+	move_attr BOTH_FOES                            ; POISON_GAS
 	move_attr SELECTED                             ; BARRAGE
 	move_attr SELECTED, CONTACT                    ; LEECH_LIFE
 	move_attr SELECTED                             ; LOVELY_KISS
 	move_attr SELECTED, CONTACT                    ; SKY_ATTACK
 	move_attr SELECTED                             ; TRANSFORM
-	move_attr SELECTED                             ; BUBBLE
+	move_attr BOTH_FOES                            ; BUBBLE
 	move_attr SELECTED, CONTACT, PUNCH             ; DIZZY_PUNCH
 	move_attr SELECTED                             ; SPORE
 	move_attr SELECTED                             ; FLASH
@@ -213,7 +213,7 @@ MoveAttributeData:
 	move_attr SELECTED, CONTACT                    ; FLAIL
 	move_attr USER                                 ; CONVERSION2
 	move_attr SELECTED                             ; AEROBLAST
-	move_attr SELECTED                             ; COTTON_SPORE
+	move_attr BOTH_FOES                            ; COTTON_SPORE
 	move_attr SELECTED, CONTACT                    ; REVERSAL
 	move_attr SELECTED                             ; SPITE
 	move_attr BOTH_FOES                            ; POWDER_SNOW
@@ -289,7 +289,7 @@ MoveAttributeData:
 	move_attr SELECTED, CONTACT                    ; BEAT_UP
 	move_attr SELECTED                             ; WILLOWISP
 	move_attr SELECTED                             ; PIXIE_DUST
-	move_attr SELECTED                             ; FAE_VOICE
+	move_attr BOTH_FOES                            ; FAE_VOICE
 	move_attr RANDOM_FOE, SOUND                    ; UPROAR
 	move_attr BOTH_FOES                            ; HEAT_WAVE
 	move_attr FIELD                                ; HAIL
