@@ -953,6 +953,20 @@ GiveExperiencePoints:
 	push af
 	ld a, [wCurPartyMon]
 	farcall SwapInPlayerPartyMon ; doubles: load the mon if it's out in the other slot
+; a mon that is out: its party HP may be older than the HP it has in battle
+	push hl
+	ld hl, wCurBattleMon
+	cp [hl]
+	pop hl
+	jr nz, .party_hp_current
+	push hl
+	push de
+	push bc
+	call UpdateBattleMonInParty
+	pop bc
+	pop de
+	pop hl
+.party_hp_current
 	pop af
 	ld [wTempLevel], a
 	ld a, [wCurPartyLevel]

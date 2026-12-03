@@ -333,6 +333,18 @@ CASES = {
         actions=[('move', 0)] + [('move', 1)] * 60,
         check=lambda recs, v: check_flame_charge_ko(recs, v, singles=True),
         result=WIN),
+    # a level-up in the turn the mon was hit: Surf hits both of the player's mons, then
+    # Rock Slide knocks the enemies out and Chansey (P2, not the loaded battler) grows;
+    # it keeps the damage it took
+    'doubles_level_up_hp': dict(
+        cls='LASS', fixed_damage=True,
+        party=[('SHUCKLE', 70, None, ['ROCK_SLIDE']), ('CHANSEY', 5, None, ['SPLASH'])],
+        trainer=[(12, 'ELECTRODE', None, ['SURF']), (5, 'MAGIKARP', None, ['SPLASH'])],
+        abilities={'SHUCKLE': 'NO_ABILITY', 'CHANSEY': 'NO_ABILITY', 'ELECTRODE': 'NO_ABILITY',
+                   'MAGIKARP': 'NO_ABILITY'},
+        actions=[('move', 0, 0), ('move', 0)] * 20,
+        check=lambda recs, v: check_level_up_hp(recs, v),
+        result=WIN, log=['Surf', 'grew to level']),
     # phase 3B: Leech Seed heals the seeder's slot (also after the seeder left); Wrap ends when
     # the trapper leaves
     'doubles_leech_wrap': dict(
@@ -789,6 +801,20 @@ def check_flame_charge_ko(recs, v, singles=False):
         p.append(f'turn 1: expected the KO and "Speed went up": {txt}')
     if speed != 8:
         p.append(f'Speed stage after the KO: {speed} (expected 8)')
+    return p
+
+
+def check_level_up_hp(recs, v):
+    """Chansey was hit by Surf and then grew: its HP is below its new maximum."""
+    g = v.g
+    size = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
+    level = g.rd(f'wPartyMon1Level+{size}')
+    hp, top = g.rd16(f'wPartyMon1HP+{size}'), g.rd16(f'wPartyMon1MaxHP+{size}')
+    p = []
+    if level <= 5:
+        p.append(f'Chansey did not grow (level {level})')
+    if not 0 < hp < top:
+        p.append(f'Chansey\'s HP after the battle: {hp}/{top} (expected the Surf damage to remain)')
     return p
 
 
