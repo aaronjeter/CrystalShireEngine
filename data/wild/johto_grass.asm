@@ -287,7 +287,7 @@ JohtoGrassWildMons:
 	; morn
 	dbw 1, KOFFING
 	dbw 1, RATTATA
-	dbw 1, ZUBAT
+	dbw 1, SLUGMA
 	dbw 2, GRIMER
 	dbw 2, HOUNDOUR
 	dbw 3, CYNDAQUIL
@@ -295,7 +295,7 @@ JohtoGrassWildMons:
 	; day
 	dbw 1, KOFFING
 	dbw 1, RATTATA
-	dbw 1, ZUBAT
+	dbw 1, SLUGMA
 	dbw 2, GRIMER
 	dbw 2, HOUNDOUR
 	dbw 3, CYNDAQUIL
@@ -303,7 +303,7 @@ JohtoGrassWildMons:
 	; nite
 	dbw 1, KOFFING
 	dbw 1, RATTATA
-	dbw 1, ZUBAT
+	dbw 1, SLUGMA
 	dbw 2, GRIMER
 	dbw 2, HOUNDOUR
 	dbw 3, CYNDAQUIL
@@ -315,7 +315,7 @@ JohtoGrassWildMons:
 	; morn
 	dbw 1, KOFFING
 	dbw 1, ZUBAT
-	dbw 1, RATTATA
+	dbw 1, SLUGMA
 	dbw 2, GRIMER
 	dbw 2, HOUNDOUR
 	dbw 3, CYNDAQUIL2
@@ -323,7 +323,7 @@ JohtoGrassWildMons:
 	; day
 	dbw 1, KOFFING
 	dbw 1, ZUBAT
-	dbw 1, RATTATA
+	dbw 1, SLUGMA
 	dbw 2, GRIMER
 	dbw 2, HOUNDOUR
 	dbw 3, CYNDAQUIL2
@@ -331,7 +331,7 @@ JohtoGrassWildMons:
 	; nite
 	dbw 1, KOFFING
 	dbw 1, ZUBAT
-	dbw 1, RATTATA
+	dbw 1, SLUGMA
 	dbw 2, GRIMER
 	dbw 2, HOUNDOUR
 	dbw 3, CYNDAQUIL2
