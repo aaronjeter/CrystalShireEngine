@@ -615,7 +615,7 @@ def case_popup_gift(rows):
           ' '.join(g.screen_text().split())[-40:])
     finish(g, before, 'gift')
 
-    g, before = gift('HATCHET')
+    g, before = gift('EGG_TICKET')
     wait_text(g, 'received')
     g.frames(30)
     check('gift of an item without a picture: no box', not popup_shown(g))

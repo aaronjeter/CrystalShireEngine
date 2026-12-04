@@ -258,11 +258,11 @@ ItemPicturesKeyItems:
 	item_picture S_S_TICKET,   13, 23, 00,  26, 13, 12 ; PASS
 	item_picture SQUIRTBOTTLE, 10, 15, 31,  22, 18, 08 ; SQUIRTBOTTLE
 	item_picture SILVER_WING,  29, 09, 08,  17, 24, 13 ; RAINBOW_WING
-	item_picture NO_ITEM,      24, 24, 24,  16, 16, 16 ; BIRD_WHISTLE
-	item_picture NO_ITEM,      24, 24, 24,  16, 16, 16 ; LANTERN
-	item_picture NO_ITEM,      24, 24, 24,  16, 16, 16 ; HATCHET
-	item_picture NO_ITEM,      24, 24, 24,  16, 16, 16 ; PICKAXE
-	item_picture HEAVY_BOOTS,  10, 20, 31,  06, 10, 20 ; FLIPPERS
+	item_picture BIRD_WHISTLE, 21, 10, 09,  16, 06, 05 ; BIRD_WHISTLE
+	item_picture LANTERN,      27, 17, 08,  16, 05, 04 ; LANTERN
+	item_picture HATCHET,      17, 12, 09,  11, 11, 12 ; HATCHET
+	item_picture PICKAXE,      17, 13, 09,  11, 11, 12 ; PICKAXE
+	item_picture FLIPPERS,     18, 23, 27,  07, 10, 15 ; FLIPPERS
 	item_picture SHINY_CHARM,  07, 26, 31,  10, 15, 29 ; SHINY_CHARM
 	item_picture WING_CASE,    24, 19, 12,  15, 10, 05 ; ELM_PARCEL
 	item_picture WING_CASE,    27, 24, 16,  12, 18, 10 ; OAK_PARCEL
