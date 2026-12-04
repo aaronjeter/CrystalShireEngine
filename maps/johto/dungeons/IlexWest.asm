@@ -118,6 +118,14 @@ IlexWestGoldLeaf:
 IlexWestMarvelScale:
 	itemball MARVEL_SCALE
 
+IlexWestFadedSign:
+	jumptext IlexWestFadedSignText
+
+IlexWestFadedSignText:
+	text "The writing is too"
+	line "faded to read."
+	done
+
 IlexWest_MapEvents:
 	db 0, 0 ; filler
 
@@ -127,7 +135,9 @@ IlexWest_MapEvents:
 
 	def_coord_events
 
-	def_bg_events	
+	def_bg_events
+	bg_event 25, 19, BGEVENT_READ, IlexWestFadedSign
+	bg_event 27, 33, BGEVENT_READ, IlexWestFadedSign
 
 	def_object_events
 	object_event  3,  0, SPRITE_MON_1, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, IlexWest_Sunflora, EVENT_DEFEATED_CELEBI_GUARDIAN_SUNFLORA
