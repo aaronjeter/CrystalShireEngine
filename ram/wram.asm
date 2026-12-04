@@ -789,10 +789,18 @@ wCurDexMode:: db ; Pokedex Mode
 wDexSearchMonType1:: db ; first type to search
 wDexSearchMonType2:: db ; second type to search
 wDexSearchResultCount:: dw
+UNION
 wDexArrowCursorPosIndex:: db
 wDexArrowCursorDelayCounter:: db
 wDexArrowCursorBlinkCounter:: db
 wDexSearchSlowpokeFrame:: db
+NEXTU
+; the main screen (engine/pokedex/pokedex_list.asm)
+wDexListTopRow:: db ; the first visible row of icons
+wDexListPicTimer:: db ; frames until the selected Pokemon's picture loads, 0 when it is shown
+wDexListRing:: db ; the wBandColors entry applied under the first visible row
+wDexListLoad:: db ; DexList_PrepareRow: TRUE to load the row's icons and colours
+ENDU
 wUnlockedUnownMode:: db
 wDexCurUnownIndex:: db
 wDexUnownCount:: db
@@ -806,7 +814,12 @@ wPokedexStatus:: db
 wPokedexDisplayNumber:: dw
 wDexLastSeenIndex:: db ; index into wPokedexSeen containing the last non-zero value
 wDexLastSeenValue:: db ; value at index
+UNION
 wDexTempCounter:: dw
+NEXTU
+wDexListColumn:: db ; DexList_PrepareRow: the cell being prepared
+wDexListRow:: db
+ENDU
 wPokedexDataEnd::
 
 wPrevDexEntry:: dw
@@ -3409,16 +3422,19 @@ wPalFadeDelay:: db
 wTypeIconPalsSaved:: db ; TRUE while wTypeIconOBPalsBackup holds them
 wTypeIconOBPalsBackup:: ds 8 palettes
 
-; The Select box's item pictures (LCDSelectBox): each band's two colours
-wSelectBoxColors:: ds NUM_REGISTERED_ITEMS * 2 * PAL_COLOR_SIZE
-wSelectBoxNextColors:: db ; low byte of the address of the colours for the next band change
-	assert HIGH(wSelectBoxColors) == HIGH(wSelectBoxNextColors)
-
-	ds 104 - 1 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS - (NUM_REGISTERED_ITEMS * 2 * PAL_COLOR_SIZE + 1)
+	ds 104 - 1 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS
 
 	align 8
+UNION
 wLYOverridesBackup:: ds SCREEN_HEIGHT_PX
 wLYOverridesBackupEnd::
+NEXTU
+; Colour changes between bands of screen lines (LCDBandColors, engine/gfx/band_colors.asm):
+; a list of band_colors entries, each naming the entry that follows it
+wBandColorsNext:: db ; low byte of the address of the next entry to apply
+wBandColors:: ds SCREEN_HEIGHT_PX - 1
+wBandColorsEnd::
+ENDU
 
 
 SECTION "Weather Fade Start Palettes", WRAMX, BANK[5]

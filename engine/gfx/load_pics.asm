@@ -162,6 +162,31 @@ _PrepareFrontpic:
 	pop hl
 	ret
 
+GetMonFrontpicBelowLine::
+; GetMonFrontpic for a screen that changes colours between bands of lines (LCDBandColors):
+; the transfer to VRAM, which keeps interrupts off for a dozen lines, starts on a line from
+; FRONTPIC_SAFE_LY down, so it is over before the next frame's colour changes.
+	ld a, [wCurPartySpecies]
+	ld [wCurSpecies], a
+	call IsAPokemon
+	ret c
+	ldh a, [rSVBK]
+	push af
+	call _PrepareFrontpic
+	push hl
+.wait
+	ldh a, [rLY]
+	sub FRONTPIC_SAFE_LY
+	cp SCREEN_HEIGHT_PX - FRONTPIC_SAFE_LY
+	jr nc, .wait
+	call Get2bpp
+	pop hl
+	pop af
+	ldh [rSVBK], a
+	jmp CloseSRAM
+
+DEF FRONTPIC_SAFE_LY EQU 139 ; under the Pokedex list's last colour change
+
 _GetFrontpic:
 	call _PrepareFrontpic
 	push hl

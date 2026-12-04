@@ -59,3 +59,15 @@ DEF SPRITE_GFX_LIST_CAPACITY EQU 32 ; see wUsedSprites
 	const ANIM_MON_EGG2
 
 DEF OAM_YCOORD_HIDDEN EQU 160 ; hides an OAM offscreen
+
+; wBandColors entries (LCDBandColors): the colour changes made at the end of one screen line
+rsreset
+DEF BAND_COLORS_REGISTER rb ; LOW(rBGPI) or LOW(rOBPI)
+DEF BAND_COLORS_STEPS    rb ; how many lines' HBlanks it takes: BAND_COLORS_RUNS runs in each
+DEF BAND_COLORS_HEADER_LENGTH EQU _RS
+DEF BAND_COLORS_RUNS       EQU 2 ; runs written per HBlank
+DEF BAND_COLORS_RUN_COLORS EQU 2 ; colours per run
+DEF BAND_COLORS_RUN_LENGTH EQU 1 + BAND_COLORS_RUN_COLORS * PAL_COLOR_SIZE ; palette index, colours
+DEF BAND_COLORS_STEP_LENGTH EQU BAND_COLORS_RUNS * BAND_COLORS_RUN_LENGTH
+; after the steps: the line of the next change (for rLYC), the low byte of its entry's address
+DEF BAND_COLORS_FOOTER_LENGTH EQU 2

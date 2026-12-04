@@ -1,5 +1,5 @@
 """The overworld's Select box: a band per registered item with its picture in its own colours
-(the text palette's two middle colours, changed from band to band by an LYC interrupt).
+(the text palette's two middle colours, changed from band to band by LCDBandColors).
 
     python3 test_select_box.py ROM SYM STATE [--shots DIR]
 """
@@ -105,7 +105,7 @@ def main():
     check('four items: the box is steady over 40 frames', len(hashes) == 1, f'{len(hashes)} different frames')
     on = lcd_state(g)
     check('while open: the LYC interrupt is on, with its own handler',
-          on[0] == 0x40 and on[1] and on[2] == g.sym['LCDSelectBox'][1], str(on))
+          on[0] == 0x40 and on[1] and on[2] == g.sym['LCDBandColors'][1], str(on))
     g.press('B', after=60)
     after = lcd_state(g)
     check('B closes it: the LCD interrupt settings are back', after == before and not g.screen_text().strip(), f'{before} {after}')

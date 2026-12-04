@@ -42,21 +42,28 @@ LCDDoublesWX::
 	pop af
 	reti
 
-LCDSelectBox::
-; The Select box (engine/items/registered_items.asm) shows up to four item pictures, one
-; below the other, all in the text palette's two middle colours. This LYC interrupt comes
-; on the last line of each picture's band and changes those two colours in that line's
-; HBlank: to the next picture's, and after the last band back to the first picture's.
+LCDBandColors::
+; Colour changes between bands of screen lines, so that pictures stacked one below the other
+; can each have their own colours in the same palette entries (engine/gfx/band_colors.asm).
+; An LYC interrupt on the last line of a band: apply the wBandColors entry at wBandColorsNext
+; (its steps, one per HBlank from this line on; each writes BAND_COLORS_RUNS runs of a
+; palette index and BAND_COLORS_RUN_COLORS colours), then set rLYC and wBandColorsNext for
+; the entry that follows.
 	push af
+	push bc
 	push hl
 	ldh a, [rSVBK]
 	push af
-	ld a, BANK(wSelectBoxColors)
+	ld a, BANK(wBandColors)
 	ldh [rSVBK], a
-	ld a, (1 << rBGPI_AUTO_INCREMENT) | (PAL_BG_TEXT * PALETTE_SIZE + PAL_COLOR_SIZE)
-	ldh [rBGPI], a
-	ld hl, wSelectBoxNextColors
+	ld hl, wBandColorsNext
 	ld l, [hl]
+	assert BAND_COLORS_REGISTER == 0 && BAND_COLORS_STEPS == 1
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a
+.step
 .wait_draw
 	ldh a, [rSTAT]
 	and %11
@@ -66,26 +73,26 @@ LCDSelectBox::
 	ldh a, [rSTAT]
 	and %11
 	jr nz, .wait_hblank
-rept 2 * PAL_COLOR_SIZE
+rept BAND_COLORS_RUNS
 	ld a, [hli]
-	ldh [rBGPD], a
+	ldh [c], a
+	inc c
+rept BAND_COLORS_RUN_COLORS * PAL_COLOR_SIZE
+	ld a, [hli]
+	ldh [c], a
 endr
-	ldh a, [rLYC]
-	add SELECT_BOX_BAND_LINES
-	cp SELECT_BOX_FIRST_LYC + (NUM_REGISTERED_ITEMS - 1) * SELECT_BOX_BAND_LINES
-	jr c, .set
-	jr nz, .frame_done
-	ld l, LOW(wSelectBoxColors) ; after the last band: the first picture's colours
-	jr .set
-.frame_done
-	ld a, SELECT_BOX_FIRST_LYC
-.set
+	dec c
+endr
+	dec b
+	jr nz, .step
+	ld a, [hli]
 	ldh [rLYC], a
-	ld a, l
-	ld [wSelectBoxNextColors], a
+	ld a, [hl]
+	ld [wBandColorsNext], a
 	pop af
 	ldh [rSVBK], a
 	pop hl
+	pop bc
 	pop af
 	reti
 

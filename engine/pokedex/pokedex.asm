@@ -280,302 +280,10 @@ Pokedex_Exit:
 	ret
 
 Pokedex_InitMainScreen:
-	xor a
-	ldh [hBGMapMode], a
-	call ClearSprites
-	xor a
-	hlcoord 0, 0, wAttrmap
-	ld bc, SCREEN_HEIGHT * SCREEN_WIDTH
-	rst ByteFill
-	farcall DrawPokedexListWindow
-	hlcoord 0, 17
-	ld de, String_START_SEARCH
-	call Pokedex_PlaceString
-	ld a, 7
-	ld [wDexListingHeight], a
-	call Pokedex_PrintListing
-	call Pokedex_SetBGMapMode_3ifDMG_4ifCGB
-	call Pokedex_ResetBGMapMode
-	call Pokedex_DrawMainScreenBG
-	ld a, POKEDEX_SCX
-	ldh [hSCX], a
-
-	ld a, [wCurDexMode]
-	cp DEXMODE_OLD
-	ld a, $4a
-	jr z, .okay
-	ld a, $47
-.okay
-	ldh [hWX], a
-	xor a
-	ldh [hWY], a
-	call WaitBGMap
-
-	call Pokedex_ResetBGMapMode
-	ld a, -1
-	ld [wCurPartySpecies], a
-	ld a, SCGB_POKEDEX
-	call Pokedex_GetSGBLayout
-	call Pokedex_PlaceListTypeIcons
-	call Pokedex_UpdateCursorOAM
-	farcall DrawPokedexListWindow
-	hlcoord 0, 17
-	ld de, String_START_SEARCH
-	call Pokedex_PlaceString
-	ld a, 7
-	ld [wDexListingHeight], a
-	call Pokedex_PrintListing
-	jr Pokedex_IncrementDexPointer
+	farjp Pokedex_InitListScreen
 
 Pokedex_UpdateMainScreen:
-	ld hl, hJoyPressed
-	ld a, [hl]
-	and B_BUTTON
-	jr nz, .b
-	ld a, [hl]
-	and A_BUTTON
-	jr nz, .a
-	ld a, [hl]
-	and SELECT
-	jr nz, .select
-	ld a, [hl]
-	and START
-	jr nz, .start
-	call Pokedex_ListingHandleDPadInput
-	ret nc
-	call Pokedex_PlaceListTypeIcons
-	call Pokedex_UpdateCursorOAM
-	xor a
-	ldh [hBGMapMode], a
-	call Pokedex_PrintListing
-	call Pokedex_SetBGMapMode3
-	jmp Pokedex_ResetBGMapMode
-
-.a
-	call Pokedex_GetSelectedMon
-	call Pokedex_CheckSeen
-	ret z
-	ld a, DEXSTATE_DEX_ENTRY_SCR
-	ld [wJumptableIndex], a
-	ld a, DEXSTATE_MAIN_SCR
-	ld [wPrevDexEntryJumptableIndex], a
-	ret
-
-.select
-	call Pokedex_BlackOutBG
-	ld a, DEXSTATE_OPTION_SCR
-	ld [wJumptableIndex], a
-	xor a
-	ldh [hSCX], a
-	ld a, $a7
-	ldh [hWX], a
-	jmp DelayFrame
-
-.start
-	call Pokedex_BlackOutBG
-	ld a, DEXSTATE_SEARCH_SCR
-	ld [wJumptableIndex], a
-	xor a
-	ldh [hSCX], a
-	ld a, $a7
-	ldh [hWX], a
-	jmp DelayFrame
-
-.b
-	ld a, DEXSTATE_EXIT
-	ld [wJumptableIndex], a
-	ret
-
-Pokedex_PlaceListTypeIcons:
-; The selected mon's type icons where the picture box meets the counts box
-; (rows 8 and 9, columns 2-5), if it's seen. They're BG tiles (VRAM bank 1
-; tiles $80-$87, BG palettes 2-3), not sprites: the list cursor fills a
-; scanline's sprites. Written straight into BG map 0, which the sidebar uses
-; while wTilemap holds the list.
-	call Pokedex_GetSelectedMon
-	call Pokedex_CheckSeen
-	lb bc, -1, -1
-	jr z, .got_types
-	ld a, [wTempSpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
-	ld a, [wBaseType1]
-	ld b, a
-	ld a, [wBaseType2]
-	cp b
-	jr z, .got_types
-	ld c, a
-.got_types
-	push bc
-	ld a, b
-	ld d, 0
-	call .Icon
-	pop bc
-	ld a, c
-	ld d, 1
-	call .Icon
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
-	ret
-
-.Icon:
-; type a (-1 for none) on row 8 + d
-	cp -1
-	jmp z, .border
-	farcall GetTypeIcon
-	push de
-	push af
-	; the graphics: 4 tiles from TypeIconGFX + icon * 4 tiles
-	ld l, a
-	ld h, 0
-rept 6
-	add hl, hl
-endr
-	ld bc, TypeIconGFX
-	add hl, bc
-	push hl
-	ld a, d
-	add a
-	add a
-	ld l, a
-	ld h, 0
-rept 4
-	add hl, hl
-endr
-	ld bc, vTiles4
-	add hl, bc
-	pop de
-	ld a, 1
-	ldh [rVBK], a
-	lb bc, BANK(TypeIconGFX), TYPE_ICON_WIDTH
-	call Get2bppViaHDMA
-	xor a
-	ldh [rVBK], a
-	; the colors in BG palette 2 + d, with color 0 the frame's red
-	pop af
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl ; * 1 palettes
-	ld bc, TypeIconPalettes
-	add hl, bc
-	pop de
-	push de
-	ld a, d
-	add 2
-	add a
-	add a
-	add a ; * 1 palettes
-	ld e, a
-	ld d, 0
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wBGPals1)
-	ldh [rSVBK], a
-	push hl
-	push de
-	ld hl, wBGPals1
-	add hl, de
-	ld d, h
-	ld e, l
-	pop bc
-	pop hl
-	push bc
-	ld a, BANK(TypeIconPalettes)
-	ld bc, 1 palettes
-	call FarCopyBytes
-	pop de
-	ld hl, wBGPals1
-	add hl, de
-	ld a, LOW(palred 26 + palgreen 10 + palblue 6)
-	ld [hli], a
-	ld [hl], HIGH(palred 26 + palgreen 10 + palblue 6)
-	dec hl
-	push hl
-	ld hl, wBGPals2
-	add hl, de
-	ld d, h
-	ld e, l
-	pop hl
-	ld bc, 1 palettes
-	rst CopyBytes
-	pop af
-	ldh [rSVBK], a
-	pop de
-	; the tiles $80 + 4 * d on, with their attributes
-	ld a, d
-	add a
-	add a
-	add $80
-	ld b, a
-	ld a, d
-	add 2
-	or VRAM_BANK_1
-	ld c, a
-	jr .write
-
-.border
-	; the boxes' borders: the picture box's bottom, then the counts box's top
-	ld a, d
-	and a
-	ld b, $39
-	jr z, .got_border
-	ld b, $34
-.got_border
-	ld c, 0
-.write
-; tiles from b (b = the tile for all 4 if it's a border), attributes c, on
-; row 8 + d, columns 2-5
-	ld a, d
-	add 8
-	ld l, a
-	ld h, 0
-rept 5
-	add hl, hl
-endr
-	ld de, vBGMap0 + 2
-	add hl, de
-	push hl
-	ld a, b
-	ld d, a
-	cp $80
-	ld e, 1 ; next tile
-	jr nc, .wait_tiles
-	ld e, 0
-.wait_tiles
-	ldh a, [rSTAT]
-	and rSTAT_MODE_MASK
-	jr z, .wait_tiles
-.hblank_tiles
-	ldh a, [rSTAT]
-	and rSTAT_MODE_MASK
-	jr nz, .hblank_tiles
-rept TYPE_ICON_WIDTH
-	ld [hl], d
-	ld a, d
-	add e
-	ld d, a
-	inc hl
-endr
-	pop hl
-	ld a, 1
-	ldh [rVBK], a
-.wait_attrs
-	ldh a, [rSTAT]
-	and rSTAT_MODE_MASK
-	jr z, .wait_attrs
-.hblank_attrs
-	ldh a, [rSTAT]
-	and rSTAT_MODE_MASK
-	jr nz, .hblank_attrs
-rept TYPE_ICON_WIDTH
-	ld [hl], c
-	inc hl
-endr
-	xor a
-	ldh [rVBK], a
-	ret
+	farjp Pokedex_UpdateListScreen
 
 Pokedex_InitDexEntryScreen:
 	call LowVolume
@@ -584,7 +292,7 @@ Pokedex_InitDexEntryScreen:
 	call Pokedex_ShowPage
 	ld a, [wCurPartySpecies]
 	call PlayMonCry
-	jmp Pokedex_IncrementDexPointer
+	jr Pokedex_IncrementDexPointer
 
 Pokedex_UpdateDexEntryScreen:
 	ld hl, hJoyPressed
@@ -618,7 +326,7 @@ Pokedex_UpdateDexEntryScreen:
 	ret nc
 	call Pokedex_NextOrPreviousDexEntry
 	ret nc
-	jmp Pokedex_IncrementDexPointer
+	jr Pokedex_IncrementDexPointer
 
 .left
 	call Pokedex_PrevPage
@@ -1448,82 +1156,7 @@ Pokedex_PrintLittleEndian:
 	lb bc, 2, 3
 	jmp PrintNum
 
-Pokedex_DrawMainScreenBG:
-; Draws the left sidebar and the bottom bar on the main screen.
-	hlcoord 0, 17
-	ld de, String_START_SEARCH
-	call Pokedex_PlaceString
-	ld a, $32
-	hlcoord 0, 0
-	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	rst ByteFill
-	hlcoord 0, 0
-	lb bc, 7, 7
-	call Pokedex_PlaceBorder
-	hlcoord 0, 9
-	lb bc, 6, 7
-	call Pokedex_PlaceBorder
-	hlcoord 1, 11
-	ld de, String_SEEN
-	call Pokedex_PlaceString
-	ld hl, wPokedexSeen
-	ld bc, wEndPokedexSeen - wPokedexSeen
-	call CountDexFlags
-	ld a, c
-	ld de, wPokedexDisplayNumber + 1
-	ld [de], a
-	dec de
-	ld a, b
-	ld [de], a
-	hlcoord 5, 12
-	lb bc, 2, 3
-	call PrintNum
-	hlcoord 1, 14
-	ld de, String_OWN
-	call Pokedex_PlaceString
-	ld hl, wPokedexCaught
-	ld bc, wEndPokedexCaught - wPokedexCaught
-	call CountDexFlags
-	ld a, c
-	ld de, wPokedexDisplayNumber + 1
-	ld [de], a
-	dec de
-	ld a, b
-	ld [de], a
-	hlcoord 5, 15
-	lb bc, 2, 3
-	call PrintNum
-	hlcoord 1, 17
-	ld de, String_SELECT_OPTION
-	call Pokedex_PlaceString
-	hlcoord 8, 1
-	ld b, 7
-	ld a, $5a
-	call Pokedex_FillColumn
-	hlcoord 8, 10
-	ld b, 6
-	ld a, $5a
-	call Pokedex_FillColumn
-	hlcoord 8, 0
-	ld [hl], $59
-	hlcoord 8, 8
-	ld [hl], $53
-	hlcoord 8, 9
-	ld [hl], $54
-	hlcoord 8, 16
-	ld [hl], $5b
-	jmp Pokedex_PlaceFrontpicTopLeftCorner
-
-String_SEEN:
-	db "SEEN", -1
-String_OWN:
-	db "OWN", -1
-String_SELECT_OPTION:
-	db $3b, $48, $49, $4a, $44, $45, $46, $47 ; SELECT > OPTION
 	; fallthrough
-String_START_SEARCH:
-	db $3c, $3b, $41, $42, $43, $4b, $4c, $4d, $4e, $3c, -1 ; START > SEARCH
-
 Pokedex_DrawPageFrame:
 ; The frame of the Pokédex pages, from the top row to the bottom row.
 	call Pokedex_FillBackgroundColor2
@@ -2484,13 +2117,6 @@ Pokedex_DisplayTypeNotFoundMessage:
 	db   "The specified type"
 	next "was not found.@"
 
-Pokedex_UpdateCursorOAM:
-	ld a, [wCurDexMode]
-	cp DEXMODE_OLD
-	jr z, Pokedex_PutOldModeCursorOAM
-	call Pokedex_PutNewModeABCModeCursorOAM
-	jmp Pokedex_PutScrollbarOAM
-
 Pokedex_PutOldModeCursorOAM:
 	ld hl, .CursorOAM
 	ld a, [wDexListingCursor]
@@ -2556,33 +2182,6 @@ Pokedex_PutOldModeCursorOAM:
 	dbsprite 20,  4, -2,  0, $30, 7 | X_FLIP | Y_FLIP
 	db -1
 
-Pokedex_PutNewModeABCModeCursorOAM:
-	ld hl, .CursorOAM
-	jmp Pokedex_LoadCursorOAM
-
-.CursorOAM:
-	dbsprite  9,  3, -1,  3, $30, 7
-	dbsprite  9,  2, -1,  3, $31, 7
-	dbsprite 10,  2, -1,  3, $32, 7
-	dbsprite 11,  2, -1,  3, $32, 7
-	dbsprite 12,  2, -1,  3, $33, 7
-	dbsprite 16,  2,  0,  3, $33, 7 | X_FLIP
-	dbsprite 17,  2,  0,  3, $32, 7 | X_FLIP
-	dbsprite 18,  2,  0,  3, $32, 7 | X_FLIP
-	dbsprite 19,  2,  0,  3, $31, 7 | X_FLIP
-	dbsprite 19,  3,  0,  3, $30, 7 | X_FLIP
-	dbsprite  9,  4, -1,  3, $30, 7 | Y_FLIP
-	dbsprite  9,  5, -1,  3, $31, 7 | Y_FLIP
-	dbsprite 10,  5, -1,  3, $32, 7 | Y_FLIP
-	dbsprite 11,  5, -1,  3, $32, 7 | Y_FLIP
-	dbsprite 12,  5, -1,  3, $33, 7 | Y_FLIP
-	dbsprite 16,  5,  0,  3, $33, 7 | X_FLIP | Y_FLIP
-	dbsprite 17,  5,  0,  3, $32, 7 | X_FLIP | Y_FLIP
-	dbsprite 18,  5,  0,  3, $32, 7 | X_FLIP | Y_FLIP
-	dbsprite 19,  5,  0,  3, $31, 7 | X_FLIP | Y_FLIP
-	dbsprite 19,  4,  0,  3, $30, 7 | X_FLIP | Y_FLIP
-	db -1
-
 Pokedex_UpdateSearchResultsCursorOAM:
 	ld a, [wCurDexMode]
 	cp DEXMODE_OLD
@@ -2640,99 +2239,6 @@ Pokedex_LoadCursorOAM:
 	ld [de], a
 	inc de
 	jr .loop
-
-Pokedex_PutScrollbarOAM:
-	push de
-	ld hl, wDexListingEnd
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld a, [wDexListingHeight]
-	cpl
-	ld c, a
-	ld b, $FF
-	; subtract wDexListingHeight + 1 so it will also overflow on wDexListingEnd = wDexListingHeight
-	add hl, bc
-	inc b ;b = 0
-	jr nc, .done
-	inc hl ;compensate for the +1
-	push hl
-	ld hl, wDexListingScrollOffset
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	; multiply by 121 (scrollbar size) - first by 15...
-	; (assume that the dex has less than $1000 entries - it won't fit in any RAM otherwise)
-	ld b, h
-	ld c, l
-	rept 4
-		add hl, hl
-	endr
-	ld a, l
-	sub c
-	ld l, a
-	ld a, h
-	sbc b
-	ld h, a
-	; ...then by 8 (15 * 8 = 120), storing overflows in a...
-	xor a
-	rept 3
-		add hl, hl
-		adc a
-	endr
-	; ...and add the original value, for a full result of ahl = wDexListingScrollOffset * 121
-	add hl, bc
-	adc 0
-	; finally, double the value (for rounding after dividing) and transfer it to chl
-	add hl, hl
-	adc a
-	ld c, a
-	; load the scroll height (pushed before) back into de, and multiply by -16...
-	pop de
-	push de
-	swap d
-	swap e
-	ld a, e
-	and $f
-	or d
-	cpl
-	ld d, a
-	ld a, e
-	and $f0
-	cpl
-	ld e, a
-	inc de
-	; ...and use it to calculate the upper nibble of the quotient by subtraction
-	inc c
-	ld b, 0
-.upper_loop
-	inc b
-	add hl, de
-	jr c, .upper_loop
-	dec c
-	jr nz, .upper_loop
-	res 4, b ;ensure overflow doesn't leave garbage behind
-	swap b
-	; now there's a negative value in hl and an overly large result in b - adjust until the right value is found
-	pop de
-.lower_loop
-	dec b
-	add hl, de
-	jr nc, .lower_loop
-	; the result is in b - which is twice the true quotient, so increment and halve to round to nearest
-	inc b
-	srl b
-.done
-	ld a, 20 ; min y
-	add b
-	pop hl
-	ld [hli], a
-	ld a, 161 ; x
-	ld [hli], a
-	ld a, $0f ; tile id
-	ld [hli], a
-	ld [hl], 0 ; attributes
-	ret
 
 Pokedex_InitArrowCursor:
 	xor a
@@ -3064,12 +2570,6 @@ Pokedex_SetBGMapMode4:
 	ldh [hBGMapMode], a
 	ld c, 4
 	jmp DelayFrames
-
-Pokedex_SetBGMapMode_3ifDMG_4ifCGB:
-	ldh a, [hCGB]
-	and a
-	call nz, Pokedex_SetBGMapMode4
-	jr Pokedex_SetBGMapMode3
 
 Pokedex_ResetBGMapMode:
 	xor a

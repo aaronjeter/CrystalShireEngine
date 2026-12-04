@@ -62,6 +62,7 @@ CGBLayoutJumptable:
 	dw _CGB_PokedexEntry
 	dw _CGB_Plain
 	dw _CGB_CatchCard
+	dw _CGB_PokedexList
 	assert_table_length NUM_SCGB_LAYOUTS
 
 _CGB_BattleGrayscale:
@@ -537,6 +538,182 @@ _CGB_Pokedex:
 	call FarCopyWRAM
 	call ApplyAttrmap
 	call ApplyPals
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+_CGB_PokedexList:
+; The Pokedex's main screen (engine/pokedex/pokedex_list.asm): 0 the black bars, 1 the picture
+; ([wCurPartySpecies], -1 for the question mark), 2-6 the grid's columns of icons (the grid's tint,
+; black; the rows' colours are set as the screen is drawn), 7 the panel's black text on its background colour.
+	ld de, wBGPals1
+	ld hl, .BarPalette
+	call LoadHLPaletteIntoDE
+	call .PicPalette
+	ld b, 5
+.icon_palette
+	push bc
+	ld hl, .IconPalette
+	call LoadHLPaletteIntoDE
+	pop bc
+	dec b
+	jr nz, .icon_palette
+	ld hl, .TextPalette
+	call LoadHLPaletteIntoDE
+
+	hlcoord 0, 0, wAttrmap
+	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
+	ld a, $7 ; text
+	rst ByteFill
+	hlcoord 0, 0, wAttrmap
+	ld bc, SCREEN_WIDTH
+	xor a ; the title bar
+	rst ByteFill
+	hlcoord 0, SCREEN_HEIGHT - 1, wAttrmap
+	ld bc, SCREEN_WIDTH
+	xor a ; the button bar
+	rst ByteFill
+	hlcoord 0, 1, wAttrmap
+	lb bc, 7, 7
+	ld a, $1 ; the picture
+	call FillBoxCGB
+	; the grid: its tinted background is colour 0 of the icon palettes, in VRAM bank 1
+	hlcoord 0, 8, wAttrmap
+	ld bc, 3 * 3 * SCREEN_WIDTH
+	ld a, VRAM_BANK_1 | $2
+	rst ByteFill
+	; three tile rows of five two-tile icons, a palette per column
+	hlcoord 3, 8, wAttrmap
+	ld b, 3 * 3
+.grid_row
+	ld a, VRAM_BANK_1 | $2
+	ld c, 5
+.grid_cell
+	ld [hli], a
+	ld [hli], a
+	inc hl
+	inc a
+	dec c
+	jr nz, .grid_cell
+	ld de, SCREEN_WIDTH - 5 * 3
+	add hl, de
+	dec b
+	jr nz, .grid_row
+
+	; the grid's lines: the panel's palette (its gray and white)
+	hlcoord 0, 8, wAttrmap
+	ld bc, SCREEN_WIDTH
+	ld a, VRAM_BANK_1 | $7
+	rst ByteFill
+	hlcoord 2, 11, wAttrmap
+	ld bc, 5 * 3 + 1
+	rst ByteFill
+	hlcoord 2, 14, wAttrmap
+	ld bc, 5 * 3 + 1
+	rst ByteFill
+	hlcoord 2, 9, wAttrmap
+	ld b, 3 * 3 - 1
+.line_row
+	ld c, 5 + 1
+.line_col
+	ld [hl], a
+	inc hl
+	inc hl
+	inc hl
+	dec c
+	jr nz, .line_col
+	inc hl
+	inc hl
+	dec b
+	jr nz, .line_row
+
+	; the bars beside the grid, with its edges: the black bars' palette
+	hlcoord 0, 8, wAttrmap
+	ld b, 3 * 3
+	ld a, VRAM_BANK_1 | $0
+.side_row
+rept 3
+	ld [hli], a
+endr
+	ld de, SCREEN_WIDTH - 2 * 3
+	add hl, de
+rept 3
+	ld [hli], a
+endr
+	dec b
+	jr nz, .side_row
+
+	; the highlights: along the panel's top and down its left, and the left bar's last tile
+	hlcoord 7, 1, wAttrmap
+	ld bc, SCREEN_WIDTH - 7
+	rst ByteFill
+	hlcoord 7, 2, wAttrmap
+	ld de, SCREEN_WIDTH
+	ld b, 6
+.panel_left
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .panel_left
+	hlcoord 0, SCREEN_HEIGHT - 1, wAttrmap
+	ld [hl], a
+
+	call InitPartyMenuOBPals
+	ld hl, .CursorPalette
+	ld de, wOBPals1 palette 7
+	call LoadHLPaletteIntoDE
+	call ApplyAttrmap
+	call ApplyPals
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+.BarPalette:
+; the Pokedex's own palette, with the red of this screen's panel
+	RGB 31, 31, 31
+	RGB 31, 20, 10
+	RGB 30, 10, 06
+	RGB 00, 00, 00
+
+.CursorPalette:
+; the cursor's arrow (red) and the scroll marker (white, black)
+	RGB 31, 31, 31
+	RGB 28, 05, 05
+	RGB 31, 31, 31
+	RGB 00, 00, 00
+
+.PicPalette:
+; de = the picture's palette in a palette buffer
+	ld a, [wCurPartySpecies]
+	cp $ff
+	jr nz, .is_pokemon
+	ld hl, PokedexQuestionMarkPalette
+	jmp LoadHLPaletteIntoDE
+.is_pokemon
+	call GetMonPalettePointer
+	jmp LoadPalette_White_Col1_Col2_Black
+
+.IconPalette:
+; the grid's background (colour 0 of every icon), an icon's two colours (set row by row), black
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+	RGB 00, 00, 00
+
+.TextPalette:
+; the panel beside the picture. The Pokedex's font is white on black: here colour 0 is the
+; text and colour 3 the panel's background
+	RGB 00, 00, 00
+	RGB 20, 20, 20 ; the grid's lines
+	RGB 31, 31, 31 ; ... and the white around them
+	RGB 30, 10, 06 ; the red of this screen's bars (.BarPalette)
+
+LoadPokedexListPicPalette::
+; The picture's palette alone, in both palette buffers.
+	ld de, wBGPals1 palette 1
+	call _CGB_PokedexList.PicPalette
+	ld de, wBGPals2 palette 1
+	call _CGB_PokedexList.PicPalette
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	ret

@@ -157,6 +157,16 @@ SECTION "Type Icons", ROMX
 INCLUDE "engine/gfx/type_icons.asm"
 
 
+SECTION "Band Colors", ROMX
+
+INCLUDE "engine/gfx/band_colors.asm"
+
+
+SECTION "Pokedex List", ROMX
+
+INCLUDE "engine/pokedex/pokedex_list.asm"
+
+
 SECTION "Hall of Fame Team", ROMX
 
 INCLUDE "engine/events/halloffame_team.asm"

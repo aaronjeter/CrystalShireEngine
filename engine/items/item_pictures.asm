@@ -824,7 +824,8 @@ INCLUDE "data/items/pictures.asm"
 
 LoadSelectBoxPicture::
 ; The Select box's picture for slot b: load the picture of item a (an item ID, or 0 for an
-; empty slot) into the slot's nine picture tiles and put its two colours in wSelectBoxColors.
+; empty slot) into the slot's nine picture tiles and put its two colours in the slot's
+; wBandColors entry.
 ; Returns carry if there is a picture to show.
 	and a
 	jr z, .none
@@ -873,72 +874,95 @@ LoadSelectBoxPicture::
 	RGB 31, 31, 31
 
 .StoreColors:
-; the two colours at hl to slot b's place in wSelectBoxColors. Preserves bc.
+; the two colours at hl to the wBandColors entry that starts slot b's band: both of its runs.
+; Preserves bc.
 	ldh a, [rSVBK]
 	push af
-	ld a, BANK(wSelectBoxColors)
+	ld a, BANK(wBandColors)
 	ldh [rSVBK], a
+	push bc
+	; the entry applied above slot b: b - 1, and the last one for slot 0
 	ld a, b
-	add a
-	add a
-	add LOW(wSelectBoxColors)
-	ld e, a
-	ld d, HIGH(wSelectBoxColors)
-rept 2 * PAL_COLOR_SIZE
+	dec a
+	and NUM_REGISTERED_ITEMS - 1
+	assert NUM_REGISTERED_ITEMS == 4
+	ld de, wBandColors + BAND_COLORS_HEADER_LENGTH
+	ld bc, SELECT_BOX_BAND_COLORS_LENGTH
+	push hl
+	ld h, d
+	ld l, e
+	rst AddNTimes
+	ld d, h
+	ld e, l
+	pop hl
+	ld c, BAND_COLORS_RUNS
+.run
+	ld a, (1 << rBGPI_AUTO_INCREMENT) | (PAL_BG_TEXT * PALETTE_SIZE + PAL_COLOR_SIZE)
+	ld [de], a
+	inc de
+	push hl
+rept BAND_COLORS_RUN_COLORS * PAL_COLOR_SIZE
 	ld a, [hli]
 	ld [de], a
 	inc de
 endr
+	pop hl
+	dec c
+	jr nz, .run
+	pop bc
 	pop af
 	ldh [rSVBK], a
 	ret
 
+DEF SELECT_BOX_BAND_COLORS_LENGTH EQU BAND_COLORS_HEADER_LENGTH + BAND_COLORS_STEP_LENGTH + BAND_COLORS_FOOTER_LENGTH
+
 SelectBoxColorsOn::
 ; Start showing the Select box's pictures in their own colours: the first picture's colours
-; go in the text palette, and LCDSelectBox changes them from band to band.
-	ld hl, wSelectBoxColors
+; go in the text palette, and each band's last line changes them for the band below (the
+; text palette's two middle colours, which the font and the frames don't use).
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBandColors)
+	ldh [rSVBK], a
+	; the entries' fixed parts
+	ld hl, wBandColors
+	lb bc, NUM_REGISTERED_ITEMS, SELECT_BOX_FIRST_LYC + SELECT_BOX_BAND_LINES
+.entry
+	ld a, LOW(rBGPI)
+	ld [hli], a
+	ld a, 1 ; steps
+	ld [hli], a
+	ld de, BAND_COLORS_STEP_LENGTH
+	add hl, de
+	dec b
+	jr z, .last
+	ld a, c
+	ld [hli], a
+	add SELECT_BOX_BAND_LINES
+	ld c, a
+	ld a, l
+	inc a
+	ld [hli], a
+	jr .entry
+.last
+	ld a, SELECT_BOX_FIRST_LYC
+	ld [hli], a
+	ld [hl], LOW(wBandColors)
+	pop af
+	ldh [rSVBK], a
+	; the first picture's colours: the last entry's
+	ld hl, wBandColors + (NUM_REGISTERED_ITEMS - 1) * SELECT_BOX_BAND_COLORS_LENGTH + BAND_COLORS_HEADER_LENGTH + 1
 	ld c, PAL_BG_TEXT
 	call ShowItemPicture.SetColors
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	call DelayFrame
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wSelectBoxNextColors)
-	ldh [rSVBK], a
-	ld a, LOW(wSelectBoxColors) + 2 * PAL_COLOR_SIZE
-	ld [wSelectBoxNextColors], a
-	pop af
-	ldh [rSVBK], a
-	ld hl, rIE
-	res LCD_STAT, [hl]
-	ld a, LOW(LCDSelectBox)
-	ldh [hFunctionTargetLo], a
-	ld a, HIGH(LCDSelectBox)
-	ldh [hFunctionTargetHi], a
 	ld a, SELECT_BOX_FIRST_LYC
-	ldh [rLYC], a
-	ld a, 1 << rSTAT_INT_LYC
-	ldh [rSTAT], a
-	ldh a, [rIF]
-	res LCD_STAT, a
-	ldh [rIF], a
-	set LCD_STAT, [hl]
-	ret
+	farjp BandColorsOn
 
 SelectBoxColorsOff::
 ; Stop it, and give the text palette its own colours back.
-	ld hl, rIE
-	res LCD_STAT, [hl]
-	ld a, 1 << rSTAT_INT_DEFAULT
-	ldh [rSTAT], a
-	ld a, LOW(LCDGeneric)
-	ldh [hFunctionTargetLo], a
-	ld a, HIGH(LCDGeneric)
-	ldh [hFunctionTargetHi], a
-	ldh a, [rIF]
-	res LCD_STAT, a
-	ldh [rIF], a
+	farcall BandColorsOff
 	ld hl, HideItemPicturePopup.TextColors
 	ld c, PAL_BG_TEXT
 	call ShowItemPicture.SetColors
