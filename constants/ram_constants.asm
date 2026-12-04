@@ -361,6 +361,14 @@ DEF NUM_BADGES       EQU NUM_JOHTO_BADGES + NUM_KANTO_BADGES + NUM_HOENN_BADGES
 ; wRegisteredItem, wRegisteredItems2::
 DEF NUM_REGISTERED_ITEMS EQU 4 ; ▲, ◀, ▶, ▼
 
+; the overworld's Select box: one band of three tile rows per registered item
+DEF SELECT_BOX_X          EQU 2
+DEF SELECT_BOX_BAND_ROWS  EQU 3
+DEF SELECT_BOX_BAND_LINES EQU SELECT_BOX_BAND_ROWS * 8
+DEF SELECT_BOX_FIRST_LYC  EQU 8 + SELECT_BOX_BAND_LINES - 1 ; the first band's last line
+DEF SELECT_BOX_PICTURE_TILE  EQU $80 ; a band's item picture: tiles in VRAM bank 1 (vTiles4)
+DEF SELECT_BOX_PICTURE_TILES EQU 3 * 3
+
 ; RegisterItemInSlot return values
 	const_def
 	const REGISTER_ADDED     ; 0

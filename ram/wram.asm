@@ -3409,7 +3409,12 @@ wPalFadeDelay:: db
 wTypeIconPalsSaved:: db ; TRUE while wTypeIconOBPalsBackup holds them
 wTypeIconOBPalsBackup:: ds 8 palettes
 
-	ds 104 - 1 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS
+; The Select box's item pictures (LCDSelectBox): each band's two colours
+wSelectBoxColors:: ds NUM_REGISTERED_ITEMS * 2 * PAL_COLOR_SIZE
+wSelectBoxNextColors:: db ; low byte of the address of the colours for the next band change
+	assert HIGH(wSelectBoxColors) == HIGH(wSelectBoxNextColors)
+
+	ds 104 - 1 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS - (NUM_REGISTERED_ITEMS * 2 * PAL_COLOR_SIZE + 1)
 
 	align 8
 wLYOverridesBackup:: ds SCREEN_HEIGHT_PX

@@ -819,3 +819,129 @@ INCBIN "gfx/pack/item_picture_frame.2bpp"
 INCLUDE "data/items/picture_files.asm"
 
 INCLUDE "data/items/pictures.asm"
+
+	assert SELECT_BOX_PICTURE_TILE == PACK_PICTURE_TILE && SELECT_BOX_PICTURE_TILES == ITEM_PICTURE_TILES
+
+LoadSelectBoxPicture::
+; The Select box's picture for slot b: load the picture of item a (an item ID, or 0 for an
+; empty slot) into the slot's nine picture tiles and put its two colours in wSelectBoxColors.
+; Returns carry if there is a picture to show.
+	and a
+	jr z, .none
+	push bc
+	call GetItemPictureEntry
+	pop bc
+	and a ; ITEMPIC_NO_ITEM
+	jr z, .none
+	push bc
+	push hl
+	call DecompressItemPicture
+	pop hl
+	pop bc
+	call .StoreColors
+	; the tiles: GDMA from the scratch space to VRAM bank 1
+	ld a, b
+	ld hl, vTiles4
+	ld bc, ITEM_PICTURE_TILES tiles
+	rst AddNTimes
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDecompressScratch)
+	ldh [rSVBK], a
+	ld a, BANK(vTiles4)
+	ldh [rVBK], a
+	ld de, wDecompressScratch
+	ldh a, [hROMBank]
+	ld b, a
+	ld c, ITEM_PICTURE_TILES
+	call SafeHDMATransfer
+	xor a
+	ldh [rVBK], a
+	pop af
+	ldh [rSVBK], a
+	scf
+	ret
+
+.none
+	ld hl, .White
+	call .StoreColors
+	and a
+	ret
+
+.White:
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+
+.StoreColors:
+; the two colours at hl to slot b's place in wSelectBoxColors. Preserves bc.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wSelectBoxColors)
+	ldh [rSVBK], a
+	ld a, b
+	add a
+	add a
+	add LOW(wSelectBoxColors)
+	ld e, a
+	ld d, HIGH(wSelectBoxColors)
+rept 2 * PAL_COLOR_SIZE
+	ld a, [hli]
+	ld [de], a
+	inc de
+endr
+	pop af
+	ldh [rSVBK], a
+	ret
+
+SelectBoxColorsOn::
+; Start showing the Select box's pictures in their own colours: the first picture's colours
+; go in the text palette, and LCDSelectBox changes them from band to band.
+	ld hl, wSelectBoxColors
+	ld c, PAL_BG_TEXT
+	call ShowItemPicture.SetColors
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	call DelayFrame
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wSelectBoxNextColors)
+	ldh [rSVBK], a
+	ld a, LOW(wSelectBoxColors) + 2 * PAL_COLOR_SIZE
+	ld [wSelectBoxNextColors], a
+	pop af
+	ldh [rSVBK], a
+	ld hl, rIE
+	res LCD_STAT, [hl]
+	ld a, LOW(LCDSelectBox)
+	ldh [hFunctionTargetLo], a
+	ld a, HIGH(LCDSelectBox)
+	ldh [hFunctionTargetHi], a
+	ld a, SELECT_BOX_FIRST_LYC
+	ldh [rLYC], a
+	ld a, 1 << rSTAT_INT_LYC
+	ldh [rSTAT], a
+	ldh a, [rIF]
+	res LCD_STAT, a
+	ldh [rIF], a
+	set LCD_STAT, [hl]
+	ret
+
+SelectBoxColorsOff::
+; Stop it, and give the text palette its own colours back.
+	ld hl, rIE
+	res LCD_STAT, [hl]
+	ld a, 1 << rSTAT_INT_DEFAULT
+	ldh [rSTAT], a
+	ld a, LOW(LCDGeneric)
+	ldh [hFunctionTargetLo], a
+	ld a, HIGH(LCDGeneric)
+	ldh [hFunctionTargetHi], a
+	ldh a, [rIF]
+	res LCD_STAT, a
+	ldh [rIF], a
+	ld hl, HideItemPicturePopup.TextColors
+	ld c, PAL_BG_TEXT
+	call ShowItemPicture.SetColors
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret

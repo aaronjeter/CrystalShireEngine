@@ -42,6 +42,53 @@ LCDDoublesWX::
 	pop af
 	reti
 
+LCDSelectBox::
+; The Select box (engine/items/registered_items.asm) shows up to four item pictures, one
+; below the other, all in the text palette's two middle colours. This LYC interrupt comes
+; on the last line of each picture's band and changes those two colours in that line's
+; HBlank: to the next picture's, and after the last band back to the first picture's.
+	push af
+	push hl
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wSelectBoxColors)
+	ldh [rSVBK], a
+	ld a, (1 << rBGPI_AUTO_INCREMENT) | (PAL_BG_TEXT * PALETTE_SIZE + PAL_COLOR_SIZE)
+	ldh [rBGPI], a
+	ld hl, wSelectBoxNextColors
+	ld l, [hl]
+.wait_draw
+	ldh a, [rSTAT]
+	and %11
+	cp %11
+	jr nz, .wait_draw
+.wait_hblank
+	ldh a, [rSTAT]
+	and %11
+	jr nz, .wait_hblank
+rept 2 * PAL_COLOR_SIZE
+	ld a, [hli]
+	ldh [rBGPD], a
+endr
+	ldh a, [rLYC]
+	add SELECT_BOX_BAND_LINES
+	cp SELECT_BOX_FIRST_LYC + (NUM_REGISTERED_ITEMS - 1) * SELECT_BOX_BAND_LINES
+	jr c, .set
+	jr nz, .frame_done
+	ld l, LOW(wSelectBoxColors) ; after the last band: the first picture's colours
+	jr .set
+.frame_done
+	ld a, SELECT_BOX_FIRST_LYC
+.set
+	ldh [rLYC], a
+	ld a, l
+	ld [wSelectBoxNextColors], a
+	pop af
+	ldh [rSVBK], a
+	pop hl
+	pop af
+	reti
+
 DisableLCD::
 ; Turn the LCD off
 

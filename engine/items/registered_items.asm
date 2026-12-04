@@ -147,14 +147,20 @@ RegisteredItemsMenu::
 	call PlaySFX
 	farcall ReanchorBGMap_NoOAMUpdate
 	; the empty box first, as the Start menu does: the font isn't loaded yet
-	call DrawRegisteredItemsFrame
+	ld hl, SelectBoxMenuHeader
+	call LoadMenuHeader
+	call MenuBox
 	call SafeUpdateSprites
 	call HDMATransferTilemapAndAttrmap_Menu
 	farcall LoadFonts_NoOAMUpdate
-	call PlaceRegisteredItemsText
+	call PlaceSelectBoxEntries
 	call ApplyTilemap
 	call UpdateTimePals
+	farcall SelectBoxColorsOn
 	call PickRegisteredItemSlot
+	push af
+	farcall SelectBoxColorsOff
+	pop af
 	push af
 	jr c, .closed
 	call RegisteredItemAddress
@@ -166,6 +172,93 @@ RegisteredItemsMenu::
 	call CloseText
 	call UpdateTimePals
 	pop af
+	ret
+
+SelectBoxMenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords SELECT_BOX_X, 0, SCREEN_WIDTH - 1, NUM_REGISTERED_ITEMS * SELECT_BOX_BAND_ROWS + 1
+	dw NULL
+	db 1 ; default option
+
+PlaceSelectBoxEntries:
+; The Select box's four bands: each slot's item picture (its tiles are loaded here), arrow
+; and item name.
+	ld b, 0
+	hlcoord SELECT_BOX_X + 1, 1
+.loop
+	push hl
+	ld a, b
+	push hl
+	call RegisteredItemAddress
+	ld a, [hl]
+	pop hl
+	push af
+	push bc
+	push hl
+	farcall LoadSelectBoxPicture
+	pop hl
+	pop bc
+	jr nc, .no_picture
+	push bc
+	push hl
+	; the slot's nine tiles in VRAM bank 1, in the text palette
+	ld a, b
+	add a
+	add a
+	add a
+	add b
+	assert SELECT_BOX_PICTURE_TILES == 9
+	add SELECT_BOX_PICTURE_TILE
+	ld de, SCREEN_WIDTH - SELECT_BOX_BAND_ROWS
+	ld c, SELECT_BOX_BAND_ROWS
+.tile_row
+rept SELECT_BOX_BAND_ROWS
+	ld [hli], a
+	inc a
+endr
+	add hl, de
+	dec c
+	jr nz, .tile_row
+	pop hl
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld de, SCREEN_WIDTH - SELECT_BOX_BAND_ROWS
+	ld c, SELECT_BOX_BAND_ROWS
+.attr_row
+rept SELECT_BOX_BAND_ROWS
+	ld [hl], VRAM_BANK_1 | PAL_BG_TEXT
+	inc hl
+endr
+	add hl, de
+	dec c
+	jr nz, .attr_row
+	pop hl
+	pop bc
+.no_picture
+	; the arrow and the name, on the band's middle row
+	ld de, SCREEN_WIDTH + SELECT_BOX_BAND_ROWS
+	add hl, de
+	call PlaceRegisteredItemArrow
+	inc hl
+	pop af
+	and a
+	jr z, .next
+	ld [wNamedObjectIndex], a
+	push bc
+	push hl
+	call GetItemName
+	pop hl
+	rst PlaceString
+	pop bc
+.next
+	pop hl
+	ld de, SELECT_BOX_BAND_ROWS * SCREEN_WIDTH
+	add hl, de
+	inc b
+	ld a, b
+	cp NUM_REGISTERED_ITEMS
+	jr nz, .loop
 	ret
 
 DrawRegisteredItemsBox:
