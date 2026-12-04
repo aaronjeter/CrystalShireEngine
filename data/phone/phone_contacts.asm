@@ -18,4 +18,5 @@ PhoneContacts:
 	phone TRAINER_NONE, PHONECONTACT_OAK,      OAKS_LAB,                  0,       UnusedPhoneScript,        0,       UnusedPhoneScript
 	phone TRAINER_NONE, PHONECONTACT_BIRCH,    BIRCHS_LAB,                0,       UnusedPhoneScript,        0,       UnusedPhoneScript
 	phone TRAINER_NONE, PHONECONTACT_BUENA,    RADIO_TOWER_2F,            ANYTIME, BuenaPhoneCalleeScript,   0,       UnusedPhoneScript
+	phone TRAINER_NONE, PHONECONTACT_BIKESHOP, N_A,                       0,       UnusedPhoneScript,        0,       UnusedPhoneScript
 	assert_table_length NUM_PHONE_CONTACTS + 1

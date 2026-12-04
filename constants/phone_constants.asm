@@ -7,6 +7,7 @@
 	const PHONE_PROF_OAK   ; first-time travel call only
 	const PHONE_PROF_BIRCH ; first-time travel call only
 	const PHONE_BUENA
+	const PHONE_BIKE_SHOP  ; the Bike Shop's call only
 DEF NUM_PHONE_CONTACTS EQU const_value - 1
 
 ; SpecialPhoneCallList indexes (see data/phone/special_calls.asm)
