@@ -1,0 +1,423 @@
+; The card shown when a wild Pokemon is caught: what it is, and the nickname question.
+
+DEF CATCH_CARD_STAR       EQU $43 ; vTiles2 tiles for the quality stars
+DEF CATCH_CARD_EMPTY_STAR EQU $44
+DEF CATCH_CARD_NUM_STARS  EQU 5
+DEF CATCH_CARD_BALL_X     EQU 16 ; the caught-in ball's picture, 3x3 tiles
+DEF CATCH_CARD_BALL_Y     EQU 6
+DEF CATCH_CARD_BALL_TILE  EQU $80 ; the item picture tiles (VRAM bank 1)
+
+CatchCard::
+; Show the card of the Pokemon just caught and ask "Give a nickname?" on it.
+; [wMonType] = PARTYMON: the newest party Pokemon; otherwise wBufferMon (sent to a Box,
+; whose name the card shows).
+; Carry: no nickname. In Nuzlocke mode there is no question: the naming screen follows.
+	call CatchCard_Draw
+	ld a, [wOptions2]
+	and 1 << NUZLOCKE_ON
+	jr nz, .nuzlocke
+	ld de, .AskString
+	hlcoord 1, 15
+	rst PlaceString
+	ld de, .YesNoString
+	hlcoord 3, 16
+	rst PlaceString
+	call CatchCard_Show
+	ld c, 0 ; the cursor: 0 = Yes, 1 = No
+.loop
+	hlcoord 2, 16
+	ld [hl], " "
+	hlcoord 9, 16
+	ld [hl], " "
+	ld a, c
+	and a
+	hlcoord 2, 16
+	jr z, .got_cursor
+	hlcoord 9, 16
+.got_cursor
+	ld [hl], "▶"
+.wait
+	call DelayFrame
+	push bc
+	call JoyTextDelay
+	pop bc
+	ldh a, [hJoyPressed]
+	bit B_BUTTON_F, a
+	jr nz, .no
+	bit A_BUTTON_F, a
+	jr nz, .chosen
+	and D_LEFT | D_RIGHT
+	jr z, .wait
+	ld a, c
+	xor 1
+	ld c, a
+	jr .loop
+
+.chosen
+	call PlayClickSFX
+	farcall HideTypeIcons
+	ld a, c
+	and a
+	ret z ; Yes: no carry
+	scf
+	ret
+
+.no
+	call PlayClickSFX
+	farcall HideTypeIcons
+	scf
+	ret
+
+.nuzlocke
+	ld de, .NameString
+	hlcoord 1, 15
+	rst PlaceString
+	call CatchCard_Show
+	call CatchCard_WaitButton
+	and a
+	ret
+
+.AskString:
+	db "Give a nickname?@"
+.YesNoString:
+	db "Yes    No@"
+.NameString:
+	db "Choose its name!@"
+
+CatchCard_WaitButton:
+.wait
+	call DelayFrame
+	call JoyTextDelay
+	ldh a, [hJoyPressed]
+	and A_BUTTON | B_BUTTON
+	jr z, .wait
+	call PlayClickSFX
+	farjp HideTypeIcons
+
+CatchCard_Show:
+; Put the drawn card on the screen, with the type icons.
+	ld b, SCGB_CATCH_CARD
+	call GetSGBLayout
+; the ball's picture and its two colours in BG palette 7, on the card's background colour
+	ld a, [wTempMonCaughtTime]
+	farcall GetCaughtBallItem
+	lb bc, CATCH_CARD_BALL_Y, 7
+	farcall ShowItemPictureAt
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld hl, CatchCardPals
+	ld a, BANK(CatchCardPals)
+	call GetFarWord
+	ld a, l
+	ld [wBGPals1 palette 7], a
+	ld [wBGPals2 palette 7], a
+	ld a, h
+	ld [wBGPals1 palette 7 + 1], a
+	ld [wBGPals2 palette 7 + 1], a
+	pop af
+	ldh [rSVBK], a
+; the tilemap goes to the screen first, then the palettes
+	call WaitBGMap
+	call SetDefaultBGPAndOBP
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	call DelayFrame
+; the type icons: sprites on row 5, in OBJ palettes 0 and 1
+	ld a, [wBaseType1]
+	farcall GetTypeIcon
+	lb bc, 5, 8 * TILE_WIDTH
+	lb de, 0, 0
+	farcall PlaceTypeIconAtX
+	ld a, [wBaseType2]
+	ld hl, wBaseType1
+	cp [hl]
+	ret z
+	farcall GetTypeIcon
+	lb bc, 5, 12 * TILE_WIDTH + 2
+	lb de, 1, 1
+	farjp PlaceTypeIconAtX
+
+CatchCard_Draw:
+; Draw the card in the tilemap, with its graphics loaded. The text box (rows 14-17) is empty.
+	call ClearBGPalettes
+	call ClearTilemap
+	call ClearSprites
+	xor a
+	ldh [hBGMapMode], a
+	farcall StatsScreen_LoadFont
+	ld de, CatchCardStarsGFX
+	ld hl, vTiles2 tile CATCH_CARD_STAR
+	lb bc, BANK(CatchCardStarsGFX), 2
+	call Get1bpp
+	farcall LoadTypeIconGFX
+
+; the Pokemon, as wTempMon
+	ld hl, wBufferMon
+	ld a, [wMonType]
+	and a ; PARTYMON
+	jr nz, .got_mon
+	ld a, [wPartyCount]
+	dec a
+	ld hl, wPartyMon1
+	ld bc, PARTYMON_STRUCT_LENGTH
+	rst AddNTimes
+.got_mon
+	ld de, wTempMon
+	ld bc, PARTYMON_STRUCT_LENGTH
+	rst CopyBytes
+	ld a, [wTempMonSpecies]
+	ld [wCurPartySpecies], a
+	ld [wCurSpecies], a
+	call GetBaseData
+
+; the title bar: "Caught!", and the place right-aligned on the second row
+	ld de, .CaughtString
+	hlcoord 1, 0
+	rst PlaceString
+	ld a, [wTempMonCaughtLocation]
+	and a
+	jr z, .no_place
+	cp NUM_LANDMARKS
+	jr nc, .no_place
+	ld e, a
+	farcall GetLandmarkName
+	ld hl, wStringBuffer1
+	ld c, SCREEN_WIDTH - 1
+.place_length
+	ld a, [hl]
+	cp "@"
+	jr z, .got_place_length
+	cp "<BSP>"
+	jr nz, .place_char
+	ld [hl], " "
+.place_char
+	inc hl
+	dec c
+	jr .place_length
+.got_place_length
+	ld b, 0
+	hlcoord 0, 1
+	add hl, bc
+	ld de, wStringBuffer1
+	rst PlaceString
+.no_place
+
+; the picture
+	ld hl, wTempMonDVs
+	predef GetUnownLetter
+	ld de, vTiles2
+	predef GetMonFrontpic
+	xor a
+	ldh [hGraphicStartTile], a
+	hlcoord 0, 2
+	lb bc, 7, 7
+	predef PlaceGraphic
+
+; name, shiny mark, level, gender (the type icons are placed by CatchCard_Show)
+	ld a, [wCurSpecies]
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	hlcoord 8, 3
+	rst PlaceString
+	ld bc, wTempMonDVs
+	farcall CheckShininess
+	jr nc, .not_shiny
+	hlcoord 18, 3
+	ld [hl], "⁂"
+.not_shiny
+	hlcoord 8, 4
+	call PrintLevel
+	ld a, [wMonType]
+	push af
+	ld a, TEMPMON
+	ld [wMonType], a
+	farcall GetGender
+	jr c, .genderless
+	ld a, "♂"
+	jr nz, .got_gender
+	ld a, "♀"
+.got_gender
+	hlcoord 13, 4
+	ld [hl], a
+.genderless
+	pop af
+	ld [wMonType], a
+
+; quality: 1-5 stars from the total of the four DVs (0-60)
+	ld hl, wTempMonDVs
+	ld a, [hl]
+	swap a
+	and $f
+	ld b, a
+	ld a, [hli]
+	and $f
+	add b
+	ld b, a
+	ld a, [hl]
+	swap a
+	and $f
+	add b
+	ld b, a
+	ld a, [hl]
+	and $f
+	add b
+	ld b, a
+	ld hl, .StarBands
+	ld c, 1
+.band
+	ld a, b
+	cp [hl]
+	jr c, .got_stars
+	inc hl
+	inc c
+	ld a, c
+	cp CATCH_CARD_NUM_STARS
+	jr c, .band
+.got_stars
+	hlcoord 8, 8
+	ld b, CATCH_CARD_NUM_STARS
+.star
+	ld a, c
+	and a
+	ld a, CATCH_CARD_EMPTY_STAR
+	jr z, .place_star
+	dec c
+	ld a, CATCH_CARD_STAR
+.place_star
+	ld [hli], a
+	dec b
+	jr nz, .star
+
+; the ball it was caught in: the item picture's tiles (CatchCard_Show loads the picture)
+	hlcoord CATCH_CARD_BALL_X, CATCH_CARD_BALL_Y
+	ld a, CATCH_CARD_BALL_TILE
+	ld b, 3
+.ball_row
+	ld c, 3
+.ball_tile
+	ld [hli], a
+	inc a
+	dec c
+	jr nz, .ball_tile
+	ld de, SCREEN_WIDTH - 3
+	add hl, de
+	dec b
+	jr nz, .ball_row
+
+; the nature, and the stats it raises and lowers
+	ld de, .NatureString
+	hlcoord 0, 9
+	rst PlaceString
+	ld a, [wTempMonMarks]
+	call CopyNatureName
+	push de
+	ld de, wStringBuffer1
+	hlcoord 8, 9
+	rst PlaceString
+	pop de
+	ld a, d
+	cp e
+	jr z, .neutral
+	push de
+	ld a, d
+	hlcoord 8, 10
+	ld [hl], "▲"
+	inc hl
+	call .PlaceStatName
+	pop de
+	ld a, e
+	hlcoord 13, 10
+	ld [hl], "▼"
+	inc hl
+	call .PlaceStatName
+.neutral
+
+; the ability
+	ld de, .AbilityString
+	hlcoord 0, 11
+	rst PlaceString
+	ld hl, wTempMon
+	farcall GetMonAbility
+	farcall GetAbilityName
+	ld de, wStringBuffer2
+	hlcoord 8, 11
+	rst PlaceString
+
+; the held item, if any
+	ld a, [wTempMonItem]
+	and a
+	jr z, .no_item
+	ld [wNamedObjectIndex], a
+	ld de, .ItemString
+	hlcoord 0, 12
+	rst PlaceString
+	call GetItemName
+	hlcoord 8, 12
+	rst PlaceString
+.no_item
+
+; a Pokemon sent to a Box: the Box's name
+	ld a, [wMonType]
+	and a ; PARTYMON
+	jr z, .no_box
+	ld de, .SentToString
+	hlcoord 0, 13
+	rst PlaceString
+	ld a, [wBufferMonBox]
+	ld b, a
+	farcall GetBoxName
+	ld de, wStringBuffer1
+	hlcoord 8, 13
+	rst PlaceString
+.no_box
+
+	hlcoord 0, 14
+	lb bc, 2, 18
+	jmp Textbox
+
+.PlaceStatName:
+; hl = where to print the name of nature stat a (0-4)
+	ld e, a
+	add a
+	add e
+	add LOW(.StatNames)
+	ld e, a
+	adc HIGH(.StatNames)
+	sub e
+	ld d, a
+	ld b, 3
+.stat_char
+	ld a, [de]
+	inc de
+	ld [hli], a
+	dec b
+	jr nz, .stat_char
+	ret
+
+.StatNames:
+; in the natures' order
+	db "Atk"
+	db "Def"
+	db "Spe"
+	db "SpA"
+	db "SpD"
+
+.StarBands:
+; a DV total below each of these is 1, 2, 3 or 4 stars; the rest is 5
+	db 18, 27, 36, 50
+
+.CaughtString:
+	db "Caught!@"
+.NatureString:
+	db "Nature@"
+.AbilityString:
+	db "Ability@"
+.ItemString:
+	db "Item@"
+.SentToString:
+	db "Sent to@"
+
+CatchCardStarsGFX:
+INCBIN "gfx/catch_card/stars.1bpp"

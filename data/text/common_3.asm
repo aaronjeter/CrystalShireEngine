@@ -789,14 +789,6 @@ _WaitButtonText::
 	text_promptbutton
 	text_end
 
-_BallSentToPCText::
-	text_ram wMonOrItemNameBuffer
-	text " was"
-	line "sent to @"
-	text_ram wStringBuffer1
-	text "."
-	prompt
-
 _NewDexDataText::
 	text_ram wEnemyMonNickname
 	text "'s data"
@@ -805,13 +797,6 @@ _NewDexDataText::
 	sound_slot_machine_start
 	text_promptbutton
 	text_end
-
-_AskGiveNicknameText::
-	text "Give a nickname to"
-	line "@"
-	text_ram wStringBuffer1
-	text "?"
-	done
 
 _ItemStatRoseText::
 	text_ram wStringBuffer1
@@ -954,12 +939,6 @@ _BallBlockedText::
 
 _BallDontBeAThiefText::
 	text "Don't be a thief!"
-	prompt
-
-_CurBoxFullText::
-	text "@"
-	text_ram wStringBuffer1
-	text " is full."
 	prompt
 
 _StorageFullText::

@@ -183,6 +183,14 @@ ShowPackTMHMPicture::
 	cp -1
 	ret
 
+ShowItemPictureAt::
+; Load the picture of item a (an item ID) into the picture tiles, with its two colours in BG
+; palette c. b = the tile row the picture's top is shown at.
+	push bc
+	call GetItemPictureEntry
+	pop bc
+	jr ShowItemPicture
+
 ShowPackPicture:
 ; The Pack shows picture a in the two colours at hl.
 	push af

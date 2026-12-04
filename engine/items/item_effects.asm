@@ -655,6 +655,12 @@ PokeBallEffect:
 
 	ld a, [wEnemyMonSpecies]
 	ld [wTempSpecies], a
+	ld a, [wBattleType]
+	cp BATTLETYPE_CONTEST
+	jr z, .contest_pokedex
+	farcall NewPokedexEntryForCatch
+	jr .skip_pokedex
+.contest_pokedex
 	predef NewPokedexEntry
 
 .skip_pokedex
@@ -693,7 +699,9 @@ PokeBallEffect:
 	ld [hl], FRIEND_BALL_HAPPINESS
 
 .SkipPartyMonFriendBall:
-	call AskGiveNickname
+	xor a ; PARTYMON
+	ld [wMonType], a
+	farcall CatchCard ; asks for a nickname
 	jmp c, .return_from_capture
 
 	ld a, [wPartyCount]
@@ -742,7 +750,9 @@ PokeBallEffect:
 	ld a, FRIEND_BALL_HAPPINESS
 	ld [wBufferMonHappiness], a
 .SkipBoxMonFriendBall:
-	call AskGiveNickname
+	ld a, BUFFERMON
+	ld [wMonType], a
+	farcall CatchCard ; asks for a nickname
 	jr c, .SkipBoxMonNickname
 
 	xor a
@@ -770,35 +780,11 @@ PokeBallEffect:
 
 	farcall UpdateStorageBoxMonFromTemp
 
-	; Switch current Box if it was full. We can check this by checking if
-	; the buffermon's box location matches the current box.
+	; The box the Pokemon went to becomes the current box (it differs when the
+	; current box was full).
 	ld a, [wBufferMonBox]
-	ld b, a
-	ld a, [wCurBox]
-	inc a
-	cp b
-	jr z, .curbox_not_full
-
-	push bc
-	ld b, a
-	farcall GetBoxName
-	ld hl, CurBoxFullText
-	call PrintText
-	pop bc
-
-	; Switch current box.
-	ld a, b
 	dec a
 	ld [wCurBox], a
-
-.curbox_not_full
-	ld a, [wCurBox]
-	inc a
-	ld b, a
-	farcall GetBoxName
-
-	ld hl, BallSentToPCText
-	call PrintText
 
 	ld c, 15
 	call FadeToWhite
@@ -1212,20 +1198,8 @@ WaitButtonText:
 	text_far _WaitButtonText
 	text_end
 
-CurBoxFullText:
-	text_far _CurBoxFullText
-	text_end
-
-BallSentToPCText:
-	text_far _BallSentToPCText
-	text_end
-
 NewDexDataText:
 	text_far _NewDexDataText
-	text_end
-
-AskGiveNicknameText:
-	text_far _AskGiveNicknameText
 	text_end
 
 ReturnToBattle_UseBall:
@@ -2895,18 +2869,6 @@ WontHaveAnyEffect_NotUsedMessage:
 LooksBitterMessage:
 	ld hl, ItemLooksBitterText
 	jmp PrintText
-
-AskGiveNickname:
-; "Give a nickname?": carry for No. In Nuzlocke mode the naming screen always opens.
-	ld a, [wOptions2]
-	and 1 << NUZLOCKE_ON
-	ret nz ; no carry
-	ld hl, AskGiveNicknameText
-	call PrintText
-	ld a, [wCurPartySpecies]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
-	jmp YesNoBox
 
 Ball_NuzlockeRefusedMessage:
 ; a = wNuzlockeEncounter - 1

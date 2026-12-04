@@ -563,6 +563,11 @@ class Battle:
                     g.press('B', hold=2, after=2)
             elif 'Delete an older' in s or 'Stop learning' in s:
                 raise RuntimeError('move-learning prompt; give the mon fewer than 4 moves:\n' + s)
+            elif t[0].strip() == 'Caught!':
+                # the catch card: its own Yes/No (A on Yes, B for No), or a line to dismiss
+                self.note(t)
+                ans = self.shift.pop(0) if (self.shift and 'Yes' in t[16]) else False
+                g.press('A' if ans else 'B', after=8)
             elif 'Yes' in s and 'No' in s:
                 self.note(t)
                 ans = self.shift.pop(0) if self.shift else False

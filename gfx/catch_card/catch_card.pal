@@ -1,0 +1,30 @@
+; card text
+	RGB 30, 28, 21
+	RGB 21, 21, 21
+	RGB 10, 10, 10
+	RGB 00, 00, 00
+; title bar: white on black
+	RGB 00, 00, 00
+	RGB 10, 10, 10
+	RGB 21, 21, 21
+	RGB 31, 31, 31
+; the stat a nature raises
+	RGB 30, 28, 21
+	RGB 21, 21, 21
+	RGB 10, 10, 10
+	RGB 04, 10, 28
+; the stat a nature lowers
+	RGB 30, 28, 21
+	RGB 21, 21, 21
+	RGB 10, 10, 10
+	RGB 27, 04, 04
+; stars and the shiny mark
+	RGB 30, 28, 21
+	RGB 21, 21, 21
+	RGB 10, 10, 10
+	RGB 26, 17, 00
+; the text box
+	RGB 31, 31, 31
+	RGB 21, 21, 21
+	RGB 10, 10, 10
+	RGB 00, 00, 00

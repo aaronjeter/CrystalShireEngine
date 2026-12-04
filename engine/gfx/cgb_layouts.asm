@@ -61,6 +61,7 @@ CGBLayoutJumptable:
 	dw _CGB_MysteryGift
 	dw _CGB_PokedexEntry
 	dw _CGB_Plain
+	dw _CGB_CatchCard
 	assert_table_length NUM_SCGB_LAYOUTS
 
 _CGB_BattleGrayscale:
@@ -431,6 +432,69 @@ INCLUDE "gfx/stats/pages.pal"
 
 StatsScreenPals:
 INCLUDE "gfx/stats/stats.pal"
+
+_CGB_CatchCard:
+; The catch card (engine/pokemon/catch_card.asm): 0 text on the tinted card, 1 the picture,
+; 2 the title bar, 3 the raised stat (blue), 4 the lowered stat (red), 5 the stars and the
+; shiny mark, 6 the white text box, 7 the ball's picture (CatchCard_Show
+; loads its colours).
+	ld de, wBGPals1
+	ld hl, CatchCardPals
+	call LoadHLPaletteIntoDE
+	push hl
+	ld a, [wCurPartySpecies]
+	ld bc, wTempMonDVs
+	call GetPlayerOrMonPalettePointer
+	call LoadPalette_White_Col1_Col2_Black
+	pop hl
+	ld c, 5 palettes
+	call LoadHLBytesIntoDE
+	call WipeAttrmap
+
+	hlcoord 0, 0, wAttrmap
+	ld bc, 2 * SCREEN_WIDTH
+	ld a, $2 ; title bar
+	rst ByteFill
+
+	hlcoord 0, 2, wAttrmap
+	lb bc, 7, 7
+	ld a, $1 ; picture
+	call FillBoxCGB
+
+	hlcoord 18, 3, wAttrmap
+	ld [hl], $5 ; shiny mark
+	hlcoord 8, 8, wAttrmap
+	ld bc, 5
+	ld a, $5 ; stars
+	rst ByteFill
+
+	hlcoord 16, 6, wAttrmap
+	lb bc, 3, 3
+	ld a, VRAM_BANK_1 | $7 ; the ball
+	call FillBoxCGB
+
+	hlcoord 8, 10, wAttrmap
+	ld bc, 4
+	ld a, $3 ; raised stat
+	rst ByteFill
+	hlcoord 13, 10, wAttrmap
+	ld bc, 4
+	ld a, $4 ; lowered stat
+	rst ByteFill
+
+	hlcoord 0, 14, wAttrmap
+	ld bc, 4 * SCREEN_WIDTH
+	ld a, $6 ; text box
+	rst ByteFill
+
+	call ApplyAttrmap
+	call ApplyPals
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+CatchCardPals::
+INCLUDE "gfx/catch_card/catch_card.pal"
 
 _CGB_PokedexEntry:
 ; The Pokédex palettes, with the top row (the page tabs) in VRAM bank 1.

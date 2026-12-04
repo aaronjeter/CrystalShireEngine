@@ -1,4 +1,14 @@
+NewPokedexEntryForCatch::
+; The Pokedex entry of a Pokemon that was just caught: afterwards the screen stays blank
+; (the catch card follows).
+	xor a
+	jr NewPokedexEntry.start
+
 NewPokedexEntry:
+; Show wTempSpecies's Pokedex entry, then its picture in the top left corner of a blank screen.
+	ld a, TRUE
+.start
+	push af
 	ldh a, [hMapAnims]
 	push af
 	xor a
@@ -29,15 +39,14 @@ NewPokedexEntry:
 	ldh a, [hSCX]
 	add -POKEDEX_SCX
 	ldh [hSCX], a
-	call .ReturnFromDexRegistration
 	pop af
 	ldh [hMapAnims], a
-	ret
-
-.ReturnFromDexRegistration:
 	call ClearTilemap
 	call LoadFontsExtra
 	call LoadStandardFont
+	pop af
+	and a
+	jmp z, WaitBGMap2
 	farcall Pokedex_PlaceFrontpicTopLeftCorner
 	call WaitBGMap2
 	ld a, [wEnemyAbilitySlot]
