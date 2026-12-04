@@ -1,6 +1,7 @@
 CheckPokeMail::
 ; Lets the player pick a party Pokémon and hands it over if it matches the
-; check data at b:de (dw species index, then the original trainer's name).
+; check data at b:de (dw species index, dw a second species index that is accepted too,
+; then the original trainer's name).
 ; Returns a POKEMAIL_* value in wScriptVar.
 	push bc
 	push de
@@ -24,18 +25,13 @@ CheckPokeMail::
 	ld e, l
 	pop hl
 	push hl
-	ld a, b
-	push de
-	push bc
-	call GetFarWord
-	pop bc
-	pop de
-	ld a, h
-	cp d
+	call .CompareSpecies
+	jr z, .species_ok
+	inc hl
+	inc hl
+	call .CompareSpecies
 	jr nz, .wrong_pop
-	ld a, l
-	cp e
-	jr nz, .wrong_pop
+.species_ok
 
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonOTs
@@ -46,8 +42,9 @@ CheckPokeMail::
 	ld d, h
 	ld e, l
 	pop hl
+rept 4
 	inc hl
-	inc hl
+endr
 .loop
 	ld a, b
 	call GetFarByte
@@ -77,4 +74,22 @@ CheckPokeMail::
 	ld a, POKEMAIL_NO_MAIL
 .return
 	ld [wScriptVar], a
+	ret
+
+.CompareSpecies:
+; z if the species index at b:hl is de.
+	push hl
+	push bc
+	push de
+	ld a, b
+	call GetFarWord
+	pop de
+	pop bc
+	ld a, h
+	cp d
+	jr nz, .compared
+	ld a, l
+	cp e
+.compared
+	pop hl
 	ret

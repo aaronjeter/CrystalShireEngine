@@ -83,6 +83,7 @@ Route31MailRecipientScript:
 
 KenyaCheckData:
 	dw SPEAROW
+	dw FEAROW ; Kenya may have evolved
 	db "RANDY@"
 
 Route31YoungsterScript:
