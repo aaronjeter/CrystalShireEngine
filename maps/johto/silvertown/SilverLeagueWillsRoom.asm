@@ -25,6 +25,7 @@ SilverLeagueWillsRoomDoorLocksBehindYouScript:
 	playsound SFX_STRENGTH
 	earthquake 80
 	changeblock 4, 14, $2a ; wall
+	changeblock 4, 2, $22 ; closed door (the callback opened it if Will was beaten last time)
 	refreshmap
 	closetext
 	waitsfx
