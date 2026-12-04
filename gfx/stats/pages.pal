@@ -19,3 +19,8 @@
 	RGB 29, 24, 12
 	RGB 21, 18, 09
 	RGB 00, 00, 00
+; nature: a lowered stat's red is the second colour (the first stays unused)
+	RGB 31, 31, 31
+	RGB 31, 31, 31
+	RGB 27, 04, 04
+	RGB 00, 00, 00

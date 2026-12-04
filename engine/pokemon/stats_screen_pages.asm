@@ -15,6 +15,10 @@ DEF STATS_BAR_GREAT_BASE EQU 130
 DEF STATS_BAR_GREAT_CORE EQU (STATS_BAR_GREAT_BASE + 15) * 2 + 252 / 4
 DEF STATS_BAR_PIXELS EQU 9 * TILE_WIDTH
 
+; BG palettes of the stats screen that the nature tints use (_CGB_StatsScreenHPPals)
+DEF PAL_STATS_EXP    EQU 2
+DEF PAL_STATS_NATURE EQU 7
+
 StatsScreen_PageTilemap:
 	ld a, [wStatsScreenFlags]
 	maskbits NUM_STAT_PAGES
@@ -34,7 +38,7 @@ StatsScreen_PageTilemap:
 	farjp LoadGreenPage
 
 StatsScreen_ClearBottom:
-; Clear rows 8-17 and undo the blue page's X-flipped bar tiles.
+; Clear rows 8-17 and undo the blue page's X-flipped bar tiles and nature tints.
 	hlcoord 0, 8
 	lb bc, 10, SCREEN_WIDTH
 	call ClearBox
@@ -42,9 +46,16 @@ StatsScreen_ClearBottom:
 	ld bc, 10 * SCREEN_WIDTH
 	ld d, FALSE
 .loop
+	bit OAM_TILE_BANK, [hl]
+	jr z, .no_tint
+	ld [hl], 0 ; a nature-tinted cell
+	jr .changed
+
+.no_tint
 	bit OAM_X_FLIP, [hl]
 	jr z, .next
 	res OAM_X_FLIP, [hl]
+.changed
 	ld d, TRUE
 .next
 	inc hl
@@ -411,10 +422,15 @@ LoadBluePage:
 	ld a, d
 	cp e
 	ret z
+	push de
 	ld b, "▲"
 	call .NatureMark
 	ld d, e
 	ld b, "▼"
+	call .NatureMark
+	pop de
+	jmp StatsScreen_TintNatureRows
+
 .NatureMark:
 ; b at column 4 of the row of nature stat d
 	ld a, d
@@ -454,6 +470,88 @@ LoadBluePage:
 
 .HintStr:
 	db "A: DVs and EVs@"
+
+StatsScreen_TintNatureRows:
+; d, e = the stats the nature raises and lowers. Their label, mark and value (columns 1-7)
+; turn blue and red. The font has two colours, so each tile is copied to the same tile of
+; VRAM bank 1 with only its second bit plane; there it shows in colour 2 of the exp bar's
+; palette (blue) or of the nature palette (red).
+	ld a, d
+	ld c, VRAM_BANK_1 | PAL_STATS_EXP
+	call .Row
+	ld a, e
+	ld c, VRAM_BANK_1 | PAL_STATS_NATURE
+.Row:
+	push de
+	ld hl, LoadBluePage.NatureStatRows
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	hlcoord 1, 9
+	push bc
+	ld bc, SCREEN_WIDTH
+	rst AddNTimes
+	pop bc
+	ld b, 7
+.cell
+	ld a, [hl]
+	cp $80
+	jr c, .next ; a blank
+	push hl
+	push bc
+	call .CopyTile
+	pop bc
+	pop hl
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hl], c
+	pop hl
+.next
+	inc hl
+	dec b
+	jr nz, .cell
+	pop de
+	ret
+
+.CopyTile:
+; Copy tile a ($80 or more) from VRAM bank 0 to bank 1 without its first bit plane.
+	ld l, a
+	ld h, HIGH(vTiles0) >> 4
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld b, TILE_WIDTH
+.row
+	di
+.wait_draw
+	ldh a, [rSTAT]
+	bit 1, a
+	jr z, .wait_draw
+.wait_hblank
+	ldh a, [rSTAT]
+	bit 1, a
+	jr nz, .wait_hblank
+	ld a, [hli]
+	or [hl]
+	ld e, a
+	dec hl
+	ld a, 1
+	ldh [rVBK], a
+	xor a
+	ld [hli], a
+	ld a, e
+	ld [hli], a
+	xor a
+	ldh [rVBK], a
+	ei
+	dec b
+	jr nz, .row
+	ret
 
 StatsScreen_PlaceStatNames:
 	ld hl, .Names

@@ -303,6 +303,38 @@ def main():
     R.shot(g, 'stats_nature.png')
     check('stats screen: the nature\'s name on the stats page', 'Adamant' in t, ' '.join(t.split())[-80:])
 
+    # ---- the raised stat's row in blue, the lowered stat's in red (columns 1-7)
+    def tints(g):
+        am = g.sym['wAttrmap'][1]
+        return {r: [g.rd(am + r * 20 + c) for c in range(1, 8)] for r in range(9, 15)}
+
+    def tinted(row, attr, text):
+        # the label and the mark (columns 1-4) and each digit have the attribute; a blank keeps 0
+        return row[:4] == [attr] * 4 and all((a == attr) == (ch != ' ') for a, ch in zip(row[4:], text[5:8]))
+
+    rows, text = tints(g), t.split('\n')
+    red, blue = 0x08 | 7, 0x08 | 2  # VRAM bank 1 + the nature palette / the exp bar's palette
+    # Adamant: Attack (row 10) up, Sp. Atk (row 12) down
+    check('stats screen: Attack\'s row uses the blue palette and Sp. Atk\'s the red one',
+          tinted(rows[10], blue, text[10]) and tinted(rows[12], red, text[12])
+          and all(not any(rows[r]) for r in (9, 11, 13, 14)), str(rows))
+    pal = [g.rd(f'wBGPals2+{7 * 8 + i}') for i in range(8)]
+    check('stats screen: the nature palette has the page colour, red and black',
+          pal[0:2] == [g.rd('wBGPals2'), g.rd('wBGPals2+1')] and pal[4] | pal[5] << 8 == 27 | 4 << 5 | 4 << 10
+          and pal[6:8] == [0, 0], str(pal))
+    g.press('A', after=120)
+    check('stats screen: no tint on the DVs sub-page', not any(any(r) for r in tints(g).values()), str(tints(g)))
+    g.press('A', after=120); g.press('A', after=120)
+    check('stats screen: the tint is back on the stats sub-page', tinted(tints(g)[10], blue, text[10]), str(tints(g)))
+    g.press('R', after=120)
+    check('stats screen: no tint on the next page', not any(any(r) for r in tints(g).values()), str(tints(g)))
+    g = fresh([('MACHOP', 20)])
+    set_nature(g, 0)
+    recalc(g)
+    g.press('START', after=60); g.press('A', after=60); g.press('A', after=40); g.press('A', after=150)
+    g.press('R', after=90); g.press('R', after=90)
+    check('stats screen: a neutral nature tints nothing', not any(any(r) for r in tints(g).values()), str(tints(g)))
+
     bad = [n for n, ok in R.T.RESULTS if not ok]
     print(f'{len(R.T.RESULTS) - len(bad)}/{len(R.T.RESULTS)} passed')
     sys.exit(1 if bad else 0)
