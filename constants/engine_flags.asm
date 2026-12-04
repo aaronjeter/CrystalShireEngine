@@ -140,7 +140,7 @@
 	const ENGINE_BUENAS_PASSWORD
 ; wSwarmFlags
 	const ENGINE_BUENAS_PASSWORD_2
-	const ENGINE_GOLDENROD_DEPT_STORE_SALE_IS_ON
+	const ENGINE_GOLDENROD_DEPT_STORE_SALE_IS_ON ; unused: the rooftop sale is always on
 ; wGameTimerPaused
 	const ENGINE_62
 ; wPlayerGender

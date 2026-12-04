@@ -1878,8 +1878,8 @@
 	const EVENT_ILEX_FOREST_LASS
 	const EVENT_COPYCAT_1
 	const EVENT_COPYCAT_2
-	const EVENT_GOLDENROD_SALE_OFF
-	const EVENT_GOLDENROD_SALE_ON
+	const EVENT_GOLDENROD_SALE_OFF ; unused: the rooftop sale is always on
+	const EVENT_GOLDENROD_SALE_ON ; unused
 	const_skip ; unused in Crystal
 	const EVENT_ILEX_FOREST_APPRENTICE
 	const EVENT_ILEX_FOREST_CHARCOAL_MASTER
