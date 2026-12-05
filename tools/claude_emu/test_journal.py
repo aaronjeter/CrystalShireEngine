@@ -245,6 +245,104 @@ def case_johto_beasts():
           and s.text[12].strip() == 'Roams Johto. Try' and s.tile(1, 4) == SQUARE and s.row_attrs(4, 1, 19) == {PAL_TEXT} and s.tile(1, 5) == BOX_DONE, names)
 
 
+def case_trio_starts():
+    """Legendary Birds starts on entering a bird's room, The Regi Trio on reading a lair's writing;
+    saves from before that was recorded count a fight, an opened lair or a catch."""
+    from harness import warp_script
+    from test_kanto_rockets import farcall_code, talk_script, read_texts
+    from test_region_travel import flag, set_flag
+    g = Game(ROM, SYM, STATE)
+    set_flag(g, 'EVENT_TRAVEL_PROF_CALLED')  # no travel call outdoors
+    birds = ['ARTICUNO', 'ZAPDOS', 'MOLTRES']
+    regis = ['REGICE', 'REGISTEEL', 'REGIROCK']
+    bird_flags = ['EVENT_SAW_LEGENDARY_BIRD', 'EVENT_GOT_ARTICUNO', 'EVENT_GOT_ZAPDOS', 'EVENT_GOT_MOLTRES']
+    regi_flags = ['EVENT_READ_REGI_WRITING', 'EVENT_REGIROCK_WALL_OPEN', 'EVENT_REGICE_WALL_OPEN',
+                  'EVENT_REGISTEEL_WALL_OPEN', 'EVENT_GOT_RIGIROCK', 'EVENT_GOT_REGICE', 'EVENT_GOT_REGISTEEL']
+
+    def caught(name, on):
+        n = g.const16(name) - 1
+        a = f'wPokedexCaught+{n // 8}'
+        v = g.rd(a)
+        g.wr(a, v | 1 << (n % 8) if on else v & ~(1 << (n % 8)))
+
+    def started(mission):
+        g.run_script(farcall_code(g, 'Journal_EvalMission', g.const(mission)))
+        g.frames(4)
+        return bool(g.rd('wScriptVar') & 0x80)
+
+    def wipe():
+        for s in birds + regis:
+            caught(s, False)
+        for f in bird_flags + regi_flags:
+            set_flag(g, f, False)
+
+    check('trios: the two new flags are clear in the test save',
+          not flag(g, 'EVENT_SAW_LEGENDARY_BIRD') and not flag(g, 'EVENT_READ_REGI_WRITING'))
+    wipe()
+    check('trios: both hidden with nothing seen, whatever the badges',
+          not started('MISSION_LEGENDARY_BIRDS') and not started('MISSION_REGI_TRIO'))
+    for f in bird_flags[1:]:
+        set_flag(g, f)
+        ok = started('MISSION_LEGENDARY_BIRDS') and not started('MISSION_REGI_TRIO')
+        set_flag(g, f, False)
+        check(f'birds: an older save starts on {f}', ok)
+    caught('ZAPDOS', True)
+    check('birds: an older save starts on a bird caught', started('MISSION_LEGENDARY_BIRDS'))
+    for f in regi_flags[1:]:
+        wipe()
+        set_flag(g, f)
+        check(f'Regis: an older save starts on {f}', started('MISSION_REGI_TRIO') and not started('MISSION_LEGENDARY_BIRDS'))
+    wipe()
+    caught('REGISTEEL', True)
+    check('Regis: an older save starts on a Regi caught', started('MISSION_REGI_TRIO'))
+    # in play
+    for room in ROOM_SPOTS:
+        wipe()
+        g.run_script(warp_script(room, *ROOM_SPOTS[room]))
+        g.frames(240)
+        check(f'birds: entering {room} starts the mission',
+              flag(g, 'EVENT_SAW_LEGENDARY_BIRD') and started('MISSION_LEGENDARY_BIRDS'))
+    for regi in ('REGICE', 'REGISTEEL', 'REGIROCK'):
+        wipe()
+        talk_script(g, regi.capitalize() + 'WallScript', 2)
+        texts = read_texts(g)
+        check(f"Regis: reading {regi.capitalize()}'s writing starts the mission, the way still sealed",
+              any('writing' in t for t in texts) and flag(g, 'EVENT_READ_REGI_WRITING')
+              and not flag(g, f'EVENT_{regi}_WALL_OPEN') and started('MISSION_REGI_TRIO'), texts[:2])
+
+
+def case_aide_hints():
+    """Each region's aides mission names its own early aide in the 10/25/40 hints."""
+    from test_region_travel import set_flag
+    places = {'Johto': 'the Route 31 gate.', 'Kanto': 'the Route 2 gate.', 'Hoenn': 'Petalburg Center.'}
+    flags = ['EVENT_GOT_LUCKY_EGG_FROM_DEX_AIDE', 'EVENT_GOT_ABILITY_CAPSULE_FROM_DEX_AIDE',
+             'EVENT_GOT_EVIOLITE_FROM_DEX_AIDE']
+    for done, count in enumerate((10, 25, 40)):
+        g = Game(ROM, SYM, STATE)
+        for i, f in enumerate(flags):
+            set_flag(g, f, i < done)
+        g.press('START', after=40)
+        for _ in range(12):
+            if 'Missions' in g.screen_text():
+                break
+            g.press('D', after=10)
+        g.press('A', after=60)
+        found = {}
+        for _ in range(g.rd('wJournalCount')):
+            s = Screen(g)
+            y = 2 + 2 * (g.rd('wJournalCursor') - g.rd('wJournalScroll'))
+            title = s.text[y][2:17].strip()
+            if title.endswith(' Aides'):
+                found[title.split()[0]] = (s.text[14].strip(), s.text[15].strip())
+            g.press('D', after=12)
+        want = {r: (f'Show {count} kinds ' + ('in' if r == 'Hoenn' else 'at'), places[r]) for r in found}
+        check(f'aides: the {count} hint names each shown region\'s first aide', bool(found) and found == want, found)
+
+
+# a floor tile in each bird's room, away from the bird
+ROOM_SPOTS = {'SEAFOAM_ISLANDS_B1F': (19, 19), 'CINNABAR_VOLCANO_CRATER': (10, 15), 'ZAPDOS_ROOST': (6, 3)}
+
+
 if __name__ == '__main__':
     cases = sys.argv[4:] or [n for n in dir() if n.startswith('case_')]
     for c in cases:

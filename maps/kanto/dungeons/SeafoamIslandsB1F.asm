@@ -6,6 +6,11 @@ SeafoamIslandsB1F_MapScripts:
 
 	def_callbacks
 	callback MAPCALLBACK_SPRITES, SeafoamIslandsB1FMonSpritesCallback
+	callback MAPCALLBACK_OBJECTS, SeafoamIslandsB1FSawBirdCallback
+
+SeafoamIslandsB1FSawBirdCallback:
+	setevent EVENT_SAW_LEGENDARY_BIRD
+	endcallback
 
 SeafoamIslandsB1FMonSpritesCallback:
 	setmonsprite SPRITE_MON_1, ARTICUNO

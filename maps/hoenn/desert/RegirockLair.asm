@@ -24,6 +24,7 @@ RegirockScript:
 	end
 
 RegirockWallScript:
+	setevent EVENT_READ_REGI_WRITING
 	opentext
 	writetext RegirockWallText
 	waitbutton

@@ -1086,8 +1086,8 @@
 	const EVENT_UNION_CAVE_B1F_MIRROR_SCALE
 	const EVENT_CERULEAN_CAVE_1F_MIRROR_SCALE
 	const EVENT_GRANITE_CAVE_B2F_MIRROR_SCALE
-	const_skip ; unused
-	const_skip ; unused
+	const EVENT_SAW_LEGENDARY_BIRD ; entered Articuno's, Zapdos's or Moltres's room
+	const EVENT_READ_REGI_WRITING ; read the writing on a Regi lair's rocks
 	const EVENT_BEAT_COUPLE_LIAM_MIA
 	const EVENT_BEAT_CAMPER_JERRY
 	const_skip ; unused (was EVENT_BEAT_CAMPER_SPENCER until Nov 2026: may be set in old saves)

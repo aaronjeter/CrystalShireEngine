@@ -355,7 +355,7 @@ JournalMission_WhirlIslands:
 
 JournalMission_LegendaryBirds:
 	mission MREGION_KANTO, .title, .desc, .summary
-	mstart MC_KANTO_BADGES, 1
+	mstart MC_CALL, Journal_BirdsOpen
 	msteps 3
 	mstep MC_CAUGHT, ARTICUNO, .s1, .n1
 	mstep MC_CAUGHT, ZAPDOS, .s2, .n2
@@ -383,7 +383,7 @@ JournalMission_Mewtwo:
 
 JournalMission_RegiTrio:
 	mission MREGION_HOENN, .title, .desc, .summary
-	mstart MC_HOENN_BADGES, 4
+	mstart MC_CALL, Journal_RegisOpen
 	msteps 3
 	mstep MC_CAUGHT, REGICE, .s1, .n1
 	mstep MC_CAUGHT, REGISTEEL, .s2, .n2
@@ -478,29 +478,30 @@ JournalMission_FastShip:
 ; Challenges ------------------------------------------------------------------
 
 MACRO aide_steps
-; the early aides' three rewards, shared by all regions
-	mstep MC_EVENT, EVENT_GOT_LUCKY_EGG_FROM_DEX_AIDE, JournalAideStep10, JournalAideNext10
-	mstep MC_EVENT, EVENT_GOT_ABILITY_CAPSULE_FROM_DEX_AIDE, JournalAideStep25, JournalAideNext25
-	mstep MC_EVENT, EVENT_GOT_EVIOLITE_FROM_DEX_AIDE, JournalAideStep40, JournalAideNext40
+; the early aides' three rewards, shared by all regions; the hints (\1-\3) name
+; the region's own early aide
+	mstep MC_EVENT, EVENT_GOT_LUCKY_EGG_FROM_DEX_AIDE, JournalAideStep10, \1
+	mstep MC_EVENT, EVENT_GOT_ABILITY_CAPSULE_FROM_DEX_AIDE, JournalAideStep25, \2
+	mstep MC_EVENT, EVENT_GOT_EVIOLITE_FROM_DEX_AIDE, JournalAideStep40, \3
 ENDM
 
 JournalAideStep10: mtext "10 caught"
 JournalAideStep25: mtext "25 caught"
 JournalAideStep40: mtext "40 caught"
-JournalAideNext10: mtext "Show an aide 10<LF>kinds caught."
-JournalAideNext25: mtext "Show an aide 25<LF>kinds caught."
-JournalAideNext40: mtext "Show an aide 40<LF>kinds caught."
 JournalAideSummary: mtext "Every aide here<LF>rewarded you!"
 
 JournalMission_JohtoAides:
 	mission MREGION_JOHTO, .title, .desc, JournalAideSummary
 	mstart MC_JOHTO_BADGES, 1
 	msteps 5
-	aide_steps
+	aide_steps .n1, .n2, .n3
 	mstep MC_EVENT, EVENT_GOT_WISE_GLASSES_FROM_DEX_AIDE, .s4, .n4
 	mstep MC_EVENT, EVENT_GOT_LEFTOVERS_FROM_DEX_AIDE, .s5, .n5
 .title   mtitle "Johto Aides"
-.desc    mtext "Elm's aides reward<LF>#dex progress.<LF>Route 31 gate."
+.desc    mtext "Elm's aides reward<LF>#dex progress."
+.n1 mtext "Show 10 kinds at<LF>the Route 31 gate."
+.n2 mtext "Show 25 kinds at<LF>the Route 31 gate."
+.n3 mtext "Show 40 kinds at<LF>the Route 31 gate."
 .s4 mtext "75 caught"
 .n4 mtext "Show 75 kinds at<LF>the Route 43 gate."
 .s5 mtext "120 caught"
@@ -510,11 +511,14 @@ JournalMission_KantoAides:
 	mission MREGION_KANTO, .title, .desc, JournalAideSummary
 	mstart MC_KANTO_BADGES, 1
 	msteps 5
-	aide_steps
+	aide_steps .n1, .n2, .n3
 	mstep MC_EVENT, EVENT_GOT_BIG_ROOT_FROM_DEX_AIDE, .s4, .n4
 	mstep MC_EVENT, EVENT_GOT_ABILITY_PATCH_FROM_DEX_AIDE, .s5, .n5
 .title   mtitle "Kanto Aides"
-.desc    mtext "Oak's aides reward<LF>#dex progress.<LF>Route 2 gate."
+.desc    mtext "Oak's aides reward<LF>#dex progress."
+.n1 mtext "Show 10 kinds at<LF>the Route 2 gate."
+.n2 mtext "Show 25 kinds at<LF>the Route 2 gate."
+.n3 mtext "Show 40 kinds at<LF>the Route 2 gate."
 .s4 mtext "60 caught"
 .n4 mtext "Show 60 kinds in<LF>Celadon."
 .s5 mtext "100 caught"
@@ -524,11 +528,14 @@ JournalMission_HoennAides:
 	mission MREGION_HOENN, .title, .desc, JournalAideSummary
 	mstart MC_HOENN_BADGES, 1
 	msteps 5
-	aide_steps
+	aide_steps .n1, .n2, .n3
 	mstep MC_EVENT, EVENT_GOT_BINDING_BAND_FROM_DEX_AIDE, .s4, .n4
 	mstep MC_EVENT, EVENT_GOT_MASTER_BALL_FROM_DEX_AIDE, .s5, .n5
 .title   mtitle "Hoenn Aides"
-.desc    mtext "Birch's aides<LF>reward progress.<LF>Petalburg Center."
+.desc    mtext "Birch's aides<LF>reward #dex<LF>progress."
+.n1 mtext "Show 10 kinds in<LF>Petalburg Center."
+.n2 mtext "Show 25 kinds in<LF>Petalburg Center."
+.n3 mtext "Show 40 kinds in<LF>Petalburg Center."
 .s4 mtext "90 caught"
 .n4 mtext "Show 90 kinds in<LF>Lilycove."
 .s5 mtext "150 caught"
@@ -639,6 +646,78 @@ Journal_WorldCupOpen:
 ; eligible for the World Cup or already registered
 	farcall CheckWorldCupStarted
 	ret z
+	scf
+	ret
+
+Journal_BirdsOpen:
+; a bird's room entered; or, for saves from before that was recorded, a bird
+; fought or caught
+	ld hl, .flags
+	call Journal_CountFlags
+	and a
+	jr nz, Journal_CheckPassed
+	ld hl, .birds
+	jr Journal_AnyCaught
+
+.flags
+	dw EVENT_SAW_LEGENDARY_BIRD
+	dw EVENT_GOT_ARTICUNO
+	dw EVENT_GOT_ZAPDOS
+	dw EVENT_GOT_MOLTRES
+	dw -1
+
+.birds
+	dw ARTICUNO
+	dw ZAPDOS
+	dw MOLTRES
+	dw -1
+
+Journal_RegisOpen:
+; a lair's writing read; or, for saves from before that was recorded, a lair
+; opened or a Regi fought or caught
+	ld hl, .flags
+	call Journal_CountFlags
+	and a
+	jr nz, Journal_CheckPassed
+	ld hl, .regis
+	jr Journal_AnyCaught
+
+.flags
+	dw EVENT_READ_REGI_WRITING
+	dw EVENT_REGIROCK_WALL_OPEN
+	dw EVENT_REGICE_WALL_OPEN
+	dw EVENT_REGISTEEL_WALL_OPEN
+	dw EVENT_GOT_RIGIROCK
+	dw EVENT_GOT_REGICE
+	dw EVENT_GOT_REGISTEEL
+	dw -1
+
+.regis
+	dw REGICE
+	dw REGISTEEL
+	dw REGIROCK
+	dw -1
+
+Journal_CheckPassed:
+	scf
+	ret
+
+Journal_AnyCaught:
+; hl = species (dw, ending with -1) -> carry if any is caught
+.loop
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	and e
+	inc a
+	ret z
+	push hl
+	call CheckCaughtMonIndex
+	pop hl
+	ld a, c
+	and a
+	jr z, .loop
 	scf
 	ret
 

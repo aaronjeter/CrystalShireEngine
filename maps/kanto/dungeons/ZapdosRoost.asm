@@ -6,6 +6,11 @@ ZapdosRoost_MapScripts:
 
 	def_callbacks
 	callback MAPCALLBACK_SPRITES, ZapdosRoostMonSpritesCallback
+	callback MAPCALLBACK_OBJECTS, ZapdosRoostSawBirdCallback
+
+ZapdosRoostSawBirdCallback:
+	setevent EVENT_SAW_LEGENDARY_BIRD
+	endcallback
 
 ZapdosRoostMonSpritesCallback:
 	setmonsprite SPRITE_MON_1, ZAPDOS

@@ -6,6 +6,11 @@ CinnabarVolcanoCrater_MapScripts:
 
 	def_callbacks
 	callback MAPCALLBACK_SPRITES, CinnabarVolcanoCraterMonSpritesCallback
+	callback MAPCALLBACK_OBJECTS, CinnabarVolcanoCraterSawBirdCallback
+
+CinnabarVolcanoCraterSawBirdCallback:
+	setevent EVENT_SAW_LEGENDARY_BIRD
+	endcallback
 
 CinnabarVolcanoCraterMonSpritesCallback:
 	setmonsprite SPRITE_MON_1, MOLTRES

@@ -24,6 +24,7 @@ RegisteelScript:
 	end
 
 RegisteelWallScript:
+	setevent EVENT_READ_REGI_WRITING
 	opentext
 	writetext RegisteelWallText
 	waitbutton
