@@ -432,8 +432,8 @@ FuchsiaGymGuideText:
 
 FuchsiaGymGuideWinText:
 	text "That was a great"
-	line "battle, trainer"
-	cont "from Johto!"
+	line "battle, champ in"
+	cont "the making!"
 	done
 
 FuchsiaGym_MapEvents:

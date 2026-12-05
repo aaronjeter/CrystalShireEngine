@@ -13,6 +13,15 @@ PewterGymBrockScript:
 	opendialog BROCK
 	checkflag ENGINE_BOULDERBADGE
 	iftrue .FightDone
+	getstring STRING_BUFFER_4, PewterGymHomeJohtoString
+	checkevent EVENT_START_KANTO
+	iffalse .NotFromKanto
+	getstring STRING_BUFFER_4, PewterGymHomeKantoString
+.NotFromKanto
+	checkevent EVENT_START_HOENN
+	iffalse .NotFromHoenn
+	getstring STRING_BUFFER_4, PewterGymHomeHoennString
+.NotFromHoenn
 	writetext BrockIntroText
 	promptbutton
 	closedialog
@@ -140,12 +149,21 @@ PewterGymStatue:
 	gettrainername STRING_BUFFER_4, BROCK, BROCK1
 	jumpstd GymStatue2Script
 
+PewterGymHomeJohtoString:
+	db "Johto@"
+PewterGymHomeKantoString:
+	db "Pallet Town@"
+PewterGymHomeHoennString:
+	db "Hoenn@"
+
 BrockIntroText:
 	text "Brock: Wow, it's"
 	line "not often that we"
 
 	para "get a challenger"
-	line "from Johto."
+	line "from @"
+	text_ram wStringBuffer4
+	text "."
 
 	para "I'm Brock, the"
 	line "Pewter Gym Leader."

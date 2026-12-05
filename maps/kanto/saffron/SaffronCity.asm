@@ -141,20 +141,18 @@ SaffronCityLass1Text_ReturnedMachinePart:
 	done
 
 SaffronCityPokefanMText:
-	text "You came out from"
-	line "a long ways?"
+	text "Heading to Johto?"
 
-	para "You can zip back"
-	line "home if the Magnet"
+	para "You can zip over"
+	line "if the Magnet"
 	cont "Train's running."
 	done
 
 SaffronCityPokefanMText_ReturnedMachinePart:
-	text "You came out from"
-	line "a long ways?"
+	text "Heading to Johto?"
 
-	para "You can zip back"
-	line "home by hopping on"
+	para "You can zip over"
+	line "by hopping on"
 	cont "the Magnet Train."
 	done
 

@@ -7,15 +7,44 @@ Route38EcruteakGate_MapScripts:
 	def_callbacks
 
 Route38EcruteakGateOfficerScript:
+	getstring STRING_BUFFER_3, Route38EcruteakGateNewBarkString
+	getstring STRING_BUFFER_4, Route38EcruteakGateElmString
+	checkevent EVENT_START_KANTO
+	iffalse .NotFromKanto
+	getstring STRING_BUFFER_3, Route38EcruteakGatePalletString
+	getstring STRING_BUFFER_4, Route38EcruteakGateOakString
+.NotFromKanto
+	checkevent EVENT_START_HOENN
+	iffalse .NotFromHoenn
+	getstring STRING_BUFFER_3, Route38EcruteakGateLittlerootString
+	getstring STRING_BUFFER_4, Route38EcruteakGateBirchString
+.NotFromHoenn
 	jumptextfaceplayer Route38EcruteakGateOfficerText
+
+Route38EcruteakGateNewBarkString:
+	db "New Bark Town@"
+Route38EcruteakGateElmString:
+	db "Elm@"
+Route38EcruteakGatePalletString:
+	db "Pallet Town@"
+Route38EcruteakGateOakString:
+	db "Oak@"
+Route38EcruteakGateLittlerootString:
+	db "Littleroot Town@"
+Route38EcruteakGateBirchString:
+	db "Birch@"
 
 Route38EcruteakGateOfficerText:
 	text "Where did you say"
 	line "you're from?"
 
-	para "New Bark Town?"
+	para "@"
+	text_ram wStringBuffer3
+	text "?"
 
-	para "Prof.Elm lives"
+	para "Prof.@"
+	text_ram wStringBuffer4
+	text " lives"
 	line "over there, right?"
 
 	para "You've come a long"

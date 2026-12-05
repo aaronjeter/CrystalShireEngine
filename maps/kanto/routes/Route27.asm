@@ -182,15 +182,15 @@ TohjoFallsSignText:
 	done
 
 AceDuoBoReenaSeenText:
-	text "Reena: You came"
-	line "from Johto?"
+	text "Reena: Heading for"
+	line "the League?"
 
 	para "Bo: Then show us"
-	line "what Johto's got!"
+	line "what you've got!"
 	done
 
 AceDuoBoReenaBeatenText:
-	text "Bo: Johto's tough!"
+	text "Bo: You're tough!"
 	done
 
 AceDuoBoReenaAfterBattleText:

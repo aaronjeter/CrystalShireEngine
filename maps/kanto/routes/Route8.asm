@@ -85,7 +85,7 @@ BikerHarrisBeatenText:
 
 BikerHarrisAfterBattleText:
 	text "Wiped out by some"
-	line "punk from Johto…"
+	line "punk kid…"
 	done
 
 BikerZekeSeenText:

@@ -29,7 +29,20 @@ PetalburgPokecenterPikachuScript:
 	end
 
 PetalburgPokecenterTeacherScript:
+	checkevent EVENT_START_HOENN
+	iftrue .FromHoenn
 	jumptextfaceplayer PetalburgPokecenterTeacherText
+
+.FromHoenn:
+	jumptextfaceplayer PetalburgPokecenterTeacherHoennText
+
+PetalburgPokecenterTeacherHoennText:
+	text "Hi <PLAY_G>!"
+
+	para "Littleroot's right"
+	line "next door. Say hi"
+	cont "to your mom!"
+	done
 
 PetalburgPokecenterTeacherText:
 	text "Hi <PLAY_G>!"

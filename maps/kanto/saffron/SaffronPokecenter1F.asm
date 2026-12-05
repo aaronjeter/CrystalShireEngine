@@ -35,15 +35,12 @@ SaffronPokecenter1FYoungsterScript:
 	jumptextfaceplayer SaffronPokecenter1FYoungsterText
 
 SaffronPokecenter1FTeacherText:
-	text "What are Johto's"
-	line "#mon Centers"
-	cont "like?"
+	text "Have you been to"
+	line "Johto?"
 
-	para "…Oh, I see. So"
-	line "they're not much"
-
-	para "different from the"
-	line "ones in Kanto."
+	para "I hear #mon"
+	line "Centers there are"
+	cont "just like ours."
 
 	para "I can go to Johto"
 	line "without worrying,"
