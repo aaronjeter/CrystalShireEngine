@@ -19,16 +19,25 @@ DEF MSTEP_NEXT  rw
 DEF MSTEP_LENGTH EQU _RS
 
 ; tiles in vTiles2 (gfx/journal/journal.png)
-DEF JT_CHECK EQU $00
-DEF JT_NEW   EQU $01 ; 2 tiles
-DEF NUM_JOURNAL_TILES EQU 3
+	const_def
+	const JT_BOX_DONE      ; a done step's box on the mission page
+	const JT_STRIPE_TOP    ; the left edge of a mission's two list rows
+	const JT_STRIPE_BOTTOM
+	const JT_SQUARE_DONE   ; a step
+	const JT_SQUARE
+	const JT_DOT           ; a mission with news
+DEF NUM_JOURNAL_TILES EQU const_value
 
 ; BG palettes (JournalPalettes)
 	const_def
 	const JOURNALPAL_TEXT   ; 0 frame and text
-	const JOURNALPAL_GRAY   ; 1 the other tab, unknown steps
-	const JOURNALPAL_ACCENT ; 2 NEW
-	const JOURNALPAL_DONE   ; 3 done steps
+	const JOURNALPAL_GRAY   ; 1 the other tab, region names, unknown steps
+	const JOURNALPAL_BAND   ; 2 the mission page's region band and done boxes (Journal_LoadBandPalette)
+	const JOURNALPAL_BAR    ; 3 the title bar
+	const JOURNALPAL_JOHTO  ; 4 a mission's rows, per MREGION_*
+	const JOURNALPAL_KANTO
+	const JOURNALPAL_HOENN
+	const JOURNALPAL_WORLD
 DEF NUM_JOURNAL_PALS EQU const_value
 
 Journal_GetMission:
@@ -612,12 +621,52 @@ Journal_LoadPalettes:
 	ldh [hCGBPalUpdate], a
 	ret
 
+DEF JOURNAL_JOHTO_RGB EQUS "22, 16, 28"
+DEF JOURNAL_KANTO_RGB EQUS "12, 17, 24"
+DEF JOURNAL_HOENN_RGB EQUS "31, 18, 06"
+DEF JOURNAL_WORLD_RGB EQUS "08, 22, 10"
+
 JournalPalettes:
 ; entries correspond to JOURNALPAL_* constants
 	RGB 31, 31, 31,  18, 24, 31,  04, 08, 20,  00, 00, 00 ; text
 	RGB 31, 31, 31,  18, 24, 31,  04, 08, 20,  16, 16, 16 ; gray
-	RGB 31, 31, 31,  18, 24, 31,  04, 08, 20,  22, 04, 04 ; accent
-	RGB 31, 31, 31,  18, 24, 31,  04, 08, 20,  02, 18, 04 ; done
+	RGB 31, 31, 31,  31, 31, 31,  02, 18, 04,  00, 00, 00 ; band
+	RGB 00, 00, 00,  18, 24, 31,  04, 08, 20,  31, 31, 31 ; bar
+; a region: its colour (stripe, done steps), red (news), black
+	RGB 31, 31, 31,  {JOURNAL_JOHTO_RGB},  27, 06, 06,  00, 00, 00
+	RGB 31, 31, 31,  {JOURNAL_KANTO_RGB},  27, 06, 06,  00, 00, 00
+	RGB 31, 31, 31,  {JOURNAL_HOENN_RGB},  27, 06, 06,  00, 00, 00
+	RGB 31, 31, 31,  {JOURNAL_WORLD_RGB},  27, 06, 06,  00, 00, 00
+
+JournalBandPalettes:
+; per MREGION_*: the region's colour as the background, white, green, black
+	RGB {JOURNAL_JOHTO_RGB},  31, 31, 31,  02, 18, 04,  00, 00, 00
+	RGB {JOURNAL_KANTO_RGB},  31, 31, 31,  02, 18, 04,  00, 00, 00
+	RGB {JOURNAL_HOENN_RGB},  31, 31, 31,  02, 18, 04,  00, 00, 00
+	RGB {JOURNAL_WORLD_RGB},  31, 31, 31,  02, 18, 04,  00, 00, 00
+
+Journal_LoadBandPalette:
+; a = MREGION_*
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld de, JournalBandPalettes
+	add hl, de
+	push hl
+	ld de, wBGPals1 palette JOURNALPAL_BAND
+	ld bc, 1 palettes
+	ld a, BANK(wBGPals1)
+	call FarCopyWRAM
+	pop hl
+	ld de, wBGPals2 palette JOURNALPAL_BAND
+	ld bc, 1 palettes
+	ld a, BANK(wBGPals2)
+	call FarCopyWRAM
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
 
 Journal_BuildList:
 ; wJournalList = the current tab's missions (started and not done, or done),
@@ -699,13 +748,17 @@ Journal_ClearScreen:
 
 Journal_DrawList:
 	call Journal_ClearScreen
-; the region, then the tabs
-	hlcoord 0, 0
-	lb bc, 2, SCREEN_WIDTH - 2
-	call TextboxBorder
-	hlcoord 4, 1
+; the title bar: the screen's name and the region filter
+	hlcoord 0, 0, wAttrmap
+	ld bc, SCREEN_WIDTH
+	ld a, JOURNALPAL_BAR
+	rst ByteFill
+	hlcoord 1, 0
+	ld de, JournalTitleText
+	rst PlaceString
+	hlcoord 10, 0
 	ld [hl], "◂"
-	hlcoord 15, 1
+	hlcoord 18, 0
 	ld [hl], "▶"
 	ld a, [wJournalRegion]
 	ld e, a
@@ -716,31 +769,29 @@ Journal_DrawList:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	hlcoord 7, 1
+	hlcoord 12, 0
 	rst PlaceString
-	hlcoord 3, 2
+; the tabs
+	hlcoord 2, 1
 	ld de, JournalActiveText
 	rst PlaceString
-	hlcoord 12, 2
+	hlcoord 10, 1
 	ld de, JournalDoneText
 	rst PlaceString
 	ld a, [wJournalTab]
 	and a ; JOURNALTAB_ACTIVE
-	hlcoord 12, 2, wAttrmap
+	hlcoord 10, 1, wAttrmap
 	jr z, .gray_tab
-	hlcoord 3, 2, wAttrmap
+	hlcoord 2, 1, wAttrmap
 .gray_tab
 	ld bc, 6
 	ld a, JOURNALPAL_GRAY
 	rst ByteFill
-; the list
-	hlcoord 0, 4
-	lb bc, JOURNAL_LIST_ROWS, SCREEN_WIDTH - 2
-	call TextboxBorder
+; the list: two rows per mission
 	ld a, [wJournalCount]
 	and a
 	jr nz, .rows
-	hlcoord 2, 5
+	hlcoord 2, 3
 	ld de, JournalNoneText
 	rst PlaceString
 	jr .preview_box
@@ -753,7 +804,7 @@ Journal_DrawList:
 	add hl, bc
 	ld d, h
 	ld e, l ; de = the first shown mission
-	hlcoord 2, 5
+	hlcoord 0, 2
 	ld b, 0 ; row
 .row
 	ld a, [wJournalScroll]
@@ -772,7 +823,7 @@ Journal_DrawList:
 	pop bc
 	inc de
 	push bc
-	ld bc, SCREEN_WIDTH
+	ld bc, 2 * SCREEN_WIDTH
 	add hl, bc
 	pop bc
 	inc b
@@ -785,8 +836,8 @@ Journal_DrawList:
 	ld b, a
 	ld a, [wJournalCursor]
 	sub b
-	ld bc, SCREEN_WIDTH
-	hlcoord 1, 5
+	ld bc, 2 * SCREEN_WIDTH
+	hlcoord 1, 2
 	and a
 	jr z, .got_cursor
 .cursor_row
@@ -795,11 +846,11 @@ Journal_DrawList:
 	jr nz, .cursor_row
 .got_cursor
 	ld [hl], "▶"
-; arrows on the border where missions are hidden
+; arrows at the right where missions are hidden
 	ld a, [wJournalScroll]
 	and a
 	jr z, .no_up
-	hlcoord SCREEN_WIDTH - 2, 4
+	hlcoord SCREEN_WIDTH - 1, 2
 	ld [hl], "▲"
 .no_up
 	ld a, [wJournalScroll]
@@ -809,7 +860,7 @@ Journal_DrawList:
 	cp b
 	jr z, .no_down
 	jr c, .no_down
-	hlcoord SCREEN_WIDTH - 2, 4 + JOURNAL_LIST_ROWS + 1
+	hlcoord SCREEN_WIDTH - 1, 2 * JOURNAL_LIST_ROWS + 1
 	ld [hl], "▼"
 .no_down
 .preview_box
@@ -824,17 +875,68 @@ Journal_DrawList:
 	jmp Journal_ShowPage
 
 Journal_DrawListRow:
-; a = MISSION_*, hl = where its title goes
+; a = MISSION_*, hl = the left end of its two rows: a stripe in the region's
+; colour, the title and a dot for news; below, the region and a square per step
 	push af
 	push hl
 	call Journal_GetMission
-	inc hl ; MISSION_TITLE
+	ld a, [hli] ; MISSION_REGION
+	ld b, a
+	ld a, [hli] ; MISSION_TITLE
+	ld e, a
+	ld d, [hl]
+	pop hl
+	push hl
+	push bc
+	push de
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld a, b
+	add JOURNALPAL_JOHTO
+	ld bc, 2 * SCREEN_WIDTH
+	rst ByteFill
+	pop hl
+	ld [hl], JT_STRIPE_TOP
+	inc hl
+	inc hl
+	pop de
+	rst PlaceString
+	pop bc ; b = region
+	pop hl
+	push hl
+	ld de, SCREEN_WIDTH
+	add hl, de
+	ld [hl], JT_STRIPE_BOTTOM
+	inc hl
+	inc hl
+	push hl
+	ld e, b
+	ld d, 0
+	ld hl, JournalRegionTexts
+	add hl, de
+	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
 	pop hl
 	push hl
 	rst PlaceString
+	pop hl
+	push hl
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	ld bc, 5
+	ld a, JOURNALPAL_GRAY
+	rst ByteFill
+	pop hl
+	ld bc, 7
+	add hl, bc
+	pop de ; the rows
+	pop af ; mission
+	push af
+	push de
+	call Journal_DrawSquares
 	pop hl
 	pop af
 	ld c, a
@@ -845,16 +947,40 @@ Journal_DrawListRow:
 	ld a, c
 	and a
 	ret z
-	ld bc, MISSION_TITLE_LENGTH
+	ld bc, SCREEN_WIDTH - 2
 	add hl, bc
-	ld [hl], JT_NEW
-	inc hl
-	ld [hl], JT_NEW + 1
-	ld bc, wAttrmap - wTilemap
+	ld [hl], JT_DOT
+	ret
+
+Journal_DrawSquares:
+; a = MISSION_*, hl = where: a square per step, the done ones filled
+	push hl
+	ld c, a
+	ld b, 0
+	ld hl, wJournalState
 	add hl, bc
-	ld a, JOURNALPAL_ACCENT
-	ld [hld], a
-	ld [hl], a
+	ld a, [hl]
+	and MISSION_STEPS_MASK
+	push af
+	ld a, c
+	call Journal_GetMission
+	ld bc, MISSION_NSTEPS
+	add hl, bc
+	ld b, [hl]
+	pop af
+	ld c, a ; steps done
+	pop hl
+.square
+	ld a, c
+	and a
+	ld a, JT_SQUARE
+	jr z, .put_square
+	dec c
+	ld a, JT_SQUARE_DONE
+.put_square
+	ld [hli], a
+	dec b
+	jr nz, .square
 	ret
 
 Journal_DrawPreview:
@@ -891,41 +1017,22 @@ Journal_DrawPreview:
 ; the first step not done
 	push bc
 	ld a, c
-	call Journal_FirstOpenStep ; a = its index, hl = the step
-	ld [wJournalEvalSteps], a
+	call Journal_FirstOpenStep ; hl = the step
 	ld de, MSTEP_NEXT
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	hlcoord 1, 13
+	hlcoord 1, 14
 	rst PlaceString
 	pop bc
-; "Step n of N"
-	hlcoord 8, 16
-	ld de, JournalStepText
+	hlcoord 1, 13
+	ld de, JournalNextText
 	rst PlaceString
-	ld a, [wJournalEvalSteps]
-	inc a
-	add "0"
-	hlcoord 13, 16
-	ld [hl], a
-	push hl
-	ld a, [wJournalCursor]
-	ld c, a
-	ld b, 0
-	ld hl, wJournalList
-	add hl, bc
-	ld a, [hl]
-	call Journal_GetMission
-	ld bc, MISSION_NSTEPS
-	add hl, bc
-	ld a, [hl]
-	pop hl
-	add "0"
+	hlcoord 1, 13, wAttrmap
 	ld bc, 5
-	add hl, bc
-	ld [hl], a
+	ld a, JOURNALPAL_GRAY
+	rst ByteFill
 	ret
 
 Journal_FirstOpenStep:
@@ -965,17 +1072,24 @@ Journal_DrawDetail:
 	ld a, [wJournalMission]
 	call Journal_GetMission
 	push hl
-; the title and region
-	hlcoord 0, 0
-	lb bc, 2, SCREEN_WIDTH - 2
-	call TextboxBorder
+	ld a, [hl] ; MISSION_REGION
+	call Journal_LoadBandPalette
+; the title bar, and a band in the region's colour with its name and the steps
+	hlcoord 0, 0, wAttrmap
+	ld bc, SCREEN_WIDTH
+	ld a, JOURNALPAL_BAR
+	rst ByteFill
+	hlcoord 0, 1, wAttrmap
+	ld bc, SCREEN_WIDTH
+	ld a, JOURNALPAL_BAND
+	rst ByteFill
 	pop hl
 	push hl
 	inc hl ; MISSION_TITLE
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	hlcoord 1, 1
+	hlcoord 1, 0
 	rst PlaceString
 	pop hl
 	push hl
@@ -988,13 +1102,13 @@ Journal_DrawDetail:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	hlcoord 13, 2
+	hlcoord 1, 1
 	rst PlaceString
-; the steps: done ones with a check, the current one with the cursor,
-; later ones hidden
-	hlcoord 0, 4
-	lb bc, MAX_MISSION_STEPS, SCREEN_WIDTH - 2
-	call TextboxBorder
+	ld a, [wJournalMission]
+	hlcoord 8, 1
+	call Journal_DrawSquares
+; the steps, each with a box: done ones ticked and gray, the current one with
+; the cursor, later ones hidden
 	pop hl
 	push hl
 	ld bc, MISSION_NSTEPS
@@ -1003,8 +1117,8 @@ Journal_DrawDetail:
 	ld b, a
 	ld c, 0 ; step
 	ld a, TRUE
-	ld [wJournalEvalResult], a ; still showing steps
-	decoord 1, 5
+	ld [wJournalEvalResult], a ; the current step is still to come
+	decoord 0, 3
 .step
 	push bc
 	push de
@@ -1012,6 +1126,8 @@ Journal_DrawDetail:
 	call Journal_RunCheck
 	pop hl
 	pop de
+	push hl
+	push de
 	jr c, .step_done
 	ld a, [wJournalEvalResult]
 	and a
@@ -1020,65 +1136,66 @@ Journal_DrawDetail:
 	ld [wJournalEvalResult], a
 	ld a, "▶"
 	ld [de], a
+	inc de
+	ld a, JT_SQUARE
+	ld [de], a
 	jr .step_text
 
 .step_hidden
-	push hl
-	push de
+	inc de
+	ld a, JT_SQUARE
+	ld [de], a
+	call .Gray
+	inc de
+	inc de
 	ld h, d
 	ld l, e
-	inc hl
 	ld de, JournalUnknownText
 	rst PlaceString
-	pop de
-	pop hl
 	jr .step_next
 
 .step_done
-	ld a, JT_CHECK
+	inc de
+	ld a, JT_BOX_DONE
 	ld [de], a
-	push hl
+	call .Gray
 	ld hl, wAttrmap - wTilemap
 	add hl, de
-	ld [hl], JOURNALPAL_DONE
-	pop hl
+	ld [hl], JOURNALPAL_BAND
 .step_text
-	push hl
-	push de
+	inc de
+	inc de
+	ld hl, sp+2
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a ; the step
 	ld bc, MSTEP_TEXT
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	pop de
-	push de
-	inc de
-	ld b, h
-	ld c, l
+	push hl
 	ld h, d
 	ld l, e
-	ld d, b
-	ld e, c
-	rst PlaceString
 	pop de
-	pop hl
+	rst PlaceString
 .step_next
-	ld bc, MSTEP_LENGTH
+	pop hl
+	ld bc, SCREEN_WIDTH
 	add hl, bc
-	push hl
-	ld hl, SCREEN_WIDTH
-	add hl, de
 	ld d, h
 	ld e, l
 	pop hl
+	ld bc, MSTEP_LENGTH
+	add hl, bc
 	pop bc
 	inc c
 	ld a, c
 	cp b
 	jr nz, .step
-; the description
-	hlcoord 0, 13
-	lb bc, 3, SCREEN_WIDTH - 2
+; the description, a row apart
+	hlcoord 0, 11
+	lb bc, 5, SCREEN_WIDTH - 2
 	call TextboxBorder
 	pop hl
 	ld bc, MISSION_DESC
@@ -1086,15 +1203,39 @@ Journal_DrawDetail:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	hlcoord 1, 14
+	ld hl, wStringBuffer1
+.copy
+	ld a, [de]
+	inc de
+	cp "<LF>"
+	jr nz, .copy_char
+	ld a, "<NEXT>"
+.copy_char
+	ld [hli], a
+	cp "@"
+	jr nz, .copy
+	hlcoord 1, 12
+	ld de, wStringBuffer1
 	rst PlaceString
 	jmp Journal_ShowPage
+
+.Gray:
+; the box at de and the text after it in gray
+	push de
+	ld hl, wAttrmap - wTilemap
+	add hl, de
+	ld bc, SCREEN_WIDTH - 2
+	ld a, JOURNALPAL_GRAY
+	rst ByteFill
+	pop de
+	ret
 
 JournalActiveText:   db "Active@"
 JournalDoneText:     db "Done@"
 JournalNoneText:     db "No missions yet.@"
 JournalCompleteText: db "Complete!@"
-JournalStepText:     db "Step   of@"
+JournalNextText:     db "Next:@"
+JournalTitleText:    db "Journal@"
 JournalUnknownText:  db "???@"
 
 JournalRegionFilterTexts:

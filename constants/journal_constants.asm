@@ -44,7 +44,7 @@ DEF MISSION_STEPS_MASK EQU %1111 ; steps done
 	const JOURNALTAB_DONE
 DEF NUM_JOURNAL_TABS EQU const_value
 
-DEF JOURNAL_LIST_ROWS EQU 6
+DEF JOURNAL_LIST_ROWS EQU 5 ; missions, two rows each
 
 ; journal region filters: all, then MREGION_* + 1
 DEF JOURNALREGION_ALL EQU 0
