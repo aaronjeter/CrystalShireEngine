@@ -831,3 +831,8 @@ INCLUDE "engine/pokemon/catch_card.asm"
 SECTION "Item Pictures", ROMX
 
 INCLUDE "engine/items/item_pictures.asm"
+
+
+SECTION "Level Scaling", ROMX
+
+INCLUDE "engine/events/level_scaling.asm"

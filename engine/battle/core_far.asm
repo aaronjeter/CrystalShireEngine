@@ -331,10 +331,10 @@ _LoadEnemyMon:
 
 .CheckMagikarpArea:
 	ld a, [wMapGroup]
-	cp GROUP_LAKE_OF_RAGE
+	cp GROUP_RED_GYARADOS_LAKE
 	jr nz, .Happiness
 	ld a, [wMapNumber]
-	cp MAP_LAKE_OF_RAGE
+	cp MAP_RED_GYARADOS_LAKE
 	jr nz, .Happiness
 ; 40% chance of not flooring
 	call Random

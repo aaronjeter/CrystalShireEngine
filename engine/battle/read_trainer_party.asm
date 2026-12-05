@@ -38,24 +38,19 @@ ReadTrainerParty:
 
 GetTrainerBadgeTier:
 ; a = the badge tier (1-3) that scaled parties and `tier` Pokemon go by: 2 from
-; TIER2_BADGES total badges, 3 from TIER3_BADGES. Preserves bc, de, hl.
+; TIER2_BADGES, 3 from TIER3_BADGES (GetLevelScalingProgress). Preserves bc, de, hl.
 	push bc
-	push de
-	push hl
-	ld hl, wBadges
-	ld b, 3 ; Johto, Kanto and Hoenn badges
-	call CountSetBits
-	pop hl
-	pop de
-	pop bc
-	cp TIER2_BADGES
-	ld a, 1
-	ret c
-	ld a, [wNumSetBits]
+	farcall GetLevelScalingProgress
+	ld b, 3
 	cp TIER3_BADGES
-	ld a, 2
-	ret c
-	inc a
+	jr nc, .done
+	dec b
+	cp TIER2_BADGES
+	jr nc, .done
+	dec b
+.done
+	ld a, b
+	pop bc
 	ret
 
 FindTrainerParty:

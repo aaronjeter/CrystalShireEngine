@@ -195,16 +195,16 @@ EnterMapWarp:
 	call CheckIndoorMap
 	ret nz
 
-; MOUNT_MOON_SQUARE and TIN_TOWER_ROOF are outdoor maps within indoor maps.
+; INNER_OUTDOOR_MAP_1 and _2 are outdoor maps within indoor maps.
 ; Dig and Escape Rope should not take you to them.
 	ld a, [wPrevMapGroup]
-	cp GROUP_MOUNT_MOON_SQUARE
+	cp GROUP_INNER_OUTDOOR_MAP_1
 	jr nz, .not_mt_moon_square_or_tin_tower_roof
-	assert GROUP_MOUNT_MOON_SQUARE == GROUP_TIN_TOWER_ROOF
+	assert GROUP_INNER_OUTDOOR_MAP_1 == GROUP_INNER_OUTDOOR_MAP_2
 	ld a, [wPrevMapNumber]
-	cp MAP_MOUNT_MOON_SQUARE
+	cp MAP_INNER_OUTDOOR_MAP_1
 	ret z
-	cp MAP_TIN_TOWER_ROOF
+	cp MAP_INNER_OUTDOOR_MAP_2
 	ret z
 .not_mt_moon_square_or_tin_tower_roof
 

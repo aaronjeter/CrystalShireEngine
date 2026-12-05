@@ -619,15 +619,15 @@ InitRoamMons:
 	ld [wRoamMon2Level], a
 
 ; raikou starting map
-	ld a, GROUP_ROUTE_42
+	ld a, GROUP_RAIKOU_START_MAP
 	ld [wRoamMon1MapGroup], a
-	ld a, MAP_ROUTE_42
+	ld a, MAP_RAIKOU_START_MAP
 	ld [wRoamMon1MapNumber], a
 
 ; entei starting map
-	ld a, GROUP_ROUTE_37
+	ld a, GROUP_ENTEI_START_MAP
 	ld [wRoamMon2MapGroup], a
-	ld a, MAP_ROUTE_37
+	ld a, MAP_ENTEI_START_MAP
 	ld [wRoamMon2MapNumber], a
 
 ; hp
@@ -638,7 +638,7 @@ InitRoamMons:
 	ret
 
 RespawnRaikou:
-; Raikou roams again from Route 42 if it was caught or knocked out
+; Raikou roams again from its start map if it was caught or knocked out
 	ld a, [wRoamMon1Species]
 	and a
 	ret nz
@@ -647,9 +647,9 @@ RespawnRaikou:
 	ld [wRoamMon1Species], a
 	ld a, 40
 	ld [wRoamMon1Level], a
-	ld a, GROUP_ROUTE_42
+	ld a, GROUP_RAIKOU_START_MAP
 	ld [wRoamMon1MapGroup], a
-	ld a, MAP_ROUTE_42
+	ld a, MAP_RAIKOU_START_MAP
 	ld [wRoamMon1MapNumber], a
 	xor a ; generate new stats
 	ld [wRoamMon1HP], a

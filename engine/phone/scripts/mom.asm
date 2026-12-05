@@ -27,11 +27,11 @@ MomPhoneLandmark:
 
 MomPhoneInTown:
 	readvar VAR_MAPGROUP
-	ifequal GROUP_NEW_BARK_TOWN, .newbark
-	ifequal GROUP_CHERRYGROVE_CITY, .cherrygrove
-	ifequal GROUP_VIOLET_CITY, .violet
-	ifequal GROUP_AZALEA_TOWN, .azalea
-	ifequal GROUP_GOLDENROD_CITY, .goldenrod
+	ifequal GROUP_MOM_TOWN_1, .newbark
+	ifequal GROUP_MOM_TOWN_2, .cherrygrove
+	ifequal GROUP_MOM_TOWN_3, .violet
+	ifequal GROUP_MOM_TOWN_4, .azalea
+	ifequal GROUP_MOM_TOWN_5, .goldenrod
 	farwritetext MomPhoneGenericAreaText
 	promptbutton
 	sjump MomSavingMoney

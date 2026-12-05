@@ -346,7 +346,7 @@ Continue:
 	jr FinishContinueFunction
 
 SpawnAfterRed:
-	ld a, SPAWN_SILVER_CAVE
+	ld a, SPAWN_AFTER_RED
 	ld [wDefaultSpawnpoint], a
 
 PostCreditsSpawn:

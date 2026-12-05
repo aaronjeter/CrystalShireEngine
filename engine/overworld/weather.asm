@@ -164,10 +164,10 @@ GetMapWeather:
 	ld e, a
 	; Lake of Rage: rain until the Red Gyarados is gone, then its zone
 	ld a, d
-	cp GROUP_LAKE_OF_RAGE
+	cp GROUP_RED_GYARADOS_LAKE
 	jr nz, .lookup
 	ld a, e
-	cp MAP_LAKE_OF_RAGE
+	cp MAP_RED_GYARADOS_LAKE
 	jr nz, .lookup
 	push de
 	ld de, EVENT_LAKE_OF_RAGE_RED_GYARADOS

@@ -389,10 +389,10 @@ TitleDefenseSetup::
 	ret
 
 TitleDefenseIntro::
-; Print the pending challenger's opening line (WCFinals_ChallengerTexts)
+; Print the pending challenger's opening line (TITLE_DEFENSE_TEXTS)
 	xor a
 	call TitleDefenseGetText
-	ld a, BANK(WCFinals_ChallengerTexts)
+	ld a, BANK(TITLE_DEFENSE_TEXTS)
 	jmp FarPrintText
 
 TitleDefenseGetText:
@@ -412,9 +412,9 @@ TitleDefenseGetText:
 	ld c, a
 	ld b, 0
 	add hl, bc
-	ld bc, WCFinals_ChallengerTexts
+	ld bc, TITLE_DEFENSE_TEXTS
 	add hl, bc
-	ld a, BANK(WCFinals_ChallengerTexts)
+	ld a, BANK(TITLE_DEFENSE_TEXTS)
 	jmp GetFarWord
 
 TitleDefenseLoadTrainer::
@@ -526,7 +526,7 @@ INCLUDE "data/events/title_defense.asm"
 
 SECTION "Title Defense Text", ROMX
 
-; the challengers' lines (text_far from WCFinals_ChallengerTexts)
+; the challengers' lines (text_far from TITLE_DEFENSE_TEXTS)
 
 _TDSilverText::
 	text "Silver: So the"

@@ -692,7 +692,7 @@ GetRoofPalettes:
 ; Most map groups share one RoofPals entry, but Hoenn is a single map group,
 ; so its maps look up their own colors in HoennRoofMaps.
 	ld a, [wMapGroup]
-	cp GROUP_LITTLEROOT_TOWN ; Hoenn
+	cp GROUP_HOENN_ROOFS_MAP
 	jr nz, .by_group
 	ld a, [wMapNumber]
 	ld hl, HoennRoofMaps

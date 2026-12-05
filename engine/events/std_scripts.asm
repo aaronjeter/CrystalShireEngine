@@ -288,7 +288,7 @@ RadioTowerRocketsScript:
 	clearevent EVENT_USED_THE_CARD_KEY_IN_THE_RADIO_TOWER
 	setevent EVENT_MAHOGANY_TOWN_POKEFAN_M_BLOCKS_EAST
 	specialphonecall SPECIALCALL_WEIRDBROADCAST
-	setmapscene MAHOGANY_TOWN, SCENE_MAHOGANYTOWN_NOOP
+	setmapscene RADIO_ROCKETS_TOWN, RADIO_ROCKETS_TOWN_NOOP_SCENE
 	;Increment levels when triggering Rockets
 	readmem wBaseLevel
 	addval 2
@@ -310,7 +310,7 @@ BugContestResultsWarpScript:
 	setevent EVENT_ROUTE_36_NATIONAL_PARK_GATE_OFFICER_CONTEST_DAY
 	clearevent EVENT_ROUTE_36_NATIONAL_PARK_GATE_OFFICER_NOT_CONTEST_DAY
 	setevent EVENT_WARPED_FROM_ROUTE_35_NATIONAL_PARK_GATE
-	warp ROUTE_36_NATIONAL_PARK_GATE, 0, 4
+	warp BUG_CONTEST_RESULTS_GATE, 0, 4
 	applymovement PLAYER, Movement_ContestResults_WalkAfterWarp
 
 BugContestResultsScript:
@@ -359,8 +359,8 @@ BugContestResults_DidNotLeaveMons:
 	waitbutton
 BugContestResults_CleanUp:
 	closetext
-	setscene SCENE_ROUTE36NATIONALPARKGATE_NOOP
-	setmapscene ROUTE_35_NATIONAL_PARK_GATE, SCENE_ROUTE35NATIONALPARKGATE_NOOP
+	setscene BUG_CONTEST_RESULTS_GATE_NOOP_SCENE
+	setmapscene BUG_CONTEST_ENTRY_GATE, BUG_CONTEST_ENTRY_GATE_NOOP_SCENE
 	setevent EVENT_BUG_CATCHING_CONTESTANT_1A
 	setevent EVENT_BUG_CATCHING_CONTESTANT_2A
 	setevent EVENT_BUG_CATCHING_CONTESTANT_3A
@@ -822,9 +822,8 @@ Movement_ContestResults_WalkAfterWarp:
 	step_end
 
 UpdateWorldLevelsScript:
-	readvar VAR_BADGES
-
-	ifgreater 3, .MediumTrainers
+	callasm LevelScalingProgressToScriptVar
+	ifgreater TIER2_BADGES - 1, .MediumTrainers
 	clearevent EVENT_HIDE_EASY_TRAINERS
 	setevent EVENT_HIDE_MEDIUM_TRAINERS
 	sjump .CalculateLevels
@@ -834,109 +833,7 @@ UpdateWorldLevelsScript:
 	clearevent EVENT_HIDE_MEDIUM_TRAINERS
 
 .CalculateLevels
-	readvar VAR_BADGES
-
-	ifequal 0, .NoBadges
-	ifequal 1, .1Badge
-	ifequal 2, .2Badge
-	ifequal 3, .3Badge
-	ifequal 4, .4Badge
-	ifequal 5, .5Badge
-	ifequal 6, .6Badge
-	ifequal 7, .7Badge
-	ifequal 8, .8Badge
-	ifequal 9, .9Badge
-	ifequal 10, .10Badge
-	ifequal 11, .11Badge
-	ifequal 12, .12Badge
-	ifequal 13, .13Badge
-	ifequal 14, .14Badge
-	ifequal 15, .15Badge
-	ifequal 16, .16Badge
-	ifequal 17, .17Badge
-	ifequal 18, .18Badge
-	ifequal 19, .19Badge
-	ifequal 20, .20Badge
-	ifequal 21, .21Badge
-	ifequal 22, .22Badge
-	ifequal 23, .23Badge
-	ifequal 24, .24Badge
-
-.NoBadges
-	setval 0	
-	sjump .checkEvents
-.1Badge
-	setval 5
-	sjump .checkEvents
-.2Badge
-	setval 10
-	sjump .checkEvents
-.3Badge
-	setval 15
-	sjump .checkEvents
-.4Badge
-	setval 20
-	sjump .checkEvents
-.5Badge
-	setval 25
-	sjump .checkEvents
-.6Badge
-	setval 30
-	sjump .checkEvents
-.7Badge
-	setval 35
-	sjump .checkEvents
-.8Badge
-	setval 40
-	sjump .checkEvents
-.9Badge
-	setval 42
-	sjump .checkEvents
-.10Badge
-	setval 44
-	sjump .checkEvents
-.11Badge
-	setval 46
-	sjump .checkEvents
-.12Badge
-	setval 48
-	sjump .checkEvents
-.13Badge
-	setval 50
-	sjump .checkEvents
-.14Badge
-	setval 52
-	sjump .checkEvents
-.15Badge
-	setval 54
-	sjump .checkEvents
-.16Badge
-	setval 56
-	sjump .checkEvents
-.17Badge
-	setval 57
-	sjump .checkEvents
-.18Badge
-	setval 58
-	sjump .checkEvents
-.19Badge
-	setval 59
-	sjump .checkEvents
-.20Badge
-	setval 60
-	sjump .checkEvents
-.21Badge
-	setval 61
-	sjump .checkEvents
-.22Badge
-	setval 62
-	sjump .checkEvents
-.23Badge
-	setval 63
-	sjump .checkEvents
-.24Badge
-	setval 64
-	sjump .checkEvents
+	callasm GetWorldLevelOffset
 
 .checkEvents
 	writemem wLevelMod
