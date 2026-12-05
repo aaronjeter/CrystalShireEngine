@@ -45,6 +45,13 @@ KRTestCode:
 \tret'''
 
 
+def box_entries(g):
+    """The Boxes' slot lists (sNewBox1 up to sNewBoxEnd), as saved."""
+    (bank, start), (_, end) = g.sym['sNewBox1'], g.sym['sNewBoxEnd']
+    base = bank * 0x2000 - 0xa000
+    return bytes(g.cart_ram()[base + start:base + end])
+
+
 def mission_state(g):
     g.run_script(farcall_code(g, 'Journal_EvalMission', g.const('MISSION_KANTO_ROCKETS')))
     g.frames(4)
@@ -228,6 +235,7 @@ def case_silph():
     t = read_texts(g)
     check('scientist: the locks were opened on purpose', any('purpose' in x for x in t), t)
     party = g.rd('wPartyCount')
+    boxes_before = box_entries(g)
     talk_script(g, 'SilphCoPorygonZScript', 4)
     intro = []
     for _ in range(60):
@@ -264,7 +272,10 @@ def case_silph():
             if V.SHOTS and 'slipped' in s:
                 V.shot(g, 'silph_green_out.png')
     caught = any('was caught' in t for t in texts)
-    to_box = any('was sent to' in t or 'transferred' in t.lower() for t in texts)
+    # a full party: the catch card says which Box, and one Box slot is newly filled
+    boxes_after = box_entries(g)
+    to_box = (any('Sent to Box' in t for t in texts)
+              and sum(a != b for a, b in zip(boxes_before, boxes_after)) == 1)
     check('Porygon-Z caught automatically (party, or the box when the party is full)',
           caught and (g.rd('wPartyCount') == party + 1 or (party == 6 and to_box)),
           (party, g.rd('wPartyCount'), [t for t in texts if 'caught' in t or 'sent' in t][:3]))
