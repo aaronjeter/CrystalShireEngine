@@ -968,6 +968,8 @@ wJournalState:: ds NUM_MISSIONS ; per mission: MISSION_STARTED_F, MISSION_DONE_F
 wJournalMission:: db ; the mission on the detail page
 wJournalEvalResult:: db ; scratch for the mission checks
 wJournalEvalSteps:: db ; scratch for the mission checks
+wJournalStepCursor:: db ; the highlighted step on the mission page; -1: its title
+wJournalStepsShown:: db ; flags: the steps the mission page names
 ENDU
 
 

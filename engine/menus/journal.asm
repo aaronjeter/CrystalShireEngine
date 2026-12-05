@@ -577,13 +577,29 @@ Journal::
 	ld c, a
 	ld b, RESET_FLAG
 	call Journal_UnreadAction
+	ld a, -1 ; the title
+	ld [wJournalStepCursor], a
 	call Journal_DrawDetail
 .detail_loop
 	call JoyTextDelay
 	ldh a, [hJoyLast]
+	ld b, a
 	and A_BUTTON | B_BUTTON | START
 	jr nz, .close_detail
+	ld c, -1
+	ld a, b
+	and D_UP
+	jr nz, .move_step
+	ld c, 1
+	ld a, b
+	and D_DOWN
+	jr nz, .move_step
 	call DelayFrame
+	jr .detail_loop
+
+.move_step
+	call Journal_MoveStep
+	call Journal_DrawDetail
 	jr .detail_loop
 
 .close_detail
@@ -1067,8 +1083,40 @@ Journal_FirstOpenStep:
 	ld a, c
 	ret
 
+Journal_MoveStep:
+; c = -1 or 1: moves the mission page's cursor to the next named step that way,
+; if there is one; the title is above the first step
+	ld a, [wJournalStepCursor]
+	ld b, a
+.next
+	ld a, b
+	add c
+	ld b, a
+	cp MAX_MISSION_STEPS
+	jr c, .step
+	inc a
+	ret nz ; past the last step
+	ld a, -1
+	ld [wJournalStepCursor], a
+	ret
+
+.step
+	ld a, [wJournalStepsShown]
+	ld e, b
+	inc e
+.shift
+	rrca
+	dec e
+	jr nz, .shift
+	jr nc, .next
+	ld a, b
+	ld [wJournalStepCursor], a
+	ret
+
 Journal_DrawDetail:
 	call Journal_ClearScreen
+	xor a
+	ld [wJournalStepsShown], a
 	ld a, [wJournalMission]
 	call Journal_GetMission
 	push hl
@@ -1107,8 +1155,8 @@ Journal_DrawDetail:
 	ld a, [wJournalMission]
 	hlcoord 8, 1
 	call Journal_DrawSquares
-; the steps, each with a box: done ones ticked and gray, the current one with
-; the cursor, later ones hidden
+; the steps, each with a box: done ones ticked and gray, later ones than the
+; first open one hidden (except in JournalAllStepsMissions)
 	pop hl
 	push hl
 	ld bc, MISSION_NSTEPS
@@ -1134,14 +1182,26 @@ Journal_DrawDetail:
 	jr z, .step_hidden
 	xor a
 	ld [wJournalEvalResult], a
-	ld a, "▶"
-	ld [de], a
 	inc de
 	ld a, JT_SQUARE
 	ld [de], a
 	jr .step_text
 
 .step_hidden
+	push de
+	ld a, [wJournalMission]
+	ld hl, JournalAllStepsMissions
+	ld de, 1
+	call IsInArray
+	pop de
+	jr nc, .step_unknown
+; this mission names every step from the start
+	inc de
+	ld a, JT_SQUARE
+	ld [de], a
+	jr .step_text
+
+.step_unknown
 	inc de
 	ld a, JT_SQUARE
 	ld [de], a
@@ -1163,6 +1223,19 @@ Journal_DrawDetail:
 	add hl, de
 	ld [hl], JOURNALPAL_BAND
 .step_text
+; a named step: the cursor can go to it
+	ld hl, sp+4
+	ld b, [hl] ; the step
+	inc b
+	xor a
+	scf
+.step_flag
+	rla
+	dec b
+	jr nz, .step_flag
+	ld hl, wJournalStepsShown
+	or [hl]
+	ld [hl], a
 	inc de
 	inc de
 	ld hl, sp+2
@@ -1192,13 +1265,43 @@ Journal_DrawDetail:
 	inc c
 	ld a, c
 	cp b
-	jr nz, .step
-; the description, a row apart
+	jmp nz, .step
+; the cursor: by the title, or by a step
+	ld a, [wJournalStepCursor]
+	hlcoord 0, 0
+	cp -1
+	jr z, .got_cursor
+	hlcoord 0, 3
+	ld bc, SCREEN_WIDTH
+	and a
+	jr z, .got_cursor
+.cursor_row
+	add hl, bc
+	dec a
+	jr nz, .cursor_row
+.got_cursor
+	ld [hl], "▶"
+; the description for the title, or the highlighted step's hint, a row apart
 	hlcoord 0, 11
 	lb bc, 5, SCREEN_WIDTH - 2
 	call TextboxBorder
 	pop hl
+	ld a, [wJournalStepCursor]
+	cp -1
 	ld bc, MISSION_DESC
+	jr z, .got_text
+	ld bc, MISSION_STEPS
+	add hl, bc
+	ld bc, MSTEP_LENGTH
+	and a
+	jr z, .got_step
+.hint_step
+	add hl, bc
+	dec a
+	jr nz, .hint_step
+.got_step
+	ld bc, MSTEP_NEXT
+.got_text
 	add hl, bc
 	ld a, [hli]
 	ld d, [hl]

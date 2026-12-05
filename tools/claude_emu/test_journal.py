@@ -143,19 +143,106 @@ def case_mission_page():
     check('mission page: a box per step, the done ones ticked in gray',
           len(boxes) == len(squares) and len(ticked) == done
           and all(s.attr(1, y) == PAL_BAND and s.row_attrs(y, 3, 19) == {PAL_GRAY} for y in ticked), boxes)
-    arrows = [y for y in range(3, 10) if s.tile(0, y) == CURSOR]
-    hidden = [y for y, t in boxes if t == SQUARE and y not in arrows]
-    check('mission page: the cursor on the current step, in black',
-          len(arrows) == (1 if done < len(boxes) else 0)
-          and all(s.tile(1, y) == SQUARE and s.attr(1, y) == PAL_TEXT for y in arrows), arrows)
-    check('mission page: later steps are gray "???"',
-          all(s.text[y][3:6] == '???' and s.attr(1, y) == PAL_GRAY for y in hidden), hidden)
-    check('mission page: the description a row apart',
-          s.text[12].strip() != '' and s.text[13].strip() == '' and s.text[15].strip() == '', s.text[12:17])
+    current = [y for y, t in boxes if t == SQUARE and s.attr(1, y) == PAL_TEXT]
+    hidden = [y for y, t in boxes if t == SQUARE and s.attr(1, y) == PAL_GRAY]
+    check('mission page: the current step in black, with an empty box',
+          len(current) == (1 if done < len(boxes) else 0) and all(s.text[y][3:6] != '???' for y in current), current)
+    check('mission page: later steps are gray "???"', all(s.text[y][3:6] == '???' for y in hidden), hidden)
+    check('mission page: the cursor starts by the title, with the description a row apart',
+          s.tile(0, 0) == CURSOR and not any(s.tile(0, y) == CURSOR for y in range(3, 10))
+          and s.text[12].strip() != '' and s.text[13].strip() == '' and s.text[15].strip() == '', s.text[12:17])
     check('mission page: opening it clears its news mark', not unread(g, mission))
+    # Up/Down move the cursor between the title and the named steps; a step shows its hint
+    description = s.text[12:17]
+    named = [y for y, t in boxes if y not in hidden]
+    rows_seen = set()
+    hints = {}
+    for key in 'DDDDDDDD' + 'UUUUUUUU':
+        g.press(key, after=20)
+        s = Screen(g)
+        at = [y for y in range(3, 10) if s.tile(0, y) == CURSOR]
+        rows_seen.update(at)
+        if len(at) == 1 and s.tile(0, 0) != CURSOR:
+            hints[at[0]] = s.text[12:17]
+    check('mission page: the cursor visits every named step and no hidden one',
+          rows_seen == set(named), (sorted(rows_seen), named))
+    check('mission page: a hint for each visited step in place of the description',
+          all(h != description and h[0].strip() for h in hints.values())
+          and len({tuple(h) for h in hints.values()}) == len(hints) == len(named), hints)
+    check('mission page: back up at the title, the description again',
+          s.tile(0, 0) == CURSOR and s.text[12:17] == description
+          and not any(s.tile(0, y) == CURSOR for y in range(3, 10)), s.text[12:17])
     g.press('B', after=30)
     s = check_list(g, 'back on the list')
     check('back on the list: the title bar again', 'Journal' in s.text[0], s.text[0])
+
+
+def case_johto_beasts():
+    """Johto's Beasts starts when the beasts leave the Burned Tower; a step per beast caught."""
+    from test_kanto_rockets import farcall_code
+    from test_region_travel import set_flag
+    g = Game(ROM, SYM, STATE)
+    beasts = ['RAIKOU', 'ENTEI', 'SUICUNE']
+
+    def caught(name, on):
+        n = g.const16(name) - 1
+        a = f'wPokedexCaught+{n // 8}'
+        v = g.rd(a)
+        g.wr(a, v | 1 << (n % 8) if on else v & ~(1 << (n % 8)))
+
+    def state():
+        g.run_script(farcall_code(g, 'Journal_EvalMission', g.const('MISSION_JOHTO_BEASTS')))
+        g.frames(4)
+        s = g.rd('wScriptVar')
+        return bool(s & 0x80), bool(s & 0x40), s & 0x0f
+
+    for b in beasts:
+        caught(b, False)
+    set_flag(g, 'EVENT_RELEASED_THE_BEASTS', False)
+    check("Johto's Beasts: hidden before the Burned Tower scene", state() == (False, False, 0), state())
+    caught('ENTEI', True)
+    check("Johto's Beasts: still hidden with a beast caught but none released", not state()[0], state())
+    caught('ENTEI', False)
+    set_flag(g, 'EVENT_RELEASED_THE_BEASTS')
+    check("Johto's Beasts: starts once the beasts are released", state() == (True, False, 0), state())
+    caught('SUICUNE', True)
+    check("Johto's Beasts: one step for a beast caught", state() == (True, False, 1), state())
+    caught('RAIKOU', True)
+    caught('ENTEI', True)
+    check("Johto's Beasts: done with all three caught", state() == (True, True, 3), state())
+    # on the list, before Red Gyarados
+    caught('ENTEI', False)
+    g.press('START', after=40)
+    for _ in range(12):
+        if 'Missions' in g.screen_text():
+            break
+        g.press('D', after=10)
+    g.press('A', after=60)
+    g.press('R', after=30)  # Johto
+    titles = []
+    for _ in range(g.rd('wJournalCount')):
+        s = Screen(g)
+        y = 2 + 2 * (g.rd('wJournalCursor') - g.rd('wJournalScroll'))
+        titles.append(s.text[y][2:17].strip())
+        g.press('D', after=12)
+    check("Johto's Beasts: listed under Johto", any('Beasts' in t for t in titles), titles)
+    g.press('L', after=30)
+    g.press('R', after=30)
+    while 'Beasts' not in Screen(g).text[2 + 2 * (g.rd('wJournalCursor') - g.rd('wJournalScroll'))]:
+        g.press('D', after=12)
+    s = Screen(g)
+    check("Johto's Beasts: the preview shows Entei's hint",
+          s.text[14].strip() == 'Roams Johto. Try' and s.text[15].strip() == 'Mt. Mortar Summit.', s.text[13:16])
+    # its page names every step, though only the first open one is current
+    caught('RAIKOU', False)
+    g.press('A', after=40)
+    g.press('D', after=20)
+    g.press('D', after=20)
+    s = Screen(g)
+    names = [s.text[y][3:19].strip() for y in (3, 4, 5)]
+    check("Johto's Beasts: its page names all three, and the cursor reaches the second",
+          names == ['Raikou', 'Entei', 'Suicune'] and [s.tile(0, y) == CURSOR for y in (3, 4, 5)] == [False, True, False]
+          and s.text[12].strip() == 'Roams Johto. Try' and s.tile(1, 4) == SQUARE and s.row_attrs(4, 1, 19) == {PAL_TEXT} and s.tile(1, 5) == BOX_DONE, names)
 
 
 if __name__ == '__main__':

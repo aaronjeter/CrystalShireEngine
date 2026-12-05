@@ -69,6 +69,7 @@ JournalMissions:
 	dw JournalMission_LeagueRematches
 	dw JournalMission_TitleDefense
 	dw JournalMission_KantoRockets
+	dw JournalMission_JohtoBeasts
 	assert_table_length NUM_MISSIONS
 
 JournalOrder:
@@ -82,6 +83,7 @@ JournalOrder:
 	db MISSION_ROCKETS_SIGNAL
 	db MISSION_KANTO_ROCKETS
 	db MISSION_JANES_TRAIL
+	db MISSION_JOHTO_BEASTS
 	db MISSION_RED_GYARADOS
 	db MISSION_BELL_TOWER
 	db MISSION_WHIRL_ISLANDS
@@ -104,6 +106,13 @@ JournalOrder:
 	db MISSION_TITLE_DEFENSE
 	db -1
 	assert @ - JournalOrder == NUM_MISSIONS + 1, "JournalOrder must list every mission once"
+
+JournalAllStepsMissions:
+; missions whose steps can be done in any order: their page names them all
+	db MISSION_JOHTO_BEASTS
+	db MISSION_LEGENDARY_BIRDS
+	db MISSION_REGI_TRIO
+	db -1
 
 ; Main goals ------------------------------------------------------------------
 
@@ -281,6 +290,23 @@ JournalMission_KantoRockets:
 .n5 mtext "See Green at<LF>Silph Co."
 
 ; Legendaries -----------------------------------------------------------------
+
+JournalMission_JohtoBeasts:
+	mission MREGION_JOHTO, .title, .desc, .summary
+	mstart MC_EVENT, EVENT_RELEASED_THE_BEASTS
+	msteps 3
+	mstep MC_CAUGHT, RAIKOU, .s1, .n1
+	mstep MC_CAUGHT, ENTEI, .s2, .n2
+	mstep MC_CAUGHT, SUICUNE, .s3, .n3
+.title   mtitle "Johto's Beasts"
+.desc    mtext "Three beasts fled<LF>the Burned Tower<LF>in Ecruteak."
+.summary mtext "You caught all<LF>three beasts!"
+.s1 mtext "Raikou"
+.n1 mtext "It roams Johto's<LF>routes."
+.s2 mtext "Entei"
+.n2 mtext "Roams Johto. Try<LF>Mt. Mortar Summit."
+.s3 mtext "Suicune"
+.n3 mtext "It waits in the<LF>Bell Tower."
 
 JournalMission_RedGyarados:
 	mission MREGION_JOHTO, .title, .desc, .summary

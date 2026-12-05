@@ -88,6 +88,7 @@ DEF NUM_JOURNAL_REGIONS EQU NUM_MISSION_REGIONS + 1
 ; added later: kept at the end so saved journal progress stays in place
 ; (JournalOrder sets where they show)
 	const MISSION_KANTO_ROCKETS
+	const MISSION_JOHTO_BEASTS
 DEF NUM_MISSIONS EQU const_value
 
 ; wJournalSeen holds the first JOURNAL_SEEN_MISSIONS missions; wJournalSeen2, at
