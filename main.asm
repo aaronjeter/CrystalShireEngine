@@ -836,3 +836,8 @@ INCLUDE "engine/items/item_pictures.asm"
 SECTION "Level Scaling", ROMX
 
 INCLUDE "engine/events/level_scaling.asm"
+
+
+SECTION "Versus Splash", ROMX
+
+INCLUDE "engine/battle/versus_splash.asm"

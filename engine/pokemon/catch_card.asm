@@ -1,21 +1,114 @@
-; The card shown when a wild Pokemon is caught: what it is, and the nickname question.
+; The card shown when a Pokemon is caught, received as a gift, hatched or traded: what
+; it is, and the nickname question (catches, gifts and eggs).
 
 DEF CATCH_CARD_STAR       EQU $43 ; vTiles2 tiles for the quality stars
 DEF CATCH_CARD_EMPTY_STAR EQU $44
 DEF CATCH_CARD_NUM_STARS  EQU 5
+DEF CATCH_CARD_LABELS     EQU $45 ; vTiles2 tiles for the row icons, two each:
+	const_def
+	const CATCH_CARD_NATURE_ICON
+	const CATCH_CARD_ABILITY_ICON
+	const CATCH_CARD_ITEM_ICON
+	const CATCH_CARD_BOX_ICON
+DEF CATCH_CARD_NUM_ICONS EQU const_value
+DEF CATCH_CARD_VALUE_X EQU 3 ; the rows' values start after their icon
 DEF CATCH_CARD_BALL_X     EQU 16 ; the caught-in ball's picture, 3x3 tiles
 DEF CATCH_CARD_BALL_Y     EQU 6
 DEF CATCH_CARD_BALL_TILE  EQU $80 ; the item picture tiles (VRAM bank 1)
+
+; MonCard flags
+	const_def
+	const MONCARD_ASK_F      ; "Give a nickname?" on the card
+	const MONCARD_NUZLOCKE_F ; in Nuzlocke mode no question: the naming screen follows
+	const MONCARD_CAUGHT_F   ; the place it was caught (otherwise where the player is)
+	const MONCARD_NEWEST_F   ; the newest party Pokemon (otherwise [wCurPartyMon])
+	const MONCARD_OT_F       ; "From" and its original trainer in the box
 
 CatchCard::
 ; Show the card of the Pokemon just caught and ask "Give a nickname?" on it.
 ; [wMonType] = PARTYMON: the newest party Pokemon; otherwise wBufferMon (sent to a Box,
 ; whose name the card shows).
 ; Carry: no nickname. In Nuzlocke mode there is no question: the naming screen follows.
+	ld de, MonCardTitles.Caught
+	ld b, 1 << MONCARD_ASK_F | 1 << MONCARD_NUZLOCKE_F | 1 << MONCARD_CAUGHT_F | 1 << MONCARD_NEWEST_F
+	jr MonCard
+
+GiftCard::
+; The card of a gift Pokemon, with the nickname question. [wMonType] = PARTYMON: party
+; Pokemon [wCurPartyMon]; otherwise wBufferMon. Carry: no nickname.
+	ld de, MonCardTitles.Received
+	ld b, 1 << MONCARD_ASK_F
+	jr MonCard
+
+GiftCardNoQuestion::
+; The card of a gift Pokemon that already has its name; a button closes it.
+	ld de, MonCardTitles.Received
+	ld b, 0
+	jr MonCard
+
+HatchCard::
+; The card of the Pokemon just hatched (party Pokemon [wCurPartyMon]), with the
+; nickname question. Carry: no nickname.
+	xor a ; PARTYMON
+	ld [wMonType], a
+	ld de, MonCardTitles.Hatched
+	ld b, 1 << MONCARD_ASK_F
+	jr MonCard
+
+GiftCardNickname::
+; The gift card in the overworld, then the naming screen for Yes. de = the nickname buffer.
+	push de
+	call LoadStandardMenuHeader
+	call DisableSpriteUpdates
+	call GiftCard
+	pop de
+	jr c, .done
+	push de
+	ld b, NAME_MON
+	farcall NamingScreen
+	pop hl
+	ld de, wStringBuffer1
+	call InitName
+.done
+	jmp ExitAllMenus
+
+GiftCardShow::
+; The card of a gift Pokemon that already has its name, in the overworld.
+	call LoadStandardMenuHeader
+	call DisableSpriteUpdates
+	call GiftCardNoQuestion
+	jmp ExitAllMenus
+
+TradeCard::
+; The card of the Pokemon just received in a trade (the newest party Pokemon), with its
+; original trainer; a button closes it.
+	xor a ; PARTYMON
+	ld [wMonType], a
+	ld de, MonCardTitles.Traded
+	ld b, 1 << MONCARD_OT_F | 1 << MONCARD_NEWEST_F
+	; fallthrough
+
+MonCard:
+; de = the title, b = MONCARD_* flags. Carry: no nickname.
+	push bc
 	call CatchCard_Draw
+	pop bc
+	bit MONCARD_NUZLOCKE_F, b
+	jr z, .no_nuzlocke
 	ld a, [wOptions2]
 	and 1 << NUZLOCKE_ON
 	jr nz, .nuzlocke
+.no_nuzlocke
+	bit MONCARD_ASK_F, b
+	jr nz, .ask
+	bit MONCARD_OT_F, b
+	call nz, .PlaceOT
+	call CatchCard_Show
+	call CatchCard_WaitButton
+	scf
+	ret
+
+.ask
 	ld de, .AskString
 	hlcoord 1, 15
 	rst PlaceString
@@ -77,8 +170,25 @@ CatchCard::
 	and a
 	ret
 
+.PlaceOT:
+	ld de, .FromString
+	hlcoord 1, 15
+	rst PlaceString
+	ld a, [wPartyCount]
+	dec a
+	ld hl, wPartyMonOTs
+	ld bc, NAME_LENGTH
+	rst AddNTimes
+	ld d, h
+	ld e, l
+	hlcoord 6, 15
+	rst PlaceString
+	ret
+
 .AskString:
 	db "Give a nickname?@"
+.FromString:
+	db "From@"
 .YesNoString:
 	db "Yes    No@"
 .NameString:
@@ -141,6 +251,9 @@ CatchCard_Show:
 
 CatchCard_Draw:
 ; Draw the card in the tilemap, with its graphics loaded. The text box (rows 14-17) is empty.
+; de = the title, b = MONCARD_* flags.
+	push de
+	push bc
 	call ClearBGPalettes
 	call ClearTilemap
 	call ClearSprites
@@ -151,15 +264,25 @@ CatchCard_Draw:
 	ld hl, vTiles2 tile CATCH_CARD_STAR
 	lb bc, BANK(CatchCardStarsGFX), 2
 	call Get1bpp
+	ld de, CatchCardLabelsGFX
+	ld hl, vTiles2 tile CATCH_CARD_LABELS
+	lb bc, BANK(CatchCardLabelsGFX), 2 * CATCH_CARD_NUM_ICONS
+	call Get2bpp
 	farcall LoadTypeIconGFX
 
 ; the Pokemon, as wTempMon
+	pop bc
+	push bc
 	ld hl, wBufferMon
 	ld a, [wMonType]
 	and a ; PARTYMON
 	jr nz, .got_mon
+	ld a, [wCurPartyMon]
+	bit MONCARD_NEWEST_F, b
+	jr z, .got_party_index
 	ld a, [wPartyCount]
 	dec a
+.got_party_index
 	ld hl, wPartyMon1
 	ld bc, PARTYMON_STRUCT_LENGTH
 	rst AddNTimes
@@ -172,11 +295,30 @@ CatchCard_Draw:
 	ld [wCurSpecies], a
 	call GetBaseData
 
-; the title bar: "Caught!", and the place right-aligned on the second row
-	ld de, .CaughtString
+; the title bar: the title, and the place right-aligned on the second row (a catch: where
+; it was caught; otherwise where the player is)
+	pop bc
+	pop de
+	push bc
 	hlcoord 1, 0
 	rst PlaceString
+	pop bc
 	ld a, [wTempMonCaughtLocation]
+	bit MONCARD_CAUGHT_F, b
+	jr nz, .got_landmark
+	ld a, [wMapGroup]
+	ld b, a
+	ld a, [wMapNumber]
+	ld c, a
+	call GetWorldMapLocation
+	cp LANDMARK_SPECIAL
+	jr nz, .got_landmark
+	ld a, [wBackupMapGroup]
+	ld b, a
+	ld a, [wBackupMapNumber]
+	ld c, a
+	call GetWorldMapLocation
+.got_landmark
 	and a
 	jr z, .no_place
 	cp NUM_LANDMARKS
@@ -307,14 +449,14 @@ CatchCard_Draw:
 	jr nz, .ball_row
 
 ; the nature, and the stats it raises and lowers
-	ld de, .NatureString
 	hlcoord 0, 9
-	rst PlaceString
+	ld a, CATCH_CARD_NATURE_ICON
+	call .PlaceIcon
 	ld a, [wTempMonMarks]
 	call CopyNatureName
 	push de
 	ld de, wStringBuffer1
-	hlcoord 8, 9
+	hlcoord CATCH_CARD_VALUE_X, 9
 	rst PlaceString
 	pop de
 	ld a, d
@@ -322,27 +464,27 @@ CatchCard_Draw:
 	jr z, .neutral
 	push de
 	ld a, d
-	hlcoord 8, 10
+	hlcoord CATCH_CARD_VALUE_X, 10
 	ld [hl], "▲"
 	inc hl
 	call .PlaceStatName
 	pop de
 	ld a, e
-	hlcoord 13, 10
+	hlcoord CATCH_CARD_VALUE_X + 5, 10
 	ld [hl], "▼"
 	inc hl
 	call .PlaceStatName
 .neutral
 
 ; the ability
-	ld de, .AbilityString
 	hlcoord 0, 11
-	rst PlaceString
+	ld a, CATCH_CARD_ABILITY_ICON
+	call .PlaceIcon
 	ld hl, wTempMon
 	farcall GetMonAbility
 	farcall GetAbilityName
 	ld de, wStringBuffer2
-	hlcoord 8, 11
+	hlcoord CATCH_CARD_VALUE_X, 11
 	rst PlaceString
 
 ; the held item, if any
@@ -350,11 +492,11 @@ CatchCard_Draw:
 	and a
 	jr z, .no_item
 	ld [wNamedObjectIndex], a
-	ld de, .ItemString
 	hlcoord 0, 12
-	rst PlaceString
+	ld a, CATCH_CARD_ITEM_ICON
+	call .PlaceIcon
 	call GetItemName
-	hlcoord 8, 12
+	hlcoord CATCH_CARD_VALUE_X, 12
 	rst PlaceString
 .no_item
 
@@ -362,20 +504,29 @@ CatchCard_Draw:
 	ld a, [wMonType]
 	and a ; PARTYMON
 	jr z, .no_box
-	ld de, .SentToString
+	ld a, CATCH_CARD_BOX_ICON
 	hlcoord 0, 13
-	rst PlaceString
+	call .PlaceIcon
 	ld a, [wBufferMonBox]
 	ld b, a
 	farcall GetBoxName
 	ld de, wStringBuffer1
-	hlcoord 8, 13
+	hlcoord CATCH_CARD_VALUE_X, 13
 	rst PlaceString
 .no_box
 
 	hlcoord 0, 14
 	lb bc, 2, 18
 	jmp Textbox
+
+.PlaceIcon:
+; Place row icon a's two tiles at hl.
+	add a
+	add CATCH_CARD_LABELS
+	ld [hli], a
+	inc a
+	ld [hl], a
+	ret
 
 .PlaceStatName:
 ; hl = where to print the name of nature stat a (0-4)
@@ -408,16 +559,15 @@ CatchCard_Draw:
 ; a DV total below each of these is 1, 2, 3 or 4 stars; the rest is 5
 	db 18, 27, 36, 50
 
-.CaughtString:
-	db "Caught!@"
-.NatureString:
-	db "Nature@"
-.AbilityString:
-	db "Ability@"
-.ItemString:
-	db "Item@"
-.SentToString:
-	db "Sent to@"
+
+MonCardTitles:
+.Caught:   db "Caught!@"
+.Received: db "Received!@"
+.Hatched:  db "Hatched!@"
+.Traded:   db "Traded!@"
 
 CatchCardStarsGFX:
 INCBIN "gfx/catch_card/stars.1bpp"
+
+CatchCardLabelsGFX:
+INCBIN "gfx/catch_card/labels.2bpp"

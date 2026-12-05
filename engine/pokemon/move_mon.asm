@@ -1397,6 +1397,7 @@ GivePoke::
 	ld [hl], LOW(RANDY_OT_ID)
 	pop bc
 	farcall SetGiftPartyMonCaughtData
+	farcall GiftCardShow
 	jr .skip_nickname
 
 .send_to_box
@@ -1419,6 +1420,7 @@ GivePoke::
 	ld [hl], a
 	farcall UpdateStorageBoxMonFromTemp
 	farcall SetGiftBoxMonCaughtData
+	farcall GiftCardShow
 	jr .skip_nickname
 
 .wildmon
@@ -1435,9 +1437,8 @@ GivePoke::
 .party
 	farcall SetCaughtData
 .set_caught_data
-	farcall GiveANickname_YesNo
 	pop de
-	call nc, InitNickname
+	farcall GiftCardNickname
 ; fallthrough
 .skip_nickname
 	pop bc

@@ -474,14 +474,19 @@ _CGB_CatchCard:
 	ld a, VRAM_BANK_1 | $7 ; the ball
 	call FillBoxCGB
 
-	hlcoord 8, 10, wAttrmap
+	hlcoord 3, 10, wAttrmap
 	ld bc, 4
 	ld a, $3 ; raised stat
 	rst ByteFill
-	hlcoord 13, 10, wAttrmap
+	hlcoord 8, 10, wAttrmap
 	ld bc, 4
 	ld a, $4 ; lowered stat
 	rst ByteFill
+
+	hlcoord 0, 9, wAttrmap
+	lb bc, 5, 2
+	ld a, $5 ; the rows' icons
+	call FillBoxCGB
 
 	hlcoord 0, 14, wAttrmap
 	ld bc, 4 * SCREEN_WIDTH

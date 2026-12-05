@@ -139,9 +139,9 @@ def main():
     check('Wash off, nothing to wash: she says so, no question', R.said(t, 'no paint on') and not R.said(t, 'or recolored'), t[-3:])
 
     # the item balls
-    for mapc, x, y, face, flag in (('UNION_CAVE_B1F', 14, 23, 'R', 'EVENT_UNION_CAVE_B1F_MIRROR_SCALE'),
-                                   ('CERULEAN_CAVE_1F', 13, 18, 'L', 'EVENT_CERULEAN_CAVE_1F_MIRROR_SCALE'),
-                                   ('GRANITE_CAVE_B2F', 12, 29, 'U', 'EVENT_GRANITE_CAVE_B2F_MIRROR_SCALE')):
+    for mapc, x, y, face, flag in (('UNION_CAVE_B1F', 4, 18, 'R', 'EVENT_UNION_CAVE_B1F_MIRROR_SCALE'),
+                                   ('CERULEAN_CAVE_1F', 6, 7, 'R', 'EVENT_CERULEAN_CAVE_1F_MIRROR_SCALE'),
+                                   ('GRANITE_CAVE_B2F', 15, 44, 'R', 'EVENT_GRANITE_CAVE_B2F_MIRROR_SCALE')):
         g = R.setup(badges=8)
         g.wr('wStatusFlags', g.rd('wStatusFlags') | 1 << g.const('STATUSFLAGS_NO_WILD_ENCOUNTERS_F'))
         while R.has(g, 'MIRROR_SCALE'):

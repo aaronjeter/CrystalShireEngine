@@ -651,13 +651,6 @@ _BreedEggHatchText::
 	text_promptbutton
 	text_end
 
-_BreedAskNicknameText::
-	text "Give a nickname to"
-	line "@"
-	text_ram wStringBuffer1
-	text "?"
-	done
-
 _LeftWithDayCareLadyText::
 	text "It's @"
 	text_ram wBreedMon2Nickname

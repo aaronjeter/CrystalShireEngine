@@ -78,6 +78,16 @@ def want_stars(dvs):
     return [STAR] * n + [EMPTY_STAR] * (5 - n)
 
 
+def tile(g, x, y):
+    return g.rd(g.sym['wTilemap'][1] + y * 20 + x)
+
+
+def icon_at(g, row, n):
+    """Row icon n (nature, ability, item, Box) at columns 0-1 of the row, in palette 5."""
+    first = 0x45 + 2 * n
+    return [tile(g, 0, row), tile(g, 1, row)] == [first, first + 1] and attrs(g, row, 0, 2) == [5, 5]
+
+
 def attrs(g, row, c0, c1):
     am = g.sym['wAttrmap'][1]
     return [g.rd(am + row * 20 + c) & 7 for c in range(c0, c1)]
@@ -116,8 +126,8 @@ def main():
     check('party: one type icon on row 5 at column 8, no type name', i0[:2] == (56, 72) and i0[3] & 0x0f == 0x08
           and i1[0] == 0 and not r[5].strip() and not r[6][:16].strip(), f'{i0} {i1} {r[5]!r}')
     check('party: the stars follow the DV total', stars(g) == want_stars(dvs), f'{stars(g)} want {want_stars(dvs)} dvs {dvs}')
-    check('party: the nature and ability rows', r[9].startswith('Nature') and r[11].startswith('Ability')
-          and len(r[11].strip()) > 8, str(r[9:12]))
+    check('party: the nature and ability rows: icons, values from column 3', icon_at(g, 9, 0) and icon_at(g, 11, 1)
+          and r[9][3:].strip() != '' and len(r[11][3:].strip()) > 5 and not r[9][:3].strip(), str(r[9:12]))
     tm, am = g.sym['wTilemap'][1], g.sym['wAttrmap'][1]
     ball = [g.rd(tm + (6 + y) * 20 + 16 + x) for y in range(3) for x in range(3)]
     ball_attrs = {g.rd(am + (6 + y) * 20 + 16 + x) for y in range(3) for x in range(3)}
@@ -130,8 +140,8 @@ def main():
           and attrs(g, 4, 0, 7) == [1] * 7 and attrs(g, 8, 8, 13) == [5] * 5, str(attrs(g, 8, 0, 20)))
     nat = g.rd(f'wPartyMon2+{g.const("MON_MARKS")}') >> 3
     if nat < 25 and nat // 5 != nat % 5:
-        check('party: the raised stat in blue (3) and the lowered in red (4)', '▲' not in r[10] and r[10][9:12].strip() != ''
-              and attrs(g, 10, 8, 12) == [3] * 4 and attrs(g, 10, 13, 17) == [4] * 4, r[10])
+        check('party: the raised stat in blue (3) and the lowered in red (4)', '▲' not in r[10] and r[10][4:7].strip() != ''
+              and attrs(g, 10, 3, 7) == [3] * 4 and attrs(g, 10, 8, 12) == [4] * 4, r[10])
     shot(g, 'party')
     g.press('R', after=20)
     check('party: Right moves the cursor to No', g.rd(g.sym['wTilemap'][1] + 16 * 20 + 9) == 0xed
@@ -163,7 +173,7 @@ def main():
     # ---- two types, a three-digit level, a held item
     g, _ = catch('SKARMORY', 100, party=[('SNORLAX', 50, 'LEFTOVERS', ['TACKLE'])], item=True)
     r = rows(g)
-    check('item: the held item has its row', r[12].startswith('Item') and 'Leftovers' in r[12], r[12])
+    check('item: the held item has its row', icon_at(g, 12, 2) and r[12][3:].startswith('Leftovers'), r[12])
     i0, i1 = icon(g, 0), icon(g, 1)
     check('two type icons side by side; level 100', i0[:2] == (56, 72) and i1[:2] == (56, 106) and i0[2] != i1[2]
           and i1[3] & 0x0f == 0x09 and '100' in r[4], f'{i0} {i1} {r[4]}')
@@ -176,7 +186,7 @@ def main():
     r = rows(g)
     check('box: the card shows the boxed Pokemon', on_card(g) and g.rd('wPartyCount') == 6 and 'Mareep' in r[3]
           and stars(g) == want_stars(dvs), str(r[3:5]))
-    check("box: the Box's name is on the card, with the nickname question", r[13].startswith('Sent to') and len(r[13].strip()) > 8
+    check("box: the Box's name is on the card, with the nickname question", icon_at(g, 13, 3) and r[13][3:].strip() != ''
           and 'Give a nickname?' in r[15], f'{r[13]!r} {r[15]!r}')
     shot(g, 'box')
     g.press('B', after=30)

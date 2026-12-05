@@ -6913,6 +6913,7 @@ BattleIntro:
 	call DisableSpriteUpdates
 	farcall ClearBattleRAM
 	call InitEnemy
+	farcall VersusSplash
 	call BackUpBGMap2
 	ld b, SCGB_BATTLE_GRAYSCALE
 	call GetSGBLayout

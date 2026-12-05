@@ -88,6 +88,7 @@ NPCTrade::
 	ld [wTradeDialog], a
 	pop af
 	ld [wJumptableIndex], a
+	farcall TradeCard
 	jmp ReturnToMapWithSpeechTextbox
 
 CheckTradeGender:

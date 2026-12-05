@@ -341,9 +341,7 @@ HatchEggs:
 	ld d, h
 	ld e, l
 	push de
-	ld hl, .BreedAskNicknameText
-	call PrintText
-	call YesNoBox
+	farcall HatchCard
 	pop de
 	jr c, .nonickname
 
@@ -403,9 +401,6 @@ HatchEggs:
 	text_far _BreedEggHatchText
 	text_end
 
-.BreedAskNicknameText:
-	text_far _BreedAskNicknameText
-	text_end
 
 InitEggMoves:
 	call GetHeritableMoves

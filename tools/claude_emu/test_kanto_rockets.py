@@ -168,7 +168,7 @@ def case_petra():
     if not g.in_battle():
         check('Petra battle started', False)
         return
-    for _ in range(60):
+    for _ in range(150):  # the versus card shows first
         g.frames(4)
         s = ' '.join(g.screen_text().split())
         if s and texts[-1] != s:
