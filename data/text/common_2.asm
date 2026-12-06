@@ -546,10 +546,6 @@ _PackEmptyText::
 	text_start
 	done
 
-_AreYouABoyOrAreYouAGirlText::
-	text "Which one are you?"
-	done
-
 Text_BattleEffectActivate::
 	text "<USER>'s"
 	line "@"

@@ -970,6 +970,18 @@ wJournalEvalResult:: db ; scratch for the mission checks
 wJournalEvalSteps:: db ; scratch for the mission checks
 wJournalStepCursor:: db ; the highlighted step on the mission page; -1: its title
 wJournalStepsShown:: db ; flags: the steps the mission page names
+
+NEXTU
+; new game setup pages
+wSetupRow:: db ; the highlighted row
+wSetupStarters:: db ; SETUP_STARTERS_* (the EVENT_ORIGIN_* to set)
+wSetupNameTyped:: db ; TRUE once the player typed a name
+wSetupStart:: db ; SETUP_START_*
+wSetupHardMode:: db ; TRUE: Hard
+wSetupLevelCaps:: db ; TRUE: on
+wSetupNuzlocke:: db ; TRUE: on
+wSetupButton:: db ; page 2's last row: 0 Back, 1 Start!
+wSetupEnd::
 ENDU
 
 

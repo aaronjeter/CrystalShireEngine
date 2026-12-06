@@ -348,25 +348,6 @@ GetMenu2::
 	ld a, [wMenuCursorY]
 	ret
 
-CopyNameFromMenu::
-	push hl
-	push bc
-	push af
-	ld hl, wMenuDataPointer
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	inc hl
-	inc hl
-	pop af
-	call GetNthString
-	ld d, h
-	ld e, l
-	call CopyName1
-	pop bc
-	pop hl
-	ret
-
 NoYesBox::
 	farjp _NoYesBox
 

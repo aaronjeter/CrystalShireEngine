@@ -149,6 +149,7 @@ INCLUDE "engine/gfx/place_graphic.asm"
 
 SECTION "Player Characters", ROMX
 
+INCLUDE "engine/menus/new_game_setup.asm"
 INCLUDE "engine/gfx/player_characters.asm"
 
 

@@ -414,54 +414,6 @@ NuzlockeLegendaries:
 	dw JIRACHI
 	dw -1
 
-SetNuzlockeMode::
-; New game: Nuzlocke mode off or on.
-	ld hl, wOptions2
-	res NUZLOCKE_ON, [hl]
-	ld hl, .AskText
-	call PrintText
-	ld hl, .MenuHeader
-	call LoadMenuHeader
-.menu
-	call VerticalMenu
-	jr nc, .chosen
-	; B doesn't pick anything; only A confirms
-	ld a, [wMenuCursorY]
-	ld [wMenuCursorPosition], a
-	jr .menu
-
-.chosen
-	call CloseWindow
-	ld a, [wMenuCursorY]
-	cp 2
-	ret nz
-	ld hl, wOptions2
-	set NUZLOCKE_ON, [hl]
-	ret
-
-.MenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 2, 15, TEXTBOX_Y - 1
-	dw .MenuData
-	db 1 ; default option
-
-.MenuData:
-	db STATICMENU_CURSOR ; flags
-	db 2 ; items
-	db "Nuzlocke Off@"
-	db "Nuzlocke On@"
-
-.AskText:
-	text "Do you want to"
-	line "play a Nuzlocke?"
-
-	para "Only the first"
-	line "#mon you meet"
-
-	para "in each area can"
-	line "be caught."
-	prompt
-
 _NuzlockeAreaUsedText::
 	text "This area's catch"
 	line "is already used!"

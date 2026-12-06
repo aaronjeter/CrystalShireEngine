@@ -1068,19 +1068,6 @@ _CGB_UnownPuzzle:
 	call WipeAttrmap
 	jmp ApplyAttrmap
 
-PreviewIntroPlayerColor:
-; Recolor the intro player pic (BG palette 0) to match wPlayerColor,
-; using the same palette as the trainer card (GetPlayerColor).
-	ld de, wBGPals1
-PreviewPlayerColorAt:
-; The same, for the BG palette at de.
-	call GetPlayerColor
-	call LoadPalette_White_Col1_Col2_Black
-	call ApplyPals
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
-	ret
-
 _CGB_TrainerCard:
 	ld de, wBGPals1
 	call GetPlayerColor ; the player

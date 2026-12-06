@@ -684,7 +684,7 @@ def case_options():
 
 
 def case_new_game():
-    """New game: the Nuzlocke menu comes after Hard mode; "Nuzlocke On" sets the bit."""
+    """New game: Nuzlocke On on the "Your Adventure" setup page sets the bit."""
     from harness import H
     import os
     g = H(ROM, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'start_save.bin'), SYM)
@@ -693,7 +693,7 @@ def case_new_game():
     for i in range(4000):
         g.frames(4)
         s = g.screen_text()
-        if 'Nuzlocke Off' in s:
+        if 'Your Trainer' in s:
             break
         if 'New Game' in s and not picked:
             g.frames(60); g.press('D', hold=4, after=30); g.press('A', after=20)
@@ -701,10 +701,15 @@ def case_new_game():
             continue
         if i % 15 == 14:
             g.press('A', hold=2, after=2)
-    menu = 'Nuzlocke Off' in g.screen_text() and 'Nuzlocke On' in g.screen_text()
-    g.frames(30); g.press('D', hold=4, after=20); g.press('A', after=60)
-    check('new game: Nuzlocke menu after Hard mode; "On" sets the bit', menu and g.rd('wOptions2') & NUZLOCKE_ON,
-          f'opt2={g.rd("wOptions2")}')
+    g.frames(60)
+    g.press('START', hold=3, after=80)
+    page = 'Nuzlocke' in g.screen_text()
+    for k in 'DDDR':
+        g.press(k, hold=3, after=25)
+    shown = 'faints are final' in g.screen_text()
+    g.press('START', hold=3, after=200)
+    check('new game: Nuzlocke On on the setup page sets the bit', page and shown and g.rd('wOptions2') & NUZLOCKE_ON,
+          f'page={page} help={shown} opt2={g.rd("wOptions2")}')
 
 
 def case_forced(area):

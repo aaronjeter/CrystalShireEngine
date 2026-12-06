@@ -1,8 +1,3 @@
-_OakText6::
-	text "Now, what did you"
-	line "say your name was?"
-	prompt
-
 _OakText7::
 	text "<PLAYER>, are you"
 	line "ready?"
@@ -1058,27 +1053,3 @@ _MomLostGearBookletText::
 	line "a while."
 	prompt
 
-_OakRegionText::
-	text "So, where are"
-	line "you from?"
-	prompt
-
-_OakColorText::
-	text "Next, pick your"
-	line "color."
-	prompt
-
-_OakHardModeText::
-	text "Do you want to"
-	line "play hardmode?"
-	prompt
-
-_OakLevelCapText::
-	text "Do you want to"
-	line "enable Level Caps?"
-	prompt
-
-_OakStartText::
-	text "Where do you"
-	line "want to start?"
-	prompt

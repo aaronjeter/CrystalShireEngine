@@ -67,7 +67,7 @@ NewGame:
 	jmp FinishContinueFunction
 
 PlayerProfileSetup:
-	farjp InitGender
+	farjp InitCrystalData
 
 ResetWRAM:
 	xor a
@@ -620,36 +620,19 @@ if !DEF(_DEBUG)
 
 	ld hl, OakText5
 	call PrintText
-;	call RotateThreePalettesRight ; TODO check this
-	call ClearTilemap
-
-	xor a
-	ld [wCurPartySpecies], a
-	farcall DrawIntroPlayerPic
-
-	ld b, SCGB_TRAINER_OR_MON_FRONTPIC_PALS
-	call GetSGBLayout
-	call Intro_RotatePalettesLeftFrontpic
-else
-	; The debug build skips the speech above, so Oak's pic would still be
-	; on screen. Swap in the player pic so naming/color menus show the player.
-	call ClearTilemap
-	xor a
-	ld [wCurPartySpecies], a
-	farcall DrawIntroPlayerPic
-	ld b, SCGB_TRAINER_OR_MON_FRONTPIC_PALS
-	call GetSGBLayout
-	call Intro_RotatePalettesLeftFrontpic
 endc
-	ld hl, OakText6
-	call PrintText
-	call NamePlayer
-	call SetRegion
-	call SetColor
-	call SetStart
-	call SetLevelCap
-	call SetHardMode
-	farcall SetNuzlockeMode
+	ld c, 15
+	call FadeToWhite
+	farcall NewGameSetupPages
+
+	; the player as made on the page
+	call ClearTilemap
+	xor a
+	ld [wCurPartySpecies], a
+	farcall DrawIntroPlayerPic
+	ld b, SCGB_TRAINER_OR_MON_FRONTPIC_PALS
+	call GetSGBLayout
+	call Intro_RotatePalettesLeftFrontpic
 
 	ld hl, OakText7
 	jmp PrintText
@@ -680,178 +663,11 @@ OakText5:
 	text_far _OakText5
 	text_end
 
-OakText6:
-	text_far _OakText6
-	text_end
-
 OakText7:
 	text_far _OakText7
 	text_end
 
-OakTextRegion:
-	text_far _OakRegionText
-	text_end
-
-OakTextColor:
-	text_far _OakColorText
-	text_end
-
-OakTextStart:
-	text_far _OakStartText
-	text_end
-
-OakTextHardMode:
-	text_far _OakHardModeText
-	text_end
-
-OakTextLevelCap:
-	text_far _OakLevelCapText
-	text_end
-
-SetRegion:
-	ld hl, OakTextRegion
-	call PrintText
-.menu
-	xor a
-	ld [wItemFlags], a ; make sure the list is read as plain bytes
-	ld [wMenuScrollPosition], a
-	call LoadStandardMenuHeader ; back up the whole screen (the box border sits outside menu_coords)
-	ld hl, .RegionMenuHeader
-	call CopyMenuHeader
-	call InitScrollingMenu
-	call UpdateSprites
-	call ScrollingMenu
-	call CloseWindow
-	ld a, [wMenuJoypad]
-	cp B_BUTTON
-	jr z, .menu ; B or "Cancel" doesn't skip the question; just ask again
-	ld a, [wMenuSelection]
-	ld e, a
-	ld d, 0
-	ld hl, .RegionFlags
-	add hl, de
-	add hl, de
-	ld a, [hli]
-	ld d, [hl]
-	ld e, a
-	ld b, SET_FLAG
-	jmp EventFlagAction
-
-.RegionMenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	; Scrolling menus draw their border one tile outside these coords,
-	; so this box covers (0,0)-(17,10). 4 visible rows: bottom = top + 2 * rows.
-	menu_coords 1, 1, 16, 9
-	dw .RegionMenuData
-	db 1 ; default option
-
-.RegionMenuData:
-	db SCROLLINGMENU_DISPLAY_ARROWS ; flags
-	db 4, 0 ; rows, columns
-	db SCROLLINGMENU_ITEMS_NORMAL ; item format
-	dba .RegionList
-	dba .PlaceRegionName
-	dba NULL
-	dba NULL
-
-; Scrolling menu list: count, region IDs, -1.
-; Each ID indexes .RegionNames and .RegionFlags.
-.RegionList:
-	db 6
-	db 0, 1, 2, 3, 4, 5
-	db -1
-
-.PlaceRegionName:
-; de = where to print; [wMenuSelection] = region ID
-	ld a, [wMenuSelection]
-	push de
-	ld e, a
-	ld d, 0
-	ld hl, .RegionNames
-	add hl, de
-	add hl, de
-	ld a, [hli]
-	ld d, [hl]
-	ld e, a
-	pop hl
-	jmp PlaceString
-
-.RegionNames:
-	dw .Kanto
-	dw .Johto
-	dw .Hoenn
-	dw .Alola
-	dw .Reddit
-	dw .Beta
-
-.Kanto:  db "Kanto (Gen 1)@"
-.Johto:  db "Johto (Gen 2)@"
-.Hoenn:  db "Hoenn (Gen 3)@"
-.Alola:  db "Alola (Gen 7)@"
-.Reddit: db "Johto (alt)@"
-.Beta:   db "Beta@"
-
-.RegionFlags:
-	dw EVENT_ORIGIN_KANTO
-	dw EVENT_ORIGIN_JOHTO
-	dw EVENT_ORIGIN_HOENN
-	dw EVENT_ORIGIN_ALOLA
-	dw EVENT_ORIGIN_REDDIT
-	dw EVENT_ORIGIN_BETA
-
-
 DEF NUM_COLOR_MENU_COLORS EQU 11
-
-SetColor:
-	ld hl, OakTextColor
-	call PrintText
-	; slide the player pic out from under the menu so the color preview is visible
-	farcall MovePlayerPicRight
-.menu
-	xor a
-	ld [wItemFlags], a ; make sure the list is read as plain bytes
-	ld [wMenuScrollPosition], a
-	call LoadStandardMenuHeader ; back up the whole screen (the box border sits outside menu_coords)
-	ld hl, .ColorMenuHeader
-	call CopyMenuHeader
-	call InitScrollingMenu
-	call UpdateSprites
-	call ScrollingMenu
-	call CloseWindow
-	ld a, [wMenuJoypad]
-	cp B_BUTTON
-	jr z, .menu ; B or "Cancel" doesn't skip the question; just ask again
-	ld a, [wMenuSelection]
-	call ColorMenu_GetValue
-	ld [wPlayerColor], a
-	farjp MovePlayerPicLeft
-
-.ColorMenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	; Scrolling menus draw their border one tile outside these coords,
-	; so this box covers (0,0)-(11,10). 4 visible rows: bottom = top + 2 * rows.
-	menu_coords 1, 1, 10, 9
-	dw .ColorMenuData
-	db 1 ; default option
-
-.ColorMenuData:
-	db SCROLLINGMENU_DISPLAY_ARROWS | SCROLLINGMENU_ENABLE_FUNCTION3 ; flags
-	db 4, 0 ; rows, columns
-	db SCROLLINGMENU_ITEMS_NORMAL ; item format
-	dba ColorMenu_List
-	dba ColorMenu_PlaceName
-	dba NULL
-	dba .PreviewColor ; Function 3: runs whenever the cursor moves
-
-.PreviewColor:
-; Recolor the player pic to the highlighted color.
-; [wMenuSelection] = color ID, or -1 on "Cancel" (keep the last preview)
-	ld a, [wMenuSelection]
-	cp -1
-	ret z
-	call ColorMenu_GetValue
-	ld [wPlayerColor], a
-	farjp PreviewIntroPlayerColor
 
 WardrobeColorMenu:
 ; special: the bedroom wardrobe's outfit color menu.
@@ -1004,203 +820,6 @@ ColorMenu_Values:
 	db PLAYER_COLOR_BLACK
 	assert @ - ColorMenu_Values == NUM_COLOR_MENU_COLORS
 
-
-SetStart:
-	ld hl, OakTextStart
-	call PrintText
-	ld hl, .StartMenuHeader
-	call LoadMenuHeader
-.menu
-	call VerticalMenu
-	jr nc, .chosen
-	; B doesn't pick anything; only A confirms. Keep the cursor where it was.
-	ld a, [wMenuCursorY]
-	ld [wMenuCursorPosition], a
-	jr .menu
-.chosen
-	call CloseWindow	
-	ld a, [wMenuCursorY]
-	cp $1
-	jr z, .StartJohto
-	cp $2
-	jr z, .StartHoenn
-	cp $3
-	jr z, .StartKanto
-
-.StartMenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 0, 18, TEXTBOX_Y - 1
-	dw .RegionMenuData
-	db 1 ; default option
-
-.RegionMenuData:
-	db STATICMENU_CURSOR ; flags
-	db 3 ; items	
-	db "Johto (Default)@"
-	db "Hoenn (Gen 3)@"
-	db "Kanto (Gen 1)@"
-
-.StartJohto:
-	ld de, EVENT_START_JOHTO
-    ld b, SET_FLAG
-	call EventFlagAction
-	ret
-
-.StartHoenn:
-	ld de, EVENT_START_HOENN
-    ld b, SET_FLAG
-	call EventFlagAction
-	ret
-
-.StartKanto:
-	ld de, EVENT_START_KANTO
-    ld b, SET_FLAG
-	call EventFlagAction
-	ret
-
-
-SetLevelCap:
-	ld hl, OakTextLevelCap
-	call PrintText
-	ld hl, .LevelCapMenuHeader
-	call LoadMenuHeader
-.menu
-	call VerticalMenu
-	jr nc, .chosen
-	; B doesn't pick anything; only A confirms. Keep the cursor where it was.
-	ld a, [wMenuCursorY]
-	ld [wMenuCursorPosition], a
-	jr .menu
-.chosen
-	call CloseWindow	
-	ld a, [wMenuCursorY]
-	cp $1
-	jr z, .LevelCapOff
-	cp $2
-	jr z, .LevelCapOn
-
-.LevelCapMenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 2, 15, TEXTBOX_Y - 1
-	dw .LevelCapMenuData
-	db 1 ; default option
-
-.LevelCapMenuData:
-	db STATICMENU_CURSOR ; flags
-	db 2 ; items
-	db "LevelCaps Off@"
-	db "LevelCaps On@"
-
-.LevelCapOn:
-    ld de, EVENT_LEVELCAPS_ENABLED
-    ld b, SET_FLAG
-	call EventFlagAction
-	ld a, 16
-	ld [wLevelCap], a
-	ret
-
-.LevelCapOff:
-	ld a, 100
-	ld [wLevelCap], a
-	ret
-
-SetHardMode:
-	ld hl, OakTextHardMode
-	call PrintText
-	ld hl, .HardModeHeader
-	call LoadMenuHeader
-.menu
-	call VerticalMenu
-	jr nc, .chosen
-	; B doesn't pick anything; only A confirms. Keep the cursor where it was.
-	ld a, [wMenuCursorY]
-	ld [wMenuCursorPosition], a
-	jr .menu
-.chosen
-	call CloseWindow	
-	ld a, [wMenuCursorY]
-	cp $1
-	jr z, .HardModeOff
-	cp $2
-	jr z, .HardModeOn
-
-.HardModeHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 2, 15, TEXTBOX_Y - 1
-	dw .HardModeMenuData
-	db 1 ; default option
-
-.HardModeMenuData:
-	db STATICMENU_CURSOR ; flags
-	db 2 ; items
-	db "Hard Mode Off@"
-	db "Hard Mode On@"
-
-.HardModeOn:
-    ld de, EVENT_HARDMODE_ENABLED
-    ld b, SET_FLAG
-	call EventFlagAction
-	ld a, 0
-	ld [wHardMode], a
-	ret
-
-.HardModeOff:
-	ld a, 1
-	ld [wHardMode], a
-	ret
-
-NamePlayer:
-	farcall MovePlayerPicRight
-	farcall ShowPlayerNamingChoices
-	ld a, [wMenuCursorY]
-	dec a
-	jr z, .NewName
-	call StorePlayerName
-	farcall ApplyMonOrTrainerPals
-	farjp MovePlayerPicLeft
-
-.NewName:
-	ld b, NAME_PLAYER
-	ld de, wPlayerName
-	farcall NamingScreen
-
-	ld c, 15
-	call FadeToWhite
-	call ClearTilemap
-
-	call LoadFontsExtra
-	call WaitBGMap
-
-	xor a
-	ld [wCurPartySpecies], a
-	farcall DrawIntroPlayerPic
-
-	ld b, SCGB_TRAINER_OR_MON_FRONTPIC_PALS
-	call GetSGBLayout
-	call Intro_RotatePalettesLeftFrontpic
-
-	ld hl, wPlayerName
-	ld de, .Chris
-	ld a, [wPlayerGender]
-	bit PLAYERGENDER_FEMALE_F, a
-	jr z, .Male
-	ld de, .Kris
-.Male:
-	jmp InitName
-
-.Chris:
-	db "Chris@@@@@@"
-.Kris:
-	db "Kris@@@@@@@"
-
-StorePlayerName:
-	ld a, "@"
-	ld bc, NAME_LENGTH
-	ld hl, wPlayerName
-	rst ByteFill
-	ld hl, wPlayerName
-	ld de, wStringBuffer2
-	jmp CopyName2
 
 ShrinkPlayer:
 	ldh a, [hROMBank]
