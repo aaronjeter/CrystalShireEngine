@@ -193,6 +193,8 @@ PewterCity_Green:
 .GreenExit
 	closedialog
 	setevent EVENT_FOUND_PEWTER_CITY_GREEN
+	; earlier encounters with this rival can no longer happen
+	setevent EVENT_FOUND_ROUTE22_GREEN
 	applymovement PEWTERCITY_GREEN, PewterCityGreen_WalkAwayMovement
 	disappear PEWTERCITY_GREEN
 	end

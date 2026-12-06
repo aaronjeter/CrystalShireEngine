@@ -68,6 +68,8 @@ AzaleaTownRivalBattleScript:
 	waitbutton
 	closetext
 	setevent EVENT_RIVAL_AZALEA_TOWN
+	; earlier encounters with this rival can no longer happen
+	setmapscene CHERRYGROVE_CITY, SCENE_CHERRYGROVECITY_NOOP
 	winlosstext AzaleaTownRivalWinText, AzaleaTownRivalLossText
 	setlasttalked AZALEATOWN_RIVAL
 	loadtrainer RIVAL1, RIVAL1_2

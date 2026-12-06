@@ -70,6 +70,9 @@ MauvilleCity_WallyTalk:
 .WallyExit
 	closedialog
 	setevent EVENT_FOUND_MAUVILLE_WALLY
+	; earlier encounters with this rival can no longer happen
+	setevent EVENT_FOUND_ROUTE103_WALLY
+	setevent EVENT_FOUND_DEWFORD_WALLY
 	; Wally is beside the player if they're facing left
 	readvar VAR_FACING
 	ifequal LEFT, .ExitFromBeside

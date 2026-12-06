@@ -57,6 +57,9 @@ Route10_Green:
 	playsound SFX_ENTER_DOOR
 	disappear ROUTE10_GREEN
 	setevent EVENT_FOUND_ROUTE10_GREEN
+	; earlier encounters with this rival can no longer happen
+	setevent EVENT_FOUND_ROUTE22_GREEN
+	setevent EVENT_FOUND_PEWTER_CITY_GREEN
 	end
 
 Route10GreenAfterBattleText:

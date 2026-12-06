@@ -88,6 +88,11 @@ Lilycove_Wally:
 	waitbutton
 	closedialog
 	setevent EVENT_FOUND_LILYCOVE_WALLY
+	; earlier encounters with this rival can no longer happen
+	setevent EVENT_FOUND_ROUTE103_WALLY
+	setevent EVENT_FOUND_DEWFORD_WALLY
+	setevent EVENT_FOUND_MAUVILLE_WALLY
+	setevent EVENT_FOUND_NEW_MAUVILLE_WALLY
 	; Wally calls out Altaria and flies off to Mossdeep
 	cry ALTARIA
 	waitsfx

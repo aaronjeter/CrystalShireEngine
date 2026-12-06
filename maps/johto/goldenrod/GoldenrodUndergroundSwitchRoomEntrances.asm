@@ -174,6 +174,13 @@ UndergroundRivalBattleScript:
 	waitbutton
 	closetext
 	setevent EVENT_RIVAL_GOLDENROD_UNDERGROUND
+	; earlier encounters with this rival can no longer happen
+	setmapscene CHERRYGROVE_CITY, SCENE_CHERRYGROVECITY_NOOP
+	checkmapscene AZALEA_TOWN
+	ifnotequal SCENE_AZALEATOWN_RIVAL_BATTLE, .AzaleaRivalOff
+	setmapscene AZALEA_TOWN, SCENE_AZALEATOWN_NOOP
+.AzaleaRivalOff
+	setevent EVENT_RIVAL_BURNED_TOWER
 	winlosstext UndergroundRivalWinText, UndergroundRivalLossText
 	setlasttalked GOLDENRODUNDERGROUNDSWITCHROOMENTRANCES_RIVAL
 	loadtrainer RIVAL1, RIVAL1_4

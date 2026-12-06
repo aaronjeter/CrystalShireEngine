@@ -52,6 +52,8 @@ Dewford_Wally:
 .WallyExit
 	closedialog
 	setevent EVENT_FOUND_DEWFORD_WALLY
+	; earlier encounters with this rival can no longer happen
+	setevent EVENT_FOUND_ROUTE103_WALLY
 	; if the player is on Wally's right, go around them
 	readvar VAR_FACING
 	ifequal LEFT, .WalkAroundPlayer

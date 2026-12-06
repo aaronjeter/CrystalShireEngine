@@ -94,6 +94,12 @@ BurnedTowerRivalBattleScript:
 	closetext
 	setscene SCENE_BURNEDTOWER1F_NOOP
 	setevent EVENT_RIVAL_BURNED_TOWER
+	; earlier encounters with this rival can no longer happen
+	setmapscene CHERRYGROVE_CITY, SCENE_CHERRYGROVECITY_NOOP
+	checkmapscene AZALEA_TOWN
+	ifnotequal SCENE_AZALEATOWN_RIVAL_BATTLE, .AzaleaRivalOff
+	setmapscene AZALEA_TOWN, SCENE_AZALEATOWN_NOOP
+.AzaleaRivalOff
 	scall BurnedTower1FFloorCollapsesScript
 	showemote EMOTE_SHOCK, BURNEDTOWER1F_RIVAL, 20
 	opentext

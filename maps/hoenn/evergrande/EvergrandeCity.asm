@@ -49,6 +49,12 @@ EvergrandeCity_WallyBattle:
 	waitbutton
 	closedialog
 	setevent EVENT_FOUND_VICTORY_ROAD_WALLY
+	; earlier encounters with this rival can no longer happen
+	setevent EVENT_FOUND_ROUTE103_WALLY
+	setevent EVENT_FOUND_DEWFORD_WALLY
+	setevent EVENT_FOUND_MAUVILLE_WALLY
+	setevent EVENT_FOUND_NEW_MAUVILLE_WALLY
+	setevent EVENT_FOUND_LILYCOVE_WALLY
 	turnobject PLAYER, RIGHT
 	applymovement EVERGRANDE_WALLY, EvergrandeWally_WalkToLeagueMovement
 	disappear EVERGRANDE_WALLY

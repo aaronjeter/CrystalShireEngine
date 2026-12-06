@@ -272,9 +272,10 @@ def case_silph():
             if V.SHOTS and 'slipped' in s:
                 V.shot(g, 'silph_green_out.png')
     caught = any('was caught' in t for t in texts)
-    # a full party: the catch card says which Box, and one Box slot is newly filled
+    # a full party: the catch card names the Box (its row icon + the Box's name), and one Box
+    # slot is newly filled
     boxes_after = box_entries(g)
-    to_box = (any('Sent to Box' in t for t in texts)
+    to_box = (any('Box' in t for t in texts)
               and sum(a != b for a, b in zip(boxes_before, boxes_after)) == 1)
     check('Porygon-Z caught automatically (party, or the box when the party is full)',
           caught and (g.rd('wPartyCount') == party + 1 or (party == 6 and to_box)),

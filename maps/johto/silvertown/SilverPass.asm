@@ -184,6 +184,14 @@ SilverPassRivalScript:
 	waitbutton
 	closetext
 	setevent EVENT_BEAT_RIVAL_SILVER_PASS
+	; earlier encounters with this rival can no longer happen
+	setmapscene CHERRYGROVE_CITY, SCENE_CHERRYGROVECITY_NOOP
+	checkmapscene AZALEA_TOWN
+	ifnotequal SCENE_AZALEATOWN_RIVAL_BATTLE, .AzaleaRivalOff
+	setmapscene AZALEA_TOWN, SCENE_AZALEATOWN_NOOP
+.AzaleaRivalOff
+	setevent EVENT_RIVAL_BURNED_TOWER
+	setmapscene GOLDENROD_UNDERGROUND_SWITCH_ROOM_ENTRANCES, SCENE_GOLDENRODUNDERGROUNDSWITCHROOMENTRANCES_NOOP
 	winlosstext SilverPassRivalDefeatText, SilverPassRivalVictoryText
 	setlasttalked SILVERPASS_RIVAL
 	loadtrainer RIVAL1, RIVAL1_5

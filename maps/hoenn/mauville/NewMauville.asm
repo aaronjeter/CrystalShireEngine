@@ -49,6 +49,10 @@ NewMauville_Wally:
 
 .WallyLeaves
 	setevent EVENT_FOUND_NEW_MAUVILLE_WALLY
+	; earlier encounters with this rival can no longer happen
+	setevent EVENT_FOUND_ROUTE103_WALLY
+	setevent EVENT_FOUND_DEWFORD_WALLY
+	setevent EVENT_FOUND_MAUVILLE_WALLY
 	applymovement PLAYER, NewMauville_PlayerStepAsideMovement
 	turnobject PLAYER, DOWN
 	applymovement NEWMAUVILLE_WALLY, NewMauville_WallyWalkAwayMovement

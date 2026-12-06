@@ -165,6 +165,10 @@ SilphCoGreenScene:
 
 .GreenLeaves
 	setevent EVENT_FOUND_SILPH_GREEN
+	; earlier encounters with this rival can no longer happen
+	setevent EVENT_FOUND_ROUTE22_GREEN
+	setevent EVENT_FOUND_PEWTER_CITY_GREEN
+	setevent EVENT_FOUND_ROUTE10_GREEN
 	setevent EVENT_SAFFRON_CITY_SAFE
 	clearevent EVENT_SAFFRON_CITY_UNSAFE
 
