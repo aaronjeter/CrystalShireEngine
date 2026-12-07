@@ -33,6 +33,23 @@ def pocket(g, num):
     return [(data[2 * k], data[2 * k + 1]) for k in range(n)], data[-1]
 
 
+def item_id(g, index):
+    """The 8-bit ID of item `index` (allocated if needed), read back through wScriptVar."""
+    bk, ad = g.sym['GetItemIDFromIndex']
+    out = g.sym['wScriptVar'][1]
+    g.run_script(f'''\tdb callasm_command
+\tdb 0
+\tdw ItemIDCode
+\tend
+ItemIDCode:
+\tld hl, {index}
+\tcall ${ad:04X}
+\tld [${out:04X}], a
+\tret''')
+    g.frames(10)
+    return g.rd('wScriptVar')
+
+
 def count_of(g, num, low):
     return sum(q for lo, q in pocket(g, num)[0] if lo == low)
 
@@ -229,7 +246,7 @@ def main():
     rid = g.const16('RED_APRICORN')
     # wCurItem needs the 8-bit ID: look it up through the index table
     g.script('\tcheckitem RED_APRICORN', 30)
-    cur = g.rd('wCurItem')
+    cur = item_id(g, rid)
     g.wr('wCurItem', [cur])
     g.script(g.call('Kurt_GetQuantityOfApricorn'), 30)
     check('Kurt: counts 104 as 99', g.rd('wItemQuantityChange') == 99, str(g.rd('wItemQuantityChange')))

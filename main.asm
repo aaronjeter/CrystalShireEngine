@@ -843,3 +843,8 @@ INCLUDE "engine/events/level_scaling.asm"
 SECTION "Versus Splash", ROMX
 
 INCLUDE "engine/battle/versus_splash.asm"
+
+
+SECTION "Pack Repair", ROMX
+
+INCLUDE "engine/items/pack_repair.asm"

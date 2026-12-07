@@ -307,7 +307,7 @@ Continue:
 	farcall TryLoadSaveFile
 	ret c
 	farcall LoadSaveExtension
-	farcall UpgradeMonFlags
+	farcall UpgradeLoadedSave
 	call LoadStandardMenuHeader
 	call DisplaySaveInfoOnContinue
 	ld a, $1

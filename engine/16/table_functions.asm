@@ -189,7 +189,7 @@ ItemTableGarbageCollection:
 		wScriptVar, wCurEnemyItem, wEnemyTrainerItem1, \
 		wEnemyTrainerItem2, wNamedObjectIndex, wBaseItem1, \
 		wBaseItem2, wRegisteredItem, wRegisteredItems2, wRegisteredItems2 + 1, \
-		wRegisteredItems2 + 2
+		wRegisteredItems2 + 2, wBreedMon1Item, wBreedMon2Item
 	assert NUM_REGISTERED_ITEMS == 4
 	___check_battler_slots .set_bit, BSLOT_MON + BATTLEMON_ITEM
 

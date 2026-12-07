@@ -957,30 +957,37 @@ ObjectEventText::
 	text_far _ObjectEventText
 	text_end
 
-CheckObjectMask::
+ObjectMaskAddress:
+; hl = the wObjectMasks byte of map object [hMapObjectIndex]; carry if the
+; index is NUM_OBJECTS or more (no mask byte)
 	ldh a, [hMapObjectIndex]
+	cp NUM_OBJECTS
+	ccf
+	ret c
 	ld e, a
 	ld d, 0
 	ld hl, wObjectMasks
 	add hl, de
+	ret
+
+CheckObjectMask::
+; a = the mask of map object [hMapObjectIndex] (-1: masked, as for an index
+; with no mask byte)
+	call ObjectMaskAddress
+	ld a, -1
+	ret c
 	ld a, [hl]
 	ret
 
 MaskObject::
-	ldh a, [hMapObjectIndex]
-	ld e, a
-	ld d, 0
-	ld hl, wObjectMasks
-	add hl, de
+	call ObjectMaskAddress
+	ret c
 	ld [hl], -1 ; masked
 	ret
 
 UnmaskObject::
-	ldh a, [hMapObjectIndex]
-	ld e, a
-	ld d, 0
-	ld hl, wObjectMasks
-	add hl, de
+	call ObjectMaskAddress
+	ret c
 	ld [hl], 0 ; unmasked
 	ret
 
