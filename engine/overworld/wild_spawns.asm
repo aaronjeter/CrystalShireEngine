@@ -1461,8 +1461,8 @@ WildSpawnBumpCheck::
 	ret
 
 WildSpawnEmote:
-; Show the emote a spawn asked for (wSpawnEmoteRequest, wSpawnEmoteKind) over
-; it, or take one away when its time is up. While the map name sign is up,
+; Show a shiny spawn's sparkle or the emote a spawn asked for
+; (WildSpawnEmoteRequest), or take one away when its time is up. While the map name sign is up,
 ; its frame tiles overlap the emote tiles: a shown emote goes away and a
 ; request waits.
 	ld a, [wLandmarkSignTimer]
@@ -1487,46 +1487,7 @@ WildSpawnEmote:
 	farjp DeleteEmoteObjects
 
 .request
-	ld hl, wSpawnEmoteRequest
-	ld a, [hl]
-	and a
-	ret z
-	ld [hl], 0
-	ld e, a
-	push de
-	call GetMapObject
-	pop de
-	ld hl, MAPOBJECT_SPRITE
-	add hl, bc
-	ld a, [hl]
-	and a
-	ret z
-	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
-	add hl, bc
-	ld a, [hl]
-	cp -1
-	ret z
-	ld d, a
-	push de
-	call GetObjectStruct
-	pop de
-	ldh a, [hMapObjectIndex]
-	push af
-	ld a, e
-	ld [wSpawnEmoteObject], a
-	ld a, d ; the emote tracks this object struct
-	ldh [hMapObjectIndex], a
-	push bc
-	ld a, [wSpawnEmoteKind]
-	ld c, a
-	farcall LoadEmote
-	pop bc
-	farcall SpawnEmoteObject
-	pop af
-	ldh [hMapObjectIndex], a
-	ld a, WILD_SPAWN_EMOTE_FRAMES
-	ld [wSpawnEmoteTimer], a
-	ret
+	farjp WildSpawnEmoteRequest
 
 CheckWildSpawnTouch::
 ; PlayerEvents: start the battle with a spawn the player walked into (or that

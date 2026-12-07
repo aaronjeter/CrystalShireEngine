@@ -33,16 +33,19 @@ def main():
         g.frames(1)
         if 0 < g.rd(b) < 20:
             break
-    g.frames(20)
     t['st'] = S.addr(g, 'wObjectStructs') + g.rd(b) * S.OLEN
-    start = S.pos(g, t)
-    seen = {start}
+    seen = set()
+    for _ in range(60):  # every frame at first: it can step off quickly
+        g.frames(1)
+        p = S.pos(g, t)
+        if min(p) >= 0:
+            seen.add(p)
     for _ in range(240):  # 40 seconds
         g.frames(10)
         if g.rd('wBattleMode'):
             break
         seen.add(S.pos(g, t))
-    check(f'the spawn is seen on {SPOT}', SPOT in seen, str(start))
+    check(f'the spawn is seen on {SPOT}', SPOT in seen, str(sorted(seen)))
     check('it steps off the wall tile', len(seen) > 1, str(sorted(seen)))
     check('never upward through the wall', all(y >= SPOT[1] for _, y in seen), str(sorted(seen)))
     bad = [x for x, ok in S.RESULTS if not ok]

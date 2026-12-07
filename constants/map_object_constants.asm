@@ -130,6 +130,8 @@ DEF NUM_OW_BEHAVIORS EQU const_value
 ; a static wanderer's object_event sight range: OW_PINNED | a behavior gives it
 ; that behavior (OW_WANDERER to OW_SLEEPY only: the value stays in its modifier
 ; byte, where bits 0-1 aren't read after setup)
+; a spawn's modifier byte: bit 6 is set once its shiny sparkle has shown
+DEF OW_SPARKLED_F EQU 6
 DEF OW_PINNED_F EQU 7
 DEF OW_PINNED EQU 1 << OW_PINNED_F
 DEF OW_PINNED_BEHAVIOR_MASK EQU %11

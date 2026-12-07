@@ -848,3 +848,8 @@ INCLUDE "engine/battle/versus_splash.asm"
 SECTION "Pack Repair", ROMX
 
 INCLUDE "engine/items/pack_repair.asm"
+
+
+SECTION "Spawn Sparkle", ROMX
+
+INCLUDE "engine/overworld/spawn_sparkle.asm"
