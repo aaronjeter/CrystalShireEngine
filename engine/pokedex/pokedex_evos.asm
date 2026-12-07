@@ -567,22 +567,27 @@ Pokedex_BuildEvoList:
 	; fallthrough
 
 Pokedex_AddEvoChildren:
-; Add the evolutions of species index de (at stage [wDexEvoDepth]) and theirs.
-; A form it changes into and back from is listed at its own stage.
+; Add the evolutions of species index de (at stage [wDexEvoDepth]) and theirs:
+; first its evolutions, then the forms it changes into and back from, listed
+; at its own stage. A form with an evolution line of its own (Kanto Ninetales,
+; from Vulpix) is left to that line.
 	ld a, [wDexEvoDepth]
 	cp DEXEVO_LAST_STAGE
 	ret nc
 	push de ; the parent
+	xor a ; 0: evolutions; 1: forms
+.pass
+	push af
 	ld b, d
 	ld c, e
 	call Pokedex_GetEvosPointer
-	jr z, .done
+	jr z, .pass_done
 .loop
 	ld a, [wDexMoveCount]
 	cp DEXEVO_MAX
-	jr z, .done
+	jr z, .pass_done
 	call Pokedex_ReadEvo
-	jr z, .done
+	jr z, .pass_done
 	push hl
 	ld a, [wDexEvoBank]
 	push af
@@ -596,9 +601,9 @@ Pokedex_AddEvoChildren:
 	jr c, .next ; already listed (another way to evolve into it)
 	ld hl, wDexEvoDepth
 	inc [hl]
-	call Pokedex_AddEvoMember
+	call Pokedex_AddEvoMember ; for now: it may be taken back below
 	; does it change back into the parent?
-	ld hl, sp + 6
+	ld hl, sp + 8
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -609,12 +614,33 @@ Pokedex_AddEvoChildren:
 	ld e, l
 	call Pokedex_EvolvesInto
 	pop de
-	jr nc, .children
+	sbc a
+	ld b, a ; nonzero: a form
+	ld hl, sp + 7 ; the pass
+	ld a, [hl]
+	inc b
+	jr z, .form
+	and a
+	jr nz, .take_back ; an evolution, in the forms' pass
+	jr .children
+
+.form
+	and a
+	jr z, .take_back ; a form, in the evolutions' pass
+	push de
+	call Pokedex_FindPreEvo
+	pop de
+	jr c, .take_back ; it has its own evolution line
 	ld hl, wDexEvoDepth
 	dec [hl]
 	call Pokedex_SetLastMemberStage
 .children
 	call Pokedex_AddEvoChildren
+	jr .next
+
+.take_back
+	ld hl, wDexMoveCount
+	dec [hl]
 .next
 	pop af
 	ld [wDexEvoDepth], a
@@ -623,7 +649,15 @@ Pokedex_AddEvoChildren:
 	pop hl
 	jr .loop
 
-.done
+.pass_done
+	pop af
+	ld hl, sp + 0
+	ld e, [hl]
+	inc hl
+	ld d, [hl] ; the parent
+	inc a
+	cp 2
+	jr c, .pass
 	pop de
 	ret
 
