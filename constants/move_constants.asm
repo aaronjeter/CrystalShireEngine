@@ -374,6 +374,12 @@ DEF GEN1_MOVES EQU const_value - 1
 	const DRAIN_PUNCH
 	const FORCE_PALM
 	const ACID_SPRAY
+	const HELPING_HAND
+	const FOLLOW_ME
+	const RAGE_POWDER
+	const WIDE_GUARD
+	const HEAL_PULSE
+	const FAKE_OUT
 
 DEF GEN2_MOVES EQU const_value - 1
 

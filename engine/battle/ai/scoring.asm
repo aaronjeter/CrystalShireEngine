@@ -367,7 +367,19 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_THUNDER,          AI_Smart_Thunder
 	dbw EFFECT_FLY,              AI_Smart_Fly
 	dbw EFFECT_HAIL,             AI_Smart_Hail
+	dbw EFFECT_FAKE_OUT,         AI_Smart_FakeOut
 	db -1 ; end
+
+AI_Smart_FakeOut:
+; Encourage Fake Out on the enemy's first move since it came in (it fails after that:
+; AI_Redundant).
+	ld a, [wEnemyTurnsTaken]
+	and a
+	ret nz
+	dec [hl]
+	dec [hl]
+	dec [hl]
+	ret
 
 AI_Smart_Sleep:
 ; Greatly encourage sleep inducing moves if the enemy has either Dream Eater or Nightmare.

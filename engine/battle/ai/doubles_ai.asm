@@ -24,6 +24,11 @@ DEF DOUBLES_AI_FOCUS_BONUS   EQU 5
 DEF DOUBLES_AI_PROTECT_RISK  EQU 2
 DEF DOUBLES_AI_PROTECT_AGAIN EQU 30
 DEF DOUBLES_AI_PROTECT_BONUS EQU 8
+DEF DOUBLES_AI_FAKE_OUT      EQU 5 ; the support moves (DoublesAISupport)
+DEF DOUBLES_AI_HELP          EQU 4
+DEF DOUBLES_AI_HEAL          EQU 8
+DEF DOUBLES_AI_SUPPORT_GOOD  EQU 6
+DEF DOUBLES_AI_SUPPORT_BAD   EQU 6
 
 DoublesAIChooseMove:
 ; The enemy battler in slot c (loaded) chooses its move and target: wCurEnemyMove,
@@ -85,6 +90,7 @@ DoublesAIChooseMove:
 	call DoublesAINoEffect
 	call DoublesAITargetTypes
 	call DoublesAIOwnProtect
+	call DoublesAISupport
 	call DoublesAIPick
 
 ; set the choice: wCurEnemyMove(Num) and the target
@@ -691,6 +697,147 @@ DoublesAIOwnProtect:
 	ld a, c
 	cp NUM_MOVES
 	jr nz, .loop
+	ret
+
+DoublesAISupport:
+; The support moves (move_effects/support_moves.asm), on top of the singles layers
+; (AI_Redundant, AI_Smart_FakeOut). Each adjusts its move's scores against both foes:
+; - Fake Out on this battler's first move since it came in: -DOUBLES_AI_FAKE_OUT;
+; - Helping Hand: +DOUBLES_AI_SUPPORT_BAD if this battler has a move that should knock a foe
+;   out, else -DOUBLES_AI_HELP if the partner knows a damaging move;
+; - Follow Me, Rage Powder: -DOUBLES_AI_SUPPORT_GOOD if the partner is below half HP and
+;   this battler isn't, else +DOUBLES_AI_SUPPORT_BAD;
+; - Wide Guard: -DOUBLES_AI_SUPPORT_GOOD if a foe on the field was seen using a spread move,
+;   else +DOUBLES_AI_NO_EFFECT;
+; - Heal Pulse: -DOUBLES_AI_HEAL if the partner is below half HP, else +DOUBLES_AI_SUPPORT_BAD.
+	ld c, 0
+.loop
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	and a
+	ret z
+	ld l, a
+	ld a, MOVE_EFFECT
+	call GetMoveAttribute
+	push bc
+	call .Delta ; d = the change (signed), 0: none
+	pop bc
+	ld a, d
+	and a
+	jr z, .next
+	ld hl, wDoublesAIScores
+	ld b, 0
+	add hl, bc
+	call .Apply
+	ld de, NUM_MOVES
+	add hl, de
+	ld d, a ; .Apply returns the change in a
+	call .Apply
+.next
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jr nz, .loop
+	ret
+
+.Apply:
+; [hl] += d (signed), within 0..$fe; $ff (not a choice) stays. Returns a = d. Preserves bc, hl.
+	ld a, [hl]
+	cp $ff
+	ld a, d
+	ret z
+	bit 7, d
+	ld a, [hl]
+	jr nz, .minus
+	add d
+	jr c, .cap
+	cp $ff
+	jr c, .store
+.cap
+	ld a, $fe
+	jr .store
+.minus
+	add d
+	jr c, .store ; no borrow
+	xor a
+.store
+	ld [hl], a
+	ld a, d
+	ret
+
+.Delta:
+; a = the move's effect -> d = its score change
+	ld d, 0
+	cp EFFECT_FAKE_OUT
+	jr z, .fake_out
+	cp EFFECT_HELPING_HAND
+	jr z, .helping_hand
+	cp EFFECT_FOLLOW_ME
+	jr z, .follow_me
+	cp EFFECT_WIDE_GUARD
+	jr z, .wide_guard
+	cp EFFECT_HEAL_PULSE
+	ret nz
+; Heal Pulse
+	call AISupportPartnerHP
+	jr c, .bad
+	cp 2
+	jr nz, .bad
+	ld d, -DOUBLES_AI_HEAL
+	ret
+
+.fake_out
+	ld a, [wEnemyTurnsTaken]
+	and a
+	ret nz
+	ld d, -DOUBLES_AI_FAKE_OUT
+	ret
+
+.helping_hand
+	ld a, [wDoublesAIKOs]
+	and a
+	jr nz, .bad
+	call AISupportPartnerAttacks
+	ret z
+	ld d, -DOUBLES_AI_HELP
+	ret
+
+.follow_me
+	call AISupportPartnerHP
+	jr c, .bad
+	cp 2
+	jr nz, .bad
+	; this battler: at least half HP
+	ld hl, wEnemyMonHP
+	ld a, [hli]
+	ld b, a
+	ld c, [hl]
+	sla c
+	rl b ; HP * 2
+	ld hl, wEnemyMonMaxHP
+	ld a, b
+	cp [hl]
+	jr c, .bad
+	jr nz, .good
+	inc hl
+	ld a, c
+	cp [hl]
+	jr c, .bad
+.good
+	ld d, -DOUBLES_AI_SUPPORT_GOOD
+	ret
+
+.wide_guard
+	call AISupportSeenSpread
+	ld d, DOUBLES_AI_NO_EFFECT
+	ret z
+	ld d, -DOUBLES_AI_SUPPORT_GOOD
+	ret
+
+.bad
+	ld d, DOUBLES_AI_SUPPORT_BAD
 	ret
 
 DoublesAIPick:

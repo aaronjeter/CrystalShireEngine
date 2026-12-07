@@ -201,11 +201,34 @@ BattleAnimationsGen2::
 	anim_ptr BattleAnim_DrainPunch ; DRAIN_PUNCH
 	anim_ptr BattleAnim_ForcePalm ; FORCE_PALM
 	anim_ptr BattleAnim_AcidSpray ; ACID_SPRAY
+	anim_ptr BattleAnim_HelpingHand ; HELPING_HAND
+	anim_ptr BattleAnim_FollowMe ; FOLLOW_ME
+	anim_ptr BattleAnim_RagePowder ; RAGE_POWDER
+	anim_ptr BattleAnim_WideGuard ; WIDE_GUARD
+	anim_ptr BattleAnim_HealPulse ; HEAL_PULSE
+	anim_ptr BattleAnim_FakeOut ; FAKE_OUT
 
 .IndirectEnd::
 
 ; These moves borrow a Gen 1 animation. Table entries must point into this
 ; bank, so each one calls the borrowed script with a far anim_call.
+; The support moves (Dec 6, 2026) borrow theirs for now.
+BattleAnim_HelpingHand:
+	anim_call BattleAnim_Encore
+	anim_ret
+
+BattleAnim_FollowMe:
+	anim_call BattleAnim_Growth
+	anim_ret
+
+BattleAnim_WideGuard:
+	anim_call BattleAnim_Safeguard
+	anim_ret
+
+BattleAnim_FakeOut:
+	anim_call BattleAnim_QuickAttack
+	anim_ret
+
 BattleAnim_Enervate:
 	anim_call BattleAnim_DreamEater
 	anim_ret
@@ -473,6 +496,58 @@ BattleAnim_BodyPress:
 	anim_obj BATTLE_ANIM_OBJ_HIT_BIG_YFIX, 136, 48, $0
 	anim_wait 24
 	anim_call BattleAnim_ShowMon_0
+	anim_ret
+
+BattleAnim_RagePowder:
+	; The user fumes (an anger vein) while red powder rains down around it
+	anim_2gfx BATTLE_ANIM_GFX_POWDER, BATTLE_ANIM_GFX_MISC
+	anim_setobjpal PAL_BATTLE_OB_GREEN, PAL_BTLCUSTOM_FIRE
+	anim_sound 0, 0, SFX_RAGE
+	anim_obj BATTLE_ANIM_OBJ_ANGER, 64, 72, $0
+	anim_wait 8
+.loop
+	anim_sound 0, 0, SFX_POWDER
+	anim_obj BATTLE_ANIM_OBJ_POWDER, 32, 64, $0
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_POWDER, 56, 60, $0
+	anim_wait 4
+	anim_sound 0, 0, SFX_POWDER
+	anim_obj BATTLE_ANIM_OBJ_POWDER, 40, 56, $0
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_POWDER, 64, 64, $0
+	anim_wait 4
+	anim_loop 3, .loop
+	anim_wait 48
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GREEN, PAL_BTLCUSTOM_GREEN
+	anim_ret
+
+BattleAnim_HealPulse:
+	; Pink rings pulse from the user to its partner, then healing bubbles circle the
+	; partner. HealPulse (support_moves.asm) points the animation's target at the partner,
+	; so the objects only: a BG effect on the target would hit the loaded foe.
+	anim_2gfx BATTLE_ANIM_GFX_PSYCHIC, BATTLE_ANIM_GFX_BUBBLE
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_PINK
+.loop
+	anim_sound 6, 2, SFX_PSYCHIC
+	anim_obj BATTLE_ANIM_OBJ_WAVE, 64, 88, $3
+	anim_wait 8
+	anim_loop 5, .loop
+	anim_wait 24
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
+	anim_sound 0, 1, SFX_FULL_HEAL
+	anim_obj BATTLE_ANIM_OBJ_RECOVER, 132, 48, $30
+	anim_obj BATTLE_ANIM_OBJ_RECOVER, 132, 48, $31
+	anim_obj BATTLE_ANIM_OBJ_RECOVER, 132, 48, $32
+	anim_obj BATTLE_ANIM_OBJ_RECOVER, 132, 48, $33
+	anim_obj BATTLE_ANIM_OBJ_RECOVER, 132, 48, $34
+	anim_obj BATTLE_ANIM_OBJ_RECOVER, 132, 48, $35
+	anim_obj BATTLE_ANIM_OBJ_RECOVER, 132, 48, $36
+	anim_obj BATTLE_ANIM_OBJ_RECOVER, 132, 48, $37
+	anim_wait 64
 	anim_ret
 
 BattleAnim_AcidSpray:

@@ -1819,16 +1819,6 @@ SunnyDay:
 	startsun
 	endmove
 
-FakeOut:
-	checkobedience
-	usedmovetext
-	doturn
-	checkhit
-	fakeout
-	moveanim
-	failuretext
-	endmove
-
 BellyDrum:
 	checkobedience
 	usedmovetext
@@ -2470,4 +2460,54 @@ SpecialDefenseDown2Hit:
 	buildopponentrage
 	specialdefensedown2
 	statdownmessage
+	endmove
+
+HelpingHand:
+	checkobedience
+	usedmovetext
+	doturn
+	helpinghand
+	endmove
+
+FollowMe:
+	checkobedience
+	usedmovetext
+	doturn
+	followme
+	endmove
+
+WideGuard:
+	checkobedience
+	usedmovetext
+	doturn
+	wideguard
+	endmove
+
+HealPulse:
+	checkobedience
+	usedmovetext
+	doturn
+	healpulse
+	endmove
+
+FakeOut:
+	checkobedience
+	usedmovetext
+	doturn
+	fakeout ; "But it failed!" after the user's first move since it came in
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	effectchance
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	buildopponentrage
+	flinchtarget
 	endmove

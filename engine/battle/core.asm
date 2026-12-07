@@ -170,6 +170,7 @@ endc
 	ld [wBattleHasJustStarted], a	
 	ld [wCurDamage], a
 	ld [wCurDamage + 1], a
+	farcall ClearWideGuard
 	farcall SnapshotTurnStartMons ; for Speed Boost
 
 	call HandleBerserkGene

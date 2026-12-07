@@ -102,6 +102,22 @@ DoublesAnimSidePoint:
 	ret
 
 .one
+	; Heal Pulse: the target's area shows the user's partner
+	ld a, [wDoublesSpread]
+	bit DOUBLES_ANIM_PARTNER_F, a
+	jr z, .loaded
+	ldh a, [hBattleTurn]
+	cp c
+	jr z, .loaded
+	ld c, a
+	ld hl, wAreaSlots
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	xor 1
+	jr DoublesAnimSlotCenter
+
+.loaded
 	ld hl, wAreaSlots
 	ld b, 0
 	add hl, bc

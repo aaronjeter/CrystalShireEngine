@@ -193,4 +193,8 @@ BattleCommandPointers:
 	dw BattleCommand_WeightPower
 	dw BattleCommand_BrickBreak
 	dw BattleCommand_Ingrain
+	dw BattleCommand_HelpingHand
+	dw BattleCommand_FollowMe
+	dw BattleCommand_WideGuard
+	dw BattleCommand_HealPulse
 	assert_table_length NUM_EFFECT_COMMANDS

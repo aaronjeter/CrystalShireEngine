@@ -667,6 +667,7 @@ INCLUDE "engine/battle/ai/wild_ai.asm"
 SECTION "Effect Commands 2", ROMX, BANK[$7e] ; not floating: it must not fill the room it frees in Effect Commands
 
 INCLUDE "engine/battle/effect_commands_far.asm"
+INCLUDE "engine/battle/move_effects/support_moves.asm"
 INCLUDE "engine/battle/held_items_far.asm"
 
 

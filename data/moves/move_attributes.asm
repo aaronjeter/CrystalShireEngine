@@ -403,4 +403,10 @@ MoveAttributeData:
 	move_attr SELECTED, CONTACT, PUNCH             ; DRAIN_PUNCH
 	move_attr SELECTED, CONTACT                    ; FORCE_PALM
 	move_attr SELECTED                             ; ACID_SPRAY
+	move_attr USER                                 ; HELPING_HAND (the partner: no ally targets yet)
+	move_attr USER                                 ; FOLLOW_ME
+	move_attr USER                                 ; RAGE_POWDER
+	move_attr USER_SIDE                            ; WIDE_GUARD
+	move_attr USER                                 ; HEAL_PULSE (the partner)
+	move_attr SELECTED, CONTACT                    ; FAKE_OUT
 .IndirectEnd::

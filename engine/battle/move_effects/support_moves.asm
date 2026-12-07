@@ -1,0 +1,533 @@
+; Support moves for double battles (Dec 6, 2026; claude/support-moves.md in the project):
+; Helping Hand, Follow Me, Rage Powder, Wide Guard, Heal Pulse, and Fake Out.
+; In "Effect Commands 2" (bank $7e), behind the BattleCommand_* stubs in effect_commands.asm.
+;
+; "The partner" is the other battler on the user's side. No ally is ever loaded as a target
+; (no ally hits yet): Helping Hand and Follow Me set per-battler bits (SUBSTATUS_HELPED,
+; SUBSTATUS_CENTER) that DoublesTurnStart clears, Wide Guard a per-side bit
+; (SCREENS_WIDE_GUARD) that ClearWideGuard clears at the start of each turn, and Heal Pulse
+; writes the partner's HP in its slot.
+
+SupportPartnerSlot:
+; c = the slot of the partner of hBattleTurn's battler. Carry in a single battle or if the
+; partner's slot is empty. Preserves de and hl.
+	ld a, [wDoubleBattle]
+	and a
+	scf
+	ret z
+	push hl
+	ld hl, wAreaSlots
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_area
+	inc hl
+.got_area
+	ld a, [hl]
+	xor 1
+	ld c, a
+	pop hl
+	; fallthrough
+SupportSlotEmpty:
+; Carry if slot c has no battler. Preserves bc, de and hl.
+	push bc
+	ld a, c
+	call SupportSlotMask
+	ld b, a
+	ld a, [wEmptyBattlerSlots]
+	and b
+	pop bc
+	ret z
+	scf
+	ret
+
+SupportSlotMask:
+; a = 1 << (slot a). Preserves bc, de and hl.
+	push bc
+	and %11
+	ld b, a
+	ld a, 1
+	jr z, .done
+.loop
+	add a
+	dec b
+	jr nz, .loop
+.done
+	pop bc
+	ret
+
+SupportFail:
+	farcall AnimateFailedMove
+	farjp PrintButItFailed
+
+; ---------------------------------------------------------------- Helping Hand
+
+_BattleCommand_HelpingHand:
+; The partner's damaging moves do 1.5x this turn (SUBSTATUS_HELPED; BattleCommand_DamageCalc).
+; Fails in a single battle, with no partner, or if the partner already acted this turn.
+	call SupportPartnerSlot
+	jr c, SupportFail
+	ld a, c
+	call SupportSlotMask
+	ld hl, wDoublesActed
+	and [hl]
+	jr nz, SupportFail
+	ld hl, BSLOT_SUBSTATUS + 4
+	ld b, 1 << SUBSTATUS_HELPED
+	call SupportOrBattlerVar
+	farcall AnimateCurrentMove
+	ld hl, HelpingHandText
+	jmp StdBattleTextbox
+
+SupportOrBattlerVar:
+; Field hl (BSLOT_*) of the battler in slot c |= b. Preserves bc.
+	farcall BattlerVarAddress ; hl, a = its WRAM bank
+	ld d, a
+	ldh a, [rSVBK]
+	ld e, a
+	ld a, d
+	ldh [rSVBK], a
+	ld a, [hl]
+	or b
+	ld [hl], a
+	ld a, e
+	ldh [rSVBK], a
+	ret
+
+; ---------------------------------------------------------------- Follow Me, Rage Powder
+
+_BattleCommand_FollowMe:
+; Follow Me and Rage Powder: foes' single-target moves hit the user for the rest of the turn
+; (SUBSTATUS_CENTER; FollowMeRedirect). The partner stops being the center if it was.
+; Fails in a single battle or with no partner.
+	call SupportPartnerSlot
+	jr c, SupportFail
+	ld hl, BSLOT_SUBSTATUS + 4
+	ld b, ~(1 << SUBSTATUS_CENTER)
+	farcall AndBattlerVar
+	ld a, BATTLE_VARS_SUBSTATUS5
+	call GetBattleVarAddr
+	set SUBSTATUS_CENTER, [hl]
+	farcall AnimateCurrentMove
+	ld hl, CenterOfAttentionText
+	jmp StdBattleTextbox
+
+FollowMeRedirect::
+; DoublesLoadTarget: a = the foe slot that the move of the battler in slot c (loaded) aims
+; at. Carry, with a = the center, if that side has a center (Follow Me, Rage Powder) out and
+; the move targets one foe (SELECTED, RANDOM_FOE). Rage Powder doesn't draw a Grass type or
+; a Safety Goggles holder. Else a is unchanged (nc). Preserves bc, de and hl.
+	push bc
+	push de
+	push hl
+	ld e, a ; the aim
+	ld b, c ; the user
+	ld a, [wCurPlayerMove]
+	ld hl, wBattleMonType1
+	bit BATTLER_SLOT_ENEMY_F, b
+	jr z, .got_user
+	ld a, [wCurEnemyMove]
+	ld hl, wEnemyMonType1
+.got_user
+	push hl
+	farcall GetMoveTarget
+	pop hl
+	cp MOVE_TARGET_SELECTED
+	jr z, .single
+	cp MOVE_TARGET_RANDOM_FOE
+	jr nz, .keep
+.single
+	ld a, e
+	and 1 << BATTLER_SLOT_ENEMY_F
+	ld c, a ; the aimed side's first slot
+	call .IsCenter
+	jr nz, .found
+	inc c
+	call .IsCenter
+	jr z, .keep
+.found
+	; c = the center: Rage Powder?
+	push hl
+	push bc
+	ld hl, BSLOT_CUR_MOVE
+	farcall ReadBattlerVar
+	ld bc, RAGE_POWDER
+	farcall CompareMove
+	pop bc
+	pop hl
+	jr nz, .redirect
+	; hl = the user's types (it's loaded), then its item
+	ld a, [hli]
+	cp GRASS
+	jr z, .keep
+	ld a, [hl]
+	cp GRASS
+	jr z, .keep
+	ld a, [wBattleMonItem]
+	bit BATTLER_SLOT_ENEMY_F, b
+	jr z, .got_item
+	ld a, [wEnemyMonItem]
+.got_item
+	push bc
+	ld b, a
+	farcall GetItemHeldEffect
+	ld a, b
+	pop bc
+	cp HELD_SAFETY_GOGGLES
+	jr z, .keep
+.redirect
+	ld a, c
+	scf
+	jr .done
+
+.keep
+	ld a, e
+	and a
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
+
+.IsCenter:
+; nz if slot c has a battler with SUBSTATUS_CENTER. Preserves bc, de and hl.
+	call SupportSlotEmpty
+	jr c, .no
+	push hl
+	ld hl, BSLOT_SUBSTATUS + 4
+	farcall ReadBattlerVar
+	pop hl
+	and 1 << SUBSTATUS_CENTER
+	ret
+.no
+	xor a
+	ret
+
+; ---------------------------------------------------------------- Wide Guard
+
+_BattleCommand_WideGuard:
+; Foes' spread moves (BOTH_FOES, ALL_OTHERS) miss the user's side for the rest of the turn
+; (SCREENS_WIDE_GUARD; WideGuardBlocks). No penalty for using it again (modern rule).
+; Fails if the side is already guarded this turn.
+	ld hl, wPlayerScreens
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_side
+	ld hl, wEnemyScreens
+.got_side
+	bit SCREENS_WIDE_GUARD, [hl]
+	jp nz, SupportFail
+	set SCREENS_WIDE_GUARD, [hl]
+	farcall AnimateCurrentMove
+	ld hl, WideGuardText
+	jmp StdBattleTextbox
+
+WideGuardBlocks::
+; BattleCommand_CheckHit: nz (after "<TARGET> is protected by Wide Guard!") if the move is a
+; spread move and the target's side has Wide Guard up. Else z. Preserves bc, de and hl.
+	push bc
+	push de
+	push hl
+	call .Check
+	pop hl
+	pop de
+	pop bc
+	ret
+
+.Check:
+	ld a, BATTLE_VARS_MOVE
+	call GetBattleVar
+	farcall GetMoveTarget
+	cp MOVE_TARGET_BOTH_FOES
+	jr z, .spread
+	cp MOVE_TARGET_ALL_OTHERS
+	jr nz, .no
+.spread
+	ld a, [wEnemyScreens]
+	ld b, a
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_screens
+	ld a, [wPlayerScreens]
+	ld b, a
+.got_screens
+	bit SCREENS_WIDE_GUARD, b
+	jr z, .no
+	ld c, 40
+	call DelayFrames
+	ld hl, WideGuardProtectedText
+	call StdBattleTextbox
+	ld c, 40
+	call DelayFrames
+	ld a, 1
+	and a
+	ret
+
+.no
+	xor a
+	ret
+
+ClearWideGuard::
+; At the start of each turn (singles and doubles). Preserves bc, de and hl.
+	push hl
+	ld hl, wPlayerScreens
+	res SCREENS_WIDE_GUARD, [hl]
+	ld hl, wEnemyScreens
+	res SCREENS_WIDE_GUARD, [hl]
+	pop hl
+	ret
+
+; ---------------------------------------------------------------- Heal Pulse
+
+_BattleCommand_HealPulse:
+; Heal the partner by half its max HP (rounded down, at least 1). Fails in a single battle,
+; with no partner, or if the partner's HP is full.
+	call SupportPartnerSlot
+	jp c, SupportFail
+	ld hl, BSLOT_MON + BATTLEMON_HP
+	farcall BattlerVarAddress
+	ld d, a
+	ldh a, [rSVBK]
+	push af
+	ld a, d
+	ldh [rSVBK], a
+	; hl = HP (big-endian), then max HP
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+	ld e, a ; de = HP
+	ld a, [hli]
+	ld b, a
+	ld a, [hld]
+	ld c, a ; bc = max HP
+	dec hl
+	dec hl ; back to HP
+	ld a, d
+	or e
+	jr z, .fail ; fainted
+	ld a, d
+	cp b
+	jr nz, .heal
+	ld a, e
+	cp c
+	jr z, .fail ; full
+.heal
+	push hl
+	; heal = max HP / 2, at least 1
+	ld h, b
+	ld l, c
+	srl h
+	rr l
+	ld a, h
+	or l
+	jr nz, .got_heal
+	inc l
+.got_heal
+	add hl, de ; the new HP
+	; at most max HP
+	ld a, h
+	cp b
+	jr c, .ok
+	jr nz, .cap
+	ld a, l
+	cp c
+	jr c, .ok
+.cap
+	ld h, b
+	ld l, c
+.ok
+	ld d, h
+	ld e, l
+	pop hl
+	ld a, d
+	ld [hli], a
+	ld [hl], e
+	pop af
+	ldh [rSVBK], a
+
+	; the partner's nickname for the text
+	call SupportPartnerSlot
+	ld hl, BSLOT_NICKNAME
+	farcall BattlerVarAddress
+	ld d, a
+	ldh a, [rSVBK]
+	push af
+	ld a, d
+	ldh [rSVBK], a
+	ld de, wDoublesScratch ; (WRAM0: the slots are in another WRAMX bank than wStringBuffer1)
+	ld bc, MON_NAME_LENGTH
+	rst CopyBytes
+	pop af
+	ldh [rSVBK], a
+	ld hl, wDoublesScratch
+	ld de, wStringBuffer1
+	ld bc, MON_NAME_LENGTH
+	rst CopyBytes
+
+	ld hl, wDoublesSpread
+	set DOUBLES_ANIM_PARTNER_F, [hl] ; the animation's target is the partner
+	farcall AnimateCurrentMove
+	ld hl, wDoublesSpread
+	res DOUBLES_ANIM_PARTNER_F, [hl]
+	farcall DoublesRefreshScreen ; the partner's HP box
+	ld hl, HealPulseText
+	jmp StdBattleTextbox
+
+.fail
+	pop af
+	ldh [rSVBK], a
+	jp SupportFail
+
+; ---------------------------------------------------------------- Fake Out
+
+_BattleCommand_FakeOut:
+; Fake Out only works as the first move the user uses since it came in: its turns taken
+; (counted by the doturn before this) must be 1. Then the script hits and flinches.
+	ld a, [wPlayerTurnsTaken]
+	ld b, a
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_turns
+	ld a, [wEnemyTurnsTaken]
+	ld b, a
+.got_turns
+	ld a, b
+	cp 1
+	ret z
+	farcall PrintButItFailed
+	farjp EndMoveEffect
+
+; ---------------------------------------------------------------- the AI's helpers
+
+AISupportPartner::
+; The AI (the loaded enemy battler): c = its partner's slot. Carry in a single battle or if
+; the slot is empty. Preserves de and hl.
+	ld a, [wDoubleBattle]
+	and a
+	scf
+	ret z
+	ld a, [wAreaSlots + 1]
+	xor 1
+	ld c, a
+	jp SupportSlotEmpty
+
+AISupportPartnerHP::
+; The AI: a = 0 if its partner's HP is full, 1 if it's at least half, 2 if it's below half.
+; Carry if there's no partner (a single battle, an empty slot).
+	call AISupportPartner
+	ret c
+	ld hl, BSLOT_MON + BATTLEMON_HP
+	farcall BattlerVarAddress
+	ld d, a
+	ldh a, [rSVBK]
+	ld e, a
+	ld a, d
+	ldh [rSVBK], a
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+	ld c, a ; dc = HP
+	ld a, [hli]
+	ld b, a
+	ld l, [hl]
+	ld h, b ; hl = max HP
+	ld a, e
+	ldh [rSVBK], a
+	ld e, c ; de = HP
+	ld a, d
+	cp h
+	jr nz, .not_full
+	ld a, e
+	cp l
+	ld a, 0
+	ret z ; nc
+.not_full
+	; below half: HP * 2 < max HP
+	sla e
+	rl d
+	ld a, d
+	cp h
+	jr c, .low
+	jr nz, .half
+	ld a, e
+	cp l
+	jr c, .low
+.half
+	ld a, 1
+	and a
+	ret
+
+.low
+	ld a, 2
+	and a
+	ret
+
+AISupportSeenSpread::
+; The AI: nz if a foe on the field was seen using a spread move (BOTH_FOES, ALL_OTHERS).
+	ld c, BATTLER_SLOT_P1
+.slot
+	call SupportSlotEmpty
+	jr c, .next_slot
+	ld b, 0
+.move
+	push bc
+	ld hl, BSLOT_USED_MOVES
+	ld a, l
+	add b
+	ld l, a
+	farcall ReadBattlerVar
+	pop bc
+	and a
+	jr z, .next_slot
+	push bc
+	farcall GetMoveTarget
+	pop bc
+	cp MOVE_TARGET_BOTH_FOES
+	jr z, .yes
+	cp MOVE_TARGET_ALL_OTHERS
+	jr z, .yes
+	inc b
+	ld a, b
+	cp NUM_MOVES
+	jr nz, .move
+.next_slot
+	inc c
+	ld a, c
+	cp BATTLER_SLOT_P2 + 1
+	jr nz, .slot
+	xor a
+	ret
+
+.yes
+	ld a, 1
+	and a
+	ret
+
+AISupportPartnerAttacks::
+; The AI: nz if its partner is out and knows a damaging move (power > 0).
+	call AISupportPartner
+	jr c, .no
+	ld b, 0
+.loop
+	push bc
+	ld hl, BSLOT_MON + BATTLEMON_MOVES
+	ld a, l
+	add b
+	ld l, a
+	farcall ReadBattlerVar
+	pop bc
+	and a
+	jr z, .no
+	push bc
+	ld l, a
+	ld a, MOVE_POWER
+	call GetMoveAttribute
+	pop bc
+	and a
+	ret nz
+	inc b
+	ld a, b
+	cp NUM_MOVES
+	jr nz, .loop
+.no
+	xor a
+	ret

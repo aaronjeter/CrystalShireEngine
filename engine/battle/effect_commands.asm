@@ -1862,7 +1862,9 @@ BattleCommand_CheckHit:
 	ret
 
 .Protect:
-; Return nz if the opponent is protected.
+; Return nz if the opponent is protected (Protect, Detect; Wide Guard against spread moves).
+	farcall WideGuardBlocks
+	ret nz
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVar
 	bit SUBSTATUS_PROTECT, a
@@ -3363,6 +3365,12 @@ BattleCommand_DamageCalc:
 
 ; Life Orb x1.3; Muscle Band, Wise Glasses x1.1.
 	farcall HeldItemDamageBoost
+
+; Helping Hand: x1.5 this turn.
+	ld a, BATTLE_VARS_SUBSTATUS5
+	call GetBattleVar
+	bit SUBSTATUS_HELPED, a
+	call nz, BoostDamageByHalf
 
 ; Double battles: a spread move with more than one target.
 	ld a, [wDoublesSpread]
@@ -5749,25 +5757,7 @@ BattleCommand_EndLoop:
 	ret
 
 BattleCommand_FakeOut:
-	ld a, [wAttackMissed]
-	and a
-	ret nz
-
-	call CheckSubstituteOpp
-	jr nz, .fail
-
-	ld a, BATTLE_VARS_STATUS_OPP
-	call GetBattleVar
-	and SLP_MASK
-	jr nz, .fail
-
-	call CheckOpponentWentFirst
-	jr z, FlinchTarget
-
-.fail
-	ld a, 1
-	ld [wAttackMissed], a
-	ret
+	farjp _BattleCommand_FakeOut ; move_effects/support_moves.asm
 
 BattleCommand_FlinchTarget:
 	call CheckSubstituteOpp
@@ -7313,3 +7303,15 @@ BattleCommand_BrickBreak:
 
 BattleCommand_Ingrain:
 	farjp _BattleCommand_Ingrain ; effect_commands_far.asm
+
+BattleCommand_HelpingHand:
+	farjp _BattleCommand_HelpingHand ; move_effects/support_moves.asm
+
+BattleCommand_FollowMe:
+	farjp _BattleCommand_FollowMe ; move_effects/support_moves.asm
+
+BattleCommand_WideGuard:
+	farjp _BattleCommand_WideGuard ; move_effects/support_moves.asm
+
+BattleCommand_HealPulse:
+	farjp _BattleCommand_HealPulse ; move_effects/support_moves.asm

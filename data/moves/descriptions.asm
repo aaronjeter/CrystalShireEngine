@@ -376,6 +376,12 @@ MoveDescriptionsGen2:
 	dw DrainPunchDescription
 	dw ForcePalmDescription
 	dw AcidSprayDescription
+	dw HelpingHandDescription
+	dw FollowMeDescription
+	dw RagePowderDescription
+	dw WideGuardDescription
+	dw HealPulseDescription
+	dw FakeOutDescription
 .IndirectEnd::
 
 InvalidMoveDescription:
@@ -1245,6 +1251,30 @@ ForcePalmDescription:
 AcidSprayDescription:
 	desc "Acid that sharply"
 	next "lowers Sp. Def.@"
+
+HelpingHandDescription:
+	desc "Boosts the power"
+	next "of an ally's move.@"
+
+FollowMeDescription:
+	desc "Draws all attacks"
+	next "to the user.@"
+
+RagePowderDescription:
+	desc "Draws attacks to"
+	next "itself. Not Grass.@"
+
+WideGuardDescription:
+	desc "Shields allies"
+	next "from wide attacks.@"
+
+HealPulseDescription:
+	desc "Restores half of"
+	next "an ally's HP.@"
+
+FakeOutDescription:
+	desc "Hits first; only"
+	next "on the first turn.@"
 
 BodyPressDescription:
 	desc "Uses Defense in"

@@ -14,4 +14,8 @@ MetronomeExcepts:
 	dw SLEEP_TALK
 	dw THIEF
 	dw SUBSTITUTE
+	dw HELPING_HAND
+	dw FOLLOW_ME
+	dw RAGE_POWDER
+	dw WIDE_GUARD
 	dw -1

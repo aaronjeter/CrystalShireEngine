@@ -49,6 +49,11 @@ AI_Redundant:
 	dbw EFFECT_SWAGGER,      .Swagger
 	dbw EFFECT_FUTURE_SIGHT, .FutureSight
 	dbw EFFECT_HAIL,         .Hail
+	dbw EFFECT_HELPING_HAND, .NeedsPartner
+	dbw EFFECT_FOLLOW_ME,    .NeedsPartner
+	dbw EFFECT_HEAL_PULSE,   .HealPulse
+	dbw EFFECT_WIDE_GUARD,   .WideGuard
+	dbw EFFECT_FAKE_OUT,     .FakeOut
 	db -1
 
 .LightScreen:
@@ -227,4 +232,34 @@ AI_Redundant:
 
 .NotRedundant:
 	xor a
+	ret
+
+; The support moves (move_effects/support_moves.asm)
+.FakeOut:
+; it fails after the enemy's first move since it came in
+	ld a, [wEnemyTurnsTaken]
+	and a
+	ret
+
+.NeedsPartner:
+; Helping Hand, Follow Me, Rage Powder: double battles with a partner out only
+	farcall AISupportPartner
+	jr c, .Redundant
+	jr .NotRedundant
+
+.HealPulse:
+; the partner must be out and hurt
+	farcall AISupportPartnerHP
+	jr c, .Redundant
+	and a
+	jr z, .Redundant
+	jr .NotRedundant
+
+.WideGuard:
+; double battles only (no use against one foe); not if the side is guarded already
+	ld a, [wDoubleBattle]
+	and a
+	jr z, .Redundant
+	ld a, [wEnemyScreens]
+	bit SCREENS_WIDE_GUARD, a
 	ret

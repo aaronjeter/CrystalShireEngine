@@ -369,4 +369,10 @@ MoveNames::
 	li "Drain Punch"
 	li "Force Palm"
 	li "Acid Spray"
+	li "Helping Hand"
+	li "Follow Me"
+	li "Rage Powder"
+	li "Wide Guard"
+	li "Heal Pulse"
+	li "Fake Out"
 	assert_list_length NUM_ATTACKS

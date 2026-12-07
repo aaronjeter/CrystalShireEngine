@@ -141,7 +141,7 @@
 	const EFFECT_DEFENSE_UP_HIT
 	const EFFECT_ATTACK_UP_HIT
 	const EFFECT_ALL_UP_HIT
-	const EFFECT_FAKE_OUT
+	const EFFECT_FAKE_OUT ; Fake Out (move_effects/support_moves.asm)
 	const EFFECT_BELLY_DRUM
 	const EFFECT_PSYCH_UP
 	const EFFECT_MIRROR_COAT
@@ -184,4 +184,8 @@
 	const EFFECT_INGRAIN
 	const EFFECT_AQUA_RING
 	const EFFECT_SP_DEF_DOWN_2_HIT
+	const EFFECT_HELPING_HAND ; support moves (move_effects/support_moves.asm)
+	const EFFECT_FOLLOW_ME    ; and Rage Powder
+	const EFFECT_WIDE_GUARD
+	const EFFECT_HEAL_PULSE
 DEF NUM_MOVE_EFFECTS EQU const_value

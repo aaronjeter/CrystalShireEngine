@@ -396,6 +396,12 @@ MovesGen2:
 	move EFFECT_LEECH_HIT,          75, FIGHTING,       PHYSICAL,		100, 10,   0      ;DRAIN_PUNCH
 	move EFFECT_PARALYZE_HIT,       60, FIGHTING,       PHYSICAL,		100, 10,  30      ;FORCE_PALM
 	move EFFECT_SP_DEF_DOWN_2_HIT,   40, POISON,         SPECIAL,		100, 20, 100      ;ACID_SPRAY
+	move EFFECT_HELPING_HAND,        0, NORMAL,         STATUS,			100, 20,   0      ;HELPING_HAND
+	move EFFECT_FOLLOW_ME,           0, NORMAL,         STATUS,			100, 20,   0      ;FOLLOW_ME
+	move EFFECT_FOLLOW_ME,           0, BUG,            STATUS,			100, 20,   0      ;RAGE_POWDER
+	move EFFECT_WIDE_GUARD,          0, ROCK,           STATUS,			100, 10,   0      ;WIDE_GUARD
+	move EFFECT_HEAL_PULSE,          0, PSYCHIC_TYPE,   STATUS,			100, 10,   0      ;HEAL_PULSE
+	move EFFECT_FAKE_OUT,           40, NORMAL,         PHYSICAL,		100, 10, 100      ;FAKE_OUT
 
 .IndirectEnd::
 

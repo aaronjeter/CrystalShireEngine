@@ -185,4 +185,8 @@ MoveEffectsPointers:
 	dw Ingrain
 	dw Ingrain ; EFFECT_AQUA_RING: the ingrain command branches on the effect
 	dw SpecialDefenseDown2Hit
+	dw HelpingHand
+	dw FollowMe ; and Rage Powder
+	dw WideGuard
+	dw HealPulse
 	assert_table_length NUM_MOVE_EFFECTS

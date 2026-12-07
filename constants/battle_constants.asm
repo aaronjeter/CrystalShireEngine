@@ -221,8 +221,8 @@ DEF SUBSTATUS_AQUA_RING EQU 7 ; heals at the end of each turn
 ; wPlayerSubStatus5 or wEnemySubStatus5 bit flags
 	const_def
 	const SUBSTATUS_TOXIC
-	const_skip
-	const_skip
+	const SUBSTATUS_HELPED ; Helping Hand: this turn's damaging moves x1.5 (cleared each turn)
+	const SUBSTATUS_CENTER ; Follow Me, Rage Powder: draws foes' single-target moves this turn
 	const SUBSTATUS_TRANSFORMED
 	const SUBSTATUS_ENCORED
 	const SUBSTATUS_LOCK_ON
@@ -236,7 +236,7 @@ DEF SUBSTATUS_AQUA_RING EQU 7 ; heals at the end of each turn
 	const SCREENS_SAFEGUARD
 	const SCREENS_LIGHT_SCREEN
 	const SCREENS_REFLECT
-	const SCREENS_UNUSED
+	const SCREENS_WIDE_GUARD ; this turn only: foes' spread moves miss the side
 
 ; values in wBattleWeather
 	const_def
@@ -321,6 +321,7 @@ DEF DOUBLES_SPREAD_ACTIVE_F EQU 0 ; the move hits both foes, both are out
 DEF DOUBLES_SPREAD_ARMED_F  EQU 1 ; the move started (its "used" text, not disobeying)
 DEF DOUBLES_SPREAD_HIT_F    EQU 2 ; an earlier pass hit: no animation, no user boost
 DEF DOUBLES_SPREAD_PASS2_F  EQU 3 ; a later pass: no obedience, text, PP, charge, self-KO, roll
+DEF DOUBLES_ANIM_PARTNER_F  EQU 7 ; the animation's target is the user's partner (Heal Pulse)
 DEF SPREAD_DAMAGE_PERCENT   EQU 75 ; damage of a move with more than one target
 
 ; The double battle screen (hDoublesScreen bits; see engine/battle/doubles_screen.asm)

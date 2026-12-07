@@ -193,6 +193,7 @@ DoublesTurnStart:
 	ld hl, .reset
 	call DoublesForEachSlot
 	call DoublesComputeSpeedOrder
+	farcall ClearWideGuard
 	farcall SnapshotTurnStartMons ; for Speed Boost
 	call HandleBerserkGene
 	jr DoublesUpdatePlayersInParty
@@ -207,6 +208,13 @@ DoublesTurnStart:
 	ld hl, wEnemyLastDamage
 	ld [hli], a
 	ld [hl], a
+	; Helping Hand and Follow Me last one turn
+	ld hl, wPlayerSubStatus5
+	res SUBSTATUS_HELPED, [hl]
+	res SUBSTATUS_CENTER, [hl]
+	ld hl, wEnemySubStatus5
+	res SUBSTATUS_HELPED, [hl]
+	res SUBSTATUS_CENTER, [hl]
 	jmp ResetTurnFlinches
 
 DoublesUpdatePlayersInParty:
@@ -1246,7 +1254,9 @@ DoublesLoadTarget:
 	ret
 
 .redirect
-	; Lightning Rod / Storm Drain on the target's ally
+	; Follow Me / Rage Powder, else Lightning Rod / Storm Drain on the target's ally
+	farcall FollowMeRedirect
+	jr c, .load
 	farcall DoublesRedirectTarget
 	jr .load
 
@@ -1289,6 +1299,7 @@ DoublesLoadTarget:
 	call BattleRandom
 	and 1
 	add b
+	farcall FollowMeRedirect
 .load
 	call DoublesSwapIn
 	and a

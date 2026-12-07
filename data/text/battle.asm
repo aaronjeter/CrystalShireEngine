@@ -1033,6 +1033,36 @@ MirrorMoveFailedText:
 	next "failed!"
 	prompt
 
+HelpingHandText:
+	text "<USER>"
+	line "is ready to help"
+	cont "its ally!"
+	prompt
+
+CenterOfAttentionText:
+	text "<USER>"
+	line "became the center"
+	cont "of attention!"
+	prompt
+
+WideGuardText:
+	text "<USER>"
+	line "guards its side"
+	cont "from wide moves!"
+	prompt
+
+WideGuardProtectedText:
+	text "<TARGET>"
+	line "is protected by"
+	cont "Wide Guard!"
+	done
+
+HealPulseText:
+	text_ram wStringBuffer1
+	text "'s"
+	line "HP was restored!"
+	prompt
+
 PlantedRootsText:
 	text "<USER>"
 	line "planted its roots!"
