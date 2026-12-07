@@ -911,13 +911,21 @@ ElmsAideScript:
 	faceplayer
 	opentext
 	checkevent EVENT_GOT_TOGEPI_EGG_FROM_ELMS_AIDE
-	iftrue AideScript_AfterTheft
+	iftrue AideScript_TogepiReward
 	checkevent EVENT_GAVE_MYSTERY_EGG_TO_ELM
 	iftrue AideScript_ExplainBalls
 	checkevent EVENT_GOT_MYSTERY_EGG_FROM_MR_POKEMON
 	iftrue AideScript_TheftTestimony
 	writetext AideText_AlwaysBusy
 	waitbutton
+	closetext
+	end
+
+AideScript_TogepiReward:
+; the Togepi Egg's reward, once it hatched (the journal)
+	setval MISSION_TOGEPI_EGG
+	farscall JournalRewardScript
+	iffalse AideScript_AfterTheft
 	closetext
 	end
 

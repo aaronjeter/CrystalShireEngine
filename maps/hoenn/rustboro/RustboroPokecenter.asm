@@ -24,7 +24,15 @@ RustboroPokecenterAideCallback:
 	checkflag ENGINE_STONEBADGE
 	iffalse .hide
 	checkevent EVENT_GOT_TOGEPI_EGG_FROM_BIRCHS_AIDE
-	iftrue .hide
+	iftrue .reward
+	appear RUSTBOROPOKECENTER_AIDE
+	endcallback
+
+.reward
+	; back with the Togepi Egg's reward, once it hatched (the journal)
+	setval MISSION_TOGEPI_EGG
+	special JournalCheckReward
+	iffalse .hide
 	appear RUSTBOROPOKECENTER_AIDE
 	endcallback
 
@@ -35,6 +43,8 @@ RustboroPokecenterAideCallback:
 RustboroPokecenterAideScript:
 	faceplayer
 	opentext
+	checkevent EVENT_GOT_TOGEPI_EGG_FROM_BIRCHS_AIDE
+	iftrue .Reward
 	writetext RustboroPokecenterAideFavorText
 	yesorno
 	iffalse .Refused
@@ -47,6 +57,7 @@ RustboroPokecenterAideScript:
 	writetext RustboroPokecenterAideGiveEggText
 	waitbutton
 	closetext
+.Leave:
 	readvar VAR_FACING
 	ifequal UP, .WalkAroundPlayer
 	turnobject PLAYER, DOWN
@@ -63,6 +74,15 @@ RustboroPokecenterAideScript:
 	waitsfx
 	end
 
+.Reward:
+	setval MISSION_TOGEPI_EGG
+	farscall JournalRewardScript
+	closetext
+	setval MISSION_TOGEPI_EGG
+	special JournalCheckReward
+	iffalse .Leave
+	end ; no room for it: the aide waits
+
 .eggname
 	db "Egg@"
 
@@ -77,6 +97,9 @@ RustboroPokecenterAideScript:
 	end
 
 .Refused:
+	setval MISSION_TOGEPI_EGG
+	special JournalCheckOffer
+	special JournalDeclineOffer
 	writetext RustboroPokecenterAideRefusedText
 	waitbutton
 	closetext

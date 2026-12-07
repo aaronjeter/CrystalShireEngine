@@ -66,6 +66,9 @@ VioletPokecenter1F_ElmsAideScript:
 	end
 
 .RefusedEgg:
+	setval MISSION_TOGEPI_EGG
+	special JournalCheckOffer
+	special JournalDeclineOffer
 	writetext VioletPokecenterElmsAideRefuseText
 	waitbutton
 	closetext

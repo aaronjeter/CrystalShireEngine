@@ -13,6 +13,8 @@ PokedexAideScript::
 	opentext
 	writetext PokedexAideIntroText
 	promptbutton
+	scall PokedexAideOffer
+	iffalse PokedexAideEnd
 .check
 	checkevent EVENT_GOT_LUCKY_EGG_FROM_DEX_AIDE
 	iffalse .Tier10
@@ -99,6 +101,28 @@ PokedexAideScript::
 	writetext PokedexAideNotYet40Text
 	sjump PokedexAideEnd
 
+PokedexAideOffer:
+; The journal's Aides mission for this region is an offer: the aides reward
+; #dex progress once the player takes it. wScriptVar = FALSE if turned down.
+	special JournalAideMission
+	special JournalCheckOffer
+	iftrue .taken
+	writetext PokedexAideOfferText
+	yesorno
+	iffalse .declined
+	special JournalTakeOffer
+	writetext PokedexAideTakenText
+	promptbutton
+	setval TRUE
+	end
+
+.declined
+	special JournalDeclineOffer
+	writetext PokedexAideDeclinedText
+	setval FALSE
+.taken
+	end
+
 PokedexAideBagFull:
 	writetext PokedexAideBagFullText
 	sjump PokedexAideEnd
@@ -120,6 +144,8 @@ PokedexAideBigRootScript::
 	opentext
 	writetext PokedexAideIntroText
 	promptbutton
+	scall PokedexAideOffer
+	iffalse PokedexAideEnd
 	checkevent EVENT_GOT_BIG_ROOT_FROM_DEX_AIDE
 	iffalse .Tier60
 	checkevent EVENT_DEX_AIDE_BUNDLE_60
@@ -157,6 +183,8 @@ PokedexAideBandsScript::
 	opentext
 	writetext PokedexAideIntroText
 	promptbutton
+	scall PokedexAideOffer
+	iffalse PokedexAideEnd
 	checkevent EVENT_GOT_WISE_GLASSES_FROM_DEX_AIDE
 	iffalse .Tier75
 	checkevent EVENT_DEX_AIDE_BUNDLE_75
@@ -203,6 +231,8 @@ PokedexAideBindingBandScript::
 	opentext
 	writetext PokedexAideIntroText
 	promptbutton
+	scall PokedexAideOffer
+	iffalse PokedexAideEnd
 	checkevent EVENT_GOT_BINDING_BAND_FROM_DEX_AIDE
 	iffalse .Tier90
 	checkevent EVENT_DEX_AIDE_BUNDLE_90
@@ -242,6 +272,8 @@ PokedexAidePatchScript::
 	opentext
 	writetext PokedexAideIntroText
 	promptbutton
+	scall PokedexAideOffer
+	iffalse PokedexAideEnd
 	checkevent EVENT_GOT_ABILITY_PATCH_FROM_DEX_AIDE
 	iffalse .Tier100
 	checkevent EVENT_DEX_AIDE_BUNDLE_100
@@ -279,6 +311,8 @@ PokedexAideLeftoversScript::
 	opentext
 	writetext PokedexAideIntroText
 	promptbutton
+	scall PokedexAideOffer
+	iffalse PokedexAideEnd
 	checkevent EVENT_GOT_LEFTOVERS_FROM_DEX_AIDE
 	iffalse .Tier120
 	checkevent EVENT_DEX_AIDE_BUNDLE_120
@@ -316,6 +350,8 @@ PokedexAideMasterBallScript::
 	opentext
 	writetext PokedexAideIntroText
 	promptbutton
+	scall PokedexAideOffer
+	iffalse PokedexAideEnd
 	checkevent EVENT_GOT_MASTER_BALL_FROM_DEX_AIDE
 	iffalse .Tier150
 	checkevent EVENT_DEX_AIDE_BUNDLE_150
@@ -570,4 +606,25 @@ PokedexAideBagFullText:
 	line "full. Come back"
 	cont "when you have"
 	cont "room."
+	done
+
+PokedexAideOfferText:
+	text "Would you help"
+	line "with our research?"
+
+	para "Show us the #mon"
+	line "you've caught, and"
+	cont "we'll reward you."
+	done
+
+PokedexAideTakenText:
+	text "Great! Come show"
+	line "us your #dex"
+	cont "any time."
+	done
+
+PokedexAideDeclinedText:
+	text "Oh, all right."
+	line "Come back if you"
+	cont "change your mind."
 	done

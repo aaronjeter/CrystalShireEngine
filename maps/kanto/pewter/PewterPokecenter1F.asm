@@ -23,7 +23,15 @@ PewterPokecenter1FAideCallback:
 	checkflag ENGINE_BOULDERBADGE
 	iffalse .hide
 	checkevent EVENT_GOT_TOGEPI_EGG_FROM_OAKS_AIDE
-	iftrue .hide
+	iftrue .reward
+	appear PEWTERPOKECENTER1F_AIDE
+	endcallback
+
+.reward
+	; back with the Togepi Egg's reward, once it hatched (the journal)
+	setval MISSION_TOGEPI_EGG
+	special JournalCheckReward
+	iffalse .hide
 	appear PEWTERPOKECENTER1F_AIDE
 	endcallback
 
@@ -34,6 +42,8 @@ PewterPokecenter1FAideCallback:
 PewterPokecenter1FAideScript:
 	faceplayer
 	opentext
+	checkevent EVENT_GOT_TOGEPI_EGG_FROM_OAKS_AIDE
+	iftrue .Reward
 	writetext PewterPokecenter1FAideFavorText
 	yesorno
 	iffalse .Refused
@@ -46,6 +56,7 @@ PewterPokecenter1FAideScript:
 	writetext PewterPokecenter1FAideGiveEggText
 	waitbutton
 	closetext
+.Leave:
 	readvar VAR_FACING
 	ifequal UP, .WalkAroundPlayer
 	turnobject PLAYER, DOWN
@@ -62,6 +73,15 @@ PewterPokecenter1FAideScript:
 	waitsfx
 	end
 
+.Reward:
+	setval MISSION_TOGEPI_EGG
+	farscall JournalRewardScript
+	closetext
+	setval MISSION_TOGEPI_EGG
+	special JournalCheckReward
+	iffalse .Leave
+	end ; no room for it: the aide waits
+
 .eggname
 	db "Egg@"
 
@@ -76,6 +96,9 @@ PewterPokecenter1FAideScript:
 	end
 
 .Refused:
+	setval MISSION_TOGEPI_EGG
+	special JournalCheckOffer
+	special JournalDeclineOffer
 	writetext PewterPokecenter1FAideRefusedText
 	waitbutton
 	closetext

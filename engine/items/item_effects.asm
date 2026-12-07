@@ -618,6 +618,7 @@ PokeBallEffect:
 	ld hl, Text_GotchaMonWasCaught
 	call PrintText
 	farcall PassportCaughtMon
+	farcall Journal_CaughtMon
 
 	call ClearSprites
 

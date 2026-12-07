@@ -71,15 +71,31 @@ ElmTravelScript::
 	checkevent EVENT_TRAVEL_PROF_CALLED
 	iffalse TravelNothing
 	checkevent EVENT_GOT_TRAVEL_PARCELS
-	iftrue TravelVsSeekerLate
+	iftrue .after_errand
 	writetext ElmErrandText
-	promptbutton
+	scall TravelAskParcels
+	iffalse .no_parcels
 	verbosegiveitem OAK_PARCEL
 	verbosegiveitem BIRCH_PARCEL
+.no_parcels
 	scall TravelGiveTicket
 	scall TravelGiveVsSeeker
 	writetext ElmShipText
 	sjump TravelErrandDone
+
+.after_errand
+; the Parcels mission's reward, once both are delivered; or, if the parcels
+; were turned down earlier, offer them again
+	scall TravelParcelsReward
+	iftrue TravelSpoke
+	scall TravelReofferParcels
+	iffalse TravelVsSeekerLate
+	verbosegiveitem OAK_PARCEL
+	verbosegiveitem BIRCH_PARCEL
+	writetext TravelParcelsTakenText
+	waitbutton
+	setval TRUE
+	end
 
 .delivery
 	checkitem ELM_PARCEL
@@ -100,15 +116,31 @@ OakTravelScript::
 	checkevent EVENT_TRAVEL_PROF_CALLED
 	iffalse TravelNothing
 	checkevent EVENT_GOT_TRAVEL_PARCELS
-	iftrue TravelVsSeekerLate
+	iftrue .after_errand
 	writetext OakErrandText
-	promptbutton
+	scall TravelAskParcels
+	iffalse .no_parcels
 	verbosegiveitem ELM_PARCEL
 	verbosegiveitem BIRCH_PARCEL
+.no_parcels
 	scall TravelGiveTicket
 	scall TravelGiveVsSeeker
 	writetext OakShipText
 	sjump TravelErrandDone
+
+.after_errand
+; the Parcels mission's reward, once both are delivered; or, if the parcels
+; were turned down earlier, offer them again
+	scall TravelParcelsReward
+	iftrue TravelSpoke
+	scall TravelReofferParcels
+	iffalse TravelVsSeekerLate
+	verbosegiveitem ELM_PARCEL
+	verbosegiveitem BIRCH_PARCEL
+	writetext TravelParcelsTakenText
+	waitbutton
+	setval TRUE
+	end
 
 .delivery
 	checkitem OAK_PARCEL
@@ -129,15 +161,31 @@ BirchTravelScript::
 	checkevent EVENT_TRAVEL_PROF_CALLED
 	iffalse TravelNothing
 	checkevent EVENT_GOT_TRAVEL_PARCELS
-	iftrue TravelVsSeekerLate
+	iftrue .after_errand
 	writetext BirchErrandText
-	promptbutton
+	scall TravelAskParcels
+	iffalse .no_parcels
 	verbosegiveitem ELM_PARCEL
 	verbosegiveitem OAK_PARCEL
+.no_parcels
 	scall TravelGiveTicket
 	scall TravelGiveVsSeeker
 	writetext BirchShipText
 	sjump TravelErrandDone
+
+.after_errand
+; the Parcels mission's reward, once both are delivered; or, if the parcels
+; were turned down earlier, offer them again
+	scall TravelParcelsReward
+	iftrue TravelSpoke
+	scall TravelReofferParcels
+	iffalse TravelVsSeekerLate
+	verbosegiveitem ELM_PARCEL
+	verbosegiveitem OAK_PARCEL
+	writetext TravelParcelsTakenText
+	waitbutton
+	setval TRUE
+	end
 
 .delivery
 	checkitem BIRCH_PARCEL
@@ -155,6 +203,56 @@ BirchTravelScript::
 	verbosegiveitem GREAT_BALL, 5
 	verbosegiveitem SHELL_BELL
 	sjump TravelDeliveryDone
+
+TravelAskParcels:
+; The parcels are an offer (the journal's Parcels mission). wScriptVar = TRUE if
+; the player takes them; the ticket and the Vs Seeker come either way.
+	setval MISSION_PARCELS
+	special JournalCheckOffer
+	yesorno
+	iffalse .no
+	special JournalTakeOffer
+	setval TRUE
+	end
+
+.no
+	special JournalDeclineOffer
+	writetext TravelParcelsDeclinedText
+	promptbutton
+	setval FALSE
+	end
+
+TravelReofferParcels:
+; wScriptVar = TRUE if the parcels were turned down and the player takes them now
+	setval MISSION_PARCELS
+	special JournalCheckOffer
+	iftrue .no_offer ; taken already
+	special JournalOfferDeclined
+	iffalse .no_offer ; never turned down (a save from before the offer)
+	checkevent EVENT_TRAVEL_PROF_CALLED
+	iffalse .no_offer
+	writetext TravelParcelsReofferText
+	yesorno
+	iffalse .declined
+	special JournalTakeOffer
+	setval TRUE
+	end
+
+.declined
+	writetext TravelParcelsStillNoText
+	promptbutton
+.no_offer
+	setval FALSE
+	end
+
+TravelParcelsReward:
+; wScriptVar = TRUE if the professor handed over the Parcels reward
+	setval MISSION_PARCELS
+	farscall JournalRewardScript
+	end
+
+TravelSpoke:
+	end
 
 TravelGiveTicket:
 	checkitem S_S_TICKET
@@ -563,6 +661,32 @@ TravelVsSeekerText:
 	para "It needs 100 steps"
 	line "to recharge after"
 	cont "each use."
+	done
+
+TravelParcelsDeclinedText:
+	text "Oh, I see. Come"
+	line "back if you change"
+	cont "your mind."
+
+	para "You'll still want"
+	line "these, though."
+	done
+
+TravelParcelsReofferText:
+	text "Have you changed"
+	line "your mind about"
+	cont "the parcels?"
+	done
+
+TravelParcelsStillNoText:
+	text "That's all right."
+	line "They'll keep."
+	done
+
+TravelParcelsTakenText:
+	text "Thank you! The"
+	line "Fast Ship will get"
+	cont "you there."
 	done
 
 TravelVsSeekerLateText:

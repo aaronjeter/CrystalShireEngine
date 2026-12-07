@@ -171,3 +171,13 @@ SpecialsPointers::
 	add_special RegiLeadType
 	add_special RegiPartyMoveType
 	add_special MakeLastPartyMonShiny
+	add_special JournalCheckOffer
+	add_special JournalTakeOffer
+	add_special JournalDeclineOffer
+	add_special JournalAideMission
+	add_special JournalCheckReward
+	add_special JournalRewardItem
+	add_special JournalPayReward
+	add_special JournalCollectReward
+	add_special JournalCount
+	add_special JournalOfferDeclined

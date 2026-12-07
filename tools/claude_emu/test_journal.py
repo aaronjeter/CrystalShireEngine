@@ -311,6 +311,17 @@ def case_trio_starts():
               and not flag(g, f'EVENT_{regi}_WALL_OPEN') and started('MISSION_REGI_TRIO'), texts[:2])
 
 
+MISSION_JOHTO_AIDES = 19  # constants/journal_constants.asm
+
+
+def set_status(g, mission, status):
+    """wJournalStatus: 2 bits per mission (JSTATUS_*)."""
+    a = f'wJournalStatus+{mission // 4}'
+    v = g.rd(a)
+    sh = 2 * (mission % 4)
+    g.wr(a, (v & ~(3 << sh) | status << sh) & 0xFF)
+
+
 def case_aide_hints():
     """Each region's aides mission names its own early aide in the 10/25/40 hints."""
     from test_region_travel import set_flag
@@ -321,6 +332,9 @@ def case_aide_hints():
         g = Game(ROM, SYM, STATE)
         for i, f in enumerate(flags):
             set_flag(g, f, i < done)
+        if done == 0:  # nothing from an aide yet: the missions are offers, taken here (JSTATUS_TAKEN)
+            for m in range(MISSION_JOHTO_AIDES, MISSION_JOHTO_AIDES + 3):
+                set_status(g, m, 2)
         g.press('START', after=40)
         for _ in range(12):
             if 'Missions' in g.screen_text():

@@ -70,6 +70,9 @@ JournalMissions:
 	dw JournalMission_TitleDefense
 	dw JournalMission_KantoRockets
 	dw JournalMission_JohtoBeasts
+if DEF(_DEBUG)
+	dw JournalMission_DebugCounters
+endc
 	assert_table_length NUM_MISSIONS
 
 JournalOrder:
@@ -104,15 +107,125 @@ JournalOrder:
 	db MISSION_BATTLE_TOWER
 	db MISSION_LEAGUE_REMATCHES
 	db MISSION_TITLE_DEFENSE
+if DEF(_DEBUG)
+	db MISSION_DEBUG_COUNTERS
+endc
 	db -1
 	assert @ - JournalOrder == NUM_MISSIONS + 1, "JournalOrder must list every mission once"
+
+JournalOffers:
+; missions that start with an offer (the giver asks first): MISSION_*; a check
+; for taken without the offer (old saves; another way in); a check for offered
+; by the game's own flags; the preview's hint while it's only offered.
+; The giver's script: setval MISSION_*, special JournalCheckOffer (TRUE: taken),
+; then special JournalTakeOffer or JournalDeclineOffer.
+	db MISSION_TOGEPI_EGG
+	db MC_CALL
+	dw Journal_GotTogepiEgg
+	db MC_EVENT
+	dw EVENT_REFUSED_TO_TAKE_EGG_FROM_ELMS_AIDE
+	dw .togepi
+	db MISSION_PARCELS
+	db MC_CALL
+	dw Journal_HasOrDeliveredParcels
+	db MC_CALL
+	dw Journal_Never
+	dw .parcels
+	db MISSION_JOHTO_AIDES
+	db MC_CALL
+	dw Journal_JohtoAidesTaken
+	db MC_CALL
+	dw Journal_Never
+	dw .johto_aides
+	db MISSION_KANTO_AIDES
+	db MC_CALL
+	dw Journal_KantoAidesTaken
+	db MC_CALL
+	dw Journal_Never
+	dw .kanto_aides
+	db MISSION_HOENN_AIDES
+	db MC_CALL
+	dw Journal_HoennAidesTaken
+	db MC_CALL
+	dw Journal_Never
+	dw .hoenn_aides
+	db -1
+
+.togepi      mtext "Talk to the aide<LF>again to take it."
+.parcels     mtext "Talk to your<LF>professor again."
+.johto_aides mtext "Talk to the aide<LF>at Route 31 gate."
+.kanto_aides mtext "Talk to the aide<LF>at Route 2 gate."
+.hoenn_aides mtext "Talk to the aide<LF>in Petalburg."
 
 JournalAllStepsMissions:
 ; missions whose steps can be done in any order: their page names them all
 	db MISSION_JOHTO_BEASTS
 	db MISSION_LEGENDARY_BIRDS
 	db MISSION_REGI_TRIO
+if DEF(_DEBUG)
+	db MISSION_DEBUG_COUNTERS
+endc
 	db -1
+
+MACRO jreward
+; mission, JREWARD_* (| JREWARD_AUTO), argument, count, name, the preview's line
+	db \1, \2
+	dw \3
+	db \4
+	dw \5, \6
+	assert (\2) != (JREWARD_SCRIPT | JREWARD_AUTO), "a script reward is collected from its giver"
+	assert (\1) < JOURNAL_STATUS_MISSIONS, "a reward's mission needs a wJournalStatus entry"
+ENDM
+
+JournalRewards:
+; missions with a reward: it's paid once every step is done, by itself
+; (JREWARD_AUTO: when the player is next free) or by the giver, whose script
+; runs JournalRewardScript (setval MISSION_*, farscall JournalRewardScript).
+; Until then the mission stays in progress, with the name and the line in its
+; preview.
+	jreward MISSION_TOGEPI_EGG, JREWARD_ITEM, RARE_CANDY, 3, .candies, .see_aide
+	jreward MISSION_PARCELS, JREWARD_ITEM, ABILITY_PATCH, 1, .patch, .see_professor
+	jreward MISSION_JOHTO_HALLS, JREWARD_BP | JREWARD_AUTO, 5, 0, .bp5, .auto
+	jreward MISSION_KANTO_HALLS, JREWARD_BP | JREWARD_AUTO, 5, 0, .bp5, .auto
+	jreward MISSION_HOENN_HALLS, JREWARD_BP | JREWARD_AUTO, 5, 0, .bp5, .auto
+if DEF(_DEBUG)
+	jreward MISSION_DEBUG_COUNTERS, JREWARD_SCRIPT, JournalDebugRewardScript, 0, .debug, .debug_where
+endc
+	db -1
+
+.candies       db "3 Rare Candies@"
+.patch         db "An Ability Patch@"
+.bp5           db "5 BP@"
+.see_aide      db "See the aide.@"
+.see_professor db "See your professor@"
+.auto          db "Paid on its own.@"
+if DEF(_DEBUG)
+.debug         db "A script@"
+.debug_where   db "Debug: see a test.@"
+endc
+
+MACRO jcounter
+; JCOUNT_*, mission, argument (a species index, a type; or a map group and
+; number)
+	db \1, \2
+	if _NARG == 4
+		db \3, \4
+	else
+		dw \3
+	endc
+ENDM
+
+JournalCounters:
+; counter steps' counters (MC_COUNTER), by number: up to NUM_JOURNAL_COUNTERS
+if DEF(_DEBUG)
+	jcounter JCOUNT_WILD_KO, MISSION_DEBUG_COUNTERS, 0
+	jcounter JCOUNT_CATCH, MISSION_DEBUG_COUNTERS, RATTATA
+	jcounter JCOUNT_CATCH_TYPE, MISSION_DEBUG_COUNTERS, NORMAL
+	jcounter JCOUNT_TRAINER_WINS, MISSION_DEBUG_COUNTERS, GROUP_ROUTE_29, 0
+	jcounter JCOUNT_SCRIPT, MISSION_DEBUG_COUNTERS, 0
+endc
+	db -1
+	assert @ - JournalCounters <= NUM_JOURNAL_COUNTERS * 4 + 1, "too many journal counters"
 
 ; Main goals ------------------------------------------------------------------
 
@@ -447,9 +560,9 @@ JournalMission_DesertShrine:
 
 JournalMission_Parcels:
 	mission MREGION_WORLD, .title, .desc, .summary
-	mstart MC_EVENT, EVENT_TRAVEL_PROF_CALLED
+	mstart MC_EVENT, EVENT_TRAVEL_PROF_CALLED ; (an offer: JournalOffers)
 	msteps 3
-	mstep MC_EVENT, EVENT_GOT_TRAVEL_PARCELS, .s1, .n1
+	mstep MC_CALL, Journal_HasOrDeliveredParcels, .s1, .n1
 	mstep MC_CALL, Journal_OneParcelDelivered, .s2, .n2
 	mstep MC_CALL, Journal_TwoParcelsDelivered, .s3, .n2
 .title   mtitle "Parcels"
@@ -640,6 +753,42 @@ JournalMission_TitleDefense:
 .s3 mtext "Red"
 .n3 mtext "Defeat Red, the<LF>final challenger."
 
+if DEF(_DEBUG)
+JournalMission_DebugCounters:
+; the counters' test (tools/claude_emu/test_journal_rewards.py): counter 7
+; starts it
+	mission MREGION_WORLD, .title, .desc, .summary
+	mstart MC_COUNTER, 1 << 8 | 7
+	msteps 5
+	mstep MC_COUNTER, 2 << 8 | 0, .s1, .n1
+	mstep MC_COUNTER, 1 << 8 | 1, .s2, .n2
+	mstep MC_COUNTER, 2 << 8 | 2, .s3, .n3
+	mstep MC_COUNTER, 2 << 8 | 3, .s4, .n4
+	mstep MC_COUNTER, 3 << 8 | 4, .s5, .n5
+.title   mtitle "Counter test"
+.desc    mtext "Debug: the<LF>journal's counter<LF>steps."
+.summary mtext "Every counter got<LF>there."
+.s1 mtext "Wild KOs"
+.n1 mtext "Knock out 2 wild<LF>#mon."
+.s2 mtext "A Rattata"
+.n2 mtext "Catch a Rattata."
+.s3 mtext "Normal"
+.n3 mtext "Catch 2 Normal<LF>#mon."
+.s4 mtext "Route 29"
+.n4 mtext "Beat 2 trainers in<LF>its map group."
+.s5 mtext "Script"
+.n5 mtext "journalcount 4,<LF>three times."
+
+JournalDebugRewardScript:
+	writetext .text
+	waitbutton
+	end
+.text
+	text "The debug reward"
+	line "script ran."
+	done
+endc
+
 ; MC_CALL checks: carry if passed ----------------------------------------------
 
 Journal_WorldCupOpen:
@@ -794,6 +943,86 @@ Journal_ParcelsDelivered:
 	ret
 .flags
 	dw EVENT_DELIVERED_ELM_PARCEL, EVENT_DELIVERED_OAK_PARCEL, EVENT_DELIVERED_BIRCH_PARCEL, -1
+
+Journal_Never:
+	and a
+	ret
+
+Journal_HasOrDeliveredParcels:
+; carry if the player has a parcel or delivered one (declining the errand gives
+; none)
+	ld hl, Journal_ParcelsDelivered.flags
+	call Journal_CountFlags
+	and a
+	jr nz, .yes
+	ld hl, .parcels
+.loop
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	or e
+	ret z ; nc
+	push hl
+	ld h, d
+	ld l, e
+	call GetItemIDFromIndex
+	ld [wCurItem], a
+	ld hl, wNumItems
+	call CheckItem
+	pop hl
+	jr nc, .loop
+.yes
+	scf
+	ret
+
+.parcels
+	dw ELM_PARCEL, OAK_PARCEL, BIRCH_PARCEL, 0
+
+; The Aides missions on an old save: an aide's reward from that region (the
+; early aides' rewards are shared, so they count with a badge of the region).
+Journal_JohtoAidesTaken:
+	ld hl, .late
+	ld a, [wJohtoBadges]
+	jr Journal_AidesTaken
+.late
+	dw EVENT_GOT_WISE_GLASSES_FROM_DEX_AIDE, EVENT_GOT_LEFTOVERS_FROM_DEX_AIDE, -1
+
+Journal_KantoAidesTaken:
+	ld hl, .late
+	ld a, [wKantoBadges]
+	jr Journal_AidesTaken
+.late
+	dw EVENT_GOT_BIG_ROOT_FROM_DEX_AIDE, EVENT_GOT_ABILITY_PATCH_FROM_DEX_AIDE, -1
+
+Journal_HoennAidesTaken:
+	ld hl, .late
+	ld a, [wHoennBadges]
+	jr Journal_AidesTaken
+.late
+	dw EVENT_GOT_BINDING_BAND_FROM_DEX_AIDE, EVENT_GOT_MASTER_BALL_FROM_DEX_AIDE, -1
+
+Journal_AidesTaken:
+; hl = the region's late aides' flags, a = its first badges byte
+	push af
+	call Journal_CountFlags
+	and a
+	jr nz, .yes_pop
+	pop af
+	and a
+	ret z ; no badge here: nc
+	ld hl, .early
+	call Journal_CountFlags
+	and a
+	ret z
+	scf
+	ret
+.yes_pop
+	pop af
+	scf
+	ret
+.early
+	dw EVENT_GOT_LUCKY_EGG_FROM_DEX_AIDE, -1
 
 Journal_KantoRocketsSeen:
 ; any of the Kanto Rockets' first sightings

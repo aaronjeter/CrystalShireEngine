@@ -1,7 +1,34 @@
 ; Journal: a list of the player's missions, opened from the Start menu.
 ; Progress is read from the game's state (constants/journal_constants.asm);
-; only the announced progress and the NEW marks are saved (wJournalSeen,
-; wJournalUnread).
+; saved: the announced progress and the NEW marks (wJournalSeen,
+; wJournalUnread), the offers' answers (wJournalStatus, JournalOffers) and the
+; pinned mission (wJournalPinned), the rewards collected (wJournalStatus,
+; JournalRewards) and the counters (wJournalCounters, JournalCounters).
+
+; JournalRewards entries (data/events/journal_missions.asm)
+	rsreset
+DEF JOURNAL_REWARD_MISSION rb
+DEF JOURNAL_REWARD_KIND    rb ; JREWARD_*, with JREWARD_AUTO
+DEF JOURNAL_REWARD_ARG     rw
+DEF JOURNAL_REWARD_COUNT   rb
+DEF JOURNAL_REWARD_NAME    rw ; "Ability Patch", "5 BP"
+DEF JOURNAL_REWARD_WHERE   rw ; the preview's line: who to see
+DEF JOURNAL_REWARD_LENGTH EQU _RS
+
+; JournalCounters entries
+	rsreset
+DEF JOURNAL_COUNTER_KIND    rb ; JCOUNT_*
+DEF JOURNAL_COUNTER_MISSION rb ; it counts while this mission is in progress
+DEF JOURNAL_COUNTER_ARG     rw
+DEF JOURNAL_COUNTER_LENGTH EQU _RS
+
+; JournalOffers entries (data/events/journal_missions.asm)
+	rsreset
+DEF JOURNAL_OFFER_MISSION rb
+DEF JOURNAL_OFFER_TAKEN   rb 3 ; a check: taken without the offer
+DEF JOURNAL_OFFER_OFFERED rb 3 ; a check: offered by the game's own flags
+DEF JOURNAL_OFFER_HINT    rw   ; the preview's text while it's only offered
+DEF JOURNAL_OFFER_LENGTH EQU _RS
 
 ; mission record offsets (data/events/journal_missions.asm)
 	rsreset
@@ -26,6 +53,7 @@ DEF MSTEP_LENGTH EQU _RS
 	const JT_SQUARE_DONE   ; a step
 	const JT_SQUARE
 	const JT_DOT           ; a mission with news
+	const JT_PIN           ; the pinned mission
 DEF NUM_JOURNAL_TILES EQU const_value
 
 ; BG palettes (JournalPalettes)
@@ -85,6 +113,7 @@ Journal_RunCheck:
 	dw .Defenses
 	dw .Caught
 	dw .Call
+	dw .Counter
 	assert_table_length NUM_MISSION_CHECKS
 
 .None:
@@ -180,6 +209,12 @@ Journal_RunCheck:
 	ld l, e
 	jp hl
 
+.Counter:
+	ld a, e
+	call Journal_GetCounter
+	ld e, d
+	jr .at_least_e
+
 .c_nonzero_far
 	ld a, c
 	and a
@@ -231,16 +266,15 @@ Journal_CountFlags:
 	ret
 
 Journal_EvalMission:
-; a = MISSION_* -> a = MISSION_STARTED_F | MISSION_DONE_F | steps done
-	call Journal_GetMission
-	ld bc, MISSION_START
-	add hl, bc
-	call Journal_RunCheck
-	ld a, 0
-	jr nc, .not_started
-	ld a, 1 << MISSION_STARTED_F
-.not_started
+; a = MISSION_* -> a = MISSION_STARTED_F | MISSION_DONE_F | MISSION_OFFERED_F |
+; steps done
+	ld [wJournalEvalMission], a
+	call Journal_StartState
 	ld [wJournalEvalResult], a
+	ld a, [wJournalEvalMission]
+	call Journal_GetMission
+	ld bc, MISSION_NSTEPS
+	add hl, bc
 	ld a, [hli] ; steps
 	ld [wJournalEvalSteps], a
 	ld b, a
@@ -262,9 +296,239 @@ Journal_EvalMission:
 	ld a, [wJournalEvalSteps]
 	cp c
 	jr nz, .not_all
+	bit MISSION_OFFERED_F, b
+	jr nz, .not_all ; an offer not taken is never done
+	push bc
+	ld a, [wJournalEvalMission]
+	call Journal_RewardWaiting
+	pop bc
+	jr c, .reward
 	set MISSION_DONE_F, b
+	jr .not_all
+.reward
+	set MISSION_REWARD_F, b ; it stays in progress until the reward is collected
 .not_all
 	ld a, b
+	ret
+
+Journal_StartState:
+; a = MISSION_* -> a = 0 (not started), MISSION_STARTED_F, or with
+; MISSION_OFFERED_F too. A mission in JournalOffers starts when it's offered or
+; taken (its status, or its own checks); the others with their start check.
+	push af
+	call Journal_FindOffer
+	jr c, .offer
+	pop af
+	call Journal_GetMission
+	ld bc, MISSION_START
+	add hl, bc
+	call Journal_RunCheck
+	ld a, 0
+	ret nc
+	ld a, 1 << MISSION_STARTED_F
+	ret
+
+.offer
+	pop af
+	ld c, a
+	push hl
+	call Journal_GetStatus
+	pop hl
+	cp JSTATUS_TAKEN
+	jr nc, .started ; taken, or its reward collected
+	ld b, a
+	push bc
+	call Journal_RunCheck ; taken without the offer (an old save, another way in)
+	pop bc
+	jr c, .started
+	ld a, b
+	cp JSTATUS_OFFERED
+	jr z, .offered
+	call Journal_RunCheck ; offered by the game's own flags
+	jr c, .offered
+	xor a
+	ret
+
+.offered
+	ld a, 1 << MISSION_STARTED_F | 1 << MISSION_OFFERED_F
+	ret
+
+.started
+	ld a, 1 << MISSION_STARTED_F
+	ret
+
+Journal_FindOffer:
+; a = MISSION_* -> carry and hl = its JournalOffers entry (after the mission), if
+; it has one
+	ld e, a
+	ld hl, JournalOffers
+.loop
+	ld a, [hli]
+	cp -1
+	ret z ; nc
+	cp e
+	jr z, .found
+	ld bc, JOURNAL_OFFER_LENGTH - 1
+	add hl, bc
+	jr .loop
+
+.found
+	scf
+	ret
+
+Journal_StatusAddress:
+; c = MISSION_* -> hl = its wJournalStatus byte, e = its bits' shift (0-6)
+	ld a, c
+	and %11
+	add a
+	ld e, a
+	ld a, c
+	srl a
+	srl a
+	ld hl, wJournalStatus
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ret
+
+Journal_GetStatus:
+; c = MISSION_* -> a = its JSTATUS_*. Preserves bc.
+	call Journal_StatusAddress
+	ld a, BANK(wJournalStatus)
+	call GetFarWRAMByte
+	inc e
+.shift
+	dec e
+	jr z, .got
+	rrca
+	jr .shift
+.got
+	and %11
+	ret
+
+Journal_SetStatus:
+; c = MISSION_*, a = JSTATUS_*. Preserves bc.
+	push bc
+	ld b, a
+	call Journal_StatusAddress
+	ld d, %11
+.shift
+	ld a, e
+	and a
+	jr z, .shifted
+	sla b
+	sla d
+	dec e
+	jr .shift
+.shifted
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wJournalStatus)
+	ldh [rSVBK], a
+	ld a, d
+	cpl
+	and [hl]
+	or b
+	ld [hl], a
+	pop af
+	ldh [rSVBK], a
+	pop bc
+	ret
+
+Journal_FindReward:
+; a = MISSION_* -> carry and hl = its JournalRewards entry (after the mission), if
+; it has one
+	ld e, a
+	ld hl, JournalRewards
+.loop
+	ld a, [hli]
+	cp -1
+	ret z ; nc
+	cp e
+	jr z, .found
+	ld bc, JOURNAL_REWARD_LENGTH - 1
+	add hl, bc
+	jr .loop
+
+.found
+	scf
+	ret
+
+Journal_RewardWaiting:
+; a = MISSION_* (every step done) -> carry if it has a reward not yet collected
+	ld c, a
+	push bc
+	call Journal_FindReward
+	pop bc
+	ret nc
+	call Journal_GetStatus
+	cp JSTATUS_COLLECTED
+	ret z ; nc
+	scf
+	ret
+
+Journal_CounterAddress:
+; a = counter -> hl = its wJournalCounters byte
+	add LOW(wJournalCounters)
+	ld l, a
+	adc HIGH(wJournalCounters)
+	sub l
+	ld h, a
+	ret
+
+Journal_GetCounter:
+; a = counter -> a = its count. Preserves bc and de.
+	push hl
+	call Journal_CounterAddress
+	ld a, BANK(wJournalCounters)
+	call GetFarWRAMByte
+	pop hl
+	ret
+
+Journal_GetPinned:
+; a = the pinned mission, or -1. Preserves bc, de, hl.
+	push hl
+	ld hl, wJournalPinned
+	ld a, BANK(wJournalPinned)
+	call GetFarWRAMByte
+	pop hl
+	dec a
+	ret
+
+Journal_SetPinned:
+; a = the mission to pin, or -1. Preserves c, de and hl.
+	inc a
+	ld b, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wJournalPinned)
+	ldh [rSVBK], a
+	ld a, b
+	ld [wJournalPinned], a
+	pop af
+	ldh [rSVBK], a
+	ret
+
+Journal_PinnedActive:
+; a = the pinned mission if it's started (offered counts) and not done; carry
+; if there's none such. Uses wJournalEvalResult.
+	call Journal_GetPinned
+	cp -1
+	scf
+	ret z
+	push af
+	call Journal_EvalMission
+	ld b, a
+	pop af
+	bit MISSION_STARTED_F, b
+	scf
+	ret z
+	bit MISSION_DONE_F, b
+	scf
+	ret nz
+	and a
 	ret
 
 Journal_EvalAll:
@@ -335,8 +599,12 @@ Journal_CheckUpdates::
 	ld b, SET_FLAG
 	call Journal_UnreadAction
 	pop bc
-	ld a, TRUE
-	ld [wJournalEvalResult], a
+	ld hl, wJournalEvalResult
+	set 0, [hl] ; any update
+	call Journal_GetPinned
+	cp c
+	jr nz, .next
+	set 1, [hl] ; the pinned mission's
 .next
 	inc c
 	ld a, c
@@ -358,9 +626,21 @@ Journal_OverworldCheck::
 	ret z
 	res JOURNAL_CHECK_PENDING, [hl]
 	call Journal_CheckUpdates
-	ret nc
+	ld a, [wJournalEvalResult]
+	add a
+	ld b, a ; bit 1: any update; bit 2: the pinned mission's
+	push bc
+	call Journal_AutoRewards ; carry if one was paid
+	pop bc
 	ld hl, wMapNameSignFlags
+	jr c, .banner
+	bit 1, b
+	ret z ; nothing new
+.banner
 	set JOURNAL_BANNER_WAITING, [hl]
+	bit 2, b
+	jr z, .waiting
+	set JOURNAL_BANNER_PIN, [hl] ; the pinned mission moved on: show its title
 .waiting
 	ld a, [wLandmarkSignTimer]
 	and a
@@ -371,6 +651,104 @@ Journal_OverworldCheck::
 	ld [wLandmarkSignTimer], a
 	ld de, SFX_REGISTER_PHONE_NUMBER
 	jmp PlaySFX
+
+Journal_AutoRewards:
+; Pay the automatic rewards (JREWARD_AUTO) of missions with every step done.
+; Returns carry if any was paid. An item waits while the Pack has no room.
+	ld hl, JournalRewards
+	and a
+	push af
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .done
+	ld c, a
+	ld a, [hl] ; JOURNAL_REWARD_KIND
+	bit JREWARD_AUTO_F, a
+	jr z, .next
+	push hl
+	ld a, c
+	push bc
+	call Journal_EvalMission
+	pop bc
+	pop hl
+	bit MISSION_REWARD_F, a
+	jr z, .next
+	push hl
+	push bc
+	dec hl
+	call Journal_PayReward
+	pop bc
+	pop hl
+	jr nc, .next ; no room
+	push hl
+	ld a, JSTATUS_COLLECTED
+	call Journal_SetStatus
+	pop hl
+	pop af
+	scf
+	push af
+.next
+	ld bc, JOURNAL_REWARD_LENGTH - 1
+	add hl, bc
+	jr .loop
+
+.done
+	pop af
+	ret
+
+Journal_PayReward:
+; hl = a JournalRewards entry: pay its item, money or BP. Returns carry if paid
+; (no carry: the Pack has no room for the item).
+	inc hl
+	ld a, [hli] ; JOURNAL_REWARD_KIND
+	and ~JREWARD_AUTO
+	ld e, a
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a ; bc = JOURNAL_REWARD_ARG
+	ld d, [hl] ; JOURNAL_REWARD_COUNT
+	ld a, e
+	cp JREWARD_MONEY
+	jr z, .money
+	cp JREWARD_BP
+	jr z, .bp
+; an item
+	push de
+	ld h, b
+	ld l, c
+	call GetItemIDFromIndex
+	ld [wCurItem], a
+	pop de
+	ld a, d
+	ld [wItemQuantityChange], a
+	ld hl, wNumItems
+	jmp ReceiveItem
+
+.money
+	xor a
+	ldh [hMoneyTemp], a
+	ld a, b
+	ldh [hMoneyTemp + 1], a
+	ld a, c
+	ldh [hMoneyTemp + 2], a
+	ld bc, hMoneyTemp
+	ld de, wMoney
+	farcall GiveMoney
+	scf
+	ret
+
+.bp
+	ld a, [wScriptVar]
+	push af
+	ld a, c
+	ld [wScriptVar], a
+	farcall GiveBattlePoints
+	pop af
+	ld [wScriptVar], a
+	scf
+	ret
 
 Journal_GetSeen:
 ; c = MISSION_* -> a = its announced progress
@@ -417,6 +795,10 @@ Journal_SeenAddress:
 	jr c, .got_array
 	sub JOURNAL_SEEN_MISSIONS
 	ld hl, wJournalSeen2
+	cp 2
+	jr c, .got_array
+	sub 2
+	ld hl, wJournalSeen3 ; (wMonFlagsFormat is between)
 .got_array
 	srl a
 	ld e, a
@@ -470,16 +852,27 @@ Journal::
 	ld [wJournalScroll], a
 	call Journal_BuildList
 	call Journal_DrawList
+	; a pinned mission in progress: open its page (B goes to the list)
+	ld a, [wJournalCount]
+	and a
+	jr z, .loop
+	call Journal_GetPinned
+	ld hl, wJournalList
+	cp [hl]
+	jmp z, .open
 
 .loop
 	call JoyTextDelay
 	ldh a, [hJoyLast]
 	ld b, a
-	and B_BUTTON | START
+	and B_BUTTON
 	jmp nz, .quit
 	ld a, b
 	and A_BUTTON
 	jmp nz, .open
+	ld a, b
+	and START
+	jr nz, .pin
 	ld a, b
 	and SELECT
 	jr nz, .switch_tab
@@ -517,6 +910,28 @@ Journal::
 	ld [wJournalRegion], a
 	jr .reset_list
 
+.pin
+; Start: pin the highlighted mission, or unpin it (missions in progress only)
+	ld a, [wJournalTab]
+	and a ; JOURNALTAB_ACTIVE
+	jr nz, .loop
+	ld a, [wJournalCount]
+	and a
+	jr z, .loop
+	ld a, [wJournalCursor]
+	ld c, a
+	ld b, 0
+	ld hl, wJournalList
+	add hl, bc
+	call Journal_GetPinned
+	cp [hl]
+	ld a, -1
+	jr z, .got_pin
+	ld a, [hl]
+.got_pin
+	call Journal_SetPinned
+	jr .reset_list
+
 .switch_tab
 	ld a, [wJournalTab]
 	xor 1
@@ -529,13 +944,13 @@ Journal::
 	ld de, SFX_MENU
 	call PlaySFX
 	call Journal_DrawList
-	jr .loop
+	jp .loop
 
 .up
 	ld hl, wJournalCursor
 	ld a, [hl]
 	and a
-	jr z, .loop
+	jp z, .loop
 	dec [hl]
 	ld hl, wJournalScroll
 	cp [hl]
@@ -548,7 +963,7 @@ Journal::
 	ld a, [wJournalCount]
 	dec a
 	cp [hl]
-	jr z, .loop
+	jp z, .loop
 	jmp c, .loop
 	inc [hl]
 	ld a, [hl]
@@ -584,7 +999,7 @@ Journal::
 	call JoyTextDelay
 	ldh a, [hJoyLast]
 	ld b, a
-	and A_BUTTON | B_BUTTON | START
+	and A_BUTTON | B_BUTTON
 	jr nz, .close_detail
 	ld c, -1
 	ld a, b
@@ -686,16 +1101,28 @@ Journal_LoadBandPalette:
 
 Journal_BuildList:
 ; wJournalList = the current tab's missions (started and not done, or done),
-; in JournalOrder
+; in JournalOrder, the pinned one first
 	ld hl, wJournalList
-	ld de, JournalOrder
 	ld c, 0 ; count
+	call Journal_GetPinned
+	cp -1
+	jr z, .all
+	ld b, a
+	ld de, .NoMore
+	jr .check
+.all
+	ld de, JournalOrder
 .loop
 	ld a, [de]
 	inc de
 	cp -1
 	jr z, .done
 	ld b, a ; mission
+	call Journal_GetPinned
+	cp b
+	jr z, .loop ; listed first already
+.check
+	ld a, b
 	push de
 	push hl
 	ld e, a
@@ -726,9 +1153,19 @@ Journal_BuildList:
 	jr .loop
 
 .done
+	ld a, e
+	cp LOW(.NoMore + 1)
+	jr nz, .finished
+	ld a, d
+	cp HIGH(.NoMore + 1)
+	jr z, .all ; the pinned one is checked: now the rest
+.finished
 	ld a, c
 	ld [wJournalCount], a
 	ret
+
+.NoMore:
+	db -1
 
 .InRegion:
 ; z if mission b is in the shown region. Preserves bc, de, hl.
@@ -892,9 +1329,17 @@ Journal_DrawList:
 
 Journal_DrawListRow:
 ; a = MISSION_*, hl = the left end of its two rows: a stripe in the region's
-; colour, the title and a dot for news; below, the region and a square per step
+; colour, the title, a pin and a dot for news; below, the region and a square per
+; step. An offered mission is gray, with "Offered" for its region.
 	push af
 	push hl
+	ld c, a
+	ld b, 0
+	ld hl, wJournalState
+	add hl, bc
+	ld a, [hl]
+	ld [wJournalEvalResult], a
+	ld a, c
 	call Journal_GetMission
 	ld a, [hli] ; MISSION_REGION
 	ld b, a
@@ -908,8 +1353,13 @@ Journal_DrawListRow:
 	push hl
 	ld de, wAttrmap - wTilemap
 	add hl, de
+	ld a, [wJournalEvalResult]
+	bit MISSION_OFFERED_F, a
+	ld a, JOURNALPAL_GRAY
+	jr nz, .got_pal
 	ld a, b
 	add JOURNALPAL_JOHTO
+.got_pal
 	ld bc, 2 * SCREEN_WIDTH
 	rst ByteFill
 	pop hl
@@ -935,6 +1385,11 @@ Journal_DrawListRow:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
+	ld a, [wJournalEvalResult]
+	bit MISSION_OFFERED_F, a
+	jr z, .got_region
+	ld de, JournalOfferedText
+.got_region
 	pop hl
 	push hl
 	rst PlaceString
@@ -952,10 +1407,26 @@ Journal_DrawListRow:
 	pop af ; mission
 	push af
 	push de
-	call Journal_DrawSquares
+	ld b, a
+	ld a, [wJournalEvalResult]
+	bit MISSION_OFFERED_F, a ; "Offered" takes the squares' place
+	ld a, b
+	call z, Journal_DrawSquares
 	pop hl
 	pop af
 	ld c, a
+	; the pin, at the title's end
+	push hl
+	push bc
+	call Journal_GetPinned
+	cp c
+	jr nz, .no_pin
+	ld bc, SCREEN_WIDTH - 3
+	add hl, bc
+	ld [hl], JT_PIN
+.no_pin
+	pop bc
+	pop hl
 	push hl
 	ld b, CHECK_FLAG
 	call Journal_UnreadAction
@@ -1011,6 +1482,10 @@ Journal_DrawPreview:
 	ld hl, wJournalState
 	add hl, bc
 	ld b, [hl]
+	bit MISSION_OFFERED_F, b
+	jr nz, .offered
+	bit MISSION_REWARD_F, b
+	jr nz, .reward
 	push bc
 	ld a, c
 	call Journal_GetMission
@@ -1030,10 +1505,18 @@ Journal_DrawPreview:
 	ret
 
 .next_step
-; the first step not done
+; the first step not done (and its count, for a counter's)
 	push bc
 	ld a, c
 	call Journal_FirstOpenStep ; hl = the step
+	push hl
+	call Journal_CountText
+	jr nc, .no_count
+	hlcoord 7, 13
+	ld de, wStringBuffer2
+	rst PlaceString
+.no_count
+	pop hl
 	ld de, MSTEP_NEXT
 	add hl, de
 	ld a, [hli]
@@ -1047,6 +1530,54 @@ Journal_DrawPreview:
 	rst PlaceString
 	hlcoord 1, 13, wAttrmap
 	ld bc, 5
+	ld a, JOURNALPAL_GRAY
+	rst ByteFill
+	ret
+
+.reward
+; every step done: the reward, and who to see for it (JournalRewards)
+	ld a, c
+	call Journal_FindReward
+	ld bc, JOURNAL_REWARD_NAME - 1
+	add hl, bc
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	push hl
+	hlcoord 1, 14
+	rst PlaceString
+	pop hl
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	hlcoord 1, 15
+	rst PlaceString
+	hlcoord 1, 13
+	ld de, JournalRewardText
+	rst PlaceString
+	hlcoord 1, 13, wAttrmap
+	ld bc, 7
+	ld a, JOURNALPAL_GRAY
+	rst ByteFill
+	ret
+
+.offered
+; who to see to take it (JournalOffers)
+	ld a, c
+	call Journal_FindOffer
+	ld bc, JOURNAL_OFFER_HINT - 1
+	add hl, bc
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	hlcoord 1, 14
+	rst PlaceString
+	hlcoord 1, 13
+	ld de, JournalOfferedText
+	rst PlaceString
+	hlcoord 1, 13, wAttrmap
+	ld bc, 7
 	ld a, JOURNALPAL_GRAY
 	rst ByteFill
 	ret
@@ -1320,6 +1851,7 @@ Journal_DrawDetail:
 	hlcoord 1, 12
 	ld de, wStringBuffer1
 	rst PlaceString
+	call Journal_DrawCounts
 	jmp Journal_ShowPage
 
 .Gray:
@@ -1333,7 +1865,548 @@ Journal_DrawDetail:
 	pop de
 	ret
 
+Journal_DrawCounts:
+; the mission page: "n/X" at the end of each named counter step's row (its
+; text must leave room)
+	ld a, [wJournalMission]
+	call Journal_GetMission
+	ld bc, MISSION_NSTEPS
+	add hl, bc
+	ld a, [hli]
+	ld b, a
+	ld c, 0
+	decoord 0, 3
+.loop
+	push bc
+	push de
+	push hl
+	ld a, [wJournalStepsShown]
+	inc c
+.shift
+	rrca
+	dec c
+	jr nz, .shift
+	jr nc, .next ; not named
+	call Journal_CountText
+	jr nc, .next
+	pop hl
+	pop de
+	push de
+	push hl
+	ld a, SCREEN_WIDTH - 1
+	sub c
+	add e
+	ld l, a
+	adc d
+	sub l
+	ld h, a
+	ld de, wStringBuffer2
+	rst PlaceString
+.next
+	pop hl
+	ld bc, MSTEP_LENGTH
+	add hl, bc
+	pop de
+	ld a, SCREEN_WIDTH
+	add e
+	ld e, a
+	adc d
+	sub e
+	ld d, a
+	pop bc
+	inc c
+	dec b
+	jr nz, .loop
+	ret
+
+Journal_CountText:
+; hl = a step's check -> carry, wStringBuffer2 = "n/X" and c = its length if
+; it's a counter's (n is shown up to X)
+	ld a, [hl]
+	cp MC_COUNTER
+	jr z, .counter
+	and a
+	ret
+
+.counter
+	inc hl
+	ld a, [hli] ; the counter
+	ld d, [hl] ; X
+	call Journal_GetCounter
+	cp d
+	jr c, .got_count
+	ld a, d
+.got_count
+	ld [wJournalEvalSteps], a
+	push de
+	ld hl, wStringBuffer2
+	ld de, wJournalEvalSteps
+	lb bc, PRINTNUM_LEFTALIGN | 1, 3
+	call PrintNum
+	pop de
+	ld [hl], "/"
+	inc hl
+	ld a, d
+	ld [wJournalEvalSteps], a
+	ld de, wJournalEvalSteps
+	lb bc, PRINTNUM_LEFTALIGN | 1, 3
+	call PrintNum
+	ld [hl], "@"
+	ld a, l
+	sub LOW(wStringBuffer2)
+	ld c, a
+	scf
+	ret
+
+; Offers (specials) -----------------------------------------------------------
+
+JournalCheckOffer::
+; special: wScriptVar = a mission in JournalOffers -> wScriptVar = TRUE if the
+; player has taken it, else FALSE; the mission is kept for JournalTakeOffer and
+; JournalDeclineOffer.
+	ld a, [wScriptVar]
+	ld [wJournalOfferMission], a
+	call Journal_StartState
+	ld b, FALSE
+	bit MISSION_STARTED_F, a
+	jr z, .got
+	bit MISSION_OFFERED_F, a
+	jr nz, .got
+	ld b, TRUE
+.got
+	ld a, b
+	ld [wScriptVar], a
+	ret
+
+JournalOfferDeclined::
+; special: wScriptVar = TRUE if the player turned down the mission
+; JournalCheckOffer looked up (its status is JSTATUS_OFFERED)
+	ld a, [wJournalOfferMission]
+	ld c, a
+	call Journal_GetStatus
+	cp JSTATUS_OFFERED
+	ld a, TRUE
+	jr z, .got
+	xor a
+.got
+	ld [wScriptVar], a
+	ret
+
+JournalTakeOffer::
+; special: the player takes the mission JournalCheckOffer looked up
+	ld a, JSTATUS_TAKEN
+	jr JournalAnswerOffer
+
+JournalDeclineOffer::
+; special: the player turns it down for now (it shows as offered)
+	ld a, JSTATUS_OFFERED
+JournalAnswerOffer:
+	ld b, a
+	ld a, [wJournalOfferMission]
+	ld c, a
+	ld a, b
+	call Journal_SetStatus
+	ld hl, wMapNameSignFlags
+	set JOURNAL_CHECK_PENDING, [hl]
+	ret
+
+JournalAideMission::
+; special: wScriptVar = the Aides mission of the region the player is in
+	call IsInJohto ; a = the region
+	add MISSION_JOHTO_AIDES
+	ld [wScriptVar], a
+	ret
+
+	assert MISSION_KANTO_AIDES == MISSION_JOHTO_AIDES + KANTO_REGION - JOHTO_REGION
+	assert MISSION_HOENN_AIDES == MISSION_JOHTO_AIDES + HOENN_REGION - JOHTO_REGION
+	assert JOHTO_REGION == 0
+
+; Rewards (JournalRewards) ----------------------------------------------------
+
+JournalRewardScript::
+; farscall with wScriptVar = MISSION_*, a text box open: if the mission's
+; reward waits to be collected, the giver hands it over. wScriptVar = TRUE if
+; they spoke (the reward given, or no room in the Pack for it), else FALSE.
+	special JournalCheckReward
+	iffalse .none
+	writetext JournalRewardThanksText
+	promptbutton
+	ifequal JREWARD_ITEM, .item
+	ifequal JREWARD_SCRIPT, .script
+; money or BP
+	special JournalPayReward
+	writetext JournalRewardReceivedText
+	playsound SFX_ITEM
+	waitsfx
+	waitbutton
+	sjump .collected
+
+.item
+	special JournalRewardItem
+	verbosegiveitemvar ITEM_FROM_MEM, VAR_STRINGBUFFER2
+	iffalse .spoke ; no room: it waits
+.collected
+	special JournalCollectReward
+.spoke
+	setval TRUE
+	end
+
+.script
+	special JournalCollectReward
+	memcall wStringBuffer2
+	setval TRUE
+	end
+
+.none
+	end
+
+JournalRewardThanksText:
+	text "Thanks for all"
+	line "your help!"
+	para "Please take this"
+	line "as a reward."
+	done
+
+JournalRewardReceivedText:
+	text "<PLAYER> received"
+	line "@"
+	text_ram wStringBuffer3
+	text "!"
+	done
+
+JournalCheckReward::
+; special: wScriptVar = MISSION_* -> wScriptVar = the JREWARD_* kind of its
+; reward if it waits to be collected (every step done), else FALSE (none, or
+; paid by itself); the mission is kept for the other reward specials.
+	ld a, [wScriptVar]
+	ld [wJournalRewardMission], a
+	call Journal_EvalMission
+	bit MISSION_REWARD_F, a
+	jr z, .none
+	call Journal_RewardEntry
+	ld a, [hl] ; JOURNAL_REWARD_KIND
+	bit JREWARD_AUTO_F, a
+	jr nz, .none
+	ld [wScriptVar], a
+	ret
+
+.none
+	xor a
+	ld [wScriptVar], a
+	ret
+
+Journal_RewardEntry:
+; hl = wJournalRewardMission's JournalRewards entry, after the mission
+	ld a, [wJournalRewardMission]
+	jmp Journal_FindReward
+
+JournalRewardItem::
+; special: for verbosegiveitemvar ITEM_FROM_MEM, VAR_STRINGBUFFER2: wScriptVar
+; = the reward's item, wStringBuffer2 = how many
+	call Journal_RewardEntry
+	inc hl ; JOURNAL_REWARD_ARG
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hl] ; JOURNAL_REWARD_COUNT
+	ld [wStringBuffer2], a
+	ld h, d
+	ld l, e
+	call GetItemIDFromIndex
+	ld [wScriptVar], a
+	ret
+
+JournalPayReward::
+; special: pay the reward's money or BP; wStringBuffer3 = its name
+	call Journal_RewardEntry
+	dec hl
+	push hl
+	call Journal_PayReward
+	pop hl
+	ld bc, JOURNAL_REWARD_NAME
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld de, wStringBuffer3
+.copy
+	ld a, [hli]
+	ld [de], a
+	inc de
+	cp "@"
+	jr nz, .copy
+	ret
+
+JournalCollectReward::
+; special: the reward is collected; for a script reward, wStringBuffer2 = its
+; bank and address (memcall)
+	ld a, [wJournalRewardMission]
+	ld c, a
+	ld a, JSTATUS_COLLECTED
+	call Journal_SetStatus
+	ld hl, wMapNameSignFlags
+	set JOURNAL_CHECK_PENDING, [hl]
+	call Journal_RewardEntry
+	inc hl ; JOURNAL_REWARD_ARG
+	ld a, BANK(JournalRewards)
+	ld [wStringBuffer2], a
+	ld a, [hli]
+	ld [wStringBuffer2 + 1], a
+	ld a, [hl]
+	ld [wStringBuffer2 + 2], a
+	ret
+
+; Counters (JournalCounters) ---------------------------------------------------
+
+JournalCount::
+; special (journalcount): wScriptVar = a JCOUNT_SCRIPT counter: count one, if
+; its mission is in progress
+	ld a, [wScriptVar]
+	ld c, a
+	ld b, 0
+	ld hl, JournalCounters
+	add hl, bc
+	add hl, bc
+	add hl, bc
+	add hl, bc
+	assert JOURNAL_COUNTER_LENGTH == 4
+	jr Journal_CountEntry
+
+Journal_CountEvent::
+; a = JCOUNT_*, de = its argument (a species index, a type, a map group and
+; number): count one for each counter of that kind that matches, if its mission
+; is in progress. Works in battle: it reads only the saved journal data.
+	ld b, a
+	ld c, 0 ; counter
+	ld hl, JournalCounters
+.loop
+	ld a, [hl] ; JOURNAL_COUNTER_KIND
+	cp -1
+	ret z
+	cp b
+	jr nz, .next
+	push bc
+	push de
+	push hl
+	inc hl
+	inc hl ; JOURNAL_COUNTER_ARG
+	call .Matches
+	pop hl
+	push hl
+	call c, Journal_CountEntry
+	pop hl
+	pop de
+	pop bc
+.next
+	ld a, JOURNAL_COUNTER_LENGTH
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	inc c
+	jr .loop
+
+.Matches:
+; carry if the event's argument de matches the counter's at hl
+	ld a, b
+	cp JCOUNT_CATCH_TYPE
+	jr z, .low_byte
+	cp JCOUNT_TRAINER_WINS
+	jr z, .map
+; a species index (0: any)
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	or h
+	scf
+	ret z ; any
+	ld a, l
+	cp e
+	jr nz, .no
+	ld a, h
+	cp d
+	jr nz, .no
+	scf
+	ret
+
+.low_byte
+	ld a, [hl]
+	cp e
+	jr nz, .no
+	scf
+	ret
+
+.map
+; the counter's group and number (0: any map of the group)
+	ld a, [hli]
+	cp d
+	jr nz, .no
+	ld a, [hl]
+	and a
+	scf
+	ret z
+	cp e
+	jr nz, .no
+	scf
+	ret
+
+.no
+	and a
+	ret
+
+Journal_CountEntry:
+; hl = counter c's JournalCounters entry: count one if its mission is in
+; progress (by the announced progress: started, steps left, not just offered)
+	inc hl
+	ld a, [hl] ; JOURNAL_COUNTER_MISSION
+	push bc
+	ld c, a
+	call Journal_GetStatus
+	cp JSTATUS_OFFERED
+	jr z, .not_counting
+	push bc
+	call Journal_GetSeen
+	pop bc
+	and a
+	jr z, .not_counting ; not started
+	dec a
+	ld b, a ; steps done
+	ld a, c
+	push bc
+	call Journal_GetMission
+	pop bc
+	ld de, MISSION_NSTEPS
+	add hl, de
+	ld a, b
+	cp [hl]
+	jr nc, .not_counting ; every step done
+	pop bc
+	ld a, c
+	call Journal_CounterAddress
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wJournalCounters)
+	ldh [rSVBK], a
+	inc [hl]
+	jr nz, .counted
+	dec [hl] ; up to 255
+.counted
+	pop af
+	ldh [rSVBK], a
+	ld hl, wMapNameSignFlags
+	set JOURNAL_CHECK_PENDING, [hl]
+	ret
+
+.not_counting
+	pop bc
+	ret
+
+Journal_CaughtMon::
+; a wild Pokémon was caught (wEnemyMon): count catches of its species and type
+	ld a, [wEnemyMonSpecies]
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l
+	ld a, JCOUNT_CATCH
+	call Journal_CountEvent
+	ld a, [wEnemyMonType1]
+	ld e, a
+	ld a, JCOUNT_CATCH_TYPE
+	call Journal_CountEvent
+	ld a, [wEnemyMonType2]
+	ld hl, wEnemyMonType1
+	cp [hl]
+	ret z
+	ld e, a
+	ld a, JCOUNT_CATCH_TYPE
+	jmp Journal_CountEvent
+
+Journal_EnemyFainted::
+; the enemy's Pokémon fainted: count it if it was wild
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE
+	ret nz
+	ld a, [wEnemyMonSpecies]
+	call GetPokemonIndexFromID
+	ld d, h
+	ld e, l
+	ld a, JCOUNT_WILD_KO
+	jmp Journal_CountEvent
+
+Journal_TrainerWin::
+; a trainer battle was won on the current map
+	ld a, [wMapGroup]
+	ld d, a
+	ld a, [wMapNumber]
+	ld e, a
+	ld a, JCOUNT_TRAINER_WINS
+	jmp Journal_CountEvent
+
+; The pinned mission's banner --------------------------------------------------
+
+Journal_RegionCheck::
+; A map name sign for landmark a: on arriving in another region, the banner
+; shows the pinned mission's title (after the sign), if one is in progress.
+	cp -1
+	ret z
+	cp LANDMARK_SPECIAL
+	ret z
+	call LandmarkToRegion
+	inc a
+	ld hl, wJournalLastRegion
+	ld b, [hl]
+	ld [hl], a
+	cp b
+	ret z
+	ld a, b
+	and a
+	ret z ; the first sign since the game was loaded
+	call Journal_PinnedActive
+	ret c
+	ld hl, wMapNameSignFlags
+	set JOURNAL_BANNER_WAITING, [hl]
+	set JOURNAL_BANNER_PIN, [hl]
+	ret
+
+Journal_PinBannerText::
+; wStringBuffer1 = "▶" and the pinned mission's title ("Journal updated!" if
+; there's none)
+	call Journal_GetPinned
+	cp -1
+	jr z, .updated
+	call Journal_GetMission
+	inc hl ; MISSION_TITLE
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld de, wStringBuffer1
+	ld a, "▶"
+	ld [de], a
+	inc de
+.copy
+	ld a, [hli]
+	ld [de], a
+	inc de
+	cp "@"
+	jr nz, .copy
+	ret
+
+.updated
+	ld hl, JournalUpdatedText
+	ld de, wStringBuffer1
+	ld bc, JournalUpdatedText.End - JournalUpdatedText
+	rst CopyBytes
+	ret
+
+JournalUpdatedText:
+	db "Journal updated!@"
+.End
+
 JournalActiveText:   db "Active@"
+JournalOfferedText:  db "Offered@"
+JournalRewardText:   db "Reward:@"
 JournalDoneText:     db "Done@"
 JournalNoneText:     db "No missions yet.@"
 JournalCompleteText: db "Complete!@"

@@ -45,6 +45,10 @@ InitMapNameSign::
 	call .CheckSpecialMap
 	jr z, .dont_do_map_sign
 
+	; a new region: the pinned mission's banner comes after this sign
+	ld a, [wCurLandmark]
+	farcall Journal_RegionCheck
+
 	; a journal banner on screen gives way to the map name, then comes back
 	ld hl, wMapNameSignFlags
 	bit JOURNAL_BANNER, [hl]
@@ -147,6 +151,7 @@ PlaceMapNameSign::
 	; the sign is gone: a journal banner is over
 	ld hl, wMapNameSignFlags
 	res JOURNAL_BANNER, [hl]
+	res JOURNAL_BANNER_PIN, [hl]
 	jr .stage_5_sliding_out
 
 .timer_running
@@ -225,6 +230,11 @@ LoadMapNameSignGFX:
 	ld hl, wMapNameSignFlags
 	bit JOURNAL_BANNER, [hl]
 	jr z, .landmark
+	bit JOURNAL_BANNER_PIN, [hl]
+	jr z, .journal_updated
+	farcall Journal_PinBannerText
+	jr .got_name
+.journal_updated
 	ld hl, JournalBannerText
 	ld de, wStringBuffer1
 	ld bc, JournalBannerText.End - JournalBannerText

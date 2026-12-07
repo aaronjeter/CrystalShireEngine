@@ -1214,3 +1214,10 @@ MACRO loadboss
 ; makes the next wild battle a boss battle (BOSS_*)
 	loadmem wBossID, \1
 ENDM
+
+MACRO journalcount
+; count one on a JCOUNT_SCRIPT journal counter (JournalCounters), if its
+; mission is in progress
+	setval \1
+	special JournalCount
+ENDM

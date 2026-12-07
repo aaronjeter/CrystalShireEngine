@@ -970,6 +970,7 @@ wJournalEvalResult:: db ; scratch for the mission checks
 wJournalEvalSteps:: db ; scratch for the mission checks
 wJournalStepCursor:: db ; the highlighted step on the mission page; -1: its title
 wJournalStepsShown:: db ; flags: the steps the mission page names
+wJournalEvalMission:: db ; scratch for the mission checks
 
 NEXTU
 ; new game setup pages
@@ -2599,7 +2600,10 @@ wScaledMonEvolved:: db ; ReadTrainerMon: TRUE if a scaled party's Pokemon evolve
 wOtherTrainerType:: db
 wTrainerGroupBank:: db
 wTrainerWildcardDraws:: db ; TrainerWildcardPick: draws left before a repeated species is accepted
-	ds 5 ; unused
+wJournalOfferMission:: db ; the mission JournalCheckOffer looked up, for JournalTakeOffer / JournalDeclineOffer
+wJournalLastRegion:: db ; the region of the last map name sign + 1 (0: none yet), for the pin banner
+wJournalRewardMission:: db ; the mission JournalCheckReward looked up, for the other reward specials
+	ds 2 ; unused
 wItemPopupHiddenPicture:: db ; ShowItemPicturePopup: HIDDEN_PICTURE_* taken away while the box is up
 wItemPopupHiddenPictureID:: db ; its trainer class or species
 
@@ -3790,9 +3794,15 @@ wJournalUnread:: ds 4 ; flags: missions updated since the player last opened the
 wStartMenuOrderSaved:: ds (NUM_START_MENU_SLOTS + 1) / 2 ; per slot, a nibble: the slot's entry xor the slot's index (all 0: the default order)
 wFollowerPickupItem:: dw ; the item the following Pokémon picked up (an item index; 0: none)
 wVsSeekerCharge:: db ; steps left until the Vs Seeker can be used again (0: charged)
-wJournalSeen2:: ds 1 ; as wJournalSeen, for missions JOURNAL_SEEN_MISSIONS and up
-	assert NUM_MISSIONS <= JOURNAL_SEEN_MISSIONS + 2, "wJournalSeen2 holds 2 missions"
+wJournalSeen2:: ds 1 ; as wJournalSeen, for missions JOURNAL_SEEN_MISSIONS and JOURNAL_SEEN_MISSIONS + 1
 wMonFlagsFormat:: db ; MON_FLAGS_FORMAT once the saved party-side Pokémon are up to date (UpgradeMonFlags)
+; added Dec 2026, after the bytes above (saved games keep their places)
+wJournalSeen3:: ds 1 ; as wJournalSeen, for missions JOURNAL_SEEN_MISSIONS + 2 and + 3
+	assert NUM_MISSIONS <= JOURNAL_SEEN_MISSIONS + 4, "wJournalSeen2 and wJournalSeen3 hold 4 missions"
+wJournalStatus:: ds JOURNAL_STATUS_MISSIONS / 4 ; per mission, 2 bits: JSTATUS_*
+	assert NUM_MISSIONS <= JOURNAL_STATUS_MISSIONS
+wJournalPinned:: db ; the pinned mission + 1 (0: none)
+wJournalCounters:: ds NUM_JOURNAL_COUNTERS ; JournalCounters' counts (up to 255)
 wSaveExtensionUsed::
 	ds SAVE_EXTENSION_LENGTH - (wSaveExtensionUsed - wSaveExtension)
 wSaveExtensionEnd::

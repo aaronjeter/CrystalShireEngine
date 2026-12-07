@@ -20,6 +20,7 @@
 	const MC_DEFENSES    ; at least n World Cup title defenses
 	const MC_CAUGHT      ; species (index) caught, per the Pokédex
 	const MC_CALL        ; routine (in the journal's section) returns carry
+	const MC_COUNTER     ; counter (low byte) at least n (high byte): JournalCounters
 DEF NUM_MISSION_CHECKS EQU const_value
 
 ; mission regions (the detail page's label)
@@ -36,6 +37,8 @@ DEF MISSION_TITLE_LENGTH EQU 15 ; the list shows NEW after it
 ; wJournalState entries
 DEF MISSION_STARTED_F EQU 7
 DEF MISSION_DONE_F    EQU 6
+DEF MISSION_OFFERED_F EQU 5 ; offered, not taken (JournalOffers): shown grayed, never done
+DEF MISSION_REWARD_F  EQU 4 ; every step done, its reward not collected yet (JournalRewards): not done
 DEF MISSION_STEPS_MASK EQU %1111 ; steps done
 
 ; journal tabs
@@ -89,7 +92,39 @@ DEF NUM_JOURNAL_REGIONS EQU NUM_MISSION_REGIONS + 1
 ; (JournalOrder sets where they show)
 	const MISSION_KANTO_ROCKETS
 	const MISSION_JOHTO_BEASTS
+if DEF(_DEBUG)
+	const MISSION_DEBUG_COUNTERS ; the counters' test (debug builds: started by counter 7)
+endc
 DEF NUM_MISSIONS EQU const_value
+
+; wJournalStatus: 2 bits per mission, for the missions in JournalOffers (and
+; rewards, later): set by the journal's specials
+	const_def
+	const JSTATUS_NONE      ; not offered (or taken on an old save: JournalOffers' taken check)
+	const JSTATUS_OFFERED   ; the player said no
+	const JSTATUS_TAKEN     ; the player said yes
+	const JSTATUS_COLLECTED ; the reward was collected
+DEF JOURNAL_STATUS_MISSIONS EQU 32
+
+; JournalRewards kinds
+	const_def
+	const JREWARD_NONE
+	const JREWARD_ITEM   ; argument: the item, count: how many
+	const JREWARD_MONEY  ; argument: the amount
+	const JREWARD_BP     ; argument: the amount (up to 255)
+	const JREWARD_SCRIPT ; argument: a script in the journal's section (collected only)
+DEF JREWARD_AUTO_F EQU 7 ; paid by itself when the player is next free (else: from the giver)
+DEF JREWARD_AUTO EQU 1 << JREWARD_AUTO_F
+
+; JournalCounters kinds (MC_COUNTER steps): a counter counts only while its
+; mission is in progress
+	const_def
+	const JCOUNT_SCRIPT       ; raised by scripts: journalcount
+	const JCOUNT_CATCH        ; catches of a species (index; 0: any)
+	const JCOUNT_CATCH_TYPE   ; catches of a type
+	const JCOUNT_TRAINER_WINS ; trainer battles won on a map (group, number; number 0: any map of the group)
+	const JCOUNT_WILD_KO      ; wild Pokémon knocked out (species index; 0: any)
+DEF NUM_JOURNAL_COUNTERS EQU 8 ; wJournalCounters
 
 ; wJournalSeen holds the first JOURNAL_SEEN_MISSIONS missions; wJournalSeen2, at
 ; the end of the save extension, the ones after

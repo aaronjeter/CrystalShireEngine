@@ -178,6 +178,7 @@ DEF INIT_MON_LIST        EQU 5
 	const JOURNAL_CHECK_PENDING  ; 2 something happened: check the journal when the player is free
 	const JOURNAL_BANNER         ; 3 the sign shows "Journal updated!"
 	const JOURNAL_BANNER_WAITING ; 4 the banner waits for a map name sign to finish
+	const JOURNAL_BANNER_PIN     ; 5 the banner shows the pinned mission's title instead
 
 ; wTimeOfDay::
 	const_def

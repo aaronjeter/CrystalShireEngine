@@ -2647,6 +2647,7 @@ FaintYourPokemon:
 	jmp StdBattleTextbox
 
 FaintEnemyPokemon:
+	farcall Journal_EnemyFainted
 	call WaitSFX
 	ld de, SFX_KINESIS
 	call PlaySFX
@@ -2743,6 +2744,7 @@ WinTrainerBattle:
 	and a
 	ret nz
 	farcall PassportTrainerBeaten
+	farcall Journal_TrainerWin
 
 	call BattleWinSlideInEnemyTrainerFrontpic
 	ld c, 40
