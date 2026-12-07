@@ -138,6 +138,39 @@ def case_tiers():
               f'{len(inside)}/30 tier, stray {stray}')
 
 
+def sleepy_spawn_nearby(g):
+    """Move a wild spawn 3 tiles left of the player as a sleepy one (OW_SLEEPY shows its
+    "Zzz" once the player is 2 to 4 tiles away). Returns wSpawnEmoteObject once the "Zzz"
+    is up (0 if it never shows); if a spawn's emote is already up, that one."""
+    molen = g.const('MAPOBJECT_LENGTH')
+    spawn_type = g.const('OBJECTTYPE_WILDSPAWN')
+    objs = [i for i in range(1, g.const('NUM_OBJECTS'))
+            if g.rd(f'wMapObjects+{i * molen + 1}') and g.rd(f'wMapObjects+{i * molen + 8}') == spawn_type]
+    if g.rd('wSpawnEmoteObject'):
+        return g.rd('wSpawnEmoteObject')  # one is up already
+    if not objs:
+        return 0
+    o = objs[0]
+    px, py = g.rd('wXCoord'), g.rd('wYCoord')
+    bk, ad = g.sym['DeleteObjectStruct']
+    fc = g.sym['FarCall'][1]
+    g.run_script(f'\tdb callasm_command\n\tdb 0\n\tdw DelCode\n\tend\nDelCode:\n\tld a, {o}\n'
+                 f'\trst ${fc:02X}\n\tdb ${bk:02x}\n\tdw ${ad:04x}\n\tret')
+    g.frames(20)
+    g.wr(f'wObjectMasks+{o}', 0)
+    g.wr(f'wMapObjects+{o * molen + 2}', py + 4)
+    g.wr(f'wMapObjects+{o * molen + 3}', px - 3 + 4)
+    g.wr(f'wMapObjects+{o * molen + 15}', g.const('OW_SLEEPY'))  # MAPOBJECT_SPAWN_STATE
+    g.wr(f'wMapObjects+{o * molen + 9}', 0)  # MAPOBJECT_SPAWN_MODS
+    bk, ad = g.sym['InitializeVisibleSprites']
+    g.run_script(f'\tdb callasm_command\n\tdb ${bk:02x}\n\tdw ${ad:04x}\n\tend')
+    for _ in range(240):
+        g.frames(1)
+        if g.rd('wSpawnEmoteObject'):
+            break
+    return g.rd('wSpawnEmoteObject')
+
+
 def case_emote():
     g = new(held=g_const16('POTION'))
     g.wr('wFollowerFlags', g.rd('wFollowerFlags') & ~2)
@@ -175,11 +208,7 @@ def case_emote():
     g = new(held=g_const16('POTION'))
     g.run_script('\twarp ROUTE_29, 40, 10\n\tend'); g.frames(200)
     g.wr('wFollowerFlags', g.rd('wFollowerFlags') & ~2)
-    for k in 'LRLRLR':
-        step(g, k)
-        if g.rd('wSpawnEmoteObject'):
-            break
-    spawn = g.rd('wSpawnEmoteObject')
+    spawn = sleepy_spawn_nearby(g)
     g.wr('wFollowerFlags', g.rd('wFollowerFlags') | 2)
     j = step(g, 'R')
     check("a spawn's emote on screen: taken away when the item emote shows",
