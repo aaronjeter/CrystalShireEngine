@@ -93,6 +93,7 @@ DEF GBPRINTER_DARKEST  EQU $7f
 	const NUZLOCKE_ON     ; 4 (1 = Nuzlocke mode: engine/events/nuzlocke.asm)
 	const SOUND_SPEED_F   ; 5-6 (0 = 1x, 1 = 2x, 2 = 3x: sound slowed down and lowered for a sped-up emulator)
 DEF SOUND_SPEED_MASK EQU %11 << SOUND_SPEED_F
+DEF DIAGONALS_OFF EQU 7 ; (0 = diagonal steps when a vertical and a horizontal direction are held)
 
 DEF NUM_NUZLOCKE_AREA_BYTES EQU 32 ; wNuzlockeAreaFlags: one bit per landmark
 ; NuzlockeSignIcon results, also the characters the place-name sign draws as icons

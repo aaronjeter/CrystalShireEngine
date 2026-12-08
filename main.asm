@@ -309,7 +309,6 @@ SECTION "bank20", ROMX
 
 INCLUDE "engine/overworld/player_movement.asm"
 INCLUDE "engine/events/engine_flags.asm"
-INCLUDE "engine/overworld/variables.asm"
 
 
 SECTION "Battle Text", ROMX
@@ -462,7 +461,6 @@ INCLUDE "engine/games/unown_puzzle.asm"
 SECTION "bank39", ROMX
 
 INCLUDE "engine/menus/options_menu.asm"
-INCLUDE "engine/movie/splash.asm"
 
 
 SECTION "bank3E", ROMX
@@ -853,3 +851,13 @@ INCLUDE "engine/overworld/spawn_sparkle.asm"
 SECTION "Huffman Text", ROMX
 
 INCLUDE "engine/text/huffman.asm"
+
+
+SECTION "Script Variables", ROMX
+
+INCLUDE "engine/overworld/variables.asm"
+
+
+SECTION "Splash", ROMX
+
+INCLUDE "engine/movie/splash.asm"

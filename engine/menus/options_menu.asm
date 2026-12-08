@@ -15,8 +15,9 @@ DEF OPT_PAGE2 EQU const_value ; first option on page 2
 	const OPT_LEVEL_CAPS    ; 11
 	const OPT_NUZLOCKE      ; 12
 	const OPT_SOUND_SPEED   ; 13
-	const OPT_CANCEL2       ; 14
-DEF NUM_OPTIONS EQU const_value ; 15
+	const OPT_DIAGONALS     ; 14
+	const OPT_CANCEL2       ; 15
+DEF NUM_OPTIONS EQU const_value ; 16
 
 _Option:
 	call ClearJoypad
@@ -109,6 +110,8 @@ StringOptionsPage2:
 	db "        :<LF>"
 	db "Sound Speed<LF>"
 	db "        :<LF>"
+	db "Diagonals<LF>"
+	db "        :<LF>"
 	db "Cancel@"
 
 Options_DrawPage:
@@ -181,6 +184,7 @@ GetOptionPointer:
 	dw Options_LevelCaps
 	dw Options_Nuzlocke
 	dw Options_SoundSpeed
+	dw Options_Diagonals
 	dw Options_Cancel
 
 	const_def
@@ -694,6 +698,26 @@ Options_SoundSpeed:
 	hlcoord 11, 13
 	ld [hli], a
 	ld [hl], 'x'
+	and a
+	ret
+
+Options_Diagonals:
+; DIAGONALS_OFF in wOptions2: diagonal steps unless it's set.
+	ld hl, wOptions2
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << DIAGONALS_OFF
+	ld [hl], a
+.Display:
+	ld de, Options_Follower.On
+	bit DIAGONALS_OFF, [hl]
+	jr z, .got_string
+	ld de, Options_Follower.Off
+.got_string
+	hlcoord 11, 15
+	rst PlaceString
 	and a
 	ret
 

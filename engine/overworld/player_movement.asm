@@ -252,8 +252,11 @@ endc
 ; before stepping straight: the second direction of a diagonal is rarely
 ; pressed on exactly the same frame. Meanwhile the player turns to face the
 ; direction at once, so a short tap still turns (to talk, surf, etc.).
-; Return carry while waiting.
+; Return carry while waiting. Not with diagonals turned off in the options.
 	ld hl, wDiagonalGrace
+	ld a, [wOptions2]
+	bit DIAGONALS_OFF, a
+	jr nz, .grace_reset
 	ld a, [wInputType]
 	cp AUTO_INPUT
 	jr z, .grace_reset ; scripted input (e.g. the step onto the water after Surf)
@@ -307,6 +310,10 @@ endc
 ; current tile, the two tiles beside the way and the destination are all
 ; plain floor or grass (plain water when surfing), nobody stands on them and no coord event would be
 ; skipped. Otherwise walk along whichever of the two ways is open.
+; Not with diagonals turned off in the options.
+	ld a, [wOptions2]
+	and 1 << DIAGONALS_OFF
+	ret nz
 	ld a, [wCurInput]
 	and D_UP | D_DOWN
 	ret z
