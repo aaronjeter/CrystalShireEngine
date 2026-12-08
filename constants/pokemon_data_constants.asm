@@ -405,6 +405,14 @@ DEF NUM_BLESSINGS EQU const_value - MONCOLOR_FIRST_BLESSING
 	assert MONCOLOR_FAIRY == NUM_HIDDEN_POWER_TYPES
 ; a wild shiny gets a random blessing with a 1 in WILD_BLESSING_ODDS chance
 DEF WILD_BLESSING_ODDS EQU 32
+
+; wild build quality tiers (engine/pokemon/wild_quality.asm, data/wild/build_quality_maps.asm)
+	const_def
+	const WILDQUALITY_NONE     ; 0: as in the original game
+	const WILDQUALITY_SEASONED ; 1: caves and forests unless listed
+	const WILDQUALITY_VETERAN  ; 2
+	const WILDQUALITY_ELITE    ; 3: alphas too
+DEF NUM_WILDQUALITY_TIERS EQU const_value
 ; any other wild Pokemon gets a random type's colors (and its Hidden Power DVs)
 ; with a 1 in WILD_TYPE_COLORS_ODDS chance
 DEF WILD_TYPE_COLORS_ODDS EQU 100

@@ -861,3 +861,8 @@ INCLUDE "engine/overworld/variables.asm"
 SECTION "Splash", ROMX
 
 INCLUDE "engine/movie/splash.asm"
+
+
+SECTION "Wild Build Quality", ROMX
+
+INCLUDE "engine/pokemon/wild_quality.asm"

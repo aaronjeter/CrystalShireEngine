@@ -1,7 +1,7 @@
 ; The add_tm, add_hm, and add_mt macros in constants/item_constants.asm simultaneously
 ; define constants for the item IDs and for the corresponding move values.
 
-TMHMMoves:
+TMHMMoves::
 ; entries correspond to *_TMNUM constants (see constants/item_constants.asm)
 	table_width 2
 

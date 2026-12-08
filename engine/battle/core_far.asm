@@ -103,9 +103,11 @@ _LoadEnemyMon:
 ;    37.5% Item1
 ;    12.5% Item2
 
-; 50% chance of getting an item
+; 50% chance of getting an item (more with a build quality tier)
+	farcall WildQualityNoItemChance
+	ld b, a
 	call BattleRandom
-	cp 50 percent + 1
+	cp b
 	ld b, NO_ITEM
 	jr c, .UpdateItem
 
@@ -234,6 +236,7 @@ _LoadEnemyMon:
 	call BattleRandom
 	ld c, a
 	call ShinyCharmBattleDVs
+	farcall WildQualityDVs
 
 .UpdateDVs:
 ; Input DVs in register bc
@@ -505,6 +508,8 @@ _LoadEnemyMon:
 	ld [wSkipMovesBeforeLevelUp], a
 ; Fill moves based on level
 	predef FillMoves
+; then egg and TM moves with a build quality tier
+	farcall WildQualityMoves
 
 .PP:
 ; Trainer battle?
@@ -1170,6 +1175,8 @@ RollWildMonEVs:
 	add d
 	add e
 	ld d, a ; 75-125% of it
+	farcall WildQualityEVUnits ; more for a build quality tier
+	ld d, a
 	srl a
 	ld e, a ; yield units
 	ld a, d

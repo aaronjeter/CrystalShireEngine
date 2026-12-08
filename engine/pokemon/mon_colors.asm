@@ -222,6 +222,12 @@ SetWildMonColor::
 	cp BATTLETYPE_FORCESHINY
 	jr z, .shiny_dvs_done
 	call BattleRandom
+; (improved for the map's build quality tier, like any other wild DVs)
+	push bc
+	ld c, a
+	farcall WildQualityDVs
+	ld a, c
+	pop bc
 	ld [wEnemyMonDVs + 1], a
 	ld [wWildMonDVs + 1], a
 .shiny_dvs_done

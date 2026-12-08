@@ -264,8 +264,10 @@ MaybeHiddenAbility:
 	ld b, ABILITY_SLOT_HIDDEN
 	call GetSpeciesIDAbility
 	jr c, .done ; no hidden ability
+	farcall WildQualityHiddenAbilityChance
+	ld b, a
 	call Random
-	cp WILD_HIDDEN_ABILITY_CHANCE
+	cp b
 	jr nc, .done
 	ld a, ABILITY_SLOT_HIDDEN + 1
 	ld [wAbilitySlotOverride], a

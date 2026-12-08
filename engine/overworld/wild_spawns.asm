@@ -1281,6 +1281,15 @@ PlaceWildSpawn:
 	call Random
 	farcall ShinyCharmSpawnDV
 	ld [wWildSpawnDVs + 1], a
+; better DVs on maps with a build quality tier
+	ld c, a
+	ld a, [wWildSpawnDVs]
+	ld b, a
+	farcall WildQualityDVs
+	ld a, b
+	ld [wWildSpawnDVs], a
+	ld a, c
+	ld [wWildSpawnDVs + 1], a
 	ld a, [wWildSpawnCount]
 	add FIRST_SPAWN_SPRITE_SLOT
 	ld c, a
