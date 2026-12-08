@@ -26,14 +26,14 @@ hVBlankCounter:: db
 
 hMapBorderBlock:: db
 hMapWidthPlus6:: db
-hTilesetBlocksAddress:: db
+hHfBits:: db ; Huffman text: bits left in the current source byte
 
 hROMBank:: db
 hVBlank:: db
 hMapEntryMethod:: db
 
 hMenuReturn:: db
-hUnusedByte:: db
+hHfBank:: db ; Huffman text: the source's bank
 
 hJoypadReleased:: db
 hJoypadPressed::  db
@@ -123,10 +123,9 @@ hLCDCPointer::     db
 hLYOverrideStart:: db
 hLYOverrideEnd::   db
 
-	ds 1 ; unused
-	ds 1 ; unused
+hHfBuf::                     ds 2 ; Huffman text: the character being printed, "<HFCONT>"
 hSerialConnectionStatus::    db
-	ds 1 ; unused
+hHfSrcLo::                   db ; Huffman text: next source byte (low)
 hSerialSend::                db
 hSerialReceive::             db
 
@@ -165,7 +164,7 @@ hBattleTurn::
 
 hCGBPalUpdate:: db
 hCGB::          db
-hSGB::          db
+hHfSrcHi::      db ; Huffman text: next source byte (high)
 
 hDMATransfer:: db
 hMobile:: db

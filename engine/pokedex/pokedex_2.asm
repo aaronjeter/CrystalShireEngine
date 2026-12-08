@@ -261,12 +261,13 @@ endr
 	dec c
 	jr z, .done
 ; skip entry
-.loop2
+	push bc
+	push de
 	ld a, b
-	call GetFarByte
-	inc hl
-	cp '@'
-	jr nz, .loop2
+	ld de, 0
+	farcall HfCopyFarString
+	pop de
+	pop bc
 
 .done
 	ld d, h

@@ -1,5 +1,7 @@
 SECTION "Pokedex Entries 001-064", ROMX
 
+	compress_descriptions
+
 BulbasaurPokedexEntry::  INCLUDE "data/pokemon/dex_entries/bulbasaur.asm"
 IvysaurPokedexEntry::    INCLUDE "data/pokemon/dex_entries/ivysaur.asm"
 VenusaurPokedexEntry::   INCLUDE "data/pokemon/dex_entries/venusaur.asm"
@@ -547,4 +549,4 @@ VenusPokedexEntry::      INCLUDE "data/pokemon/dex_entries/weyard/venus.asm"
 MarsPokedexEntry::       INCLUDE "data/pokemon/dex_entries/weyard/mars.asm"
 JupiterPokedexEntry::    INCLUDE "data/pokemon/dex_entries/weyard/jupiter.asm"
 
-
+	end_compress_descriptions

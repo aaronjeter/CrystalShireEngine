@@ -285,9 +285,9 @@ ENDM
 	dict '<USER>',    PlaceMoveUsersName
 	dict '<ENEMY>',   PlaceEnemysName
 	dict '<PLAY_G>',  PlaceGenderedPlayerName
+	dict '<HFCONT>',  HfContinue
+	dict '<CTXT>',    HfStart
 
-	cp TEXT_DICT_LIMIT
-	jr c, PlaceDictWord
 PlaceLiteralChar:
 	ld [hli], a
 	call PrintLetterDelay
@@ -299,8 +299,8 @@ PlaceSpace:
 
 PlaceTileString::
 ; Like PlaceString, but the string at de is made of raw tile indices (e.g. the
-; copyright screen's pre-drawn tiles), copied as-is: PlaceString would expand
-; any byte below TEXT_DICT_LIMIT through the text dictionary.
+; copyright screen's pre-drawn tiles), copied as-is: PlaceString would treat
+; control character values as controls.
 ; Handles "<NEXT>" (two rows below the start of the line) and "@" (end).
 ; Preserves hl.
 	push hl
@@ -327,41 +327,100 @@ PlaceTileString::
 	pop hl
 	ret
 
-PlaceDictWord:
-; a < TEXT_DICT_LIMIT and not a control character: print its TextDictionary
-; string (text compression, see constants/text_dict_charmap.asm), or the
-; character itself if it has none.
-	push de
-	ld e, a
-	ld d, 0
-	ldh a, [hROMBank]
-	push af
-	ld a, BANK(TextDictionary)
-	rst Bankswitch
-	push hl
-	ld hl, TextDictionary
-	add hl, de
-	add hl, de
-	ld a, [hli]
-	ld d, [hl]
-	ld e, a
-	pop hl
-	or d
-	jr z, .literal
-	rst PlaceString
-	ld h, b
-	ld l, c
-	pop af
-	rst Bankswitch
-	pop de
-	jmp NextChar
+HfStart:
+; "<CTXT>" at de: Huffman-compressed text follows (engine/text/huffman.asm).
+; Each character is decoded into hHfBuf, followed by "<HFCONT>", and printed
+; through PlaceNextChar like any other; "<HFCONT>" decodes the next one.
+	inc de
+	ld a, e
+	ldh [hHfSrcLo], a
+	ld a, d
+	ldh [hHfSrcHi], a
+	ld a, $80 ; no bits left
+	ldh [hHfBits], a
+	ld a, ' ' ; the first character is read in the space context
+	ldh [hHfBuf], a
+	ld a, '<HFCONT>'
+	ldh [hHfBuf + 1], a
+	ld de, hHfBuf + 1
+	jmp PlaceNextChar
 
-.literal
-	pop af
+HfContinue:
+; de = hHfBuf + 1: print the next character (or several) of the stream.
+	push hl
+	ldh a, [hROMBank]
+	ldh [hHfBank], a
+	ld a, BANK(HfReadToken)
 	rst Bankswitch
-	pop de
+	ldh a, [hHfBuf]
+	call HfReadToken
+	jr c, .several
+	ld b, a
+	ldh a, [hHfBank]
+	rst Bankswitch
+	ld a, b
+	pop hl
+	cp '@'
+	jr z, .end
+	ldh [hHfBuf], a
+	ld de, hHfBuf
+	jmp PlaceNextChar
+
+.end
+; de = the stream's last byte, as for "@" in uncompressed text
+	ldh a, [hHfSrcLo]
+	ld e, a
+	ldh a, [hHfSrcHi]
+	ld d, a
+	dec de
+	ld b, h
+	ld c, l
+	pop hl
+	ret
+
+.several
+; plain characters, printed like PlaceLiteralChar does
+	ldh [hHfBuf], a
+	ld d, h
+	ld e, l
+	pop hl
+.loop
+	ld a, BANK(HfReadToken)
+	rst Bankswitch
 	ld a, [de]
-	jr PlaceLiteralChar
+	inc de
+	ld b, a
+	ldh a, [hHfBank]
+	rst Bankswitch
+	ld a, b
+	and a
+	jr z, .done
+	ld [hli], a
+	call PrintLetterDelay
+	jr .loop
+
+.done
+	ld de, hHfBuf + 1
+	jmp PlaceNextChar
+
+HfRefill::
+; Read the next source byte for HfReadToken: c = its bits above a 1, carry =
+; its first bit. Preserves a.
+	push af
+	ldh a, [hHfBank]
+	rst Bankswitch
+	ld a, [de]
+	inc de
+	scf
+	rla
+	ld c, a
+	ld b, 0
+	rl b
+	ld a, BANK(HfReadToken)
+	rst Bankswitch
+	pop af
+	srl b
+	ret
 
 MACRO print_name
 	push de

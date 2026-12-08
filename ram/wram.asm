@@ -2776,6 +2776,11 @@ wDudeKeyItems:: ds 18 + 1
 
 wDudeNumBalls:: db
 wDudeBalls:: ds 2 * 4 + 1
+
+NEXTU
+; the radio's Pokédex show: the entry's two pages, decompressed
+wPokedexShowBuffer:: ds 160
+
 ENDU
 
 wd430:: ; mobile

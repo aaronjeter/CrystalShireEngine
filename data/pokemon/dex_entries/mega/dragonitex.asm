@@ -2,4 +2,4 @@
 	dw 503, 1890 ; height, weight
 
 	desc "---"
-	next "---"
+	next "---@"

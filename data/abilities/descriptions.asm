@@ -1,3 +1,5 @@
+	compress_descriptions
+
 AbilityDescriptions:
 ; entries correspond to ABILITY_* constants
 	table_width 2
@@ -552,3 +554,5 @@ ShellArmorDesc:
 PoisonHealDesc:
 	desc  "Poison restores HP"
 	next  "instead of hurting.@"
+
+	end_compress_descriptions

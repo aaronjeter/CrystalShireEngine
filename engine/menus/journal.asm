@@ -1835,19 +1835,21 @@ Journal_DrawDetail:
 .got_text
 	add hl, bc
 	ld a, [hli]
-	ld d, [hl]
-	ld e, a
+	ld h, [hl]
+	ld l, a
+	ld de, wStringBuffer1
+	ldh a, [hROMBank]
+	farcall HfCopyFarString
 	ld hl, wStringBuffer1
-.copy
-	ld a, [de]
-	inc de
+.line_feeds
+	ld a, [hl]
 	cp '<LF>'
-	jr nz, .copy_char
-	ld a, '<NEXT>'
-.copy_char
-	ld [hli], a
+	jr nz, .next_char
+	ld [hl], '<NEXT>'
+.next_char
+	inc hl
 	cp '@'
-	jr nz, .copy
+	jr nz, .line_feeds
 	hlcoord 1, 12
 	ld de, wStringBuffer1
 	rst PlaceString

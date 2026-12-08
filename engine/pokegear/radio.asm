@@ -665,9 +665,21 @@ PokedexShow2:
 rept 4
 	inc hl
 endr
-	ld a, l
+; the entry's two pages, decompressed, for the lines that follow
+	ld a, [wPokedexShowPointerBank]
+	ld de, wPokedexShowBuffer
+	farcall HfCopyFarString
+	ld a, [wPokedexShowPointerBank]
+	farcall HfCopyFarString
+; empty lines after the entry, for a short one
+	ld h, d
+	ld l, e
+	ld bc, SCREEN_WIDTH
+	ld a, '@'
+	rst ByteFill
+	ld a, LOW(wPokedexShowBuffer)
 	ld [wPokedexShowPointerAddr], a
-	ld a, h
+	ld a, HIGH(wPokedexShowBuffer)
 	ld [wPokedexShowPointerAddr + 1], a
 	ld a, POKEDEX_SHOW_3
 	jmp PrintRadioLine

@@ -1,3 +1,5 @@
+	compress_descriptions
+
 MoveDescriptions::
 ; entries correspond to move ids (see constants/move_constants.asm)
 	indirect_table 2, 1
@@ -1857,3 +1859,5 @@ WeatherBallDescription:
 SwitchHitDescription:
 	desc "Strike then switch"
 	next "#mon.@"
+
+	end_compress_descriptions

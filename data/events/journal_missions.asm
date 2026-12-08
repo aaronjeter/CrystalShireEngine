@@ -34,7 +34,9 @@ MACRO mtitle
 ENDM
 
 MACRO mtext
+	compress_descriptions
 	dialog_db \#, "@"
+	end_compress_descriptions
 ENDM
 
 JournalMissions:

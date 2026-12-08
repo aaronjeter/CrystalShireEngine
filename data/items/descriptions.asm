@@ -1,3 +1,5 @@
+	compress_descriptions
+
 ItemDescriptions:
 	indirect_table 2, 1
 	indirect_entries NUM_ITEM_POCKET, ItemDescriptions1
@@ -1209,3 +1211,5 @@ FinFossilDesc:
 FangFossilDesc:
 	desc "A fossilized"
 	next "Fang (Rare).@"
+
+	end_compress_descriptions

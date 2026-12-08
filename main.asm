@@ -530,11 +530,6 @@ SECTION "bank5B", ROMX
 INCLUDE "engine/movie/trade_animation.asm"
 
 
-SECTION "Text Dictionary", ROMX
-
-INCLUDE "data/text/text_dictionary.asm"
-
-
 SECTION "Crystal Phone Text 2", ROMX
 
 INCLUDE "data/phone/text/bike_shop.asm"
@@ -853,3 +848,8 @@ INCLUDE "engine/items/pack_repair.asm"
 SECTION "Spawn Sparkle", ROMX
 
 INCLUDE "engine/overworld/spawn_sparkle.asm"
+
+
+SECTION "Huffman Text", ROMX
+
+INCLUDE "engine/text/huffman.asm"
