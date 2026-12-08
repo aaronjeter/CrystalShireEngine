@@ -19,11 +19,12 @@ BattleResortTowerReceptionistScript:
 	faceplayer
 	opentext
 	checkevent EVENT_FACILITY_HARD_KANTO
-	iffalse .Locked
+	iftrue .Open
 	checkevent EVENT_FACILITY_HARD_JOHTO
-	iffalse .Locked
+	iftrue .Open
 	checkevent EVENT_FACILITY_HARD_HOENN
 	iffalse .Locked
+.Open:
 	checkevent EVENT_GOT_SHINY_CHARM
 	iftrue .NoCharm
 	special TowerHas49Medal
@@ -245,16 +246,14 @@ BattleResortTowerLockedText:
 	line "Battle Tower!"
 
 	para "Only trainers who"
-	line "have cleared every"
+	line "have cleared a"
 	cont "region's hardest"
 	cont "Challenge Hall"
 	cont "may enter."
 
-	para "Please come back"
-	line "after clearing the"
-	cont "halls in Saffron,"
-	cont "Route 40 and"
-	cont "Lilycove!"
+	para "The halls are in"
+	line "Saffron, Route 40"
+	cont "and Lilycove."
 	done
 
 BattleResortTowerInterruptedText:

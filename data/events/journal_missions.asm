@@ -1039,11 +1039,12 @@ Journal_KantoRocketsSeen:
 	dw EVENT_MET_MANAGER_AT_POWER_PLANT, EVENT_SAFFRON_CITY_OPEN, -1
 
 Journal_TowerOpen:
-; all three hard halls cleared
+; a hard hall cleared
 	ld hl, .flags
 	call Journal_CountFlags
-	cp 3
-	ccf
+	and a
+	ret z
+	scf
 	ret
 .flags
 	dw EVENT_FACILITY_HARD_JOHTO, EVENT_FACILITY_HARD_KANTO, EVENT_FACILITY_HARD_HOENN, -1

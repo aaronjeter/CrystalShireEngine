@@ -2203,5 +2203,18 @@
 	const EVENT_BEAT_PLAYTESTER_ROSSOLON
 	const EVENT_BEAT_PLAYTESTER_DAVE
 	const EVENT_BEAT_PLAYTESTER_ACCAD
+	const EVENT_BATTLE_RESORT_BLUE ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_DAISY ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_RED ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_LANCE ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_WILL ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_SILVER ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_GREEN ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_WALLY ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_MISTY ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_BROCK ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_FALKNER ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_REPORTER ; set = hidden (set on every map load)
+	const EVENT_BATTLE_RESORT_TOWER_FAN ; set = hidden (set on every map load)
 	const_next 2560
 DEF NUM_EVENTS EQU const_value ; a00

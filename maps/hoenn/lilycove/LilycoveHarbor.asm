@@ -107,8 +107,19 @@ LilycoveHarborAgentElite4NoScrubsText:
 LilycoveHarborAgentScript:
 	faceplayer
 	opentext
-	checkevent EVENT_BEAT_HOENN_LEAGUE
+; a hard Challenge Hall cleared, or the World Cup's criteria met (or already
+; registered for it)
+	checkevent EVENT_FACILITY_HARD_JOHTO
+	iftrue .Qualified
+	checkevent EVENT_FACILITY_HARD_KANTO
+	iftrue .Qualified
+	checkevent EVENT_FACILITY_HARD_HOENN
+	iftrue .Qualified
+	checkevent EVENT_WORLD_CUP_REGISTERED
+	iftrue .Qualified
+	special CheckWorldCupEligibleScript
 	iffalse .NoScrubs
+.Qualified:
 	writetext LilycoveHarborAgentScriptText
 	yesorno
 	iffalse .NotSailing
@@ -147,16 +158,19 @@ LilycoveHarborAgentNoScrubsText:
 	text "Hi, welcome to"
 	line "Resort Seaways!"
 
-	para "We take eligible"
-	line "trainers to"
+	para "We only take"
+	line "qualified trainers"
+	cont "to the Battle"
+	cont "Resort."
 
-	para "compete in the"
-	line "Battle Resort."
+	para "Clear the hardest"
+	line "Challenge Hall in"
+	cont "Saffron, Route 40"
+	cont "or Lilycove..."
 
-	para "..."
-
-	para "Sorry, we don't"
-	line "take scrubs."
+	para "Or earn 16 Badges"
+	line "and beat a #mon"
+	cont "League."
 	done
 
 LilycoveHarborNotRidingText:

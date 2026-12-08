@@ -581,7 +581,7 @@ Passport_BitIconElement:
 	ret
 
 Passport_TowerOpen:
-; returns nz if all three hard halls are cleared (the Battle Tower is open)
+; returns nz if a hard hall is cleared (the Battle Tower is open)
 	ld hl, .Flags
 .loop
 	ld a, [hli]
@@ -590,19 +590,15 @@ Passport_TowerOpen:
 	ld d, a
 	and e
 	inc a
-	jr z, .open
+	ret z ; none cleared
 	push hl
 	ld b, CHECK_FLAG
 	call EventFlagAction
 	pop hl
 	ld a, c
 	and a
-	jr nz, .loop
-	ret ; z
-
-.open
-	inc a ; nz
-	ret
+	jr z, .loop
+	ret ; nz
 
 .Flags:
 	dw EVENT_FACILITY_HARD_KANTO
