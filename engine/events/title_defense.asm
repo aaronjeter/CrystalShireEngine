@@ -133,7 +133,7 @@ TitleDefenseCopyName:
 	ld a, [hli]
 	ld [de], a
 	inc de
-	cp "@"
+	cp '@'
 	jr nz, .loop
 	ret
 
@@ -212,7 +212,7 @@ TitleDefensePassportList::
 	jr z, .no_up
 	ld hl, 16
 	add hl, de
-	ld [hl], "▲"
+	ld [hl], '▲'
 .no_up
 	ld a, [wPassportListTop]
 	add TD_PASSPORT_ROWS
@@ -223,7 +223,7 @@ TitleDefensePassportList::
 	jr z, .no_down
 	ld hl, 16 + (TD_PASSPORT_ROWS - 1) * SCREEN_WIDTH
 	add hl, de
-	ld [hl], "▼"
+	ld [hl], '▼'
 .no_down
 ; the names
 	ld a, [wPassportListTop]

@@ -414,7 +414,7 @@ PackRegisteredItemMark:
 	ld bc, 2 * SCREEN_WIDTH
 	ld a, 5 ; entries shown
 .clear
-	ld [hl], " "
+	ld [hl], ' '
 	add hl, bc
 	dec a
 	jr nz, .clear

@@ -231,7 +231,7 @@ MonPaletteService:
 	ld a, [de]
 	inc de
 	ld [hli], a
-	cp "@"
+	cp '@'
 	jr nz, .copy_name
 	ld d, h
 	ld e, l

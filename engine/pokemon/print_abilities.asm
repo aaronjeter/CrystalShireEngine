@@ -21,7 +21,7 @@ PrintAbility:
 	rst CopyBytes
 	hlcoord 0, 13
 	ld bc, SCREEN_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	ret
 
@@ -56,7 +56,7 @@ GetAbilityName::
 	ld a, [de]
 	ld [hli], a
 	inc de
-	cp "@"
+	cp '@'
 	jr nz, .loop
 	pop bc
 	pop de

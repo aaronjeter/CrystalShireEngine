@@ -193,7 +193,7 @@ Pokedex_DrawEvoLine:
 	call CheckSeenMon
 	pop hl
 	jr nz, .seen
-	ld [hl], "?"
+	ld [hl], '?'
 	ret
 
 .seen
@@ -239,7 +239,7 @@ Pokedex_DrawEvoLine:
 	ld de, wStringBuffer2
 .copy
 	ld a, [de]
-	cp "@"
+	cp '@'
 	ret z
 	ld [hli], a
 	inc de
@@ -260,7 +260,7 @@ Pokedex_EvoMethodString:
 	jr z, .happiness
 	; EVOLVE_STAT
 	call .Level
-	ld a, " "
+	ld a, ' '
 	ld [hli], a
 	ld a, [wDexEvoTempParam2]
 	dec a ; ATK_GT_DEF
@@ -274,7 +274,7 @@ Pokedex_EvoMethodString:
 
 .level
 	call .Level
-	ld [hl], "@"
+	ld [hl], '@'
 	ret
 
 .item
@@ -291,7 +291,7 @@ Pokedex_EvoMethodString:
 	and c
 	inc a
 	ret z ; -1: no item
-	ld [hl], "/"
+	ld [hl], '/'
 	inc hl
 .item_name
 	push hl
@@ -322,7 +322,7 @@ Pokedex_EvoMethodString:
 ; Copy the string at de to hl, with its "@". hl ends on the "@".
 	ld a, [de]
 	ld [hl], a
-	cp "@"
+	cp '@'
 	ret z
 	inc de
 	inc hl
@@ -331,11 +331,11 @@ Pokedex_EvoMethodString:
 .Level:
 ; "Lv." and the level at wStringBuffer2; hl = after it
 	ld hl, wStringBuffer2
-	ld a, "L"
+	ld a, 'L'
 	ld [hli], a
-	ld a, "v"
+	ld a, 'v'
 	ld [hli], a
-	ld a, "."
+	ld a, '.'
 	ld [hli], a
 	ld de, wDexEvoTempParam
 	lb bc, PRINTNUM_LEFTALIGN | 1, 3

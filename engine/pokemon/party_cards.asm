@@ -276,7 +276,7 @@ PartyCards_StoreString:
 	inc de
 	call PartyCards_Store
 	inc c
-	cp "@"
+	cp '@'
 	ret z
 	dec b
 	jr nz, .loop
@@ -330,7 +330,7 @@ PartyCards_Gather:
 	call PartyCards_Store
 	ld [wCurPartyMon], a
 	; defaults
-	ld a, "@"
+	ld a, '@'
 	ld c, PCD_ITEM
 	call PartyCards_Store
 	ld c, PCD_MODE
@@ -461,9 +461,9 @@ PartyCards_Gather:
 	predef GetGender
 	ld a, 0
 	jr c, .got_gender
-	ld a, "♂"
+	ld a, '♂'
 	jr nz, .got_gender
-	ld a, "♀"
+	ld a, '♀'
 .got_gender
 	ld c, PCD_GENDER
 	call PartyCards_Store
@@ -539,7 +539,7 @@ PartyCards_GatherMode:
 	and a
 	jr z, .got_string
 	ld de, .male
-	cp "♂"
+	cp '♂'
 	jr z, .got_string
 	ld de, .female
 	jr .got_string
@@ -598,7 +598,7 @@ PartyCards_Render:
 	call PC_DrawInfoLine
 	call PC_DrawItemLine
 	ld a, [PC_DATA + PCD_MODE]
-	cp "@"
+	cp '@'
 	jr nz, .mode
 	; the HP label and the empty bar (gfx/party_menu/card_hp.png), then the bar
 	ld hl, PartyCardHPGFX
@@ -670,7 +670,7 @@ PC_DrawName:
 	ld b, 0
 .count
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	jr z, .counted
 	inc b
 	jr .count
@@ -722,12 +722,12 @@ PC_DrawInfoLine:
 	ld a, 3
 	ld [PC_DATA + PCV_COLOR], a
 	ld hl, PC_DATA + PCV_NUM
-	ld a, "L"
+	ld a, 'L'
 	ld [hli], a
 	ld de, PC_DATA + PCD_LEVEL
 	lb bc, PRINTNUM_LEFTALIGN | 1, 3
 	call PrintNum
-	ld [hl], "@"
+	ld [hl], '@'
 	ld hl, PC_DATA + PCV_NUM
 	lb de, 20, 10
 	call PC_TinyString
@@ -742,12 +742,12 @@ PC_DrawInfoLine:
 	ld de, PC_DATA + PCD_HP
 	lb bc, PRINTNUM_LEFTALIGN | 2, 3
 	call PrintNum
-	ld [hl], "/"
+	ld [hl], '/'
 	inc hl
 	ld de, PC_DATA + PCD_MAXHP
 	lb bc, PRINTNUM_LEFTALIGN | 2, 3
 	call PrintNum
-	ld [hl], "@"
+	ld [hl], '@'
 	ld hl, PC_DATA + PCV_NUM
 	call PC_TinyWidth
 	ld b, a
@@ -767,7 +767,7 @@ PC_GenderSignAt:
 	and a
 	ret z
 	ld hl, PC_GenderSignAt.Male
-	cp "♂"
+	cp '♂'
 	jr z, .got_sign
 	ld hl, PC_GenderSignAt.Female
 .got_sign
@@ -805,7 +805,7 @@ PC_DrawItemLine:
 	call PC_BlitRows
 .not_shiny
 	ld a, [PC_DATA + PCD_ITEM]
-	cp "@"
+	cp '@'
 	ret z
 	ld a, 3
 	ld [PC_DATA + PCV_COLOR], a
@@ -1480,10 +1480,10 @@ PC_String:
 ; Returns d after the last letter.
 .loop
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	ret z
 	push hl
-	cp " "
+	cp ' '
 	call nz, PC_Glyph
 	pop hl
 	ld a, [PC_DATA + PCV_ADV]
@@ -1516,7 +1516,7 @@ PC_TinyString:
 ; String hl in the 3x5 font at (d, e), in PCV_COLOR. Returns d after it.
 .loop
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	ret z
 	push hl
 	call PC_TinyChar
@@ -1531,7 +1531,7 @@ PC_TinyWidth:
 	ld b, -1
 .loop
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	jr z, .done
 	inc b
 	inc b
@@ -1564,15 +1564,15 @@ PC_BlitRows:
 
 PC_TinyIndex:
 ; hl = the 3x5 pattern of letter a; carry if none
-	cp "A"
+	cp 'A'
 	jr c, .specials
-	cp "Z" + 1
+	cp 'Z' + 1
 	jr c, .upper
-	cp "a"
+	cp 'a'
 	jr c, .specials
-	cp "z" + 1
+	cp 'z' + 1
 	jr c, .lower
-	cp "0"
+	cp '0'
 	jr nc, .digit ; "0"-"9" are the last characters
 .specials
 	ld hl, .Specials
@@ -1589,13 +1589,13 @@ PC_TinyIndex:
 	scf
 	ret
 .upper
-	sub "A"
+	sub 'A'
 	jr .got_index
 .lower
-	sub "a"
+	sub 'a'
 	jr .got_index
 .digit
-	sub "0" - 26
+	sub '0' - 26
 .got_index
 	ld l, a
 	ld h, 0

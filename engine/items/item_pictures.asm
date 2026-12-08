@@ -424,7 +424,7 @@ ShopShowOwned:
 ; "x N" under "Owned": how many of item [wMenuSelection] are in the Pack (1 or 0 for a TM or HM).
 	hlcoord 0, SHOP_OWNED_Y + 1
 	ld bc, SHOP_BAR_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	ld a, [wMenuSelection]
 	inc a
@@ -441,7 +441,7 @@ ShopShowOwned:
 	ld [hli], a
 	ld [hl], e
 	hlcoord 1, SHOP_OWNED_Y + 1
-	ld [hl], "×"
+	ld [hl], '×'
 	inc hl
 	ld de, wStringBuffer3
 	lb bc, 2, 3
@@ -560,7 +560,7 @@ endr
 	ld [hl], a
 	hlcoord 0, SHOP_OWNED_Y
 	lb bc, 2, SHOP_BAR_WIDTH
-	ld a, " "
+	ld a, ' '
 	call PackItemPictureAttrs.Fill
 	hlcoord 0, SHOP_OWNED_Y
 	ld de, .OwnedString

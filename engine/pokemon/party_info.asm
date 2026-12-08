@@ -29,7 +29,7 @@ DEF PI_T_HP     EQU $51 ; the HP row (14)
 DEF PI_T_EXP    EQU $5f ; the EXP row (17)
 DEF PI_T_PP     EQU $70 ; the PP column, 4 rows of 3
 DEF PI_T_EDGE   EQU $7c ; the card's left edge, bottom left corner, bottom edge
-DEF PI_T_BLANK  EQU " " ; color 0: the card, spaces, navy in the bar
+DEF PI_T_BLANK  EQU ' ' ; color 0: the card, spaces, navy in the bar
 	assert PI_T_PP + 12 == PI_T_EDGE
 	assert PI_T_EDGE + 3 == PI_T_BLANK
 
@@ -499,12 +499,12 @@ PartyInfo_Render:
 	ld a, 3
 	ld [PC_DATA + PCV_COLOR], a
 	ld hl, PC_DATA + PCV_NUM
-	ld a, "L"
+	ld a, 'L'
 	ld [hli], a
 	ld de, PC_DATA + PCD_LEVEL
 	lb bc, PRINTNUM_LEFTALIGN | 1, 3
 	call PrintNum
-	ld [hl], "@"
+	ld [hl], '@'
 	ld hl, PC_DATA + PCV_NUM
 	lb de, 0, 2
 	call PC_TinyString
@@ -561,7 +561,7 @@ PartyInfo_Render:
 	call .VWF
 	ld de, PC_DATA + PCD_ITEM
 	ld a, [de]
-	cp "@"
+	cp '@'
 	jr nz, .item
 	ld de, .NoItem
 .item
@@ -579,12 +579,12 @@ PartyInfo_Render:
 	ld de, PC_DATA + PCD_HP
 	lb bc, PRINTNUM_LEFTALIGN | 2, 3
 	call PrintNum
-	ld [hl], "/"
+	ld [hl], '/'
 	inc hl
 	ld de, PC_DATA + PCD_MAXHP
 	lb bc, PRINTNUM_LEFTALIGN | 2, 3
 	call PrintNum
-	ld [hl], "@"
+	ld [hl], '@'
 	ld a, 3
 	ld [PC_DATA + PCV_COLOR], a
 	ld hl, PC_DATA + PCV_NUM
@@ -616,7 +616,7 @@ PartyInfo_Render:
 	ld a, [de]
 	inc de
 	ld [hli], a
-	cp "@"
+	cp '@'
 	jr nz, .to_l
 	dec hl
 	ld a, [PC_DATA + PCD_LEVEL]
@@ -625,7 +625,7 @@ PartyInfo_Render:
 	ld de, PC_DATA + PCI_STRIP
 	lb bc, PRINTNUM_LEFTALIGN | 1, 3
 	call PrintNum
-	ld [hl], "@"
+	ld [hl], '@'
 	ld hl, PC_DATA + PCV_NUM
 .exp_text
 	lb de, PI_NUM_X, 2
@@ -662,7 +662,7 @@ PartyInfo_Render:
 	ld hl, PC_DATA + PCI_STRIP
 	lb bc, PRINTNUM_LEFTALIGN | 1, 2
 	call PrintNum
-	ld [hl], "/"
+	ld [hl], '/'
 	inc hl
 	pop af
 	push af
@@ -672,7 +672,7 @@ PartyInfo_Render:
 	ld d, HIGH(PC_DATA)
 	lb bc, PRINTNUM_LEFTALIGN | 1, 2
 	call PrintNum
-	ld [hl], "@"
+	ld [hl], '@'
 	ld hl, PC_DATA + PCI_STRIP
 	call PC_TinyWidth
 	cpl
@@ -705,7 +705,7 @@ PartyInfo_Render:
 	ld a, PI_T_BLANK
 	ld c, 1
 	call .Send
-	ld a, " "
+	ld a, ' '
 	ld c, 1
 	call .Send
 
@@ -1121,7 +1121,7 @@ PartyInfo_BuildMap:
 	push de
 	ld b, c
 .spaces
-	ld [hl], " "
+	ld [hl], ' '
 	inc hl
 	dec b
 	jr nz, .spaces

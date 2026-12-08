@@ -28,8 +28,8 @@ DEF SAVE_CHECK_VALUE_1 EQU 100 + SAVE_VERSION
 DEF SAVE_CHECK_VALUE_2 EQU 200 + SAVE_VERSION
 
 ; the save extension (wSaveExtension): saved after the main save, without changing its layout
-DEF SAVE_EXTENSION_MAGIC_1 EQU "B"
-DEF SAVE_EXTENSION_MAGIC_2 EQU "P"
+DEF SAVE_EXTENSION_MAGIC_1 EQU 'B'
+DEF SAVE_EXTENSION_MAGIC_2 EQU 'P'
 DEF SAVE_EXTENSION_LENGTH EQU 256 ; fixed: new data takes reserved bytes, so saved copies stay valid
 
 ; RTC halted check value

@@ -946,7 +946,7 @@ PokegearPhone_Joypad:
 	ld a, [wPokegearPhoneCursorPosition]
 	ld bc, SCREEN_WIDTH * 2
 	rst AddNTimes
-	ld [hl], "▷"
+	ld [hl], '▷'
 	call PokegearPhoneContactSubmenu
 	jr c, .quit_submenu
 	ld hl, wJumptableIndex
@@ -1072,7 +1072,7 @@ PokegearPhone_GetDPad:
 	jmp WaitBGMap
 
 PokegearPhone_UpdateCursor:
-	ld a, " "
+	ld a, ' '
 for y, PHONE_DISPLAY_HEIGHT
 	hlcoord 1, 4 + y * 2
 	ld [hl], a
@@ -1081,13 +1081,13 @@ endr
 	ld a, [wPokegearPhoneCursorPosition]
 	ld bc, 2 * SCREEN_WIDTH
 	rst AddNTimes
-	ld [hl], "▶"
+	ld [hl], '▶'
 	ret
 
 PokegearPhone_UpdateDisplayList:
 	hlcoord 1, 3
 	ld b, PHONE_DISPLAY_HEIGHT * 2 + 1
-	ld a, " "
+	ld a, ' '
 .row
 	ld c, SCREEN_WIDTH - 2
 .col
@@ -1298,7 +1298,7 @@ PokegearPhoneContactSubmenu:
 	ld a, [de]
 	ld c, a
 	push hl
-	ld a, " "
+	ld a, ' '
 	ld de, SCREEN_WIDTH * 2
 .clear_column
 	ld [hl], a
@@ -1309,7 +1309,7 @@ PokegearPhoneContactSubmenu:
 	ld a, [wPokegearPhoneSubmenuCursor]
 	ld bc, SCREEN_WIDTH  * 2
 	rst AddNTimes
-	ld [hl], "▶"
+	ld [hl], '▶'
 	pop de
 	ret
 
@@ -1984,13 +1984,13 @@ PlayRadio:
 	lb bc, 4, 18
 	call Textbox
 	hlcoord 1, 14
-	ld [hl], "“"
+	ld [hl], '“'
 	pop de
 	hlcoord 2, 14
 	rst PlaceString
 	ld h, b
 	ld l, c
-	ld [hl], "”"
+	ld [hl], '”'
 	jmp WaitBGMap
 
 PlayRadioStationPointers:
@@ -2156,7 +2156,7 @@ TownMapBubble:
 	ld [hli], a
 ; Top row
 	ld bc, 16
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 ; Top-right corner
 	ld [hl], $31
@@ -2164,7 +2164,7 @@ TownMapBubble:
 
 ; Middle row
 	ld bc, SCREEN_WIDTH - 2
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 
 ; Bottom-left corner
@@ -2173,7 +2173,7 @@ TownMapBubble:
 	ld [hli], a
 ; Bottom row
 	ld bc, 16
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 ; Bottom-right corner
 	ld [hl], $33
@@ -2650,7 +2650,7 @@ Pokedex_GetArea:
 .PlaceString_MonsNest:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	hlcoord 0, 1
 	ld a, $06

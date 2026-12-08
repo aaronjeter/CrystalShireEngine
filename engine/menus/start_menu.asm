@@ -337,7 +337,7 @@ StartMenu::
 	ld a, [w2DMenuCursorInitX]
 	ld c, a
 	call Coord2Tile
-	ld [hl], "▷"
+	ld [hl], '▷'
 	call .IsMenuAccountOn
 	jr z, .no_help
 	hlcoord 0, 14
@@ -370,7 +370,7 @@ StartMenu::
 	ld b, a
 	ld c, SCREEN_WIDTH - 2
 	call .GetTilemapCoord
-	ld [hl], "▲"
+	ld [hl], '▲'
 .no_up_arrow
 	call .GetMaxRows
 	ld c, a
@@ -384,7 +384,7 @@ StartMenu::
 	ld b, a
 	ld c, SCREEN_WIDTH - 2
 	call .GetTilemapCoord
-	ld [hl], "▼"
+	ld [hl], '▼'
 .no_down_arrow
 	jmp ApplyTilemap
 

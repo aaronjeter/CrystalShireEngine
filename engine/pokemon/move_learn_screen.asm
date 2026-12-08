@@ -269,7 +269,7 @@ MoveInfo_DrawBox:
 	lb bc, 6, 1
 	call MoveInfo_Coord
 	ld bc, SCREEN_WIDTH - 2
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	ld a, [wMoveInfoMove]
 	ld [wCurSpecies], a
@@ -289,7 +289,7 @@ MoveInfo_DrawBox:
 	rst CopyBytes
 	pop hl
 	ld bc, SCREEN_WIDTH - 2
-	ld a, "─"
+	ld a, '─'
 	rst ByteFill
 
 	; the icons
@@ -437,7 +437,7 @@ MoveForgetScreen::
 	rst PlaceString
 	hlcoord 1, 8
 	ld bc, SCREEN_WIDTH - 2
-	ld a, "─"
+	ld a, '─'
 	rst ByteFill
 
 	; rows 1, 3, 5, 7 (the old moves) and 9 (the new move): the name at
@@ -688,9 +688,9 @@ MoveTutorMenu::
 	lb bc, 0, 6
 	call MoveInfo_DrawBox
 	hlcoord 0, MOVEINFO_HEIGHT - 1
-	ld [hl], "│"
+	ld [hl], '│'
 	hlcoord SCREEN_WIDTH - 1, MOVEINFO_HEIGHT - 1
-	ld [hl], "│"
+	ld [hl], '│'
 	ret
 
 .MoveAt:

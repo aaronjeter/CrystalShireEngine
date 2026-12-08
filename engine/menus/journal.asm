@@ -1191,7 +1191,7 @@ Journal_ClearScreen:
 	ldh [hBGMapMode], a
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
@@ -1210,9 +1210,9 @@ Journal_DrawList:
 	ld de, JournalTitleText
 	rst PlaceString
 	hlcoord 10, 0
-	ld [hl], "◂"
+	ld [hl], '◂'
 	hlcoord 18, 0
-	ld [hl], "▶"
+	ld [hl], '▶'
 	ld a, [wJournalRegion]
 	ld e, a
 	ld d, 0
@@ -1298,13 +1298,13 @@ Journal_DrawList:
 	dec a
 	jr nz, .cursor_row
 .got_cursor
-	ld [hl], "▶"
+	ld [hl], '▶'
 ; arrows at the right where missions are hidden
 	ld a, [wJournalScroll]
 	and a
 	jr z, .no_up
 	hlcoord SCREEN_WIDTH - 1, 2
-	ld [hl], "▲"
+	ld [hl], '▲'
 .no_up
 	ld a, [wJournalScroll]
 	add JOURNAL_LIST_ROWS
@@ -1314,7 +1314,7 @@ Journal_DrawList:
 	jr z, .no_down
 	jr c, .no_down
 	hlcoord SCREEN_WIDTH - 1, 2 * JOURNAL_LIST_ROWS + 1
-	ld [hl], "▼"
+	ld [hl], '▼'
 .no_down
 .preview_box
 	hlcoord 0, 12
@@ -1811,7 +1811,7 @@ Journal_DrawDetail:
 	dec a
 	jr nz, .cursor_row
 .got_cursor
-	ld [hl], "▶"
+	ld [hl], '▶'
 ; the description for the title, or the highlighted step's hint, a row apart
 	hlcoord 0, 11
 	lb bc, 5, SCREEN_WIDTH - 2
@@ -1841,12 +1841,12 @@ Journal_DrawDetail:
 .copy
 	ld a, [de]
 	inc de
-	cp "<LF>"
+	cp '<LF>'
 	jr nz, .copy_char
-	ld a, "<NEXT>"
+	ld a, '<NEXT>'
 .copy_char
 	ld [hli], a
-	cp "@"
+	cp '@'
 	jr nz, .copy
 	hlcoord 1, 12
 	ld de, wStringBuffer1
@@ -1944,14 +1944,14 @@ Journal_CountText:
 	lb bc, PRINTNUM_LEFTALIGN | 1, 3
 	call PrintNum
 	pop de
-	ld [hl], "/"
+	ld [hl], '/'
 	inc hl
 	ld a, d
 	ld [wJournalEvalSteps], a
 	ld de, wJournalEvalSteps
 	lb bc, PRINTNUM_LEFTALIGN | 1, 3
 	call PrintNum
-	ld [hl], "@"
+	ld [hl], '@'
 	ld a, l
 	sub LOW(wStringBuffer2)
 	ld c, a
@@ -2134,7 +2134,7 @@ JournalPayReward::
 	ld a, [hli]
 	ld [de], a
 	inc de
-	cp "@"
+	cp '@'
 	jr nz, .copy
 	ret
 
@@ -2382,14 +2382,14 @@ Journal_PinBannerText::
 	ld h, [hl]
 	ld l, a
 	ld de, wStringBuffer1
-	ld a, "▶"
+	ld a, '▶'
 	ld [de], a
 	inc de
 .copy
 	ld a, [hli]
 	ld [de], a
 	inc de
-	cp "@"
+	cp '@'
 	jr nz, .copy
 	ret
 

@@ -84,7 +84,7 @@ Pokedex_DrawDataPage:
 	jr z, .one_group
 	ld h, b
 	ld l, c
-	ld [hl], "/"
+	ld [hl], '/'
 	inc hl
 	ld a, e
 	ld de, .EggGroups
@@ -111,7 +111,7 @@ Pokedex_DrawDataPage:
 .skip_loop
 	ld a, [de]
 	inc de
-	cp "@"
+	cp '@'
 	jr nz, .skip_loop
 	ld a, b
 	dec a
@@ -174,9 +174,9 @@ Pokedex_DrawDataPage:
 	call .EVYield
 	and a
 	jr z, .no_ev
-	ld [hl], "×"
+	ld [hl], '×'
 	inc hl
-	add "0"
+	add '0'
 	ld [hl], a
 .no_ev
 	pop bc

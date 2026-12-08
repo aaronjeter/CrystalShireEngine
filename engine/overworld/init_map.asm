@@ -83,7 +83,7 @@ HDMATransfer_FillBGMap0WithBlack:
 	ld a, BANK(wDecompressScratch)
 	ldh [rSVBK], a
 
-	ld a, "■"
+	ld a, '■'
 	ld hl, wDecompressScratch
 	ld bc, wScratchAttrmap - wDecompressScratch
 	rst ByteFill

@@ -1140,7 +1140,7 @@ DexList_DrawStatic:
 ; The parts of the screen that don't change, in the tilemap.
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	hlcoord 1, 0
 	ld de, .Title
@@ -1315,11 +1315,11 @@ DexList_DrawPanelText:
 ; The selected Pokemon's number and name, in the tilemap.
 	hlcoord 8, 2
 	ld bc, 12
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	hlcoord 8, 3
 	ld bc, 12
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	call DexList_SelectedIndex
 	call DexList_CellSpecies
@@ -1328,11 +1328,11 @@ DexList_DrawPanelText:
 	ret z
 	push de
 	hlcoord 8, 2
-	ld a, "N"
+	ld a, 'N'
 	ld [hli], a
-	ld a, "o"
+	ld a, 'o'
 	ld [hli], a
-	ld a, "."
+	ld a, '.'
 	ld [hli], a
 	ld a, e
 	ld [wPokedexDisplayNumber + 1], a
@@ -1363,7 +1363,7 @@ DexList_DrawPanelText:
 	ld bc, MON_NAME_LENGTH - 1
 	ld de, wPokedexNameBuffer
 	call FarCopyBytes
-	ld a, "@"
+	ld a, '@'
 	ld [wPokedexNameBuffer + MON_NAME_LENGTH - 1], a
 	ld de, wPokedexNameBuffer
 	hlcoord 8, 3

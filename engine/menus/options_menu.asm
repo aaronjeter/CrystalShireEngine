@@ -126,7 +126,7 @@ Options_DrawPage:
 	ld de, StringOptions
 	rst PlaceString
 	hlcoord 18, 16
-	ld [hl], "▼"
+	ld [hl], '▼'
 	lb bc, OPT_TEXT_SPEED, OPT_FRAME - OPT_TEXT_SPEED ; frame type is shown by UpdateFrame
 	call .PrintSettings
 	call UpdateFrame
@@ -137,7 +137,7 @@ Options_DrawPage:
 	ld de, StringOptionsPage2
 	rst PlaceString
 	hlcoord 18, 1
-	ld [hl], "▲"
+	ld [hl], '▲'
 	lb bc, OPT_BATTLES, OPT_CANCEL2 - OPT_BATTLES
 	call .PrintSettings
 .done
@@ -485,7 +485,7 @@ Options_Frame:
 UpdateFrame:
 	ld a, [wTextboxFrame]
 	hlcoord 16, 15 ; where on the screen the number is drawn
-	add "1"
+	add '1'
 	ld [hl], a
 	call LoadFontsExtra
 	and a
@@ -690,10 +690,10 @@ Options_SoundSpeed:
 	and SOUND_SPEED_MASK
 	swap a
 	rrca
-	add "1"
+	add '1'
 	hlcoord 11, 13
 	ld [hli], a
-	ld [hl], "x"
+	ld [hl], 'x'
 	and a
 	ret
 
@@ -747,7 +747,7 @@ Options_UpdateCursorPosition:
 	ld de, SCREEN_WIDTH
 	ld c, SCREEN_HEIGHT - 2
 .loop
-	ld [hl], " "
+	ld [hl], ' '
 	add hl, de
 	dec c
 	jr nz, .loop
@@ -759,5 +759,5 @@ Options_UpdateCursorPosition:
 	sub OPT_PAGE2
 .got_row
 	rst AddNTimes
-	ld [hl], "▶"
+	ld [hl], '▶'
 	ret

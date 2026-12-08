@@ -11,7 +11,7 @@ DEF VERSUS_VS_TILE   EQU VERSUS_GFX_TILE + 32
 DEF VERSUS_PANEL     EQU VERSUS_GFX_TILE + 40
 DEF VERSUS_GFX_TILES EQU 41
 
-DEF VERSUS_SPACE EQU " "
+DEF VERSUS_SPACE EQU ' '
 
 ; palettes
 	const_def
@@ -239,7 +239,7 @@ VersusSplash_DrawScreen:
 	ld c, 0
 .count
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	jr z, .counted
 	inc c
 	jr .count

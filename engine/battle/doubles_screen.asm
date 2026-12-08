@@ -105,7 +105,7 @@ DoublesSlotGeometry:
 	assert $7f + ($ab - $80) >= DOUBLES_MAX_PIC_TILES ; the frames end below E2 (GetAnimatedEnemyFrontpic)
 	assert $55 + 6 + 6 + 8 + 8 == DOUBLES_PP_TILE
 	assert DOUBLES_PP_TILE + 4 == DOUBLES_POWER_TILE && DOUBLES_POWER_TILE + 4 == DOUBLES_JUNCTION_TILE
-	assert DOUBLES_JUNCTION_TILE + 2 <= " " ; $7f
+	assert DOUBLES_JUNCTION_TILE + 2 <= ' ' ; $7f
 
 ; ---------------------------------------------------------------- entering and leaving
 
@@ -130,7 +130,7 @@ DoublesEnterScreen:
 	ldh [hBGMapMode], a
 	hlcoord 0, 0
 	ld bc, (TEXTBOX_Y + 1) * SCREEN_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	farcall EmptyBattleTextbox
 	farcall FinishBattleAnim
@@ -152,7 +152,7 @@ DoublesLeaveScreen:
 	ldh [hBGMapMode], a
 	hlcoord 0, 0
 	ld bc, (TEXTBOX_Y + 1) * SCREEN_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	call CopyTilemapAtOnce
 	xor a
@@ -222,7 +222,7 @@ DoublesBlankBank1Space:
 	ldh [hBGMapMode], a
 	ld a, 1
 	ldh [rVBK], a
-	ld hl, vTiles2 tile " "
+	ld hl, vTiles2 tile ' '
 	ld de, DoublesBlankTile
 	lb bc, BANK(DoublesBlankTile), 1
 	call Get2bpp
@@ -749,7 +749,7 @@ DoublesPlacePic:
 .row
 	ld a, c
 	cp e
-	ld a, " "
+	ld a, ' '
 	jr c, .put
 	ld a, c
 	sub e
@@ -811,7 +811,7 @@ DoublesPlaceField:
 ; Rows 0-12: blank, then the pics on the screen.
 	hlcoord 0, 0
 	ld bc, (TEXTBOX_Y + 1) * SCREEN_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	ld c, 0
 .loop
@@ -1251,7 +1251,7 @@ DoublesClearSlotHUD:
 	ld b, a
 	ld e, [hl] ; width
 	call DoublesTilemapAddr
-	ld a, " "
+	ld a, ' '
 .blank
 	ld [hli], a
 	dec e
@@ -1333,7 +1333,7 @@ DoublesRenderHUD:
 	ld d, 1
 	jr z, .name
 	ld e, 0
-	ld a, "▶"
+	ld a, '▶'
 	call DoublesTinyChar ; d = 1 + 4
 	inc d
 .name
@@ -1345,7 +1345,7 @@ DoublesRenderHUD:
 	jr z, .pips_done
 	push af
 	ld e, 0
-	ld a, "■"
+	ld a, '■'
 	call DoublesTinyChar
 	pop af
 	dec a
@@ -1517,7 +1517,7 @@ DoublesRightText:
 	push hl
 	ld a, [wDoublesHUDLevel]
 	call DoublesNumberString
-	ld [hl], "@"
+	ld [hl], '@'
 	pop hl
 	jr DoublesStringWidth
 
@@ -1539,7 +1539,7 @@ DoublesStringWidth:
 	ld c, -1
 .loop
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	jr z, .done
 	ld a, c
 	add 4
@@ -1557,12 +1557,12 @@ DoublesNumberString:
 	call .digit
 	ld b, 10
 	call .digit
-	add "0"
+	add '0'
 	ld [hli], a
 	ret
 
 .digit
-	ld d, "0" - 1
+	ld d, '0' - 1
 .loop
 	inc d
 	sub b
@@ -1570,7 +1570,7 @@ DoublesNumberString:
 	add b
 	ld e, a ; the rest
 	ld a, d
-	cp "0"
+	cp '0'
 	jr nz, .write
 	inc c
 	dec c
@@ -1690,7 +1690,7 @@ DoublesTinyString:
 	and a
 	ret z
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	ret z
 	push bc
 	push hl
@@ -1738,15 +1738,15 @@ DoublesTinyChar:
 
 DoublesTinyGlyph:
 ; hl = the 3x5 glyph of character a; carry if there's none. Preserves bc and de.
-	cp "A"
+	cp 'A'
 	jr c, .none
-	cp "Z" + 1
+	cp 'Z' + 1
 	jr c, .upper
-	cp "a"
+	cp 'a'
 	jr c, .special
-	cp "z" + 1
+	cp 'z' + 1
 	jr c, .lower
-	cp "0"
+	cp '0'
 	jr nc, .digit
 .special
 	push bc
@@ -1769,15 +1769,15 @@ DoublesTinyGlyph:
 	ret
 
 .upper
-	sub "A"
+	sub 'A'
 	jr .got_index
 
 .lower
-	sub "a"
+	sub 'a'
 	jr .got_index
 
 .digit
-	sub "0" - 26
+	sub '0' - 26
 .got_index
 	push bc
 	ld c, a
@@ -1982,9 +1982,9 @@ DoublesTargetMenu:
 	ld [hl], a
 	hlcoord 1, 16
 	ld bc, SCREEN_WIDTH - 2
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
-	ld a, "▶"
+	ld a, '▶'
 	ldcoord_a 1, 16
 	ld a, [wMenuCursorY]
 	add BATTLER_SLOT_E1 - 1
@@ -2090,7 +2090,7 @@ MoveMenuDivider:
 	add hl, de
 	ld b, NUM_MOVES
 .loop
-	ld [hl], "│"
+	ld [hl], '│'
 	add hl, de
 	dec b
 	jr nz, .loop
@@ -2188,18 +2188,18 @@ MoveMenuInfoPP:
 ; MoveInfoBox's PP: "PP 10/15" in the 3x5 font at (1, 16), under the power, from
 ; wStringBuffer1 (PP left) and wNamedObjectIndex (max PP).
 	ld hl, wDoublesHUDName ; (free while the move menu is open)
-	ld a, "P"
+	ld a, 'P'
 	ld [hli], a
 	ld [hli], a
-	ld a, " "
+	ld a, ' '
 	ld [hli], a
 	ld a, [wStringBuffer1]
 	call DoublesNumberString
-	ld a, "/"
+	ld a, '/'
 	ld [hli], a
 	ld a, [wNamedObjectIndex]
 	call DoublesNumberString
-	ld [hl], "@"
+	ld [hl], '@'
 	ld hl, wDoublesHUDName
 	ld c, 16
 	jr MoveMenuInfoText
@@ -2209,28 +2209,28 @@ MoveMenuInfoPower:
 ; wPlayerMoveStruct (after UpdateMoveData). "POW -" for power 0 (status moves, Splash),
 ; "POW ?" for 1 (worked out in battle: Return, Flail, Seismic Toss, Counter, the OHKO moves...).
 	ld hl, wDoublesHUDName
-	ld a, "P"
+	ld a, 'P'
 	ld [hli], a
-	ld a, "O"
+	ld a, 'O'
 	ld [hli], a
-	ld a, "W"
+	ld a, 'W'
 	ld [hli], a
-	ld a, " "
+	ld a, ' '
 	ld [hli], a
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
 	cp 2
 	jr nc, .number
 	and a
-	ld a, "-"
+	ld a, '-'
 	jr z, .symbol
-	ld a, "?"
+	ld a, '?'
 .symbol
 	ld [hli], a
 	jr .done
 .number
 	call DoublesNumberString
 .done
-	ld [hl], "@"
+	ld [hl], '@'
 	ld hl, wDoublesHUDName
 	ld c, 15
 	jr MoveMenuInfoText

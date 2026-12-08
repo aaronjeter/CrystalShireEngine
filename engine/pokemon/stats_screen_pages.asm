@@ -423,10 +423,10 @@ LoadBluePage:
 	cp e
 	ret z
 	push de
-	ld b, "▲"
+	ld b, '▲'
 	call .NatureMark
 	ld d, e
-	ld b, "▼"
+	ld b, '▼'
 	call .NatureMark
 	pop de
 	jmp StatsScreen_TintNatureRows
@@ -876,9 +876,9 @@ LoadOrangePage:
 	jr z, .no_gender
 	ld a, [wTempMonCaughtGender]
 	and CAUGHT_GENDER_MASK
-	ld a, "♂"
+	ld a, '♂'
 	jr z, .got_gender
-	ld a, "♀"
+	ld a, '♀'
 .got_gender
 	hlcoord 12, 14
 	ld [hl], a
@@ -902,7 +902,7 @@ LoadOrangePage:
 	ld c, SCREEN_WIDTH
 .ball_length
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	jr z, .got_ball_length
 	dec c
 	jr .ball_length
@@ -989,11 +989,11 @@ LoadOrangePage:
 	ld hl, wStringBuffer1
 .space_loop
 	ld a, [hl]
-	cp "@"
+	cp '@'
 	jr z, .place_location
-	cp "<BSP>"
+	cp '<BSP>'
 	jr nz, .next_char
-	ld [hl], " "
+	ld [hl], ' '
 .next_char
 	inc hl
 	jr .space_loop
@@ -1312,17 +1312,17 @@ StatsScreen_MovesSubpage:
 	ld bc, SCREEN_WIDTH * 2
 	ld d, 0
 .cursor_loop
-	ld e, " "
+	ld e, ' '
 	ld a, [wMovesSubpageMark]
 	dec a
 	cp d
 	jr nz, .not_marked
-	ld e, "▷"
+	ld e, '▷'
 .not_marked
 	ld a, [wMovesSubpageCursor]
 	cp d
 	jr nz, .place_cursor
-	ld e, "▶"
+	ld e, '▶'
 .place_cursor
 	ld [hl], e
 	add hl, bc
@@ -1383,7 +1383,7 @@ StatsScreen_MovesSubpage:
 	; row, print, then move the line up to row 6 and put the divider back
 	hlcoord 0, 7
 	ld bc, SCREEN_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	hlcoord 1, 5
 	predef PrintMoveDescription

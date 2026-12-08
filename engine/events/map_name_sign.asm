@@ -253,14 +253,14 @@ LoadMapNameSignGFX:
 	ld hl, wStringBuffer1
 .find_end
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	jr nz, .find_end
 	dec hl
-	ld a, " "
+	ld a, ' '
 	ld [hli], a
 	ld a, c
 	ld [hli], a
-	ld [hl], "@"
+	ld [hl], '@'
 .got_name
 	; c = length of landmark name
 	ld c, 0
@@ -268,7 +268,7 @@ LoadMapNameSignGFX:
 	ld hl, wStringBuffer1
 .length_loop
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	jr z, .got_length
 	inc c
 	jr .length_loop
@@ -292,7 +292,7 @@ LoadMapNameSignGFX:
 .loop
 	; a = tile offset into font graphic
 	ld a, [hli]
-	cp "@"
+	cp '@'
 	jr nz, .continue
 
 	; copy sign palette for PAL_BG_TEXT
@@ -317,11 +317,11 @@ LoadMapNameSignGFX:
 	cp NAME_SIGN_ICON_USED + 1
 	jr c, .icon
 	; spaces are unique
-	cp "¯"
+	cp '¯'
 	jr z, .space
-	cp "<BSP>"
+	cp '<BSP>'
 	jr z, .space
-	cp " "
+	cp ' '
 	jr nz, .not_space
 .space
 	ld hl, TextboxSpaceGFX

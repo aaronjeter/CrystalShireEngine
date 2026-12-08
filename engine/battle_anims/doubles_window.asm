@@ -196,7 +196,7 @@ DoublesWindowSwapPic:
 	ld a, [hl]
 	ld [de], a
 	inc de
-	ld [hl], " "
+	ld [hl], ' '
 	push hl
 	add hl, bc
 	ld a, [hl]
@@ -322,7 +322,7 @@ DoublesWindowCopyRect:
 	jr z, .next_row
 	ld b, a
 .margin
-	ld a, " "
+	ld a, ' '
 	call DoublesWindowPut0
 	ld a, DOUBLES_WINDOW_BLANK_ATTR
 	call DoublesWindowPut1

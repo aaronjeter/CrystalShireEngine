@@ -52,7 +52,7 @@ endr
 	ld a, [de]
 	cp c
 	jr nz, .wrong
-	cp "@"
+	cp '@'
 	jr z, .match
 	inc hl
 	inc de

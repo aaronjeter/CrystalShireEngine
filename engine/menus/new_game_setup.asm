@@ -217,7 +217,7 @@ TrainerPage:
 	dec b
 	jr nz, .pop
 	ld a, [wPlayerName]
-	cp "@"
+	cp '@'
 	jr nz, .typed
 	call NewGameSetup_SetDefaultName
 	jr .redraw_after_name
@@ -252,7 +252,7 @@ NewGameSetup_SetDefaultName:
 	ld de, wPlayerName
 	ld bc, PLAYER_NAME_LENGTH - 1
 	call CopyBytes
-	ld a, "@"
+	ld a, '@'
 	ld [de], a
 	ret
 
@@ -520,18 +520,18 @@ NewGameSetup_HighlightRow:
 	pop hl
 	ld de, wTilemap - wAttrmap
 	add hl, de
-	ld [hl], "▶"
+	ld [hl], '▶'
 	ret
 
 TrainerPage_Draw:
 	; everything but the picture
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	hlcoord 0, SETUP1_FIRST_ROW
 	ld bc, SCREEN_WIDTH * (SCREEN_HEIGHT - SETUP1_FIRST_ROW)
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	hlcoord 0, SETUP1_FIRST_ROW, wAttrmap
 	ld bc, SCREEN_WIDTH * (SCREEN_HEIGHT - SETUP1_FIRST_ROW)
@@ -651,7 +651,7 @@ NewGameSetup_PlaceChoiceAt:
 	sub c
 	push hl
 	dec hl
-	ld [hl], "▶"
+	ld [hl], '▶'
 	push hl
 	ld bc, wAttrmap - wTilemap
 	add hl, bc
@@ -661,7 +661,7 @@ NewGameSetup_PlaceChoiceAt:
 	ld c, a
 	ld b, 0
 	add hl, bc
-	ld [hl], "▶"
+	ld [hl], '▶'
 	pop hl
 	rst PlaceString
 	ret
@@ -783,7 +783,7 @@ AdventurePage_ChangeValue:
 AdventurePage_Draw:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	call NewGameSetup_ClearAttrmap
 	ld de, .Title
@@ -846,7 +846,7 @@ AdventurePage_Draw:
 	hlcoord 13, 12
 	rst PlaceString
 	hlcoord 0, 12
-	ld [hl], " "
+	ld [hl], ' '
 	ld a, [wSetupRow]
 	cp SETUP2_BUTTONS
 	jr nz, .help
@@ -856,7 +856,7 @@ AdventurePage_Draw:
 	jr z, .got_button
 	hlcoord 12, 12
 .got_button
-	ld [hl], "▶"
+	ld [hl], '▶'
 
 .help
 	ld a, [wSetupRow]

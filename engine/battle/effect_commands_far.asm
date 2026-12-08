@@ -340,7 +340,7 @@ _BattleCommand_WeightPower:
 	ld a, b
 	call GetFarByte
 	inc hl
-	cp "@"
+	cp '@'
 	jr nz, .skip_name
 	inc hl ; skip the height
 	inc hl

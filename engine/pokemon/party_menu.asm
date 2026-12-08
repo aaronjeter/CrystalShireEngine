@@ -254,7 +254,7 @@ PrintPartyMenuActionText:
 	ldh [hBGMapMode], a
 	hlcoord 0, 12
 	ld bc, 6 * SCREEN_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	hlcoord 0, 12, wAttrmap
 	ld bc, 6 * SCREEN_WIDTH

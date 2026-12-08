@@ -92,7 +92,7 @@ DEF DVS_ALIGN EQU $baba
 ; HP_<TYPE>_COLOR: the same, in the type's colors.
 ; (The atk/def byte is the type number, with HP_TYPE_COLOR_F for the colors.)
 for _t, NUM_HIDDEN_POWER_TYPES
-	REDEF _hp_type EQUS STRSUB("FIGHTINGFLYING  POISON  GROUND  ROCK    BUG     GHOST   STEEL   FIRE    WATER   GRASS   ELECTRICPSYCHIC ICE     DRAGON  DARK    FAIRY   ", _t * 8 + 1, 8)
+	REDEF _hp_type EQUS STRSLICE("FIGHTINGFLYING  POISON  GROUND  ROCK    BUG     GHOST   STEEL   FIRE    WATER   GRASS   ELECTRICPSYCHIC ICE     DRAGON  DARK    FAIRY   ", _t * 8, _t * 8 + 8)
 	REDEF _hp_type EQUS STRRPL("{_hp_type}", " ", "")
 	DEF DVS_HP_{_hp_type} EQU HP_TYPE_{_hp_type} << 8 | HP_SPDSPC_DV
 	DEF DVS_HP_{_hp_type}_COLOR EQU (1 << HP_TYPE_COLOR_F | HP_TYPE_{_hp_type}) << 8 | HP_SPDSPC_DV

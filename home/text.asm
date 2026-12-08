@@ -1,6 +1,6 @@
 ClearBox::
 ; Fill a c*b box at hl with blank tiles.
-	ld a, " "
+	ld a, ' '
 ; fallthrough
 
 FillBoxWithByte::
@@ -23,7 +23,7 @@ ClearTilemap::
 ; Fill wTilemap with blank tiles.
 
 	hlcoord 0, 0
-	ld a, " "
+	ld a, ' '
 	ld bc, wTilemapEnd - wTilemap
 	rst ByteFill
 
@@ -219,7 +219,7 @@ _PlaceString::
 
 PlaceNextChar::
 	ld a, [de]
-	cp "@"
+	cp '@'
 	jr nz, CheckDict
 	ld b, h
 	ld c, l
@@ -232,7 +232,6 @@ NextChar::
 
 CheckDict::
 MACRO dict
-	assert CHARLEN(\1) == 1
 	if \1 == 0
 		and a
 	else
@@ -243,7 +242,7 @@ MACRO dict
 		jr nz, .not\@
 		ld a, \2
 	.not\@:
-	elif !STRCMP(STRSUB("\2", 1, 1), ".")
+	elif !STRCMP(STRSLICE("\2", 0, 1), ".")
 		; Locals can use a short jump
 		jr z, \2
 	else
@@ -251,41 +250,41 @@ MACRO dict
 	endc
 ENDM
 
-	dict "<LINE>",    LineChar
-	dict "<NEXT>",    NextLineChar
-	dict "<CR>",      CarriageReturnChar
-	dict "<NULL>",    NullChar
-	dict "<SCROLL>",  _ContTextNoPause
-	dict "<_CONT>",   _ContText
-	dict "<PARA>",    Paragraph
-	dict "<MOM>",     PrintMomsName
-	dict "<PLAYER>",  PrintPlayerName
-	dict "<RIVAL>",   PrintRivalName
-	dict "<ROUTE>",   PlaceJPRoute
-	dict "<WATASHI>", PlaceWatashi
-	dict "<KOKO_WA>", PlaceKokoWa
-	dict "<RED>",     PrintRedsName
-	dict "<GREEN>",   PrintGreensName
-	dict "#",         PlacePOKe
-	dict "<PC>",      PCChar
-	dict "<ROCKET>",  RocketChar
-	dict "<TM>",      TMChar
-	dict "<TRAINER>", TrainerChar
-	dict "<KOUGEKI>", PlaceKougeki
-	dict "<LF>",      LineFeedChar
-	dict "<CONT>",    ContText
-	dict "<……>",      SixDotsChar
-	dict "<DONE>",    DoneText
-	dict "<PROMPT>",  PromptText
-	dict "<PKMN>",    PlacePKMN
-	dict "<POKE>",    PlacePOKE
-	dict "<WBR>",     NextChar
-	dict "<BSP>",     PlaceSpace
-	dict "<DEXEND>",  PlaceDexEnd
-	dict "<TARGET>",  PlaceMoveTargetsName
-	dict "<USER>",    PlaceMoveUsersName
-	dict "<ENEMY>",   PlaceEnemysName
-	dict "<PLAY_G>",  PlaceGenderedPlayerName
+	dict '<LINE>',    LineChar
+	dict '<NEXT>',    NextLineChar
+	dict '<CR>',      CarriageReturnChar
+	dict '<NULL>',    NullChar
+	dict '<SCROLL>',  _ContTextNoPause
+	dict '<_CONT>',   _ContText
+	dict '<PARA>',    Paragraph
+	dict '<MOM>',     PrintMomsName
+	dict '<PLAYER>',  PrintPlayerName
+	dict '<RIVAL>',   PrintRivalName
+	dict '<ROUTE>',   PlaceJPRoute
+	dict '<WATASHI>', PlaceWatashi
+	dict '<KOKO_WA>', PlaceKokoWa
+	dict '<RED>',     PrintRedsName
+	dict '<GREEN>',   PrintGreensName
+	dict '#',         PlacePOKe
+	dict '<PC>',      PCChar
+	dict '<ROCKET>',  RocketChar
+	dict '<TM>',      TMChar
+	dict '<TRAINER>', TrainerChar
+	dict '<KOUGEKI>', PlaceKougeki
+	dict '<LF>',      LineFeedChar
+	dict '<CONT>',    ContText
+	dict '<……>',      SixDotsChar
+	dict '<DONE>',    DoneText
+	dict '<PROMPT>',  PromptText
+	dict '<PKMN>',    PlacePKMN
+	dict '<POKE>',    PlacePOKE
+	dict '<WBR>',     NextChar
+	dict '<BSP>',     PlaceSpace
+	dict '<DEXEND>',  PlaceDexEnd
+	dict '<TARGET>',  PlaceMoveTargetsName
+	dict '<USER>',    PlaceMoveUsersName
+	dict '<ENEMY>',   PlaceEnemysName
+	dict '<PLAY_G>',  PlaceGenderedPlayerName
 
 	cp TEXT_DICT_LIMIT
 	jr c, PlaceDictWord
@@ -295,7 +294,7 @@ PlaceLiteralChar:
 	jmp NextChar
 
 PlaceSpace:
-	ld a, " "
+	ld a, ' '
 	jr PlaceLiteralChar
 
 PlaceTileString::
@@ -310,9 +309,9 @@ PlaceTileString::
 .loop
 	ld a, [de]
 	inc de
-	cp "@"
+	cp '@'
 	jr z, .done
-	cp "<NEXT>"
+	cp '<NEXT>'
 	jr z, .next
 	ld [hli], a
 	jr .loop
@@ -609,7 +608,7 @@ ContText::
 PlaceDexEnd::
 ; Ends a Pokédex entry in Gen 1.
 ; Dex entries are now regular strings.
-	ld [hl], "."
+	ld [hl], '.'
 	pop hl
 	ret
 
@@ -638,7 +637,7 @@ DoneText::
 	text_end
 
 NullChar::
-	ld a, "?"
+	ld a, '?'
 	ld [hli], a
 	call PrintLetterDelay
 	jmp NextChar
@@ -675,7 +674,7 @@ TextScroll::
 	jr nz, .col
 
 	hlcoord TEXTBOX_INNERX, TEXTBOX_INNERY + 2
-	ld a, " "
+	ld a, ' '
 	ld bc, TEXTBOX_INNERW
 	rst ByteFill
 	ld c, 5
@@ -696,7 +695,7 @@ Text_WaitBGMap::
 	ret
 
 LoadBlinkingCursor::
-	ld a, "▼"
+	ld a, '▼'
 	ldcoord_a 18, 17
 	ret
 
@@ -1016,7 +1015,7 @@ TextCommand_DOTS::
 
 .loop
 	push de
-	ld a, "…"
+	ld a, '…'
 	ld [hli], a
 	call GetJoypad
 	ldh a, [hJoyDown]

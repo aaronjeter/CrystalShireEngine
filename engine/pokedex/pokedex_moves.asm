@@ -291,7 +291,7 @@ Pokedex_MovesDrawLines:
 	rst PlaceString
 	ld h, b
 	ld l, c
-	ld [hl], " "
+	ld [hl], ' '
 	ret
 
 .Number:
@@ -299,10 +299,10 @@ Pokedex_MovesDrawLines:
 	cp DEXMOVE_LEVEL
 	jr z, .level
 	cp DEXMOVE_TM
-	ld e, "T"
+	ld e, 'T'
 	jr z, .machine
 	cp DEXMOVE_HM
-	ld e, "H"
+	ld e, 'H'
 	ret nz
 .machine
 	ld [hl], e

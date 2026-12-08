@@ -369,21 +369,21 @@ Passport_DrawPage:
 	rst PlaceString
 ; page number on the bottom border, counting only the pages shown: " n/N "
 	hlcoord 14, SCREEN_HEIGHT - 1
-	ld a, " "
+	ld a, ' '
 	ld [hli], a
 	ld a, [wJumptableIndex]
 	inc a
 	ld c, a
 	call Passport_CountPages
-	add "0"
+	add '0'
 	ld [hli], a
-	ld a, "/"
+	ld a, '/'
 	ld [hli], a
 	ld c, NUM_PASSPORT_PAGES
 	call Passport_CountPages
-	add "0"
+	add '0'
 	ld [hli], a
-	ld [hl], " "
+	ld [hl], ' '
 ; the page's elements
 	ld a, [wJumptableIndex]
 	ld hl, PassportPages
@@ -434,7 +434,7 @@ Passport_DrawFrame:
 ; border tiles around a blank page, all with the frame palette
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	hlcoord 0, 0, wAttrmap
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
@@ -767,14 +767,14 @@ Passport_BadgesElement:
 .next
 	and a
 	jr nz, .count
-	ld a, "0"
+	ld a, '0'
 	add b
 	ld [de], a
 	inc de
-	ld a, "/"
+	ld a, '/'
 	ld [de], a
 	inc de
-	ld a, "8"
+	ld a, '8'
 	ld [de], a
 	ret
 

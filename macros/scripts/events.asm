@@ -197,7 +197,7 @@ ENDM
 
 	const loadvar_command ; $1e
 MACRO loadvar
-	if STRIN("\1", "VAR_") != 1
+	if STRFIND("\1", "VAR_") != 0
 	; LEGACY: Support for the old name of "loadmem"
 		loadmem \1, \2
 	else
@@ -804,7 +804,7 @@ ENDM
 MACRO changemapblocks
 	db changemapblocks_command
 	db BANK(\1)
-	if STRIN(SECTION(\1), "Map Blocks LZ ") == 1
+	if STRFIND(SECTION(\1), "Map Blocks LZ ") == 0
 		dw \1 | MAP_BLOCKS_LZ ; ChangeMap unpacks compressed blocks
 	else
 		dw \1 ; map_data_pointer

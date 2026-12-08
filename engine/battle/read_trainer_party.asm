@@ -88,7 +88,7 @@ FindTrainerTeam:
 ; wHardMode is on; wHardMode 1 = Normal).
 .skip_name
 	call GetNextTrainerDataByte
-	cp "@"
+	cp '@'
 	jr nz, .skip_name
 	call GetNextTrainerDataByte
 	ld [wOtherTrainerType], a
@@ -154,7 +154,7 @@ SkipTrainerMonFields:
 	jr z, .no_nickname
 .nickname
 	call GetNextTrainerDataByte
-	cp "@"
+	cp '@'
 	jr nz, .nickname
 .no_nickname
 	bit MONFLAG_BOSS_F, b
@@ -333,7 +333,7 @@ ReadTrainerMon:
 	call GetNextTrainerDataByte
 	ld [de], a
 	inc de
-	cp "@"
+	cp '@'
 	jr nz, .nickname_loop
 .no_nickname
 

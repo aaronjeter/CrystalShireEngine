@@ -119,16 +119,16 @@ MonCard:
 	ld c, 0 ; the cursor: 0 = Yes, 1 = No
 .loop
 	hlcoord 2, 16
-	ld [hl], " "
+	ld [hl], ' '
 	hlcoord 9, 16
-	ld [hl], " "
+	ld [hl], ' '
 	ld a, c
 	and a
 	hlcoord 2, 16
 	jr z, .got_cursor
 	hlcoord 9, 16
 .got_cursor
-	ld [hl], "▶"
+	ld [hl], '▶'
 .wait
 	call DelayFrame
 	push bc
@@ -329,11 +329,11 @@ CatchCard_Draw:
 	ld c, SCREEN_WIDTH - 1
 .place_length
 	ld a, [hl]
-	cp "@"
+	cp '@'
 	jr z, .got_place_length
-	cp "<BSP>"
+	cp '<BSP>'
 	jr nz, .place_char
-	ld [hl], " "
+	ld [hl], ' '
 .place_char
 	inc hl
 	dec c
@@ -367,7 +367,7 @@ CatchCard_Draw:
 	farcall CheckShininess
 	jr nc, .not_shiny
 	hlcoord 18, 3
-	ld [hl], "⁂"
+	ld [hl], '⁂'
 .not_shiny
 	hlcoord 8, 4
 	call PrintLevel
@@ -377,9 +377,9 @@ CatchCard_Draw:
 	ld [wMonType], a
 	farcall GetGender
 	jr c, .genderless
-	ld a, "♂"
+	ld a, '♂'
 	jr nz, .got_gender
-	ld a, "♀"
+	ld a, '♀'
 .got_gender
 	hlcoord 13, 4
 	ld [hl], a
@@ -465,13 +465,13 @@ CatchCard_Draw:
 	push de
 	ld a, d
 	hlcoord CATCH_CARD_VALUE_X, 10
-	ld [hl], "▲"
+	ld [hl], '▲'
 	inc hl
 	call .PlaceStatName
 	pop de
 	ld a, e
 	hlcoord CATCH_CARD_VALUE_X + 5, 10
-	ld [hl], "▼"
+	ld [hl], '▼'
 	inc hl
 	call .PlaceStatName
 .neutral

@@ -50,7 +50,7 @@ HOF_ShowTeam:
 	ld [wBoxAlignment], a
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 
 ; Pass 1: palettes. GetSGBLayout puts each one in BG palette 0 (and resets
