@@ -30,10 +30,13 @@ DEF SPAWN_STEP_RIGHT EQU 1 << 3
 DEF WILD_SPAWN_MIN_DISTANCE EQU 3 ; from the player, in steps
 DEF WILD_SPAWN_OFFSCREEN_DISTANCE EQU 6 ; a respawn appears outside the screen
 DEF WILD_SPAWN_RESPAWN_STEPS EQU 64 ; steps between respawns once the map has been full (0: spawns only on map load)
-DEF WILD_SPAWN_TOPUP_STEPS EQU 16 ; steps between respawns until then
+DEF WILD_SPAWN_TOPUP_STEPS EQU 16 ; steps between respawns until then; also between recycles
+DEF WILD_SPAWN_RECYCLE_DISTANCE EQU 12 ; a spawn farther than this (steps, either axis) and off screen can be recycled
+assert WILD_SPAWN_RESPAWN_STEPS % WILD_SPAWN_TOPUP_STEPS == 0
 ; a respawn's spot search runs a few cells at a time in the frames' spare time
 DEF WILD_SPAWN_SEARCH_CELLS EQU 4 ; BuildSpawnArea cells visited per frame at most
 DEF WILD_SPAWN_SEARCH_LAST_LINE EQU 96 ; ...and only while rLY is above this
+DEF WILD_SPAWN_STEP_SEARCH_LAST_LINE EQU 64 ; the same from HandleMap, which also runs during steps
 DEF WILD_SPAWN_SEARCH_MAX_GAP EQU 8 ; frames between two slices: more, and the search starts over
 DEF WILD_SPAWN_PLACE_MAX_GAP EQU 32 ; frames from the search's end to the step that places the spawn
 ; wSpawnSearching values
@@ -574,6 +577,8 @@ WildSpawnStep::
 ; CountStep: a new spawn comes in from outside the screen while the map has
 ; room for one: every WILD_SPAWN_TOPUP_STEPS steps until the map has been full
 ; since the player came in, then every WILD_SPAWN_RESPAWN_STEPS steps.
+; While the map is full, every WILD_SPAWN_TOPUP_STEPS steps the spawn left
+; farthest behind (RecycleFarSpawn) is taken away and a new one comes in.
 ; The spot search (BuildSpawnArea) runs in the following frames' spare time
 ; (WildSpawnSearchSlice); the spawn comes in on the first step after it ends.
 if WILD_SPAWN_RESPAWN_STEPS
@@ -586,20 +591,36 @@ if WILD_SPAWN_RESPAWN_STEPS
 	inc [hl]
 	ld a, [hl]
 	and ~(1 << WILD_SPAWN_FILLED_F)
-	ld b, WILD_SPAWN_TOPUP_STEPS
 	bit WILD_SPAWN_FILLED_F, [hl]
-	jr z, .got_steps
-	ld b, WILD_SPAWN_RESPAWN_STEPS
-.got_steps
-	cp b
+	jr z, .topup
+	cp WILD_SPAWN_RESPAWN_STEPS
+	jr nc, .tick
+	and WILD_SPAWN_TOPUP_STEPS - 1
+	ret nz
+; full since the player came in: between respawns, only a recycle
+	call CheckWildSpawnsAllowed
 	ret c
+	call CheckWildSpawnRoom
+	ret nc
+	jr .recycle
+
+.topup
+	cp WILD_SPAWN_TOPUP_STEPS
+	ret c
+.tick
 	ld a, [hl]
 	and 1 << WILD_SPAWN_FILLED_F
 	ld [hl], a
 	call CheckWildSpawnsAllowed
 	ret c
 	call CheckWildSpawnRoom
-	jr c, .filled
+	jr nc, .search
+	ld hl, wWildSpawnSteps
+	set WILD_SPAWN_FILLED_F, [hl]
+.recycle
+	call RecycleFarSpawn
+	ret nc
+.search
 	jp StartWildSpawnSearch
 
 .place
@@ -633,9 +654,17 @@ StartWildSpawnSearch:
 	ld [wSpawnSearchTime], a
 	jp BuildSpawnArea.Start
 
-WildSpawnSearchSlice:
+WildSpawnSearchStepSlice::
+; HandleMap (every overworld frame, also during steps): WildSpawnSearchSlice,
+; only while rLY is above WILD_SPAWN_STEP_SEARCH_LAST_LINE.
+	ld d, WILD_SPAWN_STEP_SEARCH_LAST_LINE
+	jr WildSpawnSearchSlice.got_last_line
+
+WildSpawnSearchSlice::
 ; CheckWildSpawnTouch: visit a few cells of a running spot search while the
 ; frame has time left (rLY above WILD_SPAWN_SEARCH_LAST_LINE, no VBlank yet).
+	ld d, WILD_SPAWN_SEARCH_LAST_LINE
+.got_last_line
 	ld a, [wSpawnSearching]
 	cp SPAWN_SEARCH_RUNNING
 	ret nz
@@ -647,7 +676,9 @@ WildSpawnSearchSlice:
 	cp WILD_SPAWN_SEARCH_MAX_GAP
 	jr c, .go
 ; something else ran meanwhile and may have used the buffers: start over
+	push de
 	call BuildSpawnArea.Start
+	pop de
 	ldh a, [hVBlankCounter]
 	ld c, a
 .go
@@ -657,10 +688,12 @@ WildSpawnSearchSlice:
 	cp c
 	ret nz
 	ldh a, [rLY]
-	cp WILD_SPAWN_SEARCH_LAST_LINE
+	cp d
 	ret nc
 	push bc
+	push de
 	call BuildSpawnArea.Cell
+	pop de
 	pop bc
 	jr c, .done
 	dec b
@@ -1437,6 +1470,79 @@ RemoveWildSpawn:
 	ld hl, MAPOBJECT_TYPE
 	add hl, bc
 	ld [hl], OBJECTTYPE_SCRIPT
+	ret
+
+RecycleFarSpawn:
+; Take away the spawn farthest from the player, if it's more than
+; WILD_SPAWN_RECYCLE_DISTANCE steps away on either axis and has no object
+; struct (it's off screen). Carry if one was taken away.
+	ld e, 0 ; the farthest one so far
+	ld d, WILD_SPAWN_RECYCLE_DISTANCE ; its distance
+	ld a, FIRST_SPAWN_OBJECT
+.loop
+	push af
+	push de
+	call GetMapObject
+	pop de
+	ld hl, MAPOBJECT_TYPE
+	add hl, bc
+	ld a, [hl]
+	cp OBJECTTYPE_WILDSPAWN
+	jr nz, .next
+	ld hl, MAPOBJECT_SPRITE
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, .next
+	ld hl, MAPOBJECT_OBJECT_STRUCT_ID
+	add hl, bc
+	ld a, [hl]
+	cp -1
+	jr nz, .next
+; the larger of its distances across and down (map object coords are + 4)
+	ld hl, MAPOBJECT_X_COORD
+	add hl, bc
+	ld a, [wXCoord]
+	add 4
+	sub [hl]
+	call .Abs
+	ld l, a
+	push hl
+	ld hl, MAPOBJECT_Y_COORD
+	add hl, bc
+	ld a, [wYCoord]
+	add 4
+	sub [hl]
+	call .Abs
+	pop hl
+	cp l
+	jr nc, .got_distance
+	ld a, l
+.got_distance
+	cp d
+	jr c, .next
+	jr z, .next
+	ld d, a
+	pop af
+	push af
+	ld e, a
+.next
+	pop af
+	inc a
+	cp LAST_SPAWN_OBJECT + 1
+	jr c, .loop
+	ld a, e
+	and a
+	ret z
+	call RemoveWildSpawn
+	scf
+	ret
+
+.Abs:
+	bit 7, a
+	ret z
+	cpl
+	inc a
 	ret
 
 WildSpawnBumpCheck::

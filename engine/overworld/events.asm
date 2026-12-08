@@ -115,6 +115,8 @@ HandleMap:
 	farcall DoOverworldWeather
 .skip_weather
 	farcall WeatherFadeStep
+; a running spawn spot search uses what's left of the frame, steps included
+	farcall WildSpawnSearchStepSlice
 	xor a
 	ret
 
