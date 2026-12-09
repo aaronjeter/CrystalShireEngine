@@ -661,8 +661,8 @@ def case_options():
         g.frames(30); g.press('START', after=30)
         g.press('U', after=6)           # Option: the last entry (the cursor wraps)
         g.press('A', after=60)
-        for _ in range(3):
-            g.press('U', after=8)       # Cancel (page 2), Sound Speed, then Nuzlocke (row 11)
+        for _ in range(4):
+            g.press('U', after=8)       # Cancel (page 2), Diagonals, Sound Speed, then Nuzlocke (row 11)
         shown = 'Nuzlocke' in g.screen_text() and ':On' in g.screen_text().split('\n')[11]
         g.press('R', after=8)
         asked = wait_for(g, lambda s: 'Yes' in s and 'No' in s and 'for good?' in s)

@@ -324,6 +324,7 @@ HandleBetweenTurnEffects:
 	call HandleMysteryberry
 	call HandleSafeguard
 	call HandleScreens
+	farcall HandleFieldMoves ; Tailwind, Trick Room
 	call HandleHealingItems
 	call HandleStatusOrbs
 	call UpdateBattleMonInParty
@@ -609,6 +610,8 @@ DetermineMoveOrder:
 	cp e
 	jr z, .speed_tie
 .speed_decided
+	sbc a ; $ff: the enemy is faster
+	farcall TrickRoomOrder ; the slower one first in Trick Room
 	jr nc, .player_first
 	jr .enemy_first
 

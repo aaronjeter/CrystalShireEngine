@@ -197,4 +197,7 @@ BattleCommandPointers:
 	dw BattleCommand_FollowMe
 	dw BattleCommand_WideGuard
 	dw BattleCommand_HealPulse
+	dw BattleCommand_QuickGuard
+	dw BattleCommand_Tailwind
+	dw BattleCommand_TrickRoom
 	assert_table_length NUM_EFFECT_COMMANDS

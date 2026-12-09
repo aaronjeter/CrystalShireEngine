@@ -207,6 +207,9 @@ BattleAnimationsGen2::
 	anim_ptr BattleAnim_WideGuard ; WIDE_GUARD
 	anim_ptr BattleAnim_HealPulse ; HEAL_PULSE
 	anim_ptr BattleAnim_FakeOut ; FAKE_OUT
+	anim_ptr BattleAnim_QuickGuard ; QUICK_GUARD
+	anim_ptr BattleAnim_Tailwind ; TAILWIND
+	anim_ptr BattleAnim_TrickRoom ; TRICK_ROOM
 
 .IndirectEnd::
 
@@ -227,6 +230,19 @@ BattleAnim_WideGuard:
 
 BattleAnim_FakeOut:
 	anim_call BattleAnim_QuickAttack
+	anim_ret
+
+; Quick Guard, Tailwind and Trick Room (Dec 8, 2026) borrow theirs too.
+BattleAnim_QuickGuard:
+	anim_call BattleAnim_Protect
+	anim_ret
+
+BattleAnim_Tailwind:
+	anim_call BattleAnim_Agility
+	anim_ret
+
+BattleAnim_TrickRoom:
+	anim_call BattleAnim_PsychUp
 	anim_ret
 
 BattleAnim_Enervate:

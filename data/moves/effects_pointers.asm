@@ -189,4 +189,7 @@ MoveEffectsPointers:
 	dw FollowMe ; and Rage Powder
 	dw WideGuard
 	dw HealPulse
+	dw QuickGuard
+	dw Tailwind
+	dw TrickRoom
 	assert_table_length NUM_MOVE_EFFECTS

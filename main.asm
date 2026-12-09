@@ -661,6 +661,7 @@ SECTION "Effect Commands 2", ROMX, BANK[$7e] ; not floating: it must not fill th
 
 INCLUDE "engine/battle/effect_commands_far.asm"
 INCLUDE "engine/battle/move_effects/support_moves.asm"
+INCLUDE "engine/battle/move_effects/support_moves_2.asm"
 INCLUDE "engine/battle/held_items_far.asm"
 
 

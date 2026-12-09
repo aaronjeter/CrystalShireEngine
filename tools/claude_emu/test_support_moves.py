@@ -403,9 +403,9 @@ td.CASES.update({
         party=[('CHANSEY', 60, None, ['HEAL_PULSE', 'SPLASH']), ('SNORLAX', 60, None, ['SPLASH'])],
         hp={1: 20},
         trainer=[(30, 'SNORLAX', None, ['SPLASH']), (30, 'SNORLAX', None, ['SPLASH'])],
-        actions=[('move', 0), ('move', 0)] * 3,
+        actions=[('move', 0, 2), ('move', 0)] * 3,  # (the ally is the menu's default; the harness sets the cursor)
         check=check_heal_pulse, result=STOP),
-    'heal_pulse_singles': dict(
+    'heal_pulse_singles': dict(  # on the foe, whose HP is full: it fails
         cls='COOLTRAINERM', singles=True, abilities=AB('CHANSEY', 'SNORLAX'),
         party=[('CHANSEY', 60, None, ['HEAL_PULSE', 'SEISMIC_TOSS'])], hp={0: 40},
         trainer=[(20, 'SNORLAX', None, ['SPLASH'])],

@@ -182,23 +182,80 @@ SwapInBattlerSlot::
 ; Load slot a into its side's area (wAreaSlots), saving the battler that was loaded there.
 ; Returns a = the slot that was loaded before (a itself if it already was), so calling this
 ; again with that slot restores it. Clobbers bc, de and hl.
+; If the battler loaded there was an ally of the other side's, loaded as a target
+; (CrossLoadAlly), it goes back to its slot and bit 2 of the slot returned is set: calling
+; this with it loads that ally into the other side's area again.
+	bit 2, a
+	jr nz, .ally
 	ld c, a
-	ld hl, wAreaSlots
+	call BattlerSlotArea
+	jr c, .stored
+	; loaded: in its own side's area?
+	ld b, a
+	ld a, c
+	and 1 << BATTLER_SLOT_ENEMY_F
+	rrca
+	cp b
+	ld a, c
+	ret z
+	call EndCrossLoad ; it was its ally's target: back to its slot first
+.stored
+	ld hl, wAreaSideFlip
+	ld de, wAreaSlots
 	bit BATTLER_SLOT_ENEMY_F, c
 	jr z, .got_area
 	inc hl
+	inc de
 .got_area
 	ld a, [hl]
+	and a
+	ld a, [de]
+	jr z, .swap
+	; an ally of the other side's is loaded there
+	or 4
+	call EndCrossLoad
+	ld b, a
+	ld a, [de]
 	cp c
+	ld a, b
 	ret z
-	ld [hl], c
+.swap
 	push af
 	push bc
+	ld a, [de]
+	ld b, a
+	ld a, c
+	ld [de], a
+	ld a, b
 	call SaveBattlerSlot
 	pop bc
 	ld a, c
 	call LoadBattlerSlot
 	pop af
+	ret
+
+.ally
+	and %11
+	ld c, a
+	call BattlerSlotArea
+	ld a, c
+	ret nc ; (loaded already)
+	; the battler it replaces
+	ld a, c
+	and 1 << BATTLER_SLOT_ENEMY_F
+	rrca
+	xor 1
+	ld hl, wAreaSlots
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld b, [hl]
+	ld a, c
+	xor 1
+	call CrossLoadAlly
+	ld a, b
 	ret
 
 GetBattlerPartnerSlot::
@@ -218,6 +275,172 @@ GetBattlerPartnerSlot::
 	ld a, c
 	ret nz
 	scf
+	ret
+
+BattlerSlotArea::
+; a = slot -> a = the area its battler is loaded in (0: the player's, 1: the enemy's);
+; carry if it isn't loaded. Preserves bc, de and hl.
+	push hl
+	ld hl, wAreaSlots
+	cp [hl]
+	jr z, .player_area
+	inc hl
+	cp [hl]
+	jr z, .enemy_area
+	pop hl
+	scf
+	ret
+
+.player_area
+	pop hl
+	xor a
+	ret
+
+.enemy_area
+	pop hl
+	ld a, 1
+	and a
+	ret
+
+CrossLoadAlly::
+; Double battles: load the ally of the battler in slot a (loaded in its side's area) into the
+; other side's area, as its target. The foe loaded there is saved. Until EndCrossLoad,
+; wAreaSideFlip marks that area (GetAreaSide gives the ally's real side) and the ally's
+; party struct stands in the other party at its own index, so code that writes "the
+; target's party mon" reaches it. Preserves bc, de and hl.
+	push bc
+	push de
+	push hl
+	call EndCrossLoad
+	xor 1
+	ld e, a ; the ally's slot
+	; d = the area it goes to
+	and 1 << BATTLER_SLOT_ENEMY_F
+	rrca
+	xor 1
+	ld d, a
+	ld hl, wAreaSlots
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	ld [hl], e
+	push de
+	push af
+	call SaveBattlerSlot ; the foe that was there
+	pop af
+	pop de
+	add a
+	inc a ; the foe's slot * 2 + 1
+	ld hl, wAreaSideFlip
+	ld c, d
+	ld b, 0
+	add hl, bc
+	ld [hl], a
+	push de
+	ld a, e
+	or $a0 ; load, other side
+	ld c, a
+	call BattlerSlotCopy
+	pop de
+	ld a, d
+	call SwapCrossPartyStruct
+	pop hl
+	pop de
+	pop bc
+	ret
+
+EndCrossLoad::
+; Double battles: if an ally is loaded in the other side's area (CrossLoadAlly), save it
+; back to its slot and load the foe that was there. Preserves all registers.
+	push af
+	ld a, [wAreaSideFlip]
+	and a
+	jr nz, .end
+	ld a, [wAreaSideFlip + 1]
+	and a
+	jr nz, .end
+	pop af
+	ret
+
+.end
+	push bc
+	push de
+	push hl
+	ld d, 0
+	ld a, [wAreaSideFlip]
+	and a
+	jr nz, .got_area
+	inc d
+	ld a, [wAreaSideFlip + 1]
+.got_area
+	srl a
+	ld e, a ; the foe's slot
+	; the ally's level, status and HP to its party struct (it may have fainted)
+	push de
+	ld a, d
+	and a
+	jr nz, .enemy_area
+	call UpdateBattleMonInParty
+	jr .updated
+.enemy_area
+	call UpdateEnemyMonInParty
+.updated
+	pop de
+	ld a, d
+	call SwapCrossPartyStruct
+	ld hl, wAreaSideFlip
+	ld c, d
+	ld b, 0
+	add hl, bc
+	ld [hl], b
+	ld hl, wAreaSlots
+	add hl, bc
+	ld a, [hl] ; the ally's slot
+	ld [hl], e
+	push de
+	or $20 ; save, other side
+	ld c, a
+	call BattlerSlotCopy
+	pop de
+	ld a, e
+	call LoadBattlerSlot
+	pop hl
+	pop de
+	pop bc
+	pop af
+	ret
+
+SwapCrossPartyStruct:
+; The ally loaded in area a: exchange its party struct with the other party's at the same
+; index (the area's party index). Preserves de.
+	and a
+	ld a, [wCurBattleMon]
+	jr z, .got_index
+	ld a, [wCurOTMon]
+.got_index
+	push de
+	push af
+	ld hl, wPartyMon1
+	call GetPartyLocation
+	ld d, h
+	ld e, l
+	pop af
+	ld hl, wOTPartyMon1
+	call GetPartyLocation
+	ld c, PARTYMON_STRUCT_LENGTH
+.loop
+	ld a, [de]
+	ld b, [hl]
+	ld [hli], a
+	ld a, b
+	ld [de], a
+	inc de
+	dec c
+	jr nz, .loop
+	pop de
 	ret
 
 SwapInPlayerPartyMon::
@@ -380,21 +603,8 @@ UpdateFieldMons::
 	and [hl]
 	jr nz, .next
 	; party index: the live one if this slot is loaded, else the stored one
-	ld hl, wAreaSlots
-	ld de, wCurBattleMon
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .got_side
-	inc hl
-	ld de, wCurOTMon
-.got_side
-	ld a, [hl]
-	cp c
-	ld a, [de]
-	jr z, .got_index
-	ld a, c
 	ld hl, BSLOT_PARTY_INDEX
-	call ReadBattlerSlotByte
-.got_index
+	call ReadBattlerVar
 	; set bit a in this side's mask
 	ld b, a
 	inc b
@@ -559,14 +769,10 @@ BattlerVarAddress:
 ; Preserves bc and de.
 	push de
 	push bc
-	ld de, wAreaSlots
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .got_area
-	inc de
-.got_area
-	ld a, [de]
-	cp c
-	jr nz, .stored
+	ld a, c
+	call BattlerSlotArea
+	jr c, .stored
+	ld b, a ; the area it's loaded in
 	; find the BattlerSwapList entry holding the field
 	ld e, l ; slots are smaller than 256 bytes
 	ld hl, BattlerSwapList
@@ -583,8 +789,8 @@ BattlerVarAddress:
 	jr .scan
 .found
 	inc hl
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .got_side
+	dec b
+	jr nz, .got_side
 	inc hl
 	inc hl
 .got_side
@@ -861,14 +1067,9 @@ _ForStoredBattlers:
 	ld hl, wEmptyBattlerSlots
 	and [hl]
 	jr nz, .skip ; empty
-	ld hl, wAreaSlots
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .got_area
-	inc hl
-.got_area
-	ld a, [hl]
-	cp c
-	jr z, .skip ; loaded
+	ld a, c
+	call BattlerSlotArea
+	jr nc, .skip ; loaded
 	pop hl
 	push bc
 	push hl
@@ -927,10 +1128,23 @@ LoadBattlerSlot::
 	; fallthrough
 
 BattlerSlotCopy:
-; c: slot in bits 0-1; bit 7 set: load (slot -> live), else save (live -> slot)
+; c: slot in bits 0-1; bit 7 set: load (slot -> live), else save (live -> slot);
+; bit 5 set: to or from the other side's live variables, only the fields both sides have.
 ; Live WRAMX variables are in BANK(wEnemyMon); the slots are in BANK(wBattlerSlots).
 	ldh a, [rSVBK]
 	push af
+	; bit 4 = the live variables' side
+	res 4, c
+	ld a, c
+	rrca
+	rrca
+	rrca
+	rrca ; bit 5 -> bit 1
+	xor c
+	bit BATTLER_SLOT_ENEMY_F, a
+	jr z, .got_live_side
+	set 4, c
+.got_live_side
 	ld a, c
 	and %11
 	ld hl, wBattlerSlots
@@ -951,7 +1165,21 @@ BattlerSlotCopy:
 	ld b, a
 	push hl
 	inc hl
-	bit BATTLER_SLOT_ENEMY_F, c
+	bit 5, c
+	jr z, .side
+	; a field only one side has: skipped
+	push hl
+	ld a, [hli]
+	or [hl]
+	jr z, .one_sided
+	inc hl
+	ld a, [hli]
+	or [hl]
+.one_sided
+	pop hl
+	jr z, .skip
+.side
+	bit 4, c
 	jr z, .got_side
 	inc hl
 	inc hl
@@ -1230,22 +1458,6 @@ RedirectTargetSlot::
 	ld a, c
 	pop hl
 	pop bc
-	ret
-
-TelepathyBlocksAllyHit::
-; b = the user's slot, c = the target's slot -> carry if the target is the user's ally and
-; has Telepathy. Not used yet: no move hits an ally in v1 (call it when ally hits come).
-; Preserves bc, de and hl.
-	ld a, b
-	xor c
-	cp 1
-	jr nz, .no
-	call SlotAbility
-	cp ABILITY_TELEPATHY
-	scf
-	ret z
-.no
-	and a
 	ret
 
 AirLockOnField::

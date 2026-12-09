@@ -127,6 +127,7 @@ GetAreaSide::
 	inc hl
 .got_area
 	xor [hl]
+	and 1 ; (the other bits: EndCrossLoad's)
 	pop hl
 	ret
 

@@ -82,6 +82,15 @@ DoublesAnimSidePoint:
 	ldh a, [hBattleTurn]
 	xor c
 	jr z, .one ; the user's side
+	; (a spread move can also be hitting one foe and the user's ally)
+	ld a, [wEmptyBattlerSlots]
+	bit 0, c
+	jr z, .got_empty
+	rrca
+	rrca
+.got_empty
+	and %11
+	jr nz, .one
 	ld a, c
 	add a ; the side's first slot
 	push af
@@ -102,22 +111,6 @@ DoublesAnimSidePoint:
 	ret
 
 .one
-	; Heal Pulse: the target's area shows the user's partner
-	ld a, [wDoublesSpread]
-	bit DOUBLES_ANIM_PARTNER_F, a
-	jr z, .loaded
-	ldh a, [hBattleTurn]
-	cp c
-	jr z, .loaded
-	ld c, a
-	ld hl, wAreaSlots
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	xor 1
-	jr DoublesAnimSlotCenter
-
-.loaded
 	ld hl, wAreaSlots
 	ld b, 0
 	add hl, bc

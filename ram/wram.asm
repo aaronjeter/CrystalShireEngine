@@ -620,7 +620,9 @@ wNumBattleActions:: db
 wCurBattleAction:: db
 wBattleActions:: ds NUM_BATTLER_SLOTS * 2
 
-; Real side of the battler in each area, as area XOR this (0 in singles; see GetAreaSide)
+; Real side of the battler in each area, as area XOR bit 0 of this (0 in singles; see
+; GetAreaSide). Nonzero while an ally is loaded there (CrossLoadAlly): the slot of the foe
+; it replaced * 2 + 1.
 wAreaSideFlip:: ds 2
 
 ; Double battle control state (nothing reads it in singles)
@@ -3470,6 +3472,14 @@ SECTION "Battler Slots", WRAMX, BANK[5]
 ; Saved per-battler variables of the four battler slots (P1, P2, E1, E2) for double battles.
 ; See BattlerSwapList in engine/battle/battler_swap.asm.
 wBattlerSlots:: ds NUM_BATTLER_SLOTS * BATTLER_SLOT_SIZE
+
+
+SECTION "Battle Field Moves", WRAMX, BANK[1]
+
+; Tailwind: the turns left for the player's side (low nibble) and the enemy's (high nibble)
+wTailwindCounts:: db
+; Trick Room: the turns left
+wTrickRoomCount:: db
 
 
 SECTION "Doubles Screen RAM", WRAMX, BANK[5], ALIGN[4]

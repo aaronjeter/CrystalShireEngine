@@ -1057,9 +1057,52 @@ WideGuardProtectedText:
 	cont "Wide Guard!"
 	done
 
+QuickGuardText:
+	text "<USER>"
+	line "guards its side"
+	cont "from quick moves!"
+	prompt
+
+QuickGuardProtectedText:
+	text "<TARGET>"
+	line "is protected by"
+	cont "Quick Guard!"
+	done
+
+TailwindText:
+	text "A tailwind blows"
+	line "behind your team!"
+	prompt
+
+TailwindEnemyText:
+	text "A tailwind blows"
+	line "behind the foes!"
+	prompt
+
+TailwindEndedText:
+	text "Your team's"
+	line "tailwind died down."
+	prompt
+
+TailwindEnemyEndedText:
+	text "The foes' tailwind"
+	line "died down."
+	prompt
+
+TrickRoomText:
+	text "<USER>"
+	line "twisted the"
+	cont "dimensions!"
+	prompt
+
+TrickRoomEndText:
+	text "The twisted"
+	line "dimensions went"
+	cont "back to normal!"
+	prompt
+
 HealPulseText:
-	text_ram wStringBuffer1
-	text "'s"
+	text "<TARGET>'s"
 	line "HP was restored!"
 	prompt
 

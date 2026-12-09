@@ -356,8 +356,7 @@ DoublesSlotOffField:
 	call DoublesScrIsLoaded
 	jr nz, .stored
 	ld a, [wPlayerSubStatus3]
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .got
+	jr nc, .got
 	ld a, [wEnemySubStatus3]
 	jr .got
 
@@ -407,15 +406,18 @@ DoublesAreaSlot:
 	ret
 
 DoublesScrIsLoaded:
-; z if slot a is the one loaded in its side's area. Preserves a, bc, de and hl.
-	push bc
-	ld c, a
-	and 1 << BATTLER_SLOT_ENEMY_F
-	rrca
-	call DoublesAreaSlot
-	cp c
-	ld a, c
-	pop bc
+; z if slot a's battler is loaded; then carry if it's in the enemy's area (an ally loaded as a
+; target is in the other side's). Preserves a, bc, de and hl.
+	push hl
+	ld hl, wAreaSlots
+	cp [hl]
+	jr z, .done
+	inc hl
+	cp [hl]
+	jr nz, .done
+	scf
+.done
+	pop hl
 	ret
 
 DoublesAnimPicWriteOK:
@@ -446,8 +448,7 @@ DoublesCurrentPicKey:
 	ld c, a
 	call DoublesScrIsLoaded
 	jr nz, .stored
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr nz, .enemy
+	jr c, .enemy
 	ld a, [wBattleMonSpecies]
 	ld d, a
 	ld a, [wPlayerSubStatus4]
@@ -522,8 +523,8 @@ DoublesLoadSlotPic:
 ; Load slot a's pic into its tiles (swapping its battler in if it isn't loaded).
 	call DoublesScrIsLoaded
 	jr nz, .stored
-	and 1 << BATTLER_SLOT_ENEMY_F
-	rrca
+	ld a, 0
+	rla ; the area it's loaded in
 	jr DoublesLoadAreaPic
 
 .stored
@@ -582,12 +583,20 @@ DoublesLoadAreaPic:
 .normal
 	ld a, [wCurPartySpecies]
 	push af
+	; the battler's data from its area; a back or front pic by its slot's side
 	ld a, [DSCR_AREA]
 	and a
-	jr nz, .enemy
 	ld a, [wBattleMonSpecies]
-	ld [wCurPartySpecies], a
 	ld hl, wBattleMonDVs
+	jr z, .got_mon
+	ld a, [wEnemyMonSpecies]
+	ld hl, wEnemyMonDVs
+.got_mon
+	ld [wCurPartySpecies], a
+	ld [wCurSpecies], a
+	ld a, [DSCR_SLOT]
+	bit BATTLER_SLOT_ENEMY_F, a
+	jr nz, .enemy
 	predef GetUnownLetter
 	call DoublesPicVBank
 	call .dest
@@ -595,11 +604,9 @@ DoublesLoadAreaPic:
 	jr .loaded
 
 .enemy
-	ld a, [wEnemyMonSpecies]
-	ld [wCurSpecies], a
-	ld [wCurPartySpecies], a
+	push hl
 	call GetBaseData
-	ld hl, wEnemyMonDVs
+	pop hl
 	predef GetUnownLetter
 	call DoublesPicVBank
 	call .dest
@@ -1078,8 +1085,7 @@ DoublesGatherHUD:
 	jr nz, .stored
 	ld hl, wBattleMonNickname
 	ld de, wBattleMonLevel
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .live
+	jr nc, .live
 	ld hl, wEnemyMonNickname
 	ld de, wEnemyMonLevel
 .live
@@ -1199,6 +1205,8 @@ DoublesSlotBossPips:
 	jr .got_index
 .loaded
 	ld a, [wCurOTMon]
+	jr c, .got_index
+	ld a, [wCurBattleMon] ; loaded in the player's area, as its ally's target
 .got_index
 	ld c, a
 	ld a, [wBossSlot]
@@ -1897,12 +1905,22 @@ DoublesAnimateAreaHPBar:
 ; ---------------------------------------------------------------- menus
 
 DoublesTargetMenu:
-; The player's battler chose a move for one foe and both foes are out: which one?
-; "<move> on" / "▶<foe>", and an arrow bobbing over the foe's pic. Left, right, up or down
-; switch, A chooses, B goes back. a = the default slot; returns a = the chosen slot, carry if
-; B was pressed. The cursor is wMenuCursorY (1: E1, 2: E2), which the battle test writes.
+; The player's battler chose a move with one target and more than one battler it can aim at
+; is out: which one? "<move> on" / "▶<name>", and an arrow bobbing over that battler's pic.
+; Left and right switch between the foes, down goes to the battler's ally and up back to a
+; foe, A chooses, B goes back. a = the default slot; returns a = the chosen slot, carry if B
+; was pressed. The cursor is wMenuCursorY (1: E1, 2: E2, 3: the ally), which the battle test
+; writes.
+	cp BATTLER_SLOT_E1
+	jr c, .ally_default
 	sub BATTLER_SLOT_E1 - 1
+	jr .got_cursor
+.ally_default
+	ld a, 3
+.got_cursor
 	ld [wMenuCursorY], a
+	ld a, 1
+	ld [DSCR_LEN], a ; the foe that up goes back to
 	call DoublesLoadArrowGFX
 	farcall EmptyBattleTextbox
 	ld a, [wCurPlayerMove]
@@ -1917,12 +1935,12 @@ DoublesTargetMenu:
 	xor a
 	ld [DSCR_FRAME], a
 	dec a
-	ld [DSCR_STEP], a ; the foe whose name is shown
+	ld [DSCR_STEP], a ; the battler whose name is shown
 .loop
 	ld a, [wMenuCursorY]
 	ld hl, DSCR_STEP
 	cp [hl]
-	call nz, .ShowFoe
+	call nz, .ShowName
 	; the arrow bobs every 16 frames
 	ld hl, DSCR_FRAME
 	inc [hl]
@@ -1931,15 +1949,28 @@ DoublesTargetMenu:
 	rrca
 	rrca
 	rrca ; 0 or 2
-	add 1 + 16 ; (OAM's y is 16 more)
+	ld b, a
+	call .CursorSlot
+	call DoublesGetGeometry
+	; x: the middle of the pic; y: at the top of it
+	ld a, [hli] ; DSG_PIC_X
+	add a
+	add a
+	add a
+	ld c, a
+	ld a, [hli] ; DSG_PIC_Y
+	and a
+	ld a, 1 + 16 ; (OAM's y is 16 more)
+	ld e, 3 * TILE_WIDTH + 8 ; (OAM's x is 8 more)
+	jr z, .got_offsets
+	ld a, 7 * TILE_WIDTH + 16
+	ld e, 2 * TILE_WIDTH + 4 + 8
+.got_offsets
+	add b
 	ld hl, wShadowOAMSprite04YCoord
 	ld [hli], a
-	ld a, [wMenuCursorY]
-	dec a
-	ld a, 6 * TILE_WIDTH + 3 * TILE_WIDTH + 8 ; (OAM's x is 8 more) ; over E1
-	jr z, .got_x
-	ld a, 13 * TILE_WIDTH + 3 * TILE_WIDTH + 8 ; over E2
-.got_x
+	ld a, c
+	add e
 	ld [hli], a
 	ld a, DOUBLES_ARROW_TILE
 	ld [hli], a
@@ -1953,18 +1984,54 @@ DoublesTargetMenu:
 	jr nz, .chosen
 	bit B_BUTTON_F, a
 	jr nz, .cancel
-	and D_LEFT | D_RIGHT | D_UP | D_DOWN
+	ld b, a
+	ld a, [wMenuCursorY]
+	cp 3
+	jr z, .on_ally
+	bit D_DOWN_F, b
+	jr nz, .to_ally
+	ld a, b
+	and D_LEFT | D_RIGHT
 	jr z, .loop
+	; the other foe, if it's out
 	ld a, [wMenuCursorY]
 	xor %11
+	ld c, a
+	call .Available
+	jr nz, .loop
+	ld a, c
+.set_cursor
 	ld [wMenuCursorY], a
 	jr .loop
+
+.to_ally
+	ld c, 3
+	call .Available
+	jr nz, .loop
+	ld a, [wMenuCursorY]
+	ld [DSCR_LEN], a ; the foe to go back to
+	ld a, 3
+	jr .set_cursor
+
+.on_ally
+	bit D_UP_F, b
+	jp z, .loop
+	ld a, [DSCR_LEN]
+	ld c, a
+	call .Available
+	ld a, c
+	jr z, .set_cursor
+	xor %11
+	ld c, a
+	call .Available
+	ld a, c
+	jr z, .set_cursor
+	jmp .loop
 
 .chosen
 	call .HideArrow
 	call PlayClickSFX
-	ld a, [wMenuCursorY]
-	add BATTLER_SLOT_E1 - 1
+	call .CursorSlot
 	and a
 	ret
 
@@ -1978,7 +2045,39 @@ DoublesTargetMenu:
 	ld [wShadowOAMSprite04YCoord], a
 	ret
 
-.ShowFoe:
+.CursorSlot:
+; a = the slot the cursor is on. Preserves bc, de and hl.
+	ld a, [wMenuCursorY]
+	cp 3
+	jr z, .ally_slot
+	add BATTLER_SLOT_E1 - 1
+	ret
+
+.ally_slot
+	ld a, [wAreaSlots]
+	xor 1
+	ret
+
+.Available:
+; z if the battler of cursor position c (1-3) is out. Preserves bc, de and hl.
+	push bc
+	ld a, [wMenuCursorY]
+	ld b, a
+	ld a, c
+	ld [wMenuCursorY], a
+	call .CursorSlot
+	ld c, a
+	ld a, b
+	ld [wMenuCursorY], a
+	ld a, c
+	call DoublesScrSlotMask
+	ld c, a
+	ld a, [wEmptyBattlerSlots]
+	and c
+	pop bc
+	ret
+
+.ShowName:
 	ld [hl], a
 	hlcoord 1, 16
 	ld bc, SCREEN_WIDTH - 2
@@ -1986,8 +2085,7 @@ DoublesTargetMenu:
 	rst ByteFill
 	ld a, '▶'
 	ldcoord_a 1, 16
-	ld a, [wMenuCursorY]
-	add BATTLER_SLOT_E1 - 1
+	call .CursorSlot
 	call DoublesGatherHUD
 	hlcoord 2, 16
 	ld de, wDoublesHUDName

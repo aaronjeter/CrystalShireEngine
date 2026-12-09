@@ -484,8 +484,9 @@ DoublesChooseAction:
 
 DoublesChooseTarget:
 ; The loaded player battler chose a move: set its target (BATTLER_LINK_TARGET), the foe
-; opposite it by default. If the move targets one foe and both foes are out, ask which.
-; Carry if B was pressed.
+; opposite it by default (its ally for a move that helps its target: AllyDefaultTarget). If
+; the move has one target and more than one of the others (both foes, its ally) is out, ask
+; which. Carry if B was pressed.
 	ld a, [wAreaSlots]
 	xor %10 ; the opposite foe
 	call DoublesIsSlotEmpty
@@ -493,13 +494,29 @@ DoublesChooseTarget:
 	xor 1
 .got_default
 	ld e, a
-	ld a, [wEmptyBattlerSlots]
-	and 1 << BATTLER_SLOT_E1 | 1 << BATTLER_SLOT_E2
-	jr nz, .set
 	ld a, [wCurPlayerMove]
 	farcall GetMoveTarget
 	cp MOVE_TARGET_SELECTED
-	jr nz, .set ; spread moves hit both foes (DoublesSpreadPasses)
+	jr nz, .set ; spread moves hit all their targets (DoublesSpreadPasses)
+	; d = the battlers it can aim at, less one
+	ld d, -1
+	ld a, BATTLER_SLOT_E1
+	call .count
+	inc a
+	call .count
+	ld a, [wAreaSlots]
+	xor 1
+	call .count
+	jr nz, .no_ally
+	farcall AllyDefaultTarget
+	jr nc, .no_ally
+	ld a, [wAreaSlots]
+	xor 1
+	ld e, a
+.no_ally
+	ld a, d
+	and a
+	jr z, .set
 	ld a, e ; the default
 	farcall DoublesTargetMenu
 	ret c
@@ -509,6 +526,12 @@ DoublesChooseTarget:
 	call DoublesSlotMask
 	ld [wPlayerBattlerLinks + BATTLER_LINK_TARGET], a
 	and a
+	ret
+
+.count
+	call DoublesIsSlotEmpty
+	ret nz
+	inc d
 	ret
 
 DoublesAIDecisions:
@@ -799,6 +822,7 @@ DoublesSpeedKey:
 	ld hl, wEnemyMonSpeed
 .got_speed
 	call GetTurnOrderSpeed
+	farcall TrickRoomKey ; the slower ones first in Trick Room
 	pop hl
 	ld a, b
 	ld [hli], a
@@ -888,6 +912,7 @@ DoublesRunAction:
 	farcall DoEnemyTurn
 .moved
 	pop bc
+	farcall EndCrossLoad ; a move aimed at its ally
 	call DoublesSpreadPasses
 	xor a
 	ld [wDoublesSpread], a
@@ -939,12 +964,12 @@ DoublesResidualDamage:
 	jr c, .run
 	call DoublesIsSlotEmpty
 	jr nz, .no_seeder
-	call DoublesSwapIn
+	call DoublesLoadOpposite
 .run
 	push bc
 	call ResidualDamage
 	pop bc
-	ret
+	farjp EndCrossLoad ; (its ally seeded it)
 
 .no_seeder
 	res SUBSTATUS_LEECH_SEED, [hl]
@@ -1131,41 +1156,90 @@ DoublesSetWentFirst:
 
 DoublesSpreadSetup:
 ; The battler in slot c is about to use action b: wDoublesSpread = DOUBLES_SPREAD_ACTIVE if
-; it's a move that hits both foes (BOTH_FOES, ALL_OTHERS: no ally hits in v1) and both foes
-; are out, else 0. Called moves (Metronome...) hit only the current target. Preserves bc.
+; it's a move that hits both foes (BOTH_FOES) or everyone else (ALL_OTHERS: its ally too,
+; DOUBLES_SPREAD_ALLY) and it has more than one target out, else 0. Called moves
+; (Metronome...) hit only the current target. Preserves bc.
 	xor a
 	ld [wDoublesSpread], a
 	ld a, b
 	and a ; BATTLEPLAYERACTION_USEMOVE?
 	ret nz
-	ld e, 1 << BATTLER_SLOT_E1 | 1 << BATTLER_SLOT_E2
-	ld hl, wCurPlayerMove
+	ld a, [wCurPlayerMove]
 	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .got_side
-	ld e, 1 << BATTLER_SLOT_P1 | 1 << BATTLER_SLOT_P2
-	ld hl, wCurEnemyMove
-.got_side
-	ld a, [wEmptyBattlerSlots]
-	and e
-	ret nz
-	ld a, [hl]
+	jr z, .got_move
+	ld a, [wCurEnemyMove]
+.got_move
 	farcall GetMoveTarget
+	lb de, 1 << DOUBLES_SPREAD_ACTIVE_F, 0 ; d = the flags, e = the targets
 	cp MOVE_TARGET_BOTH_FOES
-	jr z, .spread
+	jr z, .foes
 	cp MOVE_TARGET_ALL_OTHERS
 	ret nz
-.spread
-	ld a, 1 << DOUBLES_SPREAD_ACTIVE_F
+	ld a, c
+	xor 1
+	call DoublesIsSlotEmpty
+	jr nz, .foes
+	ld d, 1 << DOUBLES_SPREAD_ACTIVE_F | 1 << DOUBLES_SPREAD_ALLY_F
+	inc e
+.foes
+	ld a, c
+	xor 1 << BATTLER_SLOT_ENEMY_F
+	call DoublesIsSlotEmpty
+	jr nz, .other_foe
+	inc e
+.other_foe
+	xor 1
+	call DoublesIsSlotEmpty
+	jr nz, .counted
+	inc e
+.counted
+	ld a, e
+	cp 2
+	ret c
+	ld a, d
 	ld [wDoublesSpread], a
 	ret
 
 DoublesSpreadPasses:
 ; After the first pass of the move of the battler in slot c: if it was a spread move that
-; started (DOUBLES_SPREAD_ARMED), run it again against the other foe. The user must still
-; be standing, unless it used Selfdestruct or Explosion. Preserves bc.
+; started (DOUBLES_SPREAD_ARMED), run it again against the other foe, then against its ally
+; (DOUBLES_SPREAD_ALLY), loaded into the foes' area for that pass. The user must still be
+; standing, unless it used Selfdestruct or Explosion. Preserves bc.
 	ld a, [wDoublesSpread]
 	bit DOUBLES_SPREAD_ARMED_F, a
 	ret z
+	; the other foe
+	ld hl, wAreaSlots + 1
+	bit BATTLER_SLOT_ENEMY_F, c
+	jr z, .got_target_area
+	dec hl
+.got_target_area
+	ld a, [hl]
+	xor 1
+	call DoublesIsSlotEmpty
+	jr nz, .ally
+	call .next_pass
+	ret c
+	call DoublesSwapIn
+	call .pass
+.ally
+	ld a, [wDoublesSpread]
+	bit DOUBLES_SPREAD_ALLY_F, a
+	ret z
+	ld a, c
+	xor 1
+	call DoublesIsSlotEmpty
+	ret nz
+	call .next_pass
+	ret c
+	ld a, c
+	farcall CrossLoadAlly
+	call .pass
+	farjp EndCrossLoad
+
+.next_pass
+; Carry if the user can't go on. Else the flags of a later pass. Preserves a.
+	push af
 	call DoublesSetTurn
 	ld hl, wBattleMonHP
 	bit BATTLER_SLOT_ENEMY_F, c
@@ -1178,7 +1252,11 @@ DoublesSpreadPasses:
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 	cp EFFECT_SELFDESTRUCT
-	ret nz
+	jr z, .standing
+	pop af
+	scf
+	ret
+
 .standing
 	ld hl, wDoublesSpread
 	ld a, [wAttackMissed]
@@ -1187,15 +1265,11 @@ DoublesSpreadPasses:
 	set DOUBLES_SPREAD_HIT_F, [hl]
 .missed
 	set DOUBLES_SPREAD_PASS2_F, [hl]
-	; the other foe
-	ld hl, wAreaSlots + 1
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .got_target_area
-	dec hl
-.got_target_area
-	ld a, [hl]
-	xor 1
-	call DoublesSwapIn
+	pop af
+	and a
+	ret
+
+.pass
 	call DoublesSetWentFirst
 	push bc
 	call DrawLoadedBattlers
@@ -1224,7 +1298,7 @@ DoublesLoadTarget:
 	farcall GetMoveTarget
 	pop hl
 	cp MOVE_TARGET_RANDOM_FOE
-	jr z, .random
+	jp z, .random
 	cp MOVE_TARGET_COUNTER
 	jr z, .last_attacker
 	; Bide, unleashing: whoever hit the user last
@@ -1239,17 +1313,44 @@ DoublesLoadTarget:
 	jr nz, .last_attacker
 	ld a, [hl]
 	call DoublesMaskToSlot
-	jr c, .default
+	jp c, .default
 	ld b, a
 	xor c
 	and 1 << BATTLER_SLOT_ENEMY_F
-	jr z, .default ; not a foe (no ally targets in v1)
+	jr z, .ally
 	ld a, b
 	call DoublesIsSlotEmpty
 	jr z, .redirect
 	xor 1
 	call DoublesIsSlotEmpty
 	jr z, .redirect
+	scf
+	ret
+
+.ally
+; aimed at its ally: loaded into the foes' area (until the move is over). If the ally is
+; gone, the move goes to a foe, unless it's one that helps its target (AllyGoneFails). It
+; fails if it can't be used on an ally (AllyTargetFails).
+	ld a, b
+	cp c
+	jp z, .default
+	call DoublesIsSlotEmpty
+	jr z, .ally_out
+	farcall AllyGoneFails
+	jr c, .no_target
+	jp .default
+
+.ally_out
+	farcall AllyTargetFails
+	jr c, .no_target
+	ld a, c
+	farcall CrossLoadAlly
+	and a
+	ret
+
+.no_target
+	call DoublesSetTurn
+	farcall AllyTargetFailed
 	scf
 	ret
 
@@ -1273,6 +1374,11 @@ DoublesLoadTarget:
 	jr c, .default
 	call DoublesIsSlotEmpty
 	jr nz, .default
+	ld e, a
+	xor c
+	and 1 << BATTLER_SLOT_ENEMY_F
+	jr z, .default ; its ally hit it: not countered
+	ld a, e
 	ld hl, wPlayerLastDamage
 	bit BATTLER_SLOT_ENEMY_F, c
 	jr z, .got_damage
@@ -1360,6 +1466,7 @@ DoublesBetweenTurnEffects:
 	call HandleMysteryberry
 	call HandleSafeguard
 	call HandleScreens
+	farcall HandleFieldMoves ; Tailwind, Trick Room
 	call HandleHealingItems
 	call HandleStatusOrbs
 	call DoublesUpdatePlayersInParty
@@ -1694,19 +1801,17 @@ DoublesIsSlotEmpty:
 	ret
 
 DoublesIsLoaded:
-; z if slot a is the one loaded in its side's area. Preserves a, bc, de and hl.
+; z if slot a's battler is loaded; then carry if it's in the enemy's area (an ally loaded as a
+; target is in the other side's). Preserves a, bc, de and hl.
 	push hl
-	push bc
-	ld c, a
 	ld hl, wAreaSlots
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .got_area
+	cp [hl]
+	jr z, .done
 	inc hl
-.got_area
-	ld a, [hl]
-	cp c
-	ld a, c
-	pop bc
+	cp [hl]
+	jr nz, .done
+	scf
+.done
 	pop hl
 	ret
 
@@ -1720,6 +1825,22 @@ DoublesSwapIn:
 	pop hl
 	pop de
 	pop bc
+	pop af
+	ret
+
+DoublesLoadOpposite:
+; Load slot a as the battler opposite slot c's (loaded): a foe into its own side's area, or
+; c's ally into the foes' area (CrossLoadAlly, until EndCrossLoad). Preserves a, bc, de, hl.
+	push af
+	xor c
+	and 1 << BATTLER_SLOT_ENEMY_F
+	jr z, .ally
+	pop af
+	jr DoublesSwapIn
+
+.ally
+	ld a, c
+	farcall CrossLoadAlly
 	pop af
 	ret
 
@@ -1756,8 +1877,7 @@ DoublesSlotHasNoHP:
 	call DoublesIsLoaded
 	jr nz, .stored
 	ld hl, wBattleMonHP
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .live
+	jr nc, .live
 	ld hl, wEnemyMonHP
 .live
 	ld a, [hli]

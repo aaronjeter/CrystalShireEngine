@@ -2,11 +2,11 @@
 ; Helping Hand, Follow Me, Rage Powder, Wide Guard, Heal Pulse, and Fake Out.
 ; In "Effect Commands 2" (bank $7e), behind the BattleCommand_* stubs in effect_commands.asm.
 ;
-; "The partner" is the other battler on the user's side. No ally is ever loaded as a target
-; (no ally hits yet): Helping Hand and Follow Me set per-battler bits (SUBSTATUS_HELPED,
-; SUBSTATUS_CENTER) that DoublesTurnStart clears, Wide Guard a per-side bit
-; (SCREENS_WIDE_GUARD) that ClearWideGuard clears at the start of each turn, and Heal Pulse
-; writes the partner's HP in its slot.
+; "The partner" is the other battler on the user's side. Helping Hand and Follow Me set
+; per-battler bits (SUBSTATUS_HELPED, SUBSTATUS_CENTER) that DoublesTurnStart clears, Wide
+; Guard a per-side bit (SCREENS_WIDE_GUARD) that ClearWideGuard clears at the start of each
+; turn, and Heal Pulse heals its target: the ally by default, loaded as the target
+; (CrossLoadAlly).
 
 SupportPartnerSlot:
 ; c = the slot of the partner of hBattleTurn's battler. Carry in a single battle or if the
@@ -208,12 +208,7 @@ _BattleCommand_WideGuard:
 ; Foes' spread moves (BOTH_FOES, ALL_OTHERS) miss the user's side for the rest of the turn
 ; (SCREENS_WIDE_GUARD; WideGuardBlocks). No penalty for using it again (modern rule).
 ; Fails if the side is already guarded this turn.
-	ld hl, wPlayerScreens
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .got_side
-	ld hl, wEnemyScreens
-.got_side
+	call GetUserScreens
 	bit SCREENS_WIDE_GUARD, [hl]
 	jp nz, SupportFail
 	set SCREENS_WIDE_GUARD, [hl]
@@ -223,7 +218,8 @@ _BattleCommand_WideGuard:
 
 WideGuardBlocks::
 ; BattleCommand_CheckHit: nz (after "<TARGET> is protected by Wide Guard!") if the move is a
-; spread move and the target's side has Wide Guard up. Else z. Preserves bc, de and hl.
+; spread move and the target's side has Wide Guard up, or (QuickGuardBlocks) a priority move
+; and it has Quick Guard up. Else z. Preserves bc, de and hl.
 	push bc
 	push de
 	push hl
@@ -240,18 +236,11 @@ WideGuardBlocks::
 	cp MOVE_TARGET_BOTH_FOES
 	jr z, .spread
 	cp MOVE_TARGET_ALL_OTHERS
-	jr nz, .no
+	jp nz, QuickGuardBlocks
 .spread
-	ld a, [wEnemyScreens]
-	ld b, a
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .got_screens
-	ld a, [wPlayerScreens]
-	ld b, a
-.got_screens
-	bit SCREENS_WIDE_GUARD, b
-	jr z, .no
+	call GetTargetScreens ; the target's real side (an ally's spread move is blocked too)
+	bit SCREENS_WIDE_GUARD, [hl]
+	jp z, QuickGuardBlocks
 	ld c, 40
 	call DelayFrames
 	ld hl, WideGuardProtectedText
@@ -262,120 +251,113 @@ WideGuardBlocks::
 	and a
 	ret
 
-.no
-	xor a
-	ret
-
 ClearWideGuard::
-; At the start of each turn (singles and doubles). Preserves bc, de and hl.
+; At the start of each turn (singles and doubles): Wide Guard and Quick Guard end.
+; Preserves bc, de and hl.
 	push hl
 	ld hl, wPlayerScreens
 	res SCREENS_WIDE_GUARD, [hl]
+	res SCREENS_QUICK_GUARD, [hl]
 	ld hl, wEnemyScreens
 	res SCREENS_WIDE_GUARD, [hl]
+	res SCREENS_QUICK_GUARD, [hl]
 	pop hl
 	ret
 
 ; ---------------------------------------------------------------- Heal Pulse
 
 _BattleCommand_HealPulse:
-; Heal the partner by half its max HP (rounded down, at least 1). Fails in a single battle,
-; with no partner, or if the partner's HP is full.
-	call SupportPartnerSlot
-	jp c, SupportFail
-	ld hl, BSLOT_MON + BATTLEMON_HP
-	farcall BattlerVarAddress
-	ld d, a
-	ldh a, [rSVBK]
-	push af
-	ld a, d
-	ldh [rSVBK], a
-	; hl = HP (big-endian), then max HP
-	ld a, [hli]
-	ld d, a
-	ld a, [hli]
-	ld e, a ; de = HP
-	ld a, [hli]
-	ld b, a
-	ld a, [hld]
-	ld c, a ; bc = max HP
-	dec hl
-	dec hl ; back to HP
-	ld a, d
-	or e
-	jr z, .fail ; fainted
-	ld a, d
-	cp b
-	jr nz, .heal
-	ld a, e
-	cp c
-	jr z, .fail ; full
-.heal
-	push hl
-	; heal = max HP / 2, at least 1
-	ld h, b
-	ld l, c
-	srl h
-	rr l
-	ld a, h
-	or l
-	jr nz, .got_heal
-	inc l
-.got_heal
-	add hl, de ; the new HP
-	; at most max HP
-	ld a, h
-	cp b
-	jr c, .ok
-	jr nz, .cap
-	ld a, l
-	cp c
-	jr c, .ok
-.cap
-	ld h, b
-	ld l, c
-.ok
-	ld d, h
-	ld e, l
-	pop hl
-	ld a, d
-	ld [hli], a
-	ld [hl], e
-	pop af
-	ldh [rSVBK], a
-
-	; the partner's nickname for the text
-	call SupportPartnerSlot
-	ld hl, BSLOT_NICKNAME
-	farcall BattlerVarAddress
-	ld d, a
-	ldh a, [rSVBK]
-	push af
-	ld a, d
-	ldh [rSVBK], a
-	ld de, wDoublesScratch ; (WRAM0: the slots are in another WRAMX bank than wStringBuffer1)
-	ld bc, MON_NAME_LENGTH
-	rst CopyBytes
-	pop af
-	ldh [rSVBK], a
-	ld hl, wDoublesScratch
-	ld de, wStringBuffer1
-	ld bc, MON_NAME_LENGTH
-	rst CopyBytes
-
-	ld hl, wDoublesSpread
-	set DOUBLES_ANIM_PARTNER_F, [hl] ; the animation's target is the partner
+; Heal the target by half its max HP (rounded down, at least 1): the battler loaded opposite
+; the user, which is its ally if the move was aimed at it (DoublesLoadTarget). Fails if the
+; target's HP is full or it's behind a substitute.
+	farcall CheckSubstituteOpp
+	jp nz, SupportFail
+	farcall BattleCommand_SwitchTurn
+	ld hl, AICheckPlayerMaxHP
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_check
+	ld hl, AICheckEnemyMaxHP
+.got_check
+	ld a, BANK(AICheckPlayerMaxHP) ; aka BANK(AICheckEnemyMaxHP)
+	call FarCall_hl
+	jr c, .full
+	farcall BattleCommand_SwitchTurn
 	farcall AnimateCurrentMove
-	ld hl, wDoublesSpread
-	res DOUBLES_ANIM_PARTNER_F, [hl]
-	farcall DoublesRefreshScreen ; the partner's HP box
+	farcall BattleCommand_SwitchTurn
+	farcall GetHalfMaxHP ; (the target's)
+	farcall BattleCommand_SwitchTurn
+	farcall RestoreHP ; (of the battler opposite hBattleTurn's)
+	farcall UpdateOpponentInParty
 	ld hl, HealPulseText
 	jmp StdBattleTextbox
 
-.fail
-	pop af
-	ldh [rSVBK], a
+.full
+	farcall BattleCommand_SwitchTurn
 	jp SupportFail
+
+; ---------------------------------------------------------------- moves aimed at an ally
+
+AllyDefaultTarget::
+; DoublesChooseTarget: carry if the loaded player battler's move (wCurPlayerMove) is one
+; that helps its target, so the target menu starts on its ally. Preserves bc, de and hl.
+	push hl
+	ld a, [wCurPlayerMove]
+	ld l, a
+	ld a, MOVE_EFFECT
+	call GetMoveAttribute
+	pop hl
+	cp EFFECT_HEAL_PULSE
+	scf
+	ret z
+	and a
+	ret
+
+AllyGoneFails::
+; DoublesLoadTarget: the ally that the move of the battler in slot c (loaded) was aimed at
+; is gone. Carry if the move fails (one that helps its target); else it goes to a foe.
+; Preserves bc.
+	call SlotMoveEffect
+	cp EFFECT_HEAL_PULSE
+	scf
+	ret z
+	and a
+	ret
+
+SlotMoveEffect:
+; a = the effect of the move chosen by the battler in slot c (loaded). Preserves bc and de.
+	ld a, [wCurPlayerMove]
+	bit BATTLER_SLOT_ENEMY_F, c
+	jr z, .got_move
+	ld a, [wCurEnemyMove]
+.got_move
+	ld l, a
+	ld a, MOVE_EFFECT
+	jmp GetMoveAttribute
+
+AllyTargetFails::
+; DoublesLoadTarget: carry if the move of the battler in slot c (loaded) can't be used on
+; its ally (AllyFailEffects). Preserves bc.
+	call SlotMoveEffect
+	ld hl, AllyFailEffects
+	ld de, 1
+	push bc
+	call IsInArray
+	pop bc
+	ret
+
+AllyFailEffects:
+; Effects that fail against the user's ally.
+	db EFFECT_FORCE_SWITCH ; Roar, Whirlwind
+	db EFFECT_FUTURE_SIGHT
+	db -1
+
+AllyTargetFailed::
+; The move of hBattleTurn's battler, aimed at its ally, fails: "<USER> used <MOVE>!",
+; "But it failed!".
+	farcall UpdateMoveData
+	farcall DisplayUsedMoveText
+	farjp PrintButItFailed
 
 ; ---------------------------------------------------------------- Fake Out
 

@@ -7,6 +7,8 @@
 ; - a single-target move aimed at a foe an earlier enemy's move should knock out this turn
 ;   gets +DOUBLES_AI_OVERKILL (no overkill; above AI_PLAN's knockout bonus);
 ; - a damaging move that would do no damage to a foe gets +10 for that foe;
+; - a move that also hits this battler's partner (ALL_OTHERS) and would damage it gets
+;   +DOUBLES_AI_ALLY_HIT, unless it should knock a foe out and leave the partner standing;
 ; - focus fire: a single-target move that should knock out the foe an earlier enemy's attack
 ;   aims at, with that attack's damage, gets -DOUBLES_AI_FOCUS_BONUS;
 ; - a single-target move aimed at a foe that may use Protect (seen using Protect or Detect,
@@ -20,6 +22,7 @@ DEF DOUBLES_AI_SPREAD_BONUS  EQU 1
 DEF DOUBLES_AI_KO_BONUS      EQU 2
 DEF DOUBLES_AI_OVERKILL      EQU 30 ; above AI_PLAN's knockout bonus (move_plan.asm)
 DEF DOUBLES_AI_NO_EFFECT     EQU 10
+DEF DOUBLES_AI_ALLY_HIT      EQU 20
 DEF DOUBLES_AI_FOCUS_BONUS   EQU 5
 DEF DOUBLES_AI_PROTECT_RISK  EQU 2
 DEF DOUBLES_AI_PROTECT_AGAIN EQU 30
@@ -89,6 +92,7 @@ DoublesAIChooseMove:
 .scored
 	call DoublesAINoEffect
 	call DoublesAITargetTypes
+	call DoublesAIAllyHits
 	call DoublesAIOwnProtect
 	call DoublesAISupport
 	call DoublesAIPick
@@ -112,6 +116,22 @@ DoublesAIChooseMove:
 	call .SlotMask
 	ld [wEnemyBattlerLinks + BATTLER_LINK_TARGET], a
 	ld b, a
+
+; Heal Pulse is for its partner
+	ld a, [wCurEnemyMove]
+	ld l, a
+	ld a, MOVE_EFFECT
+	call GetMoveAttribute
+	cp EFFECT_HEAL_PULSE
+	jr nz, .not_heal
+	ld a, [wDoublesAISelf]
+	xor 1
+	call .IsSlotEmpty
+	jr nz, .not_heal
+	call .SlotMask
+	ld [wEnemyBattlerLinks + BATTLER_LINK_TARGET], a
+	ret
+.not_heal
 
 ; a single-target move that should knock its target out: the other enemy leaves that foe be
 	ld a, c
@@ -424,6 +444,107 @@ DoublesAINoEffect:
 	cp 2 * NUM_MOVES
 	jr nz, .loop
 	ret
+
+DoublesAIAllyHits:
+; The moves that hit everyone else (ALL_OTHERS) hit this battler's partner too: one that
+; would damage it gets +DOUBLES_AI_ALLY_HIT, unless it should knock a foe out and leave the
+; partner standing. No damage: its type or ability (AIDamageCalc), Telepathy, or the Protect
+; or Detect it has already chosen this turn (the second enemy knows the first one's move).
+	ld a, [wDoublesAISelf]
+	xor 1
+	call DoublesAIChooseMove.IsSlotEmpty
+	ret nz
+	ld a, [wDoublesAISelf]
+	farcall CrossLoadAlly ; the partner is in the player's area
+	ld c, 0
+.loop
+	push bc
+	ld hl, wEnemyMonMoves
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	and a
+	jp z, .next
+	ld b, a
+	farcall GetMoveTarget
+	cp MOVE_TARGET_ALL_OTHERS
+	jp nz, .next
+	ld a, b
+	ld de, wEnemyMoveStruct
+	call GetMoveData
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	and a
+	jr z, .next
+	ld a, [wEnemyMonAbility]
+	cp ABILITY_MOLD_BREAKER
+	jr z, .no_telepathy
+	ld a, [wBattleMonAbility]
+	cp ABILITY_TELEPATHY
+	jr z, .next
+.no_telepathy
+	ld a, [wDoublesAISelf]
+	cp BATTLER_SLOT_E2
+	jr nz, .no_protect
+	ld a, [wCurPlayerMove] ; (the partner's variables are the player area's)
+	and a
+	jr z, .no_protect
+	ld l, a
+	ld a, MOVE_EFFECT
+	call GetMoveAttribute
+	cp EFFECT_PROTECT
+	jr z, .next
+.no_protect
+	farcall AIDamageCalc
+	ld a, [wCurDamage]
+	ld d, a
+	ld a, [wCurDamage + 1]
+	ld e, a
+	or d
+	jr z, .next
+	; it knocks a foe out
+	pop bc
+	push bc
+	ld a, c
+	call DoublesAIChooseMove.MoveBit
+	ld b, a
+	swap a
+	or b
+	ld hl, wDoublesAIKOs
+	and [hl]
+	jr z, .penalty
+	; and the partner has more HP than the damage
+	ld a, [wBattleMonHP + 1]
+	sub e
+	ld e, a
+	ld a, [wBattleMonHP]
+	sbc d
+	jr c, .penalty
+	or e
+	jr nz, .next
+.penalty
+	pop bc
+	push bc
+	ld hl, wDoublesAIScores
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	cp $ff
+	jr z, .next
+	add DOUBLES_AI_ALLY_HIT
+	jr c, .cap
+	cp $ff
+	jr c, .store
+.cap
+	ld a, $fe
+.store
+	ld [hl], a
+.next
+	pop bc
+	inc c
+	ld a, c
+	cp NUM_MOVES
+	jp nz, .loop
+	farjp EndCrossLoad
 
 DoublesAITargetTypes:
 ; Fold each move's two scores by its target type (spread, single target or none), then

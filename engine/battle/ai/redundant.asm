@@ -54,6 +54,9 @@ AI_Redundant:
 	dbw EFFECT_HEAL_PULSE,   .HealPulse
 	dbw EFFECT_WIDE_GUARD,   .WideGuard
 	dbw EFFECT_FAKE_OUT,     .FakeOut
+	dbw EFFECT_QUICK_GUARD,  .QuickGuard
+	dbw EFFECT_TAILWIND,     .Tailwind
+	dbw EFFECT_TRICK_ROOM,   .TrickRoom
 	db -1
 
 .LightScreen:
@@ -240,6 +243,30 @@ AI_Redundant:
 	ld a, [wEnemyTurnsTaken]
 	and a
 	ret
+
+.QuickGuard:
+; not if the side is guarded already
+	ld a, [wEnemyScreens]
+	bit SCREENS_QUICK_GUARD, a
+	ret
+
+.Tailwind:
+; not if the side has a tailwind already
+	ld a, [wTailwindCounts]
+	and $f0
+	ret
+
+.TrickRoom:
+; to start it when the player's battler is faster, to end it when the enemy's is
+	farcall AICompareSpeed ; carry if the enemy is faster
+	ld a, [wTrickRoomCount]
+	jr c, .enemy_faster
+	and a
+	ret ; nz: it's up already
+.enemy_faster
+	and a
+	jr z, .Redundant
+	jr .NotRedundant
 
 .NeedsPartner:
 ; Helping Hand, Follow Me, Rage Powder: double battles with a partner out only

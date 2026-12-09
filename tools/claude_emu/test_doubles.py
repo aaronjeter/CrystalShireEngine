@@ -258,18 +258,19 @@ CASES = {
                  (50, 'ARCANINE', None, ['FLAMETHROWER'])],
         actions=[('move', 0, 1), ('move', 0, 1)] * 30,
         result=WIN),
-    # phase 3: Surf hits both foes at x0.75, then the one left at full damage (no damage rolls,
-    # no crits); "used Surf" and the PP once per turn
+    # phase 3: Hyper Voice hits both foes at x0.75, then the one left at full damage (no damage
+    # rolls, no crits); "used Hyper Voice" and the PP once per turn. (Surf hits the ally too
+    # since Dec 8: test_ally_hits.py.)
     'doubles_spread': dict(
         cls='COOLTRAINERM',
-        party=[('LAPRAS', 60, None, ['SURF', 'ICE_BEAM']), ('MAGIKARP', 60, None, ['SPLASH'])],
+        party=[('LAPRAS', 60, None, ['HYPER_VOICE', 'ICE_BEAM']), ('MAGIKARP', 60, None, ['SPLASH'])],
         trainer=[(8, 'SNORLAX', None, ['SPLASH']), (50, 'CHANSEY', None, ['SPLASH'])],
         abilities={'LAPRAS': 'NO_ABILITY', 'MAGIKARP': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY', 'CHANSEY': 'NO_ABILITY'},
         fixed_damage=True,
         actions=[('move', 0), ('move', 0)] * 2 + [('move', 1), ('move', 0)] * 40,
         check=lambda recs, v: check_spread(recs, v),
         result=WIN),
-    # Surf, Acid, Bubble and Razor Leaf hit both foes and not the ally (no move hits the ally)
+    # Surf hits both foes and the ally (ALL_OTHERS); Acid, Bubble and Razor Leaf both foes only
     'doubles_spread_targets': dict(
         cls='COOLTRAINERM',
         party=[('BLASTOISE', 50, None, ['SURF', 'ACID', 'BUBBLE', 'RAZOR_LEAF']), ('SNORLAX', 50, None, ['SPLASH'])],
@@ -285,9 +286,9 @@ CASES = {
     'doubles_spread_misc': dict(
         cls='COOLTRAINERM',
         party=[('GOLEM', 50, None, ['EARTHQUAKE', 'MAGNITUDE', 'ROCK_SLIDE']),
-               ('NIDOKING', 50, None, ['GROWL', 'EXPLOSION'])],
+               ('DODRIO', 50, None, ['GROWL', 'EXPLOSION'])],  # (Flying: its ally's Earthquake and Magnitude miss it)
         trainer=[(40, 'PIDGEOT', None, ['SPLASH']), (45, 'SNORLAX', None, ['SPLASH'])],
-        abilities={'GOLEM': 'NO_ABILITY', 'NIDOKING': 'NO_ABILITY', 'PIDGEOT': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY'},
+        abilities={'GOLEM': 'NO_ABILITY', 'DODRIO': 'NO_ABILITY', 'PIDGEOT': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY'},
         actions=[('move', 0), ('move', 0), ('move', 1), ('move', 0), ('move', 2), ('move', 1)] + [('move', 2)] * 40,
         check=lambda recs, v: check_spread_misc(recs, v),
         result=WIN),
@@ -482,7 +483,9 @@ CASES = {
         cls='COOLTRAINERM',
         party=[('SNORLAX', 100, None, ['SPLASH', 'BODY_SLAM']), ('PIDGEOT', 100, None, ['SPLASH', 'DRILL_PECK'])],
         trainer=[(30, 'LAPRAS', None, ['WATER_GUN', 'SURF']), (30, 'GOLEM', None, ['EARTHQUAKE', 'ROCK_THROW'])],
-        abilities={'PIDGEOT': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY', 'LAPRAS': 'NO_ABILITY', 'GOLEM': 'NO_ABILITY'},
+        # (Golem absorbs its partner's Surf: the AI doesn't use a spread move that hurts its partner)
+        abilities={'PIDGEOT': 'NO_ABILITY', 'SNORLAX': 'NO_ABILITY', 'LAPRAS': 'NO_ABILITY',
+                   'GOLEM': 'ABILITY_WATER_ABSORB'},
         actions=[('move', 0), ('move', 0)] * 3 + [('move', 1, 0), ('move', 1, 0)] * 30,
         check=lambda recs, v: check_ai(recs, v, 3, e1=(1, None), e2=(1, None)),
         result=WIN),
@@ -747,15 +750,15 @@ def check_spread(recs, v):
     (i1, txt1), (i2, txt2), (i3, _) = t[:3]
     d1 = v.hp(recs[i1], E2) - v.hp(recs[i2], E2)
     d2 = v.hp(recs[i2], E2) - v.hp(recs[i3], E2)
-    p += ratio_check('Chansey: Surf with two targets / one', d1, d2, 0.70, 0.80)
+    p += ratio_check('Chansey: Hyper Voice with two targets / one', d1, d2, 0.70, 0.80)
     if not v.empty(recs[i2], E1):
         p.append('Snorlax (E1) did not faint on turn 1')
     for n, txt in ((1, txt1), (2, txt2)):
-        if txt.count('used Surf') != 1:
-            p.append(f'turn {n}: "used Surf" {txt.count("used Surf")} times: {txt}')
+        if txt.count('used Hyper Voice') != 1:
+            p.append(f'turn {n}: "used Hyper Voice" {txt.count("used Hyper Voice")} times: {txt}')
     pp = lambda r: v.get(r, P1, 'wBattleMonPP')[0] & 0x3F
     if pp(recs[i1]) - pp(recs[i2]) != 1:
-        p.append(f'Surf PP {pp(recs[i1])} -> {pp(recs[i2])} on turn 1')
+        p.append(f'Hyper Voice PP {pp(recs[i1])} -> {pp(recs[i2])} on turn 1')
     return p
 
 
@@ -763,7 +766,7 @@ def check_spread_targets(recs, v):
     t = turns(recs, v)
     p = []
     idx = [i for i, _ in t[:5]]
-    for n, (move, ally) in enumerate((('Surf', False), ('Acid', False), ('Bubble', False), ('Razor Leaf', False))):
+    for n, (move, ally) in enumerate((('Surf', True), ('Acid', False), ('Bubble', False), ('Razor Leaf', False))):
         a, b = recs[idx[n]], recs[idx[n + 1]]
         drop = {slot: v.hp(a, slot) - v.hp(b, slot) for slot in (P2, E1, E2)}
         if not (drop[E1] > 0 and drop[E2] > 0):

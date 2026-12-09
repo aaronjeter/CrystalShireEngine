@@ -384,6 +384,9 @@ MoveDescriptionsGen2:
 	dw WideGuardDescription
 	dw HealPulseDescription
 	dw FakeOutDescription
+	dw QuickGuardDescription
+	dw TailwindDescription
+	dw TrickRoomDescription
 .IndirectEnd::
 
 InvalidMoveDescription:
@@ -615,7 +618,7 @@ HydroPumpDescription:
 
 SurfDescription:
 	desc "A big wave that"
-	next "hits both foes.@"
+	next "hits all others.@"
 
 IceBeamDescription:
 	desc "An attack that may"
@@ -1269,6 +1272,18 @@ RagePowderDescription:
 WideGuardDescription:
 	desc "Shields allies"
 	next "from wide attacks.@"
+
+QuickGuardDescription:
+	desc "Shields allies"
+	next "from quick moves.@"
+
+TailwindDescription:
+	desc "Doubles the team's"
+	next "Speed for 4 turns.@"
+
+TrickRoomDescription:
+	desc "The slower #mon"
+	next "go first, 5 turns.@"
 
 HealPulseDescription:
 	desc "Restores half of"

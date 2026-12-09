@@ -368,7 +368,45 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_FLY,              AI_Smart_Fly
 	dbw EFFECT_HAIL,             AI_Smart_Hail
 	dbw EFFECT_FAKE_OUT,         AI_Smart_FakeOut
+	dbw EFFECT_QUICK_GUARD,      AI_Smart_QuickGuard
+	dbw EFFECT_TAILWIND,         AI_Smart_Tailwind
+	dbw EFFECT_TRICK_ROOM,       AI_Smart_TrickRoom
 	db -1 ; end
+
+AI_Smart_QuickGuard:
+; Encourage Quick Guard once a foe on the field was seen using a priority move; dismiss it
+; before that.
+	push hl
+	farcall AISeenPriorityMove
+	pop hl
+	jr nz, .seen
+	ld a, [hl]
+	add 10
+	ld [hl], a
+	ret
+.seen
+	dec [hl]
+	dec [hl]
+	ret
+
+AI_Smart_Tailwind:
+; Encourage Tailwind when the player's battler is faster and the enemy has over half its HP
+; (AI_Redundant dismisses it while a tailwind is up).
+	call AICompareSpeed
+	ret c
+	call AICheckEnemyHalfHP
+	ret nc
+	dec [hl]
+	dec [hl]
+	dec [hl]
+	ret
+
+AI_Smart_TrickRoom:
+; Encourage Trick Room when it helps (AI_Redundant dismisses it when it doesn't).
+	dec [hl]
+	dec [hl]
+	dec [hl]
+	ret
 
 AI_Smart_FakeOut:
 ; Encourage Fake Out on the enemy's first move since it came in (it fails after that:

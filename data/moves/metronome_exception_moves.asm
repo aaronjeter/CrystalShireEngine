@@ -18,4 +18,5 @@ MetronomeExcepts:
 	dw FOLLOW_ME
 	dw RAGE_POWDER
 	dw WIDE_GUARD
+	dw QUICK_GUARD
 	dw -1

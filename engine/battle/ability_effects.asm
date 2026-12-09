@@ -639,6 +639,34 @@ AbilityLeavingField::
 	pop bc
 	ret
 
+TelepathyBlocks::
+; BattleCommand_CheckHit: carry if the target is the user's ally (loaded in the foes' area)
+; with Telepathy, and the move does damage.
+	ldh a, [hBattleTurn]
+	xor 1
+	ld hl, wAreaSideFlip
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	and a
+	ret z
+	ld a, BATTLE_VARS_MOVE_POWER
+	call GetBattleVar
+	and a
+	ret z
+	call _GetBreakableOppAbility
+	cp ABILITY_TELEPATHY
+	jr nz, .no
+	scf
+	ret
+
+.no
+	and a
+	ret
+
 _GetBreakableOppAbility:
 ; (GetBreakableOppAbility for this bank) a = the target's ability, for the checks Mold Breaker ignores: NO_ABILITY if the
 ; attacker (hBattleTurn's battler) has Mold Breaker. Preserves bc, de and hl.

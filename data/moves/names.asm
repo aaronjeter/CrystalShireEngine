@@ -375,4 +375,7 @@ MoveNames::
 	li "Wide Guard"
 	li "Heal Pulse"
 	li "Fake Out"
+	li "Quick Guard"
+	li "Tailwind"
+	li "Trick Room"
 	assert_list_length NUM_ATTACKS

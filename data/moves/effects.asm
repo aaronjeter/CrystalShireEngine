@@ -2490,6 +2490,27 @@ HealPulse:
 	healpulse
 	endmove
 
+QuickGuard:
+	checkobedience
+	usedmovetext
+	doturn
+	quickguard
+	endmove
+
+Tailwind:
+	checkobedience
+	usedmovetext
+	doturn
+	tailwind
+	endmove
+
+TrickRoom:
+	checkobedience
+	usedmovetext
+	doturn
+	trickroom
+	endmove
+
 FakeOut:
 	checkobedience
 	usedmovetext

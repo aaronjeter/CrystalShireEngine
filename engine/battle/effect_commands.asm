@@ -1700,6 +1700,13 @@ BattleCommand_DamageVariation:
 	ret
 
 BattleCommand_CheckHit:
+	farcall TelepathyBlocks
+	jr nc, .not_telepathy
+	ld hl, WaterproofText ; "It doesn't affect <TARGET>!"
+	call .AbilityText
+	jr .Miss
+
+.not_telepathy
 	call .Levitate
 	jr z, .Miss
 
@@ -7315,3 +7322,12 @@ BattleCommand_WideGuard:
 
 BattleCommand_HealPulse:
 	farjp _BattleCommand_HealPulse ; move_effects/support_moves.asm
+
+BattleCommand_QuickGuard:
+	farjp _BattleCommand_QuickGuard ; move_effects/support_moves_2.asm
+
+BattleCommand_Tailwind:
+	farjp _BattleCommand_Tailwind ; move_effects/support_moves_2.asm
+
+BattleCommand_TrickRoom:
+	farjp _BattleCommand_TrickRoom ; move_effects/support_moves_2.asm

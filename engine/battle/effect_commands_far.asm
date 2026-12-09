@@ -1072,16 +1072,17 @@ _BattleCommand_KnockOff:
 	farcall CheckSubstituteOpp
 	ret nz
 	ldh a, [hBattleTurn]
+	xor 1
+	call AreaKnockedOff
+	ld c, a
+	ld d, h
+	ld e, l
+	ldh a, [hBattleTurn]
 	and a
 	ld hl, wEnemyMonHP
-	ld de, wKnockedOffMons + 1
-	ld a, [wCurOTMon]
 	jr z, .got_target
 	ld hl, wBattleMonHP
-	ld de, wKnockedOffMons
-	ld a, [wCurBattleMon]
 .got_target
-	ld c, a
 ; not if the target fainted
 	ld a, [hli]
 	or [hl]

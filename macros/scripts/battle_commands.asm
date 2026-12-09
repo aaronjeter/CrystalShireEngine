@@ -197,6 +197,9 @@ ENDM
 	command followme                ; c0
 	command wideguard               ; c1
 	command healpulse               ; c2
+	command quickguard              ; c3
+	command tailwind                ; c4
+	command trickroom               ; c5
 DEF NUM_EFFECT_COMMANDS EQU const_value - 1
 
 	const_def -1, -1

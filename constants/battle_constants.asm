@@ -236,7 +236,11 @@ DEF SUBSTATUS_AQUA_RING EQU 7 ; heals at the end of each turn
 	const SCREENS_SAFEGUARD
 	const SCREENS_LIGHT_SCREEN
 	const SCREENS_REFLECT
-	const SCREENS_WIDE_GUARD ; this turn only: foes' spread moves miss the side
+	const SCREENS_WIDE_GUARD ; this turn only: spread moves miss the side
+	const SCREENS_QUICK_GUARD ; this turn only: priority moves miss the side
+
+DEF TAILWIND_TURNS   EQU 4 ; with the turn it's used
+DEF TRICK_ROOM_TURNS EQU 5
 
 ; values in wBattleWeather
 	const_def
@@ -317,11 +321,11 @@ DEF NUM_BATTLER_SLOTS EQU const_value
 DEF BATTLER_SLOT_ENEMY_F EQU 1 ; set for the enemy's slots
 
 ; Spread moves in double battles (wDoublesSpread bits; see DoublesRunAction)
-DEF DOUBLES_SPREAD_ACTIVE_F EQU 0 ; the move hits both foes, both are out
+DEF DOUBLES_SPREAD_ACTIVE_F EQU 0 ; a spread move with more than one target out
 DEF DOUBLES_SPREAD_ARMED_F  EQU 1 ; the move started (its "used" text, not disobeying)
 DEF DOUBLES_SPREAD_HIT_F    EQU 2 ; an earlier pass hit: no animation, no user boost
 DEF DOUBLES_SPREAD_PASS2_F  EQU 3 ; a later pass: no obedience, text, PP, charge, self-KO, roll
-DEF DOUBLES_ANIM_PARTNER_F  EQU 7 ; the animation's target is the user's partner (Heal Pulse)
+DEF DOUBLES_SPREAD_ALLY_F   EQU 4 ; the move hits the user's ally too (ALL_OTHERS), and it's out
 DEF SPREAD_DAMAGE_PERCENT   EQU 75 ; damage of a move with more than one target
 
 ; The double battle screen (hDoublesScreen bits; see engine/battle/doubles_screen.asm)

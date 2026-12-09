@@ -188,4 +188,7 @@
 	const EFFECT_FOLLOW_ME    ; and Rage Powder
 	const EFFECT_WIDE_GUARD
 	const EFFECT_HEAL_PULSE
+	const EFFECT_QUICK_GUARD  ; move_effects/support_moves_2.asm
+	const EFFECT_TAILWIND
+	const EFFECT_TRICK_ROOM
 DEF NUM_MOVE_EFFECTS EQU const_value

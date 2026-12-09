@@ -380,6 +380,9 @@ DEF GEN1_MOVES EQU const_value - 1
 	const WIDE_GUARD
 	const HEAL_PULSE
 	const FAKE_OUT
+	const QUICK_GUARD
+	const TAILWIND
+	const TRICK_ROOM
 
 DEF GEN2_MOVES EQU const_value - 1
 

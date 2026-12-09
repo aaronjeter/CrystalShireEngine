@@ -402,6 +402,9 @@ MovesGen2:
 	move EFFECT_WIDE_GUARD,          0, ROCK,           STATUS,			100, 10,   0      ;WIDE_GUARD
 	move EFFECT_HEAL_PULSE,          0, PSYCHIC_TYPE,   STATUS,			100, 10,   0      ;HEAL_PULSE
 	move EFFECT_FAKE_OUT,           40, NORMAL,         PHYSICAL,		100, 10, 100      ;FAKE_OUT
+	move EFFECT_QUICK_GUARD,         0, FIGHTING,       STATUS,			100, 15,   0      ;QUICK_GUARD
+	move EFFECT_TAILWIND,            0, FLYING,         STATUS,			100, 15,   0      ;TAILWIND
+	move EFFECT_TRICK_ROOM,          0, PSYCHIC_TYPE,   STATUS,			100,  5,   0      ;TRICK_ROOM
 
 .IndirectEnd::
 

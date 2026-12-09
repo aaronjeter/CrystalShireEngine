@@ -547,7 +547,11 @@ class Battle:
                 self.at_menu()
             elif 'Target:' in t[14] or (t[14].rstrip().endswith(' on') and self.tile(1, 16) == 0xED):
                 # double battles: the target menu ("<move> on" / "▶<foe>"; phase 2's was "Target:")
-                g.wr('wMenuCursorY', self.target + 1)
+                # (0 = E1, 1 = E2, 2 = the ally; the other foe if that foe isn't out)
+                cur = self.target + 1
+                if cur < 3 and g.rd('wEmptyBattlerSlots') >> (cur + 1) & 1:
+                    cur ^= 3
+                g.wr('wMenuCursorY', cur)
                 g.press('A', after=4)
             elif is_party_menu(t, g):
                 bottom = ' '.join(t[15:18])
@@ -614,6 +618,11 @@ class Battle:
             self.open_pocket(BALL_POCKET, 0)
             g.press('A', after=4)
             t = self.settle()
+            for _ in range(3):          # the Pack sometimes misses the first A (still drawing the pocket)
+                if not t or 'Use' in '\n'.join(t):
+                    break
+                g.press('A', after=4)
+                t = self.settle()
             if t and 'Use' in '\n'.join(t):
                 g.press('A', after=4)
         elif kind == 'run':

@@ -533,7 +533,18 @@ BindingBandDamage:
 MachoBraceSpeed:
 ; GetTurnOrderSpeed (turn order, Gyro Ball, Electro Ball): bc = the Speed of the battler
 ; whose turn it is: halved (at least 1) if it holds a Macho Brace or a Power item,
-; x1.5 with a Choice Scarf. Preserves de, hl.
+; x1.5 with a Choice Scarf; then doubled if its side has a tailwind. Preserves de, hl.
+	call .Item
+	call GetUserSide
+	call TailwindTurns
+	ret z
+	sla c
+	rl b
+	ret nc
+	ld bc, $ffff
+	ret
+
+.Item:
 	push hl
 	push bc
 	farcall GetUserItem
@@ -759,17 +770,8 @@ ConsumeFocusSash:
 	ret nz
 	ld [hl], NO_ITEM
 	ldh a, [hBattleTurn]
-	and a
-	ld hl, wKnockedOffMons + 1
-	ld a, [wCurOTMon]
-	jr z, .got_side
-	ld hl, wKnockedOffMons
-	ld a, [wCurBattleMon]
-.got_side
-	call KnockedOffBit
-	or [hl]
-	ld [hl], a
-	ret
+	xor 1
+	jr SuppressItemOfSide
 
 ; ---- Used items come back after the battle (berries, Oct 30, 2026)
 
@@ -785,19 +787,31 @@ SuppressUserItem:
 ; The same for the battler whose turn it is. Preserves bc, de, hl.
 	ldh a, [hBattleTurn]
 SuppressItemOfSide:
-; a = 0: the player's battler, 1: the enemy's.
+; a = the area (0: the player's, 1: the enemy's) of the battler.
 	push hl
-	and a
-	ld hl, wKnockedOffMons
-	ld a, [wCurBattleMon]
-	jr z, .got_side
-	ld hl, wKnockedOffMons + 1
-	ld a, [wCurOTMon]
-.got_side
+	call AreaKnockedOff
 	call KnockedOffBit
 	or [hl]
 	ld [hl], a
 	pop hl
+	ret
+
+AreaKnockedOff:
+; a = area -> hl = the wKnockedOffMons byte of its battler's real side (an ally loaded as a
+; target is in the other side's area), a = its party index. Preserves bc and de.
+	push bc
+	ld c, a
+	call GetAreaSide
+	ld hl, wKnockedOffMons
+	jr z, .got_side
+	inc hl
+.got_side
+	dec c
+	ld a, [wCurOTMon]
+	jr z, .got_index
+	ld a, [wCurBattleMon]
+.got_index
+	pop bc
 	ret
 
 ; ---- Leppa Berry
