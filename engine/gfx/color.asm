@@ -808,7 +808,7 @@ MonColorPalettes:
 	RGB 24,31,16, 08,20,24 ; MONCOLOR_CELEBI
 	RGB 28,26,31, 20,12,26 ; MONCOLOR_MEWTWO
 	RGB 31,23,28, 14,20,31 ; MONCOLOR_MEW
-	RGB 31,11,08, 15,01,03 ; MONCOLOR_ALPHA (deep red)
+	RGB 24,06,06, 12,01,03 ; MONCOLOR_ALPHA (darker red)
 	assert_table_length NUM_MONCOLORS
 
 GetMonColorPalettePointer::

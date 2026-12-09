@@ -101,11 +101,11 @@ def case_spawn():
     check('alpha: Aggressive', a['state'] & 0xf == g.const('OW_AGGRESSIVE'), a['state'])
     check('alpha: Bold, not Timid', a['mods'] & g.const('OW_BOLD') and not a['mods'] & g.const('OW_TIMID'), a['mods'])
     check('alpha: where it was placed (x, y unchanged)', (a['x'], a['y']) != (0, 0))
-    # the OBJ palette with the alpha colors (31,11,8 = $217f)
+    # the OBJ palette with the alpha colors (MONCOLOR_ALPHA's light one, 24,6,6)
     pals = g.rd('wOBPals1', 64)
     words = [pals[i] | pals[i + 1] << 8 for i in range(0, 64, 2)]
-    light = 31 | 11 << 5 | 8 << 10
-    check('alpha: its OBJ palette has the alpha colors', light in words or any(abs((w & 31) - 31) <= 0 for w in words if w & 0x7c00 == 8 << 10),
+    light = 24 | 6 << 5 | 6 << 10
+    check('alpha: its OBJ palette has the alpha colors', light in words,
           [hex(w) for w in words])
     # one per visit: more spawns don't make another alpha (outside the 1/64 roll)
     for _ in range(6):
