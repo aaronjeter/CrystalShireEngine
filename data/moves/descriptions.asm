@@ -267,7 +267,7 @@ MoveDescriptionsGen2:
 	dw FaeVoiceDescription
 	dw UproarDescription
 	dw HeatWaveDescription
-	dw HailDescription
+	dw SnowscapeDescription
 	dw FocusPunchDescription
 	dw NaturePowerDescription
 	dw ChargeDescription
@@ -387,6 +387,7 @@ MoveDescriptionsGen2:
 	dw QuickGuardDescription
 	dw TailwindDescription
 	dw TrickRoomDescription
+	dw AuroraVeilDescription
 .IndirectEnd::
 
 InvalidMoveDescription:
@@ -1563,9 +1564,9 @@ HeatWaveDescription:
 	desc "An attack that"
 	next "may cause a burn.@"
 
-HailDescription:
-	desc "Inflicts damage"
-	next "every turn.@"
+SnowscapeDescription:
+	desc "Snow for 10 turns."
+	next "Ice Def. goes up.@"
 
 FocusPunchDescription:
 	desc "Attack that may"
@@ -1874,5 +1875,9 @@ WeatherBallDescription:
 SwitchHitDescription:
 	desc "Strike then switch"
 	next "#mon.@"
+
+AuroraVeilDescription:
+	desc "Halves damage for"
+	next "5 turns in snow.@"
 
 	end_compress_descriptions

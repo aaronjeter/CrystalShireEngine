@@ -379,7 +379,7 @@ Marts:
 	dw TM_BRICK_BREAK
 	dw TM_DIG
 	dw TM_SANDSTORM
-	dw TM_HAIL
+	dw TM_SNOWSCAPE
 	end_mart_list
 
 	mart_list Lilycove4FStones

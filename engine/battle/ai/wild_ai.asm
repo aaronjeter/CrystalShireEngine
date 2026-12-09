@@ -1,6 +1,6 @@
 ; Wild Pokémon choose their moves with the trainer AI's scoring layers. A profile
 ; (WILDAI_*) picks the layers (WildAIProfiles, in the trainer class format): a boss
-; uses its record's (BOSS_AI); any other wild Pokémon, the profile of its species'
+; uses its record's (BOSS_AI); an alpha, WILDAI_BOSS; any other wild Pokémon, the profile of its species'
 ; first overworld behavior (WildAIBehaviorProfiles). WILDAI_RANDOM runs no layer, so its
 ; usable moves tie and AIPickLowestScore picks one at random.
 
@@ -22,6 +22,11 @@ WildAIGetProfile:
 	farjp BossGetAIProfile
 
 .species
+; an alpha fights like a boss
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	ld a, WILDAI_BOSS
+	ret nz
 	ld a, [wEnemyMonSpecies]
 	call GetPokemonIndexFromID
 	add hl, hl

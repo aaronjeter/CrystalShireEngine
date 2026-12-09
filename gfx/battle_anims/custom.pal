@@ -62,6 +62,12 @@ if !DEF(MONOCHROME)
 	RGB 27, 18, 31 ; light purple
 	RGB 22, 08, 27 ; purple
 	RGB 16, 04, 22 ; droplet: deep purple
+; snow (for the snowflakes of BATTLE_ANIM_OBJ_SNOW_A/B: color 1 is the middle,
+; color 2 the arms and color 3 the shading, so they show on white and on dark)
+	RGB 31, 31, 31 ; unused (transparent for sprites)
+	RGB 31, 31, 31 ; middle: white
+	RGB 17, 23, 31 ; arms: pale blue
+	RGB 08, 14, 27 ; shading: soft blue
 else
 rept NUM_CUSTOM_BATTLE_PALETTES - 6
 	MONOCHROME_RGB_FOUR

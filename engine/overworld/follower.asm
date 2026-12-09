@@ -394,6 +394,8 @@ BuildSpriteMonOBPal::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	bit SPAWN_SLOT_ALPHA_F, h
+	jr nz, .alpha_slot
 	ld de, FollowerPalettes
 	bit 7, h
 	jr z, .got_index_de
@@ -412,6 +414,26 @@ BuildSpriteMonOBPal::
 	ld bc, 2 * PAL_COLOR_SIZE
 	ld a, BANK(wMonOBPalColors)
 	call FarCopyWRAM
+	jr BuildMonOBPal
+
+.alpha_slot
+; an alpha spawn: the alpha colors
+	ld a, MONCOLOR_ALPHA
+	farcall GetMonColorIconColors
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMonOBPalColors)
+	ldh [rSVBK], a
+	ld hl, wMonOBPalColors
+	ld a, c
+	ld [hli], a
+	ld a, b
+	ld [hli], a
+	ld a, e
+	ld [hli], a
+	ld [hl], d
+	pop af
+	ldh [rSVBK], a
 	; fallthrough
 
 BuildMonOBPal:

@@ -180,7 +180,7 @@ ENDM
 	command curl                    ; af
 	command burn                    ; b0
 	command freeze                  ; b1
-	command starthail				; b2
+	command startsnow				; b2
 	command conditionalboost		; b3
 	command switchhit               ; b4
 	command weatherball             ; b5
@@ -200,6 +200,7 @@ ENDM
 	command quickguard              ; c3
 	command tailwind                ; c4
 	command trickroom               ; c5
+	command auroraveil              ; c6
 DEF NUM_EFFECT_COMMANDS EQU const_value - 1
 
 	const_def -1, -1

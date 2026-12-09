@@ -132,7 +132,7 @@ SandStreamDesc:
 	next  "upon entrance.@"
 
 SnowWarningDesc:
-	desc  "Causes a hailstorm"
+	desc  "Makes it snow"
 	next  "upon entrance.@"
 
 IntimidateDesc:
@@ -189,7 +189,7 @@ SandBodyDesc:
 
 IceBodyDesc:
 	desc  "Heals during"
-	next  "Hail.@"
+	next  "snow.@"
 
 HasteDesc:
 	desc  "Boosts speed"
@@ -233,7 +233,7 @@ SandRushDesc:
 
 SlushRushDesc:
 	desc  "Doubles Speed"
-	next  "in Hail.@"
+	next  "in snow.@"
 
 DauntDesc:
 	desc  "Cuts the foe's"

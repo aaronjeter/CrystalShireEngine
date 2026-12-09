@@ -1385,7 +1385,7 @@ SwinubLearnset:
 	dbw 16, ICE_FANG
 	dbw 19, TAKE_DOWN
 	dbw 22, ICY_WIND
-	dbw 25, HAIL
+	dbw 25, SNOWSCAPE
 	dbw 28, CURSE
 	dbw 31, ICICLE_SPEAR
 	dbw 34, ROCK_SLIDE
@@ -1488,7 +1488,7 @@ DelibirdEvosAttacks:
 	dbw 36, ENCORE
 	dbw 38, DRILL_PECK
 	dbw 40, ICE_BEAM
-	dbw 43, HAIL
+	dbw 43, SNOWSCAPE
 	dbw 46, ICICLE_CRASH
 	dbw 49, BATON_PASS
 	dbw 52, BELLY_DRUM

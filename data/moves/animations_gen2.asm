@@ -90,7 +90,7 @@ BattleAnimationsGen2::
 	anim_ptr BattleAnim_FaeVoice		;Fae Voice
 	anim_ptr BattleAnim_Uproar		;Outrage
 	anim_ptr BattleAnim_HeatWave		;Heat Wave
-	anim_ptr BattleAnim_Hail			;Hail
+	anim_ptr BattleAnim_Snowscape		;Snowscape
 	anim_ptr BattleAnim_FocusPunch	;MachPunch
 	anim_ptr BattleAnim_NaturePower	;Nature Power
 	anim_ptr BattleAnim_Charge		;Calm Mind (copy of focus energy)
@@ -210,6 +210,7 @@ BattleAnimationsGen2::
 	anim_ptr BattleAnim_QuickGuard ; QUICK_GUARD
 	anim_ptr BattleAnim_Tailwind ; TAILWIND
 	anim_ptr BattleAnim_TrickRoom ; TRICK_ROOM
+	anim_ptr BattleAnim_AuroraVeil ; AURORA_VEIL
 
 .IndirectEnd::
 
@@ -243,6 +244,10 @@ BattleAnim_Tailwind:
 
 BattleAnim_TrickRoom:
 	anim_call BattleAnim_PsychUp
+	anim_ret
+
+BattleAnim_AuroraVeil:
+	anim_call BattleAnim_LightScreen
 	anim_ret
 
 BattleAnim_Enervate:
@@ -4939,19 +4944,33 @@ BattleAnim_PowerGem:
 	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_BLUE
 	anim_ret
 
-BattleAnim_Hail:
+BattleAnim_Snowscape:
+; Rows of snowflakes drift down from the top, one after the other, and keep falling.
 	anim_1gfx BATTLE_ANIM_GFX_ICE
-	anim_bgeffect BATTLE_BG_EFFECT_WHITE_HUES, $0, $8, $0
-	anim_obj ANIM_OBJ_HAIL, 88, 0, $0
-	anim_wait 8
-	anim_obj ANIM_OBJ_HAIL, 72, 0, $1
-	anim_wait 8
-	anim_obj ANIM_OBJ_HAIL, 56, 0, $2
-.loop
+	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_SNOW
 	anim_sound 0, 1, SFX_SHINE
-	anim_wait 8
-	anim_loop 8, .loop
-	anim_wait 8
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 80, 0, $00
+	anim_wait 10
+	anim_obj BATTLE_ANIM_OBJ_SNOW_B, 92, 0, $05
+	anim_wait 10
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 70, 0, $0a
+	anim_wait 10
+	anim_obj BATTLE_ANIM_OBJ_SNOW_B, 86, 0, $0c
+	anim_wait 10
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 76, 0, $05
+	anim_wait 10
+	anim_obj BATTLE_ANIM_OBJ_SNOW_B, 96, 0, $02
+	anim_wait 10
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 66, 0, $08
+	anim_wait 10
+	anim_obj BATTLE_ANIM_OBJ_SNOW_B, 82, 0, $0d
+	anim_wait 10
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 90, 0, $06
+	anim_wait 10
+	anim_wait 86
+	anim_clearobjs
+	; custom palettes persist after the animation, so restore the blue slot
+	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_BLUE
 	anim_ret
 
 BattleAnim_Snarl:
@@ -5038,12 +5057,12 @@ BattleAnim_WeatherBall:
 	; while the user flickers), then lobs the ball at the target in an arc,
 	; like Sludge Bomb. In weather the ball and everything else take the
 	; weather's element and color: a big bubble in rain, a fireball in sun, a
-	; boulder in a sandstorm and a chunk of ice in hail. The move effect
+	; boulder in a sandstorm and a chunk of ice in snow. The move effect
 	; leaves the weather in the anim param (see BattleCommand_WeatherBall).
 	anim_if_param_equal WEATHER_RAIN, .rain
 	anim_if_param_equal WEATHER_SUN, .sun
 	anim_if_param_equal WEATHER_SANDSTORM, .sandstorm
-	anim_if_param_equal WEATHER_HAIL, .hail
+	anim_if_param_equal WEATHER_SNOW, .snow
 	anim_3gfx BATTLE_ANIM_GFX_CHARGE, BATTLE_ANIM_GFX_EGG, BATTLE_ANIM_GFX_HIT
 	anim_sound 0, 0, SFX_CHARGE
 	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_MON_LIGHT_DARK_REPEATING, $0, BG_EFFECT_USER, $20
@@ -5135,7 +5154,7 @@ BattleAnim_WeatherBall:
 	anim_wait 16
 	anim_ret
 
-.hail
+.snow
 	anim_3gfx BATTLE_ANIM_GFX_CHARGE, BATTLE_ANIM_GFX_ICE, BATTLE_ANIM_GFX_HIT
 	anim_sound 0, 0, SFX_CHARGE
 	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_MON_LIGHT_DARK_REPEATING, $0, BG_EFFECT_USER, $20

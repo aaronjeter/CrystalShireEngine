@@ -221,30 +221,33 @@ RootRingEndOfTurn::
 	ret
 
 _BattleCommand_BrickBreak:
-; Brick Break (Gen 5+): if it hits (not a miss, Protect or an immunity), Reflect and Light
-; Screen end on the target's side first ("It shattered the barrier!"). The damage was
+; Brick Break (Gen 5+): if it hits (not a miss, Protect or an immunity), Reflect, Light
+; Screen and Aurora Veil end on the target's side first ("It shattered the barrier!"). The damage was
 ; worked out before the hit check, so without Reflect it's worked out again.
 	ld a, [wAttackMissed]
 	and a
 	ret nz
 	call GetTargetScreens ; hl = the screens byte, de = the Safeguard count
 	ld a, [hl]
-	and (1 << SCREENS_REFLECT) | (1 << SCREENS_LIGHT_SCREEN)
+	and (1 << SCREENS_REFLECT) | (1 << SCREENS_LIGHT_SCREEN) | (1 << SCREENS_AURORA_VEIL)
 	ret z
 	ld b, a
 	ld a, [hl]
-	and ~((1 << SCREENS_REFLECT) | (1 << SCREENS_LIGHT_SCREEN))
+	and ~((1 << SCREENS_REFLECT) | (1 << SCREENS_LIGHT_SCREEN) | (1 << SCREENS_AURORA_VEIL))
 	ld [hl], a
 	xor a
 	inc de
 	ld [de], a ; the Light Screen count
 	inc de
 	ld [de], a ; the Reflect count
+	inc de
+	ld [de], a ; the Aurora Veil count
 	push bc
 	ld hl, ShatteredBarrierText
 	call StdBattleTextbox
 	pop bc
-	bit SCREENS_REFLECT, b
+	ld a, b
+	and (1 << SCREENS_REFLECT) | (1 << SCREENS_AURORA_VEIL)
 	ret z
 	farcall BattleCommand_DamageStats
 	farcall BattleCommand_DamageCalc

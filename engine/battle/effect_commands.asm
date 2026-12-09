@@ -1737,7 +1737,7 @@ BattleCommand_CheckHit:
 	call .ThunderRain
 	ret z
 
-	call .BlizzardHail
+	call .BlizzardSnow
 	ret z
 
 	call .XAccuracy
@@ -1976,15 +1976,15 @@ BattleCommand_CheckHit:
 	cp WEATHER_RAIN
 	ret
 
-.BlizzardHail:
-; Return z if the current move always hits in hail, and it is hailing.
+.BlizzardSnow:
+; Return z if the current move always hits in snow, and it is snowing.
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 	cp EFFECT_BLIZZARD
 	ret nz
 
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	ret
 
 
@@ -2797,10 +2797,10 @@ SandstormSpDefBoost:
 	ld a, ROCK
 	jr WeatherDefenseBoost
 
-HailDefBoost:
-; In hail, Ice-type Pokemon have 1.5x Defense (like Gen 9's Snow).
+SnowDefBoost:
+; In snow, Ice-type Pokemon have 1.5x Defense.
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	ret nz
 	ld a, ICE
 	; fallthrough
@@ -2972,7 +2972,7 @@ PlayerAttackDamage:
 	jr .done
 
 .thickclub
-	call HailDefBoost
+	call SnowDefBoost
 	farcall BodyPressAttackStat
 	jr c, .done
 ; Note: Returns player attack at hl in hl.
@@ -3245,7 +3245,7 @@ EnemyAttackDamage:
 	jr .done
 
 .thickclub
-	call HailDefBoost
+	call SnowDefBoost
 	farcall BodyPressAttackStat
 	jr c, .done
 	call ThickClubBoost
@@ -7041,7 +7041,7 @@ INCLUDE "engine/battle/move_effects/future_sight.asm"
 
 INCLUDE "engine/battle/move_effects/thunder.asm"
 
-INCLUDE "engine/battle/move_effects/hail.asm"
+INCLUDE "engine/battle/move_effects/snow.asm"
 
 CheckHiddenOpponent:
 	ld a, BATTLE_VARS_SUBSTATUS5_OPP
@@ -7331,3 +7331,6 @@ BattleCommand_Tailwind:
 
 BattleCommand_TrickRoom:
 	farjp _BattleCommand_TrickRoom ; move_effects/support_moves_2.asm
+
+BattleCommand_AuroraVeil:
+	farjp _BattleCommand_AuroraVeil ; move_effects/support_moves_2.asm

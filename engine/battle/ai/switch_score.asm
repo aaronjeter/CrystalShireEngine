@@ -1290,10 +1290,10 @@ SAI_Damage:
 	cp SPECIAL
 	ld a, [wSAIDefScreens]
 	jr z, .special
-	bit SCREENS_REFLECT, a
+	and (1 << SCREENS_REFLECT) | (1 << SCREENS_AURORA_VEIL)
 	jr .screen
 .special
-	bit SCREENS_LIGHT_SCREEN, a
+	and (1 << SCREENS_LIGHT_SCREEN) | (1 << SCREENS_AURORA_VEIL)
 .screen
 	call nz, .Halve
 

@@ -99,6 +99,7 @@ DoBattleAnimFrame:
 	dba BattleAnimFunc_RockSmash
 	dba BattleAnimFunc_Cotton
 	dba BattleAnimFunc_FastCharge
+	dba BattleAnimFunc_Snow
 	assert_table_length NUM_BATTLE_ANIM_FUNCS
 
 PUSHS ; push the current section onto the stack.
@@ -4170,5 +4171,86 @@ BattleAnimFunc_AncientPower:
 
 .done
 	jmp DeinitBattleAnimation
+
+SECTION "BattleAnimFunc_Snow", ROMX
+
+BattleAnimFunc_Snow:
+; A row of snowflakes drifts down, swaying, and starts again from the top at y offset $64
+; (the top of the text box).
+; Obj Param: %yyyypp ss
+;            y: the y offset it starts at, in steps of 16 pixels
+;            p: where in its sway it starts
+;            s: speed (0: 1 pixel a frame, 1: 1.5, 2: 1.25, 3: 2)
+	call BattleAnim_AnonJumptable
+.anon_dw
+	dw .init
+	dw .fall
+
+.init
+	ld hl, BATTLEANIMSTRUCT_PARAM
+	add hl, bc
+	ld a, [hl]
+	and $f0
+	ld hl, BATTLEANIMSTRUCT_YOFFSET
+	add hl, bc
+	ld [hl], a
+	ld hl, BATTLEANIMSTRUCT_PARAM
+	add hl, bc
+	ld a, [hl]
+	and %1100
+	swap a
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	ld [hl], a
+	jmp BattleAnim_IncAnonJumptableIndex
+
+.fall
+	ld hl, BATTLEANIMSTRUCT_VAR2
+	add hl, bc
+	inc [hl]
+	ld e, [hl] ; frame counter
+	ld hl, BATTLEANIMSTRUCT_PARAM
+	add hl, bc
+	ld a, [hl]
+	and %11
+	ld d, 1 ; pixels this frame
+	jr z, .got_speed
+	dec a
+	jr z, .half
+	dec a
+	jr z, .quarter
+	inc d
+	jr .got_speed
+.quarter
+	ld a, e
+	and %11
+	jr nz, .got_speed
+	inc d
+	jr .got_speed
+.half
+	bit 0, e
+	jr z, .got_speed
+	inc d
+.got_speed
+	ld hl, BATTLEANIMSTRUCT_YOFFSET
+	add hl, bc
+	ld a, [hl]
+	add d
+	cp $64
+	jr c, .no_wrap
+	xor a
+.no_wrap
+	ld [hl], a
+	ld hl, BATTLEANIMSTRUCT_VAR1
+	add hl, bc
+	ld a, [hl]
+	add 3
+	ld [hl], a
+	ld d, 6
+	xcall Sine
+	ld hl, BATTLEANIMSTRUCT_XOFFSET
+	add hl, bc
+	ld [hl], a
+	ret
 
 POPS ; restore the original section from the stack

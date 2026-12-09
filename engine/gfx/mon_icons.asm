@@ -42,6 +42,7 @@ GetPokemonSpriteGFX::
 	ld h, [hl]
 	ld l, a
 	res 7, h ; the shiny bit of a wild spawn's slot
+	res SPAWN_SLOT_ALPHA_F, h ; and its alpha bit
 	jr .species_index
 
 .sprite_mon

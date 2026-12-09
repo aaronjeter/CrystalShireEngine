@@ -532,12 +532,12 @@ wEnemyScreens::
 wPlayerSafeguardCount:: db
 wPlayerLightScreenCount:: db
 wPlayerReflectCount:: db
-	ds 1
+wPlayerAuroraVeilCount:: db
 
 wEnemySafeguardCount:: db
 wEnemyLightScreenCount:: db
 wEnemyReflectCount:: db
-	ds 1
+wEnemyAuroraVeilCount:: db
 
 	ds 1
 
@@ -3583,6 +3583,9 @@ ENDU
 wWildSpawnSteps:: db ; steps since the last respawn (WildSpawnStep); bit 7: WILD_SPAWN_FILLED_F
 wWildSpawnMinDistance:: db ; FindSpawnSpot: steps from the player on one axis
 wWildSpawnShared:: db ; PlaceWildSpawn: TRUE if the sprite slot is shared
+wWildAlpha:: db ; WILD_ALPHA_F, WILD_ALPHA_BEATEN_F (engine/events/alphas.asm)
+wWildAlphaSpecies:: db ; the alpha battled, for its drop
+wAlphaNestPending:: db ; TRUE on a nest map until its alpha of this visit has spawned
 wWildSpawnRNG:: dw ; FindSpawnSpot: xorshift state
 wSpawnAreaLeft:: db ; BuildSpawnArea: map x of the area's first column
 wSpawnAreaTop:: db ; BuildSpawnArea: map y of the area's first row

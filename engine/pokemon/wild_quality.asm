@@ -4,7 +4,12 @@
 
 GetWildQualityTier::
 ; a = the current map's tier: from WildQualityMaps, else WILDQUALITY_SEASONED in caves
-; and forests (map environment CAVE), else 0. Preserves bc, de and hl.
+; and forests (map environment CAVE), else 0; an alpha's always
+; WILDQUALITY_ELITE. Preserves bc, de and hl.
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	ld a, WILDQUALITY_ELITE
+	ret nz
 	push hl
 	push bc
 	ld a, [wMapGroup]

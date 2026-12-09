@@ -182,7 +182,7 @@ GlaceonEvosAttacks:
 	dbw 43, MIRROR_COAT
 	dbw 46, FREEZE_DRY
 	dbw 50, RECOVER
-	dbw 55, HAIL
+	dbw 55, SNOWSCAPE
 	dbw 60, BLIZZARD
 	dbw 65, AURA_SPHERE
 	db 0 ; no more level-up moves
@@ -235,7 +235,7 @@ FroslassLearnset:
 	dbw 25, WILLOWISP
 	dbw 28, SPIKES
 	dbw 31, TAUNT
-	dbw 34, HAIL
+	dbw 34, SNOWSCAPE
 	dbw 37, CALM_MIND
 	dbw 40, ICE_BEAM
 	dbw 43, SHADOW_BALL
@@ -434,7 +434,7 @@ AsandshrewLearnset:
 	dbw 19, FROSTBITE
 	dbw 22, ROCK_TOMB
 	dbw 25, ICICLE_SPEAR
-	dbw 28, HAIL
+	dbw 28, SNOWSCAPE
 	dbw 31, SLASH
 	dbw 34, GYRO_BALL
 	dbw 37, SWORDS_DANCE
@@ -469,7 +469,7 @@ AvulpixLearnset:
 	dbw 19, DRAININGKISS
 	dbw 22, AURORA_BEAM
 	dbw 25, HEX
-	dbw 28, HAIL
+	dbw 28, SNOWSCAPE
 	dbw 31, FREEZE_DRY
 	dbw 34, HYPNOSIS
 	dbw 37, MIST

@@ -1721,13 +1721,13 @@ call CheckSandstorm
 
 .NotSandstorm
 
-	call CheckHail
-	jr nz, .NotHail
+	call CheckSnow
+	jr nz, .NotSnow
 	ld hl, IceBodyHealsText
 	jr StdBattleTextboxHidePopup
 	jr .finish_restore
 
-.NotHail
+.NotSnow
 
 .finish_restore
 	ret
@@ -2013,8 +2013,10 @@ HandleScreens:
 	bit SCREENS_LIGHT_SCREEN, [hl]
 	call nz, .LightScreenTick
 	bit SCREENS_REFLECT, [hl]
-	jr nz, .ReflectTick
-	ret
+	call nz, .ReflectTick
+	bit SCREENS_AURORA_VEIL, [hl]
+	ret z
+	farjp AuroraVeilTick ; move_effects/support_moves_2.asm
 
 .Copy:
 	ld hl, wStringBuffer1
@@ -2044,10 +2046,16 @@ HandleScreens:
 	ld a, [de]
 	dec a
 	ld [de], a
+	dec de
 	ret nz
 	res SCREENS_REFLECT, [hl]
+	push hl
+	push de
 	ld hl, BattleText_MonsReflectFaded
-	jmp StdBattleTextbox
+	call StdBattleTextbox
+	pop de
+	pop hl
+	ret
 
 HandleWeather:
 	ld a, [wBattleWeather]
@@ -2080,8 +2088,8 @@ HandleWeather:
 	ld de, ANIM_IN_SANDSTORM
 	cp WEATHER_SANDSTORM
 	jr z, .weather_anim
-	ld de, ANIM_IN_HAIL
-	cp WEATHER_HAIL
+	ld de, ANIM_IN_SNOW
+	cp WEATHER_SNOW
 	jr nz, .weather_message
 .weather_anim
 	farcall CheckBattleScene ; skip if battle animations are turned off
@@ -2101,7 +2109,7 @@ HandleWeather:
 
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
-	jr nz, .check_hail
+	ret nz
 
 	ld hl, .SandstormDamage
 	jmp ForEachBattler
@@ -2143,44 +2151,6 @@ HandleWeather:
 	ld hl, SandstormHitsText
 	jmp StdBattleTextbox
 
-.check_hail
-	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
-	ret nz
-
-	ld hl, .HailDamage
-	jmp ForEachBattler
-
-.HailDamage:
-	ld a, BATTLE_VARS_SUBSTATUS3
-	call GetBattleVar
-	bit SUBSTATUS_UNDERGROUND, a
-	ret nz
-
-	ld hl, wBattleMonType1
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .ok1
-	ld hl, wEnemyMonType1
-.ok1
-	ld a, [hli]
-	cp ICE
-	ret z
-
-	ld a, [hl]
-	cp ICE
-	ret z
-
-	farcall WeatherDamageBlocked
-	ret c
-
-
-	call GetSixteenthMaxHP
-	call SubtractHPFromUser
-
-	ld hl, PeltedByHailText
-	jp StdBattleTextbox
-
 .PrintWeatherMessage:
 	ld a, [wBattleWeather]
 	dec a
@@ -2198,14 +2168,14 @@ HandleWeather:
 	dw BattleText_RainContinuesToFall
 	dw BattleText_TheSunlightIsStrong
 	dw BattleText_TheSandstormRages
-	dw BattleText_HailContinuesToFall
+	dw BattleText_SnowContinuesToFall
 
 .WeatherEndedMessages:
 ; entries correspond to WEATHER_* constants
 	dw BattleText_TheRainStopped
 	dw BattleText_TheSunlightFaded
 	dw BattleText_TheSandstormSubsided
-	dw BattleText_TheHailStopped
+	dw BattleText_TheSnowStopped
 
 RoughSkinDamage:
 ; The attacker (whose turn it is) hit a Rough Skin / Iron Barbs holder with a contact move:
@@ -2567,6 +2537,7 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	ld [hl], a
 
 .wild
+	farcall AlphaBeaten
 	ld hl, wPlayerSubStatus3
 	res SUBSTATUS_IN_LOOP, [hl]
 	xor a
@@ -7511,6 +7482,10 @@ BattleStartMessage:
 	ld hl, WildCelebiAppearedText
 	cp BATTLETYPE_CELEBI
 	jr z, .PrintBattleStartText
+	ld hl, WildAlphaAppearedText
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	jr nz, .PrintBattleStartText
 	ld hl, WildPokemonAppearedText
 
 .PrintBattleStartText:
@@ -7535,9 +7510,9 @@ GetWeatherImage:
 	ld b, PAL_BATTLE_OB_BROWN
 	cp WEATHER_SANDSTORM
 	jr z, .done
-	ld de, HailWeatherImage
+	ld de, SnowWeatherImage
 	ld b, PAL_BATTLE_OB_BLUE
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	ret nz
 
 .done

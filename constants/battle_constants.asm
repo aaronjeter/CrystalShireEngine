@@ -238,6 +238,7 @@ DEF SUBSTATUS_AQUA_RING EQU 7 ; heals at the end of each turn
 	const SCREENS_REFLECT
 	const SCREENS_WIDE_GUARD ; this turn only: spread moves miss the side
 	const SCREENS_QUICK_GUARD ; this turn only: priority moves miss the side
+	const SCREENS_AURORA_VEIL ; acts as Reflect and Light Screen (GetAreaScreensByte)
 
 DEF TAILWIND_TURNS   EQU 4 ; with the turn it's used
 DEF TRICK_ROOM_TURNS EQU 5
@@ -248,11 +249,11 @@ DEF TRICK_ROOM_TURNS EQU 5
 	const WEATHER_RAIN
 	const WEATHER_SUN
 	const WEATHER_SANDSTORM
-	const WEATHER_HAIL
+	const WEATHER_SNOW
 	const WEATHER_RAIN_END
 	const WEATHER_SUN_END
 	const WEATHER_SANDSTORM_END
-	const WEATHER_HAIL_END
+	const WEATHER_SNOW_END
 
 ; wBattleAction
 	const_def

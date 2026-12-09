@@ -1,0 +1,354 @@
+; Alphas: rare overworld spawns (1 in ALPHA_SPAWN_ODDS of those with a sprite
+; slot of their own, and one per visit on a nest map) that are stronger than the
+; rest: ALPHA_LEVEL_BONUS more levels (not past the level cap), the top wild build
+; quality tier (DVs, moves, EVs x2, item, hidden ability; full EVs in Hard mode),
+; the bosses' AI, Aggressive and Bold, half the catch rate and their own colors
+; (MONCOLOR_ALPHA), kept if caught (with MON_ALPHA_F). Beating one gives Exp x1.5
+; and an item drop.
+; The spawn's sprite slot has SPAWN_SLOT_ALPHA_F set (an alpha never shares one);
+; wWildAlpha carries "alpha" while one is placed and while it's battled.
+
+DEF NUM_ALPHA_VITAMIN_DROPS EQU 6
+DEF NUM_ALPHA_VALUABLE_DROPS EQU 2
+DEF NUM_ALPHA_UNCOMMON_DROPS EQU 4
+DEF NUM_ALPHA_HELD_DROPS EQU 8
+DEF NUM_ALPHA_VERY_RARE_DROPS EQU 2
+
+RollWildAlpha::
+; Before a spawn with a sprite slot of its own is placed: set WILD_ALPHA_F in
+; wWildAlpha for an alpha (the nest map's first one this visit, or a roll).
+	xor a
+	ld [wWildAlpha], a
+	ld hl, wAlphaNestPending
+	ld a, [hl]
+	and a
+	jr z, .roll
+	ld [hl], 0
+	jr .alpha
+
+.roll
+	ld a, ALPHA_SPAWN_ODDS
+	call RandomRange
+	and a
+	ret nz
+.alpha
+	ld a, 1 << WILD_ALPHA_F
+	ld [wWildAlpha], a
+	ret
+
+AlphaSpawnLevel::
+; wCurPartyLevel += ALPHA_LEVEL_BONUS for an alpha being placed, but not past
+; wLevelCap (a spawn already past it keeps its level).
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	ret z
+	ld a, [wCurPartyLevel]
+	ld b, a
+	add ALPHA_LEVEL_BONUS
+	ld c, a
+	ld a, [wLevelCap]
+	cp c
+	jr nc, .got_level ; the bonus fits
+	cp b
+	jr nc, .at_cap
+	ld a, b ; already past the cap
+.at_cap
+	ld c, a
+.got_level
+	ld a, c
+	cp MAX_LEVEL + 1
+	jr c, .ok
+	ld a, MAX_LEVEL
+.ok
+	ld [wCurPartyLevel], a
+	ret
+
+AlphaSpawnBehavior::
+; hl = an alpha spawn's MAPOBJECT_SPAWN_STATE: Aggressive and Bold (Repels don't
+; stop it), never asleep or timid.
+	ld a, [hl]
+	and ~WILDSPAWN_BEHAVIOR_MASK
+	or OW_AGGRESSIVE
+	ld [hl], a
+	ld de, MAPOBJECT_SPAWN_MODS - MAPOBJECT_SPAWN_STATE
+	add hl, de
+	ld a, [hl]
+	and ~(OW_NOCTURNAL | OW_DIURNAL | OW_TIMID | OW_SLUGGISH)
+	or OW_BOLD
+	ld [hl], a
+	ret
+
+InitAlphaNest::
+; On arrival: wAlphaNestPending = TRUE on a nest map (AlphaNestMaps).
+	xor a
+	ld [wWildAlpha], a
+	ld [wAlphaNestPending], a
+	ld a, [wMapGroup]
+	ld b, a
+	ld a, [wMapNumber]
+	ld c, a
+	ld hl, AlphaNestMaps
+.loop
+	ld a, [hli]
+	cp -1
+	ret z
+	cp b
+	ld a, [hli]
+	jr nz, .loop
+	cp c
+	jr nz, .loop
+	ld a, TRUE
+	ld [wAlphaNestPending], a
+	ret
+
+AlphaWildColor::
+; After SetWildMonColor: an alpha's colors are its own.
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE
+	ret nz
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	ret z
+	ld a, MONCOLOR_ALPHA
+	ld [wWildMonColor], a
+	ret
+
+AlphaHardModeEVs::
+; In Hard mode, an alpha's EVs (wWildMonEVs) are MAX_EV in every stat, scaled
+; like a trainer boss's (level x 4 / 256: full from level 64).
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	ret z
+	ld a, [wHardMode] ; 0 = Hard
+	and a
+	ret nz
+	ld a, [wCurPartyLevel]
+	cp 64
+	ld a, MAX_EV
+	jr nc, .got_ev
+	ld a, [wCurPartyLevel]
+	add a
+	add a ; level x 4 (below 256)
+	ld b, a
+	swap a
+	rrca
+	rrca
+	and %00000011 ; / 64
+	cpl
+	inc a
+	add b ; x 63/64 = x MAX_EV/256
+.got_ev
+	ld hl, wWildMonEVs
+	ld bc, NUM_STATS
+	rst ByteFill
+	ret
+
+AlphaBeaten::
+; The wild Pokemon fainted: if it's an alpha, it gives Exp x1.5 and a drop.
+	ld hl, wWildAlpha
+	bit WILD_ALPHA_F, [hl]
+	ret z
+	set WILD_ALPHA_BEATEN_F, [hl]
+	ret
+
+WildSpawnAlphaDrop::
+; After a wild spawn battle: wScriptVar = the item a beaten alpha dropped, or 0.
+; wWildAlpha is cleared.
+	xor a
+	ld [wScriptVar], a
+	ld hl, wWildAlpha
+	ld a, [hl]
+	ld [hl], 0
+	bit WILD_ALPHA_BEATEN_F, a
+	ret z
+	call AlphaRollDrop
+	call GetItemIDFromIndex
+	ld [wScriptVar], a
+	ret
+
+AlphaRollDrop:
+; hl = a drop's item index, rolled by tier: common 50%, uncommon 35%, rare 12%,
+; very rare 3%.
+	call Random
+	cp 50 percent
+	jr c, .common
+	cp 85 percent
+	jr c, .uncommon
+	cp 97 percent
+	jr c, .rare
+; very rare
+	ld hl, AlphaVeryRareDrops
+	ld a, NUM_ALPHA_VERY_RARE_DROPS
+	jr .from_list
+
+.rare
+; a Rare Candy, an Ability Capsule or a strong held item
+	ld a, 3
+	call RandomRange
+	ld hl, RARE_CANDY
+	and a
+	ret z
+	ld hl, ABILITY_CAPSULE
+	dec a
+	ret z
+	ld hl, AlphaHeldDrops
+	ld a, NUM_ALPHA_HELD_DROPS
+	jr .from_list
+
+.uncommon
+; a bigger Exp Candy, or one of AlphaUncommonDrops
+	ld a, NUM_ALPHA_UNCOMMON_DROPS + 1
+	call RandomRange
+	and a
+	jr z, .big_candy
+	dec a
+	ld hl, AlphaUncommonDrops
+	jr .list_entry
+
+.big_candy
+	call AlphaCandySize
+	inc a
+	jr .candy
+
+.common
+; its type's item (2 in 5), a small Exp Candy, a vitamin or a valuable
+	ld a, 5
+	call RandomRange
+	cp 2
+	jr c, .type_item
+	jr z, .small_candy
+	ld hl, AlphaVitaminDrops
+	cp 3
+	ld a, NUM_ALPHA_VITAMIN_DROPS
+	jr z, .from_list
+	ld hl, AlphaValuableDrops
+	ld a, NUM_ALPHA_VALUABLE_DROPS
+	jr .from_list
+
+.type_item
+	ld a, [wWildAlphaSpecies]
+	ld [wCurSpecies], a
+	call GetBaseData
+	call Random
+	rrca
+	ld a, [wBaseType1]
+	jr nc, .got_type
+	ld a, [wBaseType2]
+.got_type
+	ld b, a
+	ld hl, AlphaTypeItems
+.type_loop
+	ld a, [hli]
+	cp -1
+	jr z, .small_candy ; no item for its type
+	cp b
+	jr z, .read_word
+	inc hl
+	inc hl
+	jr .type_loop
+
+.small_candy
+	call AlphaCandySize
+.candy
+	ld hl, AlphaCandies
+	jr .list_entry
+
+.from_list
+; hl = a random entry of the list hl of a entries
+	call RandomRange
+.list_entry
+; hl = entry a of the list hl
+	add a
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+.read_word
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ret
+
+AlphaCandySize:
+; a = the small Exp Candy's size for the badges: S (0) before 8, M (1) before
+; 16, then L (2); the bigger one is the next size.
+	ld hl, wBadges
+	ld b, (NUM_BADGES + 7) / 8
+	call CountSetBits
+	cp 8
+	ld a, 0
+	ret c
+	ld a, [wNumSetBits]
+	cp 16
+	ld a, 1
+	ret c
+	inc a
+	ret
+
+AlphaCandies:
+	dw EXP_CANDY_S
+	dw EXP_CANDY_M
+	dw EXP_CANDY_L
+	dw EXP_CANDY_XL
+
+AlphaTypeItems:
+; type, its boosting item
+	dbw NORMAL,       PINK_BOW
+	dbw FIGHTING,     BLACKBELT_I
+	dbw FLYING,       SHARP_BEAK
+	dbw POISON,       POISON_BARB
+	dbw GROUND,       SOFT_SAND
+	dbw ROCK,         HARD_STONE
+	dbw BUG,          SILVERPOWDER
+	dbw GHOST,        SPELL_TAG
+	dbw STEEL,        METAL_COAT
+	dbw FIRE,         CHARCOAL
+	dbw WATER,        MYSTIC_WATER
+	dbw GRASS,        MIRACLE_SEED
+	dbw ELECTRIC,     MAGNET
+	dbw PSYCHIC_TYPE, TWISTEDSPOON
+	dbw ICE,          NEVERMELTICE
+	dbw DRAGON,       DRAGON_FANG
+	dbw DARK,         BLACKGLASSES
+	dbw FAIRY,        POLKADOT_BOW
+	db -1
+
+AlphaVitaminDrops:
+	dw HP_UP
+	dw PROTEIN
+	dw IRON
+	dw CALCIUM
+	dw ZINC
+	dw CARBOS
+	assert NUM_ALPHA_VITAMIN_DROPS == (@ - AlphaVitaminDrops) / 2
+
+AlphaValuableDrops:
+	dw BIG_MUSHROOM
+	dw PEARL
+	assert NUM_ALPHA_VALUABLE_DROPS == (@ - AlphaValuableDrops) / 2
+
+AlphaUncommonDrops:
+	dw PP_UP
+	dw STAR_PIECE
+	dw BIG_PEARL
+	dw MINT
+	assert NUM_ALPHA_UNCOMMON_DROPS == (@ - AlphaUncommonDrops) / 2
+
+AlphaHeldDrops:
+	dw LEFTOVERS
+	dw LIFE_ORB
+	dw CHOICE_BAND
+	dw CHOICE_SPECS
+	dw CHOICE_SCARF
+	dw ASSAULT_VEST
+	dw FOCUS_SASH
+	dw EXPERT_BELT
+	assert NUM_ALPHA_HELD_DROPS == (@ - AlphaHeldDrops) / 2
+
+AlphaVeryRareDrops:
+	dw ABILITY_PATCH
+	dw EXP_CANDY_XL
+	assert NUM_ALPHA_VERY_RARE_DROPS == (@ - AlphaVeryRareDrops) / 2
+
+INCLUDE "data/wild/alpha_nests.asm"

@@ -116,7 +116,7 @@ ArticunoAura:
 ArticunoPhases:
 	dw .bar1
 .bar1
-	boss_weather WEATHER_HAIL, BOSS_WEATHER_TURNS
+	boss_weather WEATHER_SNOW, BOSS_WEATHER_TURNS
 	boss_end
 
 ZapdosAura:

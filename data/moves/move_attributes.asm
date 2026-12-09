@@ -292,7 +292,7 @@ MoveAttributeData:
 	move_attr BOTH_FOES                            ; FAE_VOICE
 	move_attr RANDOM_FOE, SOUND                    ; UPROAR
 	move_attr BOTH_FOES                            ; HEAT_WAVE
-	move_attr FIELD                                ; HAIL
+	move_attr FIELD                                ; SNOWSCAPE
 	move_attr SELECTED, CONTACT, PUNCH             ; FOCUS_PUNCH
 	move_attr SELECTED                             ; NATURE_POWER
 	move_attr USER                                 ; CHARGE
@@ -412,4 +412,5 @@ MoveAttributeData:
 	move_attr USER_SIDE                            ; QUICK_GUARD
 	move_attr USER_SIDE                            ; TAILWIND
 	move_attr FIELD                                ; TRICK_ROOM
+	move_attr USER_SIDE                            ; AURORA_VEIL
 .IndirectEnd::

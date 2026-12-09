@@ -2188,11 +2188,11 @@ Charge:
 	statupfailtext
 	endmove
 
-Hail:
+Snowscape:
 	checkobedience
 	usedmovetext
 	doturn
-	starthail
+	startsnow
 	endmove
 
 ConditionalBoostHit:
@@ -2509,6 +2509,13 @@ TrickRoom:
 	usedmovetext
 	doturn
 	trickroom
+	endmove
+
+AuroraVeil:
+	checkobedience
+	usedmovetext
+	doturn
+	auroraveil
 	endmove
 
 FakeOut:

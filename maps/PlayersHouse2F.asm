@@ -162,7 +162,7 @@ if DEF(_DEBUG)
 	giveitem TM_FURY_CUTTER
 	giveitem TM_FACADE
 	
-	giveitem TM_HAIL
+	giveitem TM_SNOWSCAPE
 	giveitem TM_FIRE_FANG
 	giveitem TM_ICE_FANG
 	giveitem TM_THUNDER_FANG
@@ -301,7 +301,7 @@ if DEF(_DEBUG)
 	givepoke BLAZIKEN, 80, SACRED_ASH
 	givepokemove FLY,        wPartyMon2, 0
 	givepokemove SURF,       wPartyMon2, 1
-	givepokemove HAIL,		 wPartyMon2, 2
+	givepokemove SNOWSCAPE,		 wPartyMon2, 2
 	givepokemove CUT,        wPartyMon2, 3
 	givepokemove FLASH,      wPartyMon3, 0
 	;givepokemove ROCK_SMASH, wPartyMon3, 1

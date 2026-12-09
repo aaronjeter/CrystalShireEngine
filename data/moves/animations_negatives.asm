@@ -3,7 +3,7 @@ BattleAnimationsNegatives::
 	anim_ptr BattleAnim_BossStatUp
 	anim_ptr BattleAnim_BossBarBreak
 	anim_ptr BattleAnim_BossAura
-	anim_ptr BattleAnim_InHail
+	anim_ptr BattleAnim_InSnow
 	anim_ptr BattleAnim_ThrowPokeBall
 	anim_ptr BattleAnim_SendOutMon
 	anim_ptr BattleAnim_ReturnMon
@@ -417,19 +417,22 @@ BattleAnim_ShowMon_1:
 	anim_wait 1
 	anim_ret
 
-BattleAnim_InHail:
+BattleAnim_InSnow:
+; The end of each turn in snow: the snowfall is already under way, for about a second.
 	anim_1gfx BATTLE_ANIM_GFX_ICE
-	anim_bgeffect BATTLE_BG_EFFECT_WHITE_HUES, $0, $8, $0
-	anim_obj ANIM_OBJ_HAIL, 88, 0, $0
-	anim_wait 8
-	anim_obj ANIM_OBJ_HAIL, 72, 0, $1
-	anim_wait 8
-	anim_obj ANIM_OBJ_HAIL, 56, 0, $2
-.loop
-	anim_sound 0, 1, SFX_SHINE
-	anim_wait 8
-	anim_loop 8, .loop
-	anim_wait 8
+	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_SNOW
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 80, 0, $00
+	anim_obj BATTLE_ANIM_OBJ_SNOW_B, 92, 0, $35
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 70, 0, $5a
+	anim_obj BATTLE_ANIM_OBJ_SNOW_B, 86, 0, $1c
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 76, 0, $45
+	anim_obj BATTLE_ANIM_OBJ_SNOW_B, 96, 0, $62
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 66, 0, $28
+	anim_obj BATTLE_ANIM_OBJ_SNOW_B, 82, 0, $5d
+	anim_obj BATTLE_ANIM_OBJ_SNOW_A, 90, 0, $26
+	anim_wait 64
+	anim_clearobjs
+	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_BLUE
 	anim_ret
 
 BattleAnim_BossAura:

@@ -180,7 +180,7 @@ BattleCommandPointers:
 	dw BattleCommand_Curl
 	dw BattleCommand_Burn
 	dw BattleCommand_Freeze
-	dw BattleCommand_StartHail
+	dw BattleCommand_StartSnow
 	dw BattleCommand_ConditionalBoost
 	dw BattleCommand_SwitchHit
 	dw BattleCommand_WeatherBall
@@ -200,4 +200,5 @@ BattleCommandPointers:
 	dw BattleCommand_QuickGuard
 	dw BattleCommand_Tailwind
 	dw BattleCommand_TrickRoom
+	dw BattleCommand_AuroraVeil
 	assert_table_length NUM_EFFECT_COMMANDS

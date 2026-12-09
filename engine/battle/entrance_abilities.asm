@@ -213,18 +213,18 @@ ENDM
 .HasSnowWarning:
 	call .AirLockBlocksWeather
 	ret c
-	;next, check if it's already hailing
+	;next, check if it's already snowing
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	ret z	
 
 	call EntranceAbilityPopup
-	ld a, WEATHER_HAIL
+	ld a, WEATHER_SNOW
     ld [wBattleWeather], a
     ld a, 5 
     ld [wWeatherCount], a
 	call AbilityAnimationCleanup
-	ld de, HAIL
+	ld de, SNOWSCAPE
     farcall Call_PlayBattleAnim
     ld hl, SnowWarningText
     call StdBattleTextbox
@@ -453,8 +453,8 @@ OverworldBattleWeathers:
 	db WEATHER_RAIN
 	dw RAIN_DANCE, BattleText_OverworldRain
 	db OW_WEATHER_SNOW
-	db WEATHER_HAIL
-	dw HAIL, BattleText_OverworldHail
+	db WEATHER_SNOW
+	dw SNOWSCAPE, BattleText_OverworldSnow
 	db OW_WEATHER_SANDSTORM
 	db WEATHER_SANDSTORM
 	dw SANDSTORM, BattleText_OverworldSandstorm

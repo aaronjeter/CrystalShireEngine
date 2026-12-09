@@ -366,11 +366,12 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_SOLARBEAM,        AI_Smart_Solarbeam
 	dbw EFFECT_THUNDER,          AI_Smart_Thunder
 	dbw EFFECT_FLY,              AI_Smart_Fly
-	dbw EFFECT_HAIL,             AI_Smart_Hail
+	dbw EFFECT_SNOWSCAPE,             AI_Smart_Snow
 	dbw EFFECT_FAKE_OUT,         AI_Smart_FakeOut
 	dbw EFFECT_QUICK_GUARD,      AI_Smart_QuickGuard
 	dbw EFFECT_TAILWIND,         AI_Smart_Tailwind
 	dbw EFFECT_TRICK_ROOM,       AI_Smart_TrickRoom
+	dbw EFFECT_AURORA_VEIL,      AI_Smart_AuroraVeil
 	db -1 ; end
 
 AI_Smart_QuickGuard:
@@ -397,6 +398,15 @@ AI_Smart_Tailwind:
 	call AICheckEnemyHalfHP
 	ret nc
 	dec [hl]
+	dec [hl]
+	dec [hl]
+	ret
+
+AI_Smart_AuroraVeil:
+; Encourage Aurora Veil while the enemy has over half its HP (AI_Redundant dismisses it
+; without snow or when it is up).
+	call AICheckEnemyHalfHP
+	ret nc
 	dec [hl]
 	dec [hl]
 	ret
@@ -2115,34 +2125,28 @@ AI_Smart_Sandstorm:
 	db STEEL
 	db -1 ; end
 
-AI_Smart_Hail:
-; Greatly discourage this move if the player is immune to Hail damage.
-	ld a, [wBattleMonType1]
+AI_Smart_Snow:
+; Encourage Snowscape when snow helps the enemy: it is an Ice type (Defense x1.5) or has
+; Blizzard or Aurora Veil. Else discourage it, more when the player's battler is an Ice type.
+	ld a, [wEnemyMonType1]
 	cp ICE
-	jr z, .greatly_discourage
-
-	ld a, [wBattleMonType2]
+	jr z, .encourage
+	ld a, [wEnemyMonType2]
 	cp ICE
-	jr z, .greatly_discourage
+	jr z, .encourage
 
-; Discourage this move if player's HP is below 50%.
-	call AICheckPlayerHalfHP
-	jr nc, .discourage
-
-; Encourage move if AI has good Hail moves
 	push hl
-	ld hl, .GoodHailMoves
+	ld hl, .GoodSnowMoves
 	call AIHasMoveInArray
 	pop hl
 	jr c, .encourage
 
-; 50% chance to encourage this move otherwise.
-	call AI_50_50
-	ret c
-
-.encourage
-	dec [hl]
-	ret
+	ld a, [wBattleMonType1]
+	cp ICE
+	jr z, .greatly_discourage
+	ld a, [wBattleMonType2]
+	cp ICE
+	jr nz, .discourage
 
 .greatly_discourage
 	inc [hl]
@@ -2150,9 +2154,14 @@ AI_Smart_Hail:
 	inc [hl]
 	ret
 
-.GoodHailMoves
-	db BLIZZARD
-	db -1 ; end
+.encourage
+	dec [hl]
+	ret
+
+.GoodSnowMoves:
+	dw BLIZZARD
+	dw AURORA_VEIL
+	dw -1 ; end
 
 
 AI_Smart_Endure:

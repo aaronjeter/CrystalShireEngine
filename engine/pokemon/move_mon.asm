@@ -264,10 +264,11 @@ endr
 	ld [de], a
 	inc de
 
-	xor a
 	; Flags
+	call GetNewMonFlags
 	ld [de], a
 	inc de
+	xor a
 	; CaughtLevel (and CaughtGender)
 	ld [de], a
 	inc de
@@ -344,10 +345,11 @@ endr
 	ld [de], a
 	inc de
 
-	xor a
 	; Flags
+	call GetNewMonFlags
 	ld [de], a
 	inc de
+	xor a
 	; CaughtLevel (and CaughtGender)
 	ld [de], a
 	inc de
@@ -842,9 +844,10 @@ SendMonIntoBox:
 	ld a, BASE_HAPPINESS
 	ld [de], a
 	inc de
-	xor a
+	call GetNewMonFlags
 	ld [de], a
 	inc de
+	xor a
 	ld [de], a
 	inc de
 	ld [de], a
@@ -882,6 +885,17 @@ SendMonIntoBox:
 	ld [wBufferMonSlot], a
 	farcall UpdateStorageBoxMonFromTemp
 	scf
+	ret
+
+GetNewMonFlags:
+; a = MON_FLAGS of a new Pokemon: MON_ALPHA_F for an alpha caught in a wild battle
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE
+	ld a, 0
+	ret nz
+	ld a, [wWildAlpha]
+	and 1 << WILD_ALPHA_F
+	assert MON_ALPHA_F == WILD_ALPHA_F
 	ret
 
 GiveEgg::

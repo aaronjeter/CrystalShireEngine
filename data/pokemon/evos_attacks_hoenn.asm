@@ -1966,7 +1966,7 @@ SnoruntLearnset:
 	dbw 30, ICICLE_SPEAR
 	dbw 33, SPIKES
 	dbw 36, CRUNCH
-	dbw 39, HAIL
+	dbw 39, SNOWSCAPE
 	dbw 42, BULK_UP
 	dbw 45, ICICLE_CRASH
 	dbw 48, FREEZE_DRY
@@ -2000,7 +2000,7 @@ SphealLearnset:
 	dbw 38, SURF
 	dbw 41, PROTECT
 	dbw 44, ICE_BEAM
-	dbw 47, HAIL
+	dbw 47, SNOWSCAPE
 	dbw 50, AMNESIA
 	dbw 53, SLEEP_TALK
 	dbw 56, HYDRO_PUMP
@@ -2227,7 +2227,7 @@ RegiceEvosAttacks:
 	dbw 12, ANCIENTPOWER
 	dbw 18, FROSTBITE
 	dbw 24, AURORA_BEAM
-	dbw 30, HAIL
+	dbw 30, SNOWSCAPE
 	dbw 33, AMNESIA
 	dbw 36, FREEZE_DRY
 	dbw 39, RECOVER

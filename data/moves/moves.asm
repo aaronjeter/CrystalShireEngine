@@ -285,7 +285,7 @@ MovesGen2:
 	move EFFECT_SP_ATK_DOWN_HIT,    50, FAIRY,          SPECIAL,		100, 20, 100      ;FAE_VOICE
 	move EFFECT_RAMPAGE,           100, NORMAL,         SPECIAL,		100, 10,   0      ;UPROAR
 	move EFFECT_BURN_HIT,          100, FIRE,           SPECIAL,		 90, 10,  10      ;HEAT_WAVE
-	move EFFECT_HAIL,		         0, ICE,            STATUS,			100, 10,   0      ;HAIL 
+	move EFFECT_SNOWSCAPE,		         0, ICE,            STATUS,			100, 10,   0      ;SNOWSCAPE 
 	move EFFECT_FLINCH_HIT,         80, FIGHTING,       SPECIAL,		100, 20,  10      ;FOCUS_PUNCH 
 	move EFFECT_NORMAL_HIT,         85, GRASS,		    PHYSICAL,		100, 20,   0      ;NATURE_POWER 
 	move EFFECT_CHARGE,              0, ELECTRIC,       STATUS,	    	100, 20,   0      ;CHARGE 
@@ -405,6 +405,7 @@ MovesGen2:
 	move EFFECT_QUICK_GUARD,         0, FIGHTING,       STATUS,			100, 15,   0      ;QUICK_GUARD
 	move EFFECT_TAILWIND,            0, FLYING,         STATUS,			100, 15,   0      ;TAILWIND
 	move EFFECT_TRICK_ROOM,          0, PSYCHIC_TYPE,   STATUS,			100,  5,   0      ;TRICK_ROOM
+	move EFFECT_AURORA_VEIL,         0, ICE,            STATUS,			100, 20,   0      ;AURORA_VEIL
 
 .IndirectEnd::
 

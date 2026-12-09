@@ -345,6 +345,14 @@ PokeBallEffect:
 
 	ld a, [wEnemyMonCatchRate]
 	ld b, a
+; an alpha: half the catch rate (at least 1)
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	jr z, .not_alpha
+	srl b
+	jr nz, .not_alpha
+	inc b
+.not_alpha
 	ld a, [wBattleType]
 	cp BATTLETYPE_TUTORIAL
 	jmp z, .catch_without_fail

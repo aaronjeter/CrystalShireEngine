@@ -2363,7 +2363,7 @@ LaprasEvosAttacks:
 	dbw 37, MIST_BALL
 	dbw 40, ICE_BEAM
 	dbw 43, FREEZE_DRY
-	dbw 46, HAIL
+	dbw 46, SNOWSCAPE
 	dbw 50, COSMIC_POWER
 	dbw 55, DRAGONBREATH
 	dbw 60, HYDRO_PUMP
@@ -2644,7 +2644,7 @@ ArticunoEvosAttacks:
 	dbw 28, AURORA_BEAM
 	dbw 32, ANCIENTPOWER
 	dbw 36, FREEZE_DRY
-	dbw 40, HAIL
+	dbw 40, SNOWSCAPE
 	dbw 44, RAZOR_WIND
 	dbw 48, HAZE
 	dbw 52, ICE_BEAM

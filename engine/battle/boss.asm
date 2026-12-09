@@ -402,11 +402,11 @@ BossRunCommands:
 	jmp BattleTextbox
 
 .weather_texts
-	assert WEATHER_RAIN == 1 && WEATHER_SUN == 2 && WEATHER_SANDSTORM == 3 && WEATHER_HAIL == 4
+	assert WEATHER_RAIN == 1 && WEATHER_SUN == 2 && WEATHER_SANDSTORM == 3 && WEATHER_SNOW == 4
 	dw DownpourText
 	dw SunGotBrightText
 	dw SandstormBrewedText
-	dw ItStartedToHailText
+	dw ItStartedToSnowText
 
 .Text:
 	ld a, [hli]

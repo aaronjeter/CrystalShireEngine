@@ -153,18 +153,23 @@ GetAreaScreens::
 	ret
 
 GetAreaScreensByte::
-; a = area -> a = the screens byte of its battler's real side. Preserves bc, de and hl.
+; a = area -> a = the screens byte of its battler's real side, with Reflect and Light Screen
+; set if Aurora Veil is up. Preserves bc, de and hl.
 	push hl
 	push de
 	call GetAreaScreens
 	ld a, [hl]
 	pop de
 	pop hl
+	bit SCREENS_AURORA_VEIL, a
+	ret z
+	or (1 << SCREENS_REFLECT) | (1 << SCREENS_LIGHT_SCREEN)
 	ret
 
 	assert wEnemyScreens == wPlayerScreens + 1
 	assert wPlayerLightScreenCount == wPlayerSafeguardCount + 1 && wPlayerReflectCount == wPlayerSafeguardCount + 2
 	assert wEnemyLightScreenCount == wEnemySafeguardCount + 1 && wEnemyReflectCount == wEnemySafeguardCount + 2
+	assert wPlayerAuroraVeilCount == wPlayerSafeguardCount + 3 && wEnemyAuroraVeilCount == wEnemySafeguardCount + 3
 
 SetPlayerTurn::
 	xor a

@@ -263,7 +263,7 @@ DEF GEN1_MOVES EQU const_value - 1
 	const FAE_VOICE    ; ff
 	const UPROAR       ; 0fd
 	const HEAT_WAVE    ; 101
-	const HAIL         ; 102
+	const SNOWSCAPE         ; 102
 	const FOCUS_PUNCH  ; 108
 	const NATURE_POWER ; 10a
 	const CHARGE       ; 10b
@@ -383,6 +383,7 @@ DEF GEN1_MOVES EQU const_value - 1
 	const QUICK_GUARD
 	const TAILWIND
 	const TRICK_ROOM
+	const AURORA_VEIL
 
 DEF GEN2_MOVES EQU const_value - 1
 
@@ -419,7 +420,7 @@ DEF NUM_ATTACKS EQU const_value - 1
 	const ANIM_RETURN_MON        ; -14 (ffec)
 	const ANIM_SEND_OUT_MON      ; -15 (ffeb)
 	const ANIM_THROW_POKE_BALL   ; -16 (ffea)
-	const ANIM_IN_HAIL           ; 
+	const ANIM_IN_SNOW           ; 
 	const ANIM_BOSS_AURA         ; boss battles (engine/battle/boss.asm)
 	const ANIM_BOSS_BAR_BREAK
 	const ANIM_BOSS_STAT_UP

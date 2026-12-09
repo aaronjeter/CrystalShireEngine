@@ -14,6 +14,14 @@ WildPokemonAppearedText:
 	line "appeared!"
 	prompt
 
+WildAlphaAppearedText:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "appeared!"
+	para "It's an alpha!"
+	prompt
+
 HookedPokemonAttackedText:
 	text "The hooked"
 	line "@"
@@ -139,8 +147,8 @@ BattleText_OverworldRain:
 	text "Rain is falling."
 	prompt
 
-BattleText_OverworldHail:
-	text "Hail is falling."
+BattleText_OverworldSnow:
+	text "Snow is falling."
 	prompt
 
 BattleText_OverworldSandstorm:
@@ -158,8 +166,8 @@ BattleText_TheSandstormRages:
 	line "rages."
 	prompt
 
-BattleText_HailContinuesToFall:
-	text "Hail continues to"
+BattleText_SnowContinuesToFall:
+	text "Snow continues to"
 	line "fall."
 	prompt
 
@@ -177,8 +185,8 @@ BattleText_TheSandstormSubsided:
 	line "subsided."
 	prompt
 
-BattleText_TheHailStopped:
-	text "The hail stopped."
+BattleText_TheSnowStopped:
+	text "The snow stopped."
 	prompt
 
 BattleText_EnemyMonFainted:
@@ -1095,6 +1103,22 @@ TrickRoomText:
 	cont "dimensions!"
 	prompt
 
+AuroraVeilText:
+	text "Aurora Veil made"
+	line "your team tougher!"
+	prompt
+
+AuroraVeilEnemyText:
+	text "Aurora Veil made"
+	line "the foes tougher!"
+	prompt
+
+AuroraVeilEndText:
+	text_ram wStringBuffer1
+	text " #mon's"
+	line "Aurora Veil ended!"
+	prompt
+
 TrickRoomEndText:
 	text "The twisted"
 	line "dimensions went"
@@ -1367,18 +1391,13 @@ SandStreamText:
 	prompt
 
 SnowWarningText:
-	text "A hail storm "
-	line "begins!"
-	prompt
-
-ItStartedToHailText:
 	text "It started"
-	line "to hail!"
+	line "to snow!"
 	prompt
 
-PeltedByHailText:
-	text "<USER>"
-	line "is pelted by Hail!"
+ItStartedToSnowText:
+	text "It started"
+	line "to snow!"
 	prompt
 
 IntimidateCutsAttackText:
@@ -1423,7 +1442,7 @@ SunbaskHealsText:
 	prompt
 
 IceBodyHealsText:
-	text "The hail heals"
+	text "The snow heals"
 	line "<TARGET>!"
 	prompt
 

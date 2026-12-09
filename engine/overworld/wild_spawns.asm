@@ -69,6 +69,7 @@ DEF WILD_SPAWN_EMOTE_FRAMES EQU 90
 
 SpawnWildMons::
 	call InitStaticWanderers
+	farcall InitAlphaNest
 	xor a
 	ld [wSpawnSpotCount], a
 	ld [wSpawnSpotCount + 1], a
@@ -326,6 +327,8 @@ AddWildSpawn:
 .chosen
 	pop af
 .got_species
+	farcall RollWildAlpha
+	farcall AlphaSpawnLevel
 ; that sprite slot's palette may still hold another species' colors
 	ld a, [wWildSpawnCount]
 	add PAL_OW_MON_SLOT_1 + FIRST_SPAWN_SPRITE_SLOT
@@ -342,13 +345,22 @@ AddWildSpawn:
 	jr .spot
 
 .shared
+	xor a
+	ld [wWildAlpha], a
 	call ChooseSharedSpawnMon
 	ret c
 .spot
 	call FindSpawnSpot
-	ret c
+	jr c, .no_spot
 	call PlaceWildSpawn
-	and a
+	xor a
+	ld [wWildAlpha], a ; (and no carry)
+	ret
+
+.no_spot
+	xor a
+	ld [wWildAlpha], a
+	scf
 	ret
 
 SpawnSpeciesShown:
@@ -1326,6 +1338,11 @@ PlaceWildSpawn:
 	jr nz, .not_shiny
 	set 7, h
 .not_shiny
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	jr z, .not_alpha
+	set SPAWN_SLOT_ALPHA_F, h
+.not_alpha
 	ld d, h
 	ld e, l
 	pop hl
@@ -1374,6 +1391,13 @@ PlaceWildSpawn:
 	ld a, [wCurPartyLevel]
 	ld [hli], a ; MAPOBJECT_SPAWN_LEVEL
 	call SetSpawnBehavior
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	jr z, .behavior_done
+	ld de, MAPOBJECT_SPAWN_STATE - MAPOBJECT_SPAWN_MODS ; (SetSpawnBehavior left hl there)
+	add hl, de
+	farcall AlphaSpawnBehavior
+.behavior_done
 	assert MAPOBJECT_SPAWN_STATE + 1 == MAPOBJECT_LENGTH
 ; visible
 	ld a, [wWildSpawnSlot]
@@ -1743,7 +1767,42 @@ WildSpawnScript::
 	startbattle
 	callasm WildSpawnRemoveLastTalked
 	reloadmapafterbattle
+	callasm WildSpawnAlphaDrop
+	iffalse .done
+	opentext
+	getitemname STRING_BUFFER_3, ITEM_FROM_MEM
+	giveitem ITEM_FROM_MEM
+	iffalse .bag_full
+	showitempicture
+	writetext WildSpawnAlphaDroppedText
+	playsound SFX_ITEM
+	waitsfx
+	itemnotify
+	closetext
+.done
 	end
+
+.bag_full
+	writetext WildSpawnAlphaDropNoRoomText
+	waitbutton
+	closetext
+	end
+
+WildSpawnAlphaDroppedText:
+	text "The alpha dropped"
+	line "@"
+	text_ram wStringBuffer3
+	text "!"
+	done
+
+WildSpawnAlphaDropNoRoomText:
+	text "The alpha dropped"
+	line "@"
+	text_ram wStringBuffer3
+	text ","
+	para "but there's no"
+	line "room for it."
+	done
 
 WildSpawnLoadBattle:
 ; Set up a wild battle with the spawn hLastTalked: its species, level and DVs.
@@ -1772,8 +1831,16 @@ WildSpawnLoadBattle:
 	ld h, [hl]
 	ld l, a
 	res 7, h ; the shiny bit
+	xor a
+	bit SPAWN_SLOT_ALPHA_F, h
+	jr z, .got_alpha
+	res SPAWN_SLOT_ALPHA_F, h
+	ld a, 1 << WILD_ALPHA_F
+.got_alpha
+	ld [wWildAlpha], a
 	call GetPokemonIDFromIndex
 	ld [wTempWildMonSpecies], a
+	ld [wWildAlphaSpecies], a
 	ld a, 1 << 7
 	ld [wBattleScriptFlags], a
 	ld a, BATTLETYPE_NORMAL

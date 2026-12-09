@@ -92,7 +92,7 @@ DEF MON_COLOR              rb ; MONCOLOR_* (0: the species' colors) + MON_COLOR_
 DEF MON_DVS                rw
 DEF MON_PP                 rb NUM_MOVES
 DEF MON_HAPPINESS          rb
-DEF MON_FLAGS              rb ; unused (0)
+DEF MON_FLAGS              rb ; MON_ALPHA_F
 DEF MON_CAUGHTDATA         rw
 rsset MON_CAUGHTDATA
 DEF MON_CAUGHTLEVEL        rb ; also the OT's gender (CAUGHT_GENDER_MASK)
@@ -159,6 +159,9 @@ DEF SAVEMON_STRUCT_LENGTH EQU _RS
 
 DEF NICKNAMED_MON_STRUCT_LENGTH EQU PARTYMON_STRUCT_LENGTH + MON_NAME_LENGTH
 DEF REDMON_STRUCT_LENGTH EQU 44
+
+; MON_FLAGS bits
+DEF MON_ALPHA_F EQU 0 ; caught as an alpha (engine/events/alphas.asm)
 
 ; MON_MARKS bits
 DEF MON_FAVORITE_F EQU 0 ; follows the player (one party Pokémon at most; cleared when boxed)
@@ -395,13 +398,14 @@ DEF MONCOLOR_FIRST_BLESSING EQU const_value
 	const MONCOLOR_CELEBI
 	const MONCOLOR_MEWTWO
 	const MONCOLOR_MEW
+DEF NUM_BLESSINGS EQU const_value - MONCOLOR_FIRST_BLESSING
+	const MONCOLOR_ALPHA ; alphas (engine/events/alphas.asm)
 DEF NUM_MONCOLORS EQU const_value - 1
 
 ; MON_COLOR bits
 DEF MON_COLOR_MASK     EQU %01111111 ; MONCOLOR_*
 DEF MON_COLOR_INVERT_F EQU 7         ; its light and dark colors change places
 	assert NUM_MONCOLORS <= MON_COLOR_MASK
-DEF NUM_BLESSINGS EQU const_value - MONCOLOR_FIRST_BLESSING
 	assert MONCOLOR_FAIRY == NUM_HIDDEN_POWER_TYPES
 ; a wild shiny gets a random blessing with a 1 in WILD_BLESSING_ODDS chance
 DEF WILD_BLESSING_ODDS EQU 32
@@ -413,6 +417,15 @@ DEF WILD_BLESSING_ODDS EQU 32
 	const WILDQUALITY_VETERAN  ; 2
 	const WILDQUALITY_ELITE    ; 3: alphas too
 DEF NUM_WILDQUALITY_TIERS EQU const_value
+
+; alphas (engine/events/alphas.asm)
+DEF ALPHA_SPAWN_ODDS EQU 64 ; 1 in this many spawns with a sprite slot of their own
+DEF ALPHA_LEVEL_BONUS EQU 2 ; above the spawn's level, but not past the level cap
+; wWildAlpha bits
+DEF WILD_ALPHA_F EQU 0 ; placing an alpha spawn, or battling one
+DEF WILD_ALPHA_BEATEN_F EQU 1 ; the alpha fainted (not caught): Exp x1.5 and a drop
+; a wild spawn sprite slot's species index: bit 15 shiny, bit 14 alpha
+DEF SPAWN_SLOT_ALPHA_F EQU 6 ; in the high byte
 ; any other wild Pokemon gets a random type's colors (and its Hidden Power DVs)
 ; with a 1 in WILD_TYPE_COLORS_ODDS chance
 DEF WILD_TYPE_COLORS_ODDS EQU 100

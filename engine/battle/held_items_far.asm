@@ -1288,7 +1288,7 @@ PowderMoves:
 	dw -1
 
 WeatherDamageBlocked:
-; HandleWeather: carry if the battler whose turn it is takes no Sandstorm/Hail damage:
+; HandleWeather: carry if the battler whose turn it is takes no Sandstorm damage:
 ; Magic Guard or Safety Goggles.
 	farcall CheckMagicGuardUser
 	ret c

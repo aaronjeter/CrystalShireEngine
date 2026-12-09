@@ -186,7 +186,8 @@ BattleAnimFrameData:
 	dw .Frameset_PlayerHead1Row      ; BATTLE_ANIM_FRAMESET_PLAYERHEAD_1ROW
 	dw .Frameset_EnemyFeet2Row       ; BATTLE_ANIM_FRAMESET_ENEMYFEET_2ROW
 	dw .Frameset_PlayerHead2Row      ; BATTLE_ANIM_FRAMESET_PLAYERHEAD_2ROW
-	dw .Frameset_Hail				 ; BATTLE_ANIM_FRAMESET_HAIL
+	dw .Frameset_SnowA               ; BATTLE_ANIM_FRAMESET_SNOW_A
+	dw .Frameset_SnowB               ; BATTLE_ANIM_FRAMESET_SNOW_B
 	assert_table_length NUM_BATTLE_ANIM_FRAMESETS
 
 .Frameset_HitBig:
@@ -1270,6 +1271,10 @@ BattleAnimFrameData:
 	battleoamframe BATTLE_ANIM_OAMSET_D7,  8
 	battleoamend
 
-.Frameset_Hail:
-	oamframe BATTLE_ANIM_OAMSET_HAIL, 32
-	oamend
+.Frameset_SnowA:
+	battleoamframe BATTLE_ANIM_OAMSET_SNOW_A, 32
+	battleoamend
+
+.Frameset_SnowB:
+	battleoamframe BATTLE_ANIM_OAMSET_SNOW_B, 32
+	battleoamend

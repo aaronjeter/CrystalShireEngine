@@ -257,7 +257,7 @@ MoveNames::
 	; Gen 3
 	li "Uproar"
 	li "Heat Wave"
-	li "Hail"
+	li "Snowscape"
 	li "Focus Punch"
 	li "Nature Power"
 	li "Charge"
@@ -378,4 +378,5 @@ MoveNames::
 	li "Quick Guard"
 	li "Tailwind"
 	li "Trick Room"
+	li "Aurora Veil"
 	assert_list_length NUM_ATTACKS

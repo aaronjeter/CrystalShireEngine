@@ -44,7 +44,7 @@ MoveEffectsPointers:
 	dw SuperFang
 	dw StaticDamage
 	dw TrapTarget
-	dw Hail
+	dw Snowscape
 	dw MultiHit
 	dw NormalHit
 	dw Mist
@@ -192,4 +192,5 @@ MoveEffectsPointers:
 	dw QuickGuard
 	dw Tailwind
 	dw TrickRoom
+	dw AuroraVeil
 	assert_table_length NUM_MOVE_EFFECTS

@@ -355,7 +355,7 @@ DEF TM01 EQU const_value
 	add_tm FURY_CUTTER  ; 0330
 	add_tm FACADE    ; 0331
 	;new tms
-	add_tm HAIL
+	add_tm SNOWSCAPE
 	add_tm FIRE_FANG
 	add_tm ICE_FANG
 	add_tm THUNDER_FANG

@@ -27,7 +27,7 @@ def load_names():
         if m:
             ANIMS[n & 0xFFFF] = m.group(1)
             n += step
-            if m.group(1) == 'ANIM_IN_HAIL':
+            if m.group(1) == 'ANIM_IN_SNOW':
                 break
 
 
@@ -90,8 +90,8 @@ CASES['entrance_intimidate'] = case(['SURF'], [], RATTATAS, lead='GYARADOS',
                                     abilities={'GYARADOS': 'ABILITY_INTIMIDATE'}, expect={'LEER': 1})
 
 # weather: one animation per end-of-turn message, however many battlers it hurts (Oct 27, 2026)
-WEATHER_TEXT = {'ANIM_IN_SANDSTORM': r'SANDSTORM\s*RAGES', 'ANIM_IN_HAIL': r'HAIL\s*CONTINUES'}
-for w, mv in (('sandstorm', 'SANDSTORM'), ('hail', 'HAIL')):
+WEATHER_TEXT = {'ANIM_IN_SANDSTORM': r'SANDSTORM\s*RAGES', 'ANIM_IN_SNOW': r'SNOW\s*CONTINUES'}
+for w, mv in (('sandstorm', 'SANDSTORM'), ('snow', 'SNOWSCAPE')):
     CASES[f'weather_{w}'] = case([mv, 'SURF'], [0, 1, 1], CHANSEYS)
     CASES[f'weather_{w}_singles'] = dict(case([mv, 'SURF'], [0, 1, 1], CHANSEYS[:1]), singles=True,
                                          actions=[('move', 0), ('move', 1), ('move', 1)])

@@ -250,6 +250,7 @@ _LoadEnemyMon:
 	dec a
 	jr nz, .Happiness
 	farcall SetWildMonColor
+	farcall AlphaWildColor
 
 ; Species-specfic:
 
@@ -358,7 +359,9 @@ _LoadEnemyMon:
 	jr nz, .no_wild_evs
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_TRANSFORMED, a
-	call z, RollWildMonEVs
+	jr nz, .no_wild_evs
+	call RollWildMonEVs
+	farcall AlphaHardModeEVs
 .no_wild_evs
 ; Set happiness
 	ld a, BASE_HAPPINESS
@@ -842,6 +845,10 @@ GiveExperiencePoints:
 	ld [wStringBuffer2 + 2], a
 	ld a, [wBattleMode]
 	dec a
+	call nz, BoostExp
+; Boost experience for a beaten alpha
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_BEATEN_F, a
 	call nz, BoostExp
 ; Boost experience for Lucky Egg
 	push bc

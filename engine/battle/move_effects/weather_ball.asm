@@ -1,11 +1,11 @@
 BattleCommand_WeatherBall:
 ; Weather Ball: in any weather, the move's power doubles and its type changes
-; (Rain: Water, Sun: Fire, Sandstorm: Rock, Hail: Ice). It stays special.
+; (Rain: Water, Sun: Fire, Sandstorm: Rock, Snow: Ice). It stays special.
 ; Runs before damagestats, so damage, STAB, type matchups and the weather's
 ; own damage boosts all use the new type.
 ; Also leaves the weather in wBattleAnimParam, for the move's animation.
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL + 1
+	cp WEATHER_SNOW + 1
 	jr c, .ok
 	xor a ; not a weather that's in effect
 .ok
@@ -38,4 +38,4 @@ BattleCommand_WeatherBall:
 	db WATER ; WEATHER_RAIN
 	db FIRE  ; WEATHER_SUN
 	db ROCK  ; WEATHER_SANDSTORM
-	db ICE   ; WEATHER_HAIL
+	db ICE   ; WEATHER_SNOW

@@ -48,7 +48,7 @@ AI_Redundant:
 	dbw EFFECT_MOONLIGHT,    .Moonlight
 	dbw EFFECT_SWAGGER,      .Swagger
 	dbw EFFECT_FUTURE_SIGHT, .FutureSight
-	dbw EFFECT_HAIL,         .Hail
+	dbw EFFECT_SNOWSCAPE,         .Snow
 	dbw EFFECT_HELPING_HAND, .NeedsPartner
 	dbw EFFECT_FOLLOW_ME,    .NeedsPartner
 	dbw EFFECT_HEAL_PULSE,   .HealPulse
@@ -57,6 +57,7 @@ AI_Redundant:
 	dbw EFFECT_QUICK_GUARD,  .QuickGuard
 	dbw EFFECT_TAILWIND,     .Tailwind
 	dbw EFFECT_TRICK_ROOM,   .TrickRoom
+	dbw EFFECT_AURORA_VEIL,  .AuroraVeil
 	db -1
 
 .LightScreen:
@@ -213,9 +214,9 @@ AI_Redundant:
 	and a
 	ret
 
-.Hail:
+.Snow:
 	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
+	cp WEATHER_SNOW
 	jr z, .Redundant
 	jr .NotRedundant
 
@@ -254,6 +255,15 @@ AI_Redundant:
 ; not if the side has a tailwind already
 	ld a, [wTailwindCounts]
 	and $f0
+	ret
+
+.AuroraVeil:
+; only in snow, and not if the side has it already
+	ld a, [wBattleWeather]
+	cp WEATHER_SNOW
+	ret nz
+	ld a, [wEnemyScreens]
+	bit SCREENS_AURORA_VEIL, a
 	ret
 
 .TrickRoom:

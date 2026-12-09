@@ -1,5 +1,5 @@
 ; Support moves, second batch (Dec 8, 2026; claude/ally-hits.md in the project): Quick Guard,
-; Tailwind and Trick Room.
+; Tailwind, Trick Room and Aurora Veil.
 ; In "Effect Commands 2" (bank $7e), behind the BattleCommand_* stubs in effect_commands.asm.
 ; They work in single battles too.
 ;
@@ -138,6 +138,52 @@ TrickRoomKey::
 	cpl
 	ld c, a
 	ret
+
+; ---------------------------------------------------------------- Aurora Veil
+
+_BattleCommand_AuroraVeil:
+; Only in snow: the user's side takes damage as if behind Reflect and Light Screen
+; (SCREENS_AURORA_VEIL; GetAreaScreensByte) for 5 turns, 8 with Light Clay. Fails without
+; snow or if the side has it already.
+	ld a, [wBattleWeather]
+	cp WEATHER_SNOW
+	jp nz, SupportFail
+	call GetUserScreens ; hl = the screens byte, de = the Safeguard count
+	bit SCREENS_AURORA_VEIL, [hl]
+	jp nz, SupportFail
+	set SCREENS_AURORA_VEIL, [hl]
+	inc de
+	inc de
+	inc de
+	call ScreenTurns
+	ld [de], a
+	farcall AnimateCurrentMove
+	call GetUserSide
+	and a
+	ld hl, AuroraVeilText
+	jr z, .text
+	ld hl, AuroraVeilEnemyText
+.text
+	jmp StdBattleTextbox
+
+AuroraVeilTick::
+; HandleScreens: count down the Aurora Veil of the side whose turn is set (its bit is set;
+; "Your"/"Enemy" is in wStringBuffer1).
+	ld hl, wPlayerScreens
+	ld de, wPlayerAuroraVeilCount
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_side
+	inc hl ; wEnemyScreens
+	ld de, wEnemyAuroraVeilCount
+.got_side
+	ld a, [de]
+	dec a
+	ld [de], a
+	ret nz
+	res SCREENS_AURORA_VEIL, [hl]
+	ld hl, AuroraVeilEndText
+	jmp StdBattleTextbox
 
 ; ---------------------------------------------------------------- the end of the turn
 
