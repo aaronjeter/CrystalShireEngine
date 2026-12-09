@@ -69,7 +69,7 @@ DEF WILD_SPAWN_EMOTE_FRAMES EQU 90
 
 SpawnWildMons::
 	call InitStaticWanderers
-	farcall InitAlphaNest
+	farcall InitAlphaSpots
 	xor a
 	ld [wSpawnSpotCount], a
 	ld [wSpawnSpotCount + 1], a
@@ -86,6 +86,7 @@ SpawnWildMons::
 	ld a, WILD_SPAWN_MIN_DISTANCE
 	ld [wWildSpawnMinDistance], a
 	call BuildSpawnArea
+	farcall PlaceAlphaSpots
 .loop
 	call CheckWildSpawnRoom
 	jr c, .filled
@@ -329,19 +330,7 @@ AddWildSpawn:
 .got_species
 	farcall RollWildAlpha
 	farcall AlphaSpawnLevel
-; that sprite slot's palette may still hold another species' colors
-	ld a, [wWildSpawnCount]
-	add PAL_OW_MON_SLOT_1 + FIRST_SPAWN_SPRITE_SLOT
-	ld hl, wLoadedObjPal0
-	ld b, 8
-.pals
-	cp [hl]
-	jr nz, .next_pal
-	ld [hl], -1
-.next_pal
-	inc hl
-	dec b
-	jr nz, .pals
+	call ResetSpawnSlotPal
 	jr .spot
 
 .shared
@@ -361,6 +350,222 @@ AddWildSpawn:
 	xor a
 	ld [wWildAlpha], a
 	scf
+	ret
+
+ResetSpawnSlotPal:
+; sprite slot wWildSpawnCount's palette may still hold another species' colors
+	ld a, [wWildSpawnCount]
+	add PAL_OW_MON_SLOT_1 + FIRST_SPAWN_SPRITE_SLOT
+	ld hl, wLoadedObjPal0
+	ld b, 8
+.pals
+	cp [hl]
+	jr nz, .next_pal
+	ld [hl], -1
+.next_pal
+	inc hl
+	dec b
+	jr nz, .pals
+	ret
+
+AddAlphaSpotSpawn::
+; Place wAlphaSpotEntry's alpha at its spot, in a map object and sprite slot
+; of its own (or nothing, if there are none free or no wild Pokémon here),
+; and list it in wAlphaSpotObjects. A sprite slot is always left for the
+; ordinary spawns (the map's own Pokémon take some: CountMapMonSprites).
+	ld hl, wAlphaSpotObjects
+	ld e, 0
+.find_entry
+	ld a, [hl]
+	and a
+	jr z, .got_entry
+	inc hl
+	inc e
+	ld a, e
+	cp MAX_ALPHA_SPOTS
+	jr c, .find_entry
+	ret ; no room in the list
+
+.got_entry
+	push de
+	call FindFreeSpawnSlot
+	jp c, .fail
+	ld [wWildSpawnSlot], a
+	call FindUnusedSpawnSpriteSlot
+	jp c, .fail
+	ld [wWildSpawnCount], a
+; another one stays free for the ordinary spawns
+	ld e, a
+.another
+	inc e
+	ld a, e
+	cp NUM_SPAWN_SPRITE_SLOTS
+	jp nc, .fail
+	push de
+	call SpawnSpriteSlotUsed
+	pop de
+	jr c, .another
+	xor a
+	ld [wWildSpawnShared], a
+; the species and level
+	ld hl, wAlphaSpotEntry + ALPHA_SPOT_SPECIES
+	ld a, [hli]
+	or [hl]
+	jr nz, .fixed_species
+	farcall ChooseWildSpawnMon
+	jp nz, .fail
+	jr .got_species
+
+.fixed_species
+	ld a, [wAlphaSpotEntry + ALPHA_SPOT_LEVEL]
+	and a
+	jr nz, .got_level
+	farcall ChooseWildSpawnMon ; (for the map's spawn level)
+	jp nz, .fail
+.got_level
+	ld hl, wAlphaSpotEntry + ALPHA_SPOT_SPECIES
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	call GetPokemonIDFromIndex
+	ld [wTempWildMonSpecies], a
+.got_species
+	ld a, 1 << WILD_ALPHA_F
+	ld [wWildAlpha], a
+	ld a, [wAlphaSpotEntry + ALPHA_SPOT_LEVEL]
+	and a
+	jr z, .spawn_level
+	ld [wCurPartyLevel], a
+	jr .level_done
+.spawn_level
+	farcall AlphaSpawnLevel
+.level_done
+	call ResetSpawnSlotPal
+	ld a, [wAlphaSpotEntry + ALPHA_SPOT_X]
+	ld d, a
+	ld a, [wAlphaSpotEntry + ALPHA_SPOT_Y]
+	ld e, a
+	call CheckAlphaSpot
+	jp c, .fail
+	call PlaceWildSpawn
+	xor a
+	ld [wWildAlpha], a
+; list it with its gone flag
+	pop de
+	ld d, 0
+	ld hl, wAlphaSpotObjects
+	add hl, de
+	ld a, [wWildSpawnSlot]
+	ld [hl], a
+	ld hl, wAlphaSpotGoneFlags
+	add hl, de
+	add hl, de
+	ld a, [wAlphaSpotEntry + ALPHA_SPOT_GONE_FLAG]
+	ld [hli], a
+	ld a, [wAlphaSpotEntry + ALPHA_SPOT_GONE_FLAG + 1]
+	ld [hl], a
+	ret
+
+.fail
+	pop de
+	xor a
+	ld [wWildAlpha], a
+	ret
+
+CheckAlphaSpot:
+; d, e = an alpha spot (map object coordinates): carry unless it's walkable
+; land (not a warp or a pit), at least ALPHA_SPOT_MIN_DISTANCE steps from the
+; player on either axis, with no object on it. Preserves de.
+; the player
+	ld a, [wXCoord]
+	add 4
+	sub d
+	jr nc, .dx
+	cpl
+	inc a
+.dx
+	cp ALPHA_SPOT_MIN_DISTANCE
+	jr nc, .far_enough
+	ld a, [wYCoord]
+	add 4
+	sub e
+	jr nc, .dy
+	cpl
+	inc a
+.dy
+	cp ALPHA_SPOT_MIN_DISTANCE
+	ret c
+.far_enough
+; the ground
+	push de
+	call GetCoordTileCollisionRaw
+	pop de
+	cp -1
+	jr z, .bad
+	cp COLL_PIT
+	jr c, .not_warp
+	cp COLL_WARP_7F + 1
+	jr c, .bad
+.not_warp
+	call GetTilePermission
+	and a ; LAND_TILE
+	jr nz, .bad
+; no object on it
+	ld a, 1
+.objects
+	push af
+	call GetMapObject
+	ld hl, MAPOBJECT_SPRITE
+	add hl, bc
+	ld a, [hli]
+	and a
+	jr z, .next_object
+	ld a, [hli] ; MAPOBJECT_Y_COORD
+	cp e
+	jr nz, .next_object
+	ld a, [hl] ; MAPOBJECT_X_COORD
+	cp d
+	jr z, .taken
+.next_object
+	pop af
+	inc a
+	cp NUM_OBJECTS
+	jr c, .objects
+	and a
+	ret
+
+.taken
+	pop af
+.bad
+	scf
+	ret
+
+IsAlphaSpot:
+; z if map object a is one of this visit's alpha spots; then e = its index.
+; Preserves a, bc, hl.
+	push hl
+	ld hl, wAlphaSpotObjects
+	ld e, 0
+.loop
+	cp [hl]
+	jr z, .found
+	inc hl
+	inc e
+	push af
+	ld a, e
+	cp MAX_ALPHA_SPOTS
+	jr nc, .not
+	pop af
+	jr .loop
+
+.not
+	pop af
+	pop hl
+	or a ; nz (a map object isn't 0)
+	ret
+
+.found
+	pop hl
 	ret
 
 SpawnSpeciesShown:
@@ -1494,6 +1699,13 @@ ClearWildSpawns::
 RemoveWildSpawn:
 ; a = map object: delete its object struct and free the slot.
 	push af
+	call IsAlphaSpot
+	jr nz, .not_alpha_spot
+	ld d, 0
+	ld hl, wAlphaSpotObjects
+	add hl, de
+	ld [hl], 0 ; no longer there
+.not_alpha_spot
 	call DeleteObjectStruct
 	pop af
 	call GetMapObject
@@ -1532,6 +1744,12 @@ RecycleFarSpawn:
 	ld a, [hl]
 	cp -1
 	jr nz, .next
+	pop af
+	push af
+	push de
+	call IsAlphaSpot ; (alpha spots stay)
+	pop de
+	jr z, .next
 ; the larger of its distances across and down (map object coords are + 4)
 	ld hl, MAPOBJECT_X_COORD
 	add hl, bc
@@ -1806,6 +2024,28 @@ WildSpawnAlphaDropNoRoomText:
 
 WildSpawnLoadBattle:
 ; Set up a wild battle with the spawn hLastTalked: its species, level and DVs.
+	ldh a, [hLastTalked]
+	call IsAlphaSpot
+	ld hl, wAlphaSpotGone
+	jr nz, .no_gone_flag
+	ld d, 0
+	push hl
+	ld hl, wAlphaSpotGoneFlags
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	pop hl
+	ld [hl], e
+	inc hl
+	ld [hl], d
+	jr .got_gone_flag
+.no_gone_flag
+	ld a, LOW(ALPHA_NO_FLAG)
+	ld [hli], a
+	ld [hl], a
+.got_gone_flag
 	ldh a, [hLastTalked]
 	call GetMapObject
 	ld hl, MAPOBJECT_SPAWN_LEVEL

@@ -424,6 +424,28 @@ DEF ALPHA_LEVEL_BONUS EQU 2 ; above the spawn's level, but not past the level ca
 ; wWildAlpha bits
 DEF WILD_ALPHA_F EQU 0 ; placing an alpha spawn, or battling one
 DEF WILD_ALPHA_BEATEN_F EQU 1 ; the alpha fainted (not caught): Exp x1.5 and a drop
+DEF WILD_ALPHA_CAUGHT_F EQU 2 ; the alpha was caught
+; alpha spots (data/wild/alpha_spots.asm)
+DEF MAX_ALPHA_SPOTS EQU 4 ; on the map at once
+DEF ALPHA_SPOT_MIN_DISTANCE EQU 2 ; steps from the player on arrival (else it's skipped)
+DEF ALPHA_RANDOM EQU 0 ; alpha_spot species: from the map's spawn table
+DEF ALPHA_NO_FLAG EQU -1 ; alpha_spot condition or gone flag: none
+	const_def
+	const ALPHA_IF_SET   ; the condition flag must be set
+	const ALPHA_IF_CLEAR ; the condition flag must not be set
+; alpha_spot entries
+rsreset
+DEF ALPHA_SPOT_GROUP     rb
+DEF ALPHA_SPOT_MAP       rb
+DEF ALPHA_SPOT_X         rb ; map object coordinates (+ 4)
+DEF ALPHA_SPOT_Y         rb
+DEF ALPHA_SPOT_SPECIES   rw ; index, or ALPHA_RANDOM
+DEF ALPHA_SPOT_LEVEL     rb ; or 0: the map's spawn level + ALPHA_LEVEL_BONUS
+DEF ALPHA_SPOT_CHANCE    rb ; percent, rolled on each arrival
+DEF ALPHA_SPOT_FLAG      rw ; or ALPHA_NO_FLAG
+DEF ALPHA_SPOT_RULE      rb ; ALPHA_IF_SET or ALPHA_IF_CLEAR
+DEF ALPHA_SPOT_GONE_FLAG rw ; set when it's beaten or caught; or ALPHA_NO_FLAG
+DEF ALPHA_SPOT_LENGTH EQU _RS
 ; a wild spawn sprite slot's species index: bit 15 shiny, bit 14 alpha
 DEF SPAWN_SLOT_ALPHA_F EQU 6 ; in the high byte
 ; any other wild Pokemon gets a random type's colors (and its Hidden Power DVs)

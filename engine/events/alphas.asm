@@ -1,5 +1,5 @@
 ; Alphas: rare overworld spawns (1 in ALPHA_SPAWN_ODDS of those with a sprite
-; slot of their own, and one per visit on a nest map) that are stronger than the
+; slot of their own, and alpha spots: data/wild/alpha_spots.asm) that are stronger than the
 ; rest: ALPHA_LEVEL_BONUS more levels (not past the level cap), the top wild build
 ; quality tier (DVs, moves, EVs x2, item, hidden ability; full EVs in Hard mode),
 ; the bosses' AI, Aggressive and Bold, half the catch rate and their own colors
@@ -16,22 +16,13 @@ DEF NUM_ALPHA_VERY_RARE_DROPS EQU 2
 
 RollWildAlpha::
 ; Before a spawn with a sprite slot of its own is placed: set WILD_ALPHA_F in
-; wWildAlpha for an alpha (the nest map's first one this visit, or a roll).
+; wWildAlpha for an alpha (1 in ALPHA_SPAWN_ODDS).
 	xor a
 	ld [wWildAlpha], a
-	ld hl, wAlphaNestPending
-	ld a, [hl]
-	and a
-	jr z, .roll
-	ld [hl], 0
-	jr .alpha
-
-.roll
 	ld a, ALPHA_SPAWN_ODDS
 	call RandomRange
 	and a
 	ret nz
-.alpha
 	ld a, 1 << WILD_ALPHA_F
 	ld [wWildAlpha], a
 	ret
@@ -78,27 +69,94 @@ AlphaSpawnBehavior::
 	ld [hl], a
 	ret
 
-InitAlphaNest::
-; On arrival: wAlphaNestPending = TRUE on a nest map (AlphaNestMaps).
+InitAlphaSpots::
+; On arrival: no alpha spots placed yet.
 	xor a
 	ld [wWildAlpha], a
-	ld [wAlphaNestPending], a
-	ld a, [wMapGroup]
-	ld b, a
-	ld a, [wMapNumber]
-	ld c, a
-	ld hl, AlphaNestMaps
+	ld hl, wAlphaSpotObjects
+	ld bc, MAX_ALPHA_SPOTS
+	rst ByteFill
+	ld a, LOW(ALPHA_NO_FLAG)
+	ld hl, wAlphaSpotGone
+	ld [hli], a
+	ld [hl], a
+	ret
+
+PlaceAlphaSpots::
+; On arrival (after the spawn area is built): place this map's alpha spots
+; whose flags allow them and whose chances come up.
+	ld hl, AlphaSpots
 .loop
-	ld a, [hli]
+	ld a, [hl]
 	cp -1
 	ret z
+	ld a, [wMapGroup]
+	cp [hl]
+	jr nz, .next
+	inc hl
+	ld a, [wMapNumber]
+	cp [hl]
+	dec hl
+	jr nz, .next
+	push hl
+	ld de, wAlphaSpotEntry
+	ld bc, ALPHA_SPOT_LENGTH
+	rst CopyBytes
+	call TryAlphaSpot
+	pop hl
+.next
+	ld bc, ALPHA_SPOT_LENGTH
+	add hl, bc
+	jr .loop
+
+TryAlphaSpot:
+; wAlphaSpotEntry: place it, unless it's gone, its flag doesn't allow it or its
+; chance doesn't come up.
+	ld hl, wAlphaSpotEntry + ALPHA_SPOT_GONE_FLAG
+	call .CheckFlag
+	ret nz ; gone for good
+	ld hl, wAlphaSpotEntry + ALPHA_SPOT_FLAG
+	call .CheckFlag
+	jr c, .chance ; no condition
+	ld b, a ; nz if set
+	ld a, [wAlphaSpotEntry + ALPHA_SPOT_RULE]
+	cp ALPHA_IF_CLEAR
+	jr z, .if_clear
+	ld a, b
+	and a
+	ret z ; not set
+	jr .chance
+.if_clear
+	ld a, b
+	and a
+	ret nz ; set
+.chance
+	ld a, [wAlphaSpotEntry + ALPHA_SPOT_CHANCE]
+	cp 100
+	jr nc, .place
+	ld b, a
+	ld a, 100
+	call RandomRange
 	cp b
+	ret nc
+.place
+	farjp AddAlphaSpotSpawn
+
+.CheckFlag:
+; hl = a flag word: carry if it's ALPHA_NO_FLAG (and z), else a = nz if set.
 	ld a, [hli]
-	jr nz, .loop
-	cp c
-	jr nz, .loop
-	ld a, TRUE
-	ld [wAlphaNestPending], a
+	ld e, a
+	ld d, [hl]
+	and d
+	inc a
+	jr nz, .flag
+	scf
+	ret ; (z: ALPHA_NO_FLAG isn't "set")
+.flag
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	and a
 	ret
 
 AlphaWildColor::
@@ -173,18 +231,37 @@ AlphaBeaten::
 
 WildSpawnAlphaDrop::
 ; After a wild spawn battle: wScriptVar = the item a beaten alpha dropped, or 0.
-; wWildAlpha is cleared.
+; A beaten or caught alpha spot's gone flag is set. wWildAlpha is cleared.
 	xor a
 	ld [wScriptVar], a
 	ld hl, wWildAlpha
 	ld a, [hl]
 	ld [hl], 0
+	push af
+	and (1 << WILD_ALPHA_BEATEN_F) | (1 << WILD_ALPHA_CAUGHT_F)
+	call nz, .SetGoneFlag
+	ld hl, wAlphaSpotGone
+	ld a, LOW(ALPHA_NO_FLAG)
+	ld [hli], a
+	ld [hl], a
+	pop af
 	bit WILD_ALPHA_BEATEN_F, a
 	ret z
 	call AlphaRollDrop
 	call GetItemIDFromIndex
 	ld [wScriptVar], a
 	ret
+
+.SetGoneFlag:
+	ld hl, wAlphaSpotGone
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	and d
+	inc a
+	ret z ; ALPHA_NO_FLAG
+	ld b, SET_FLAG
+	jmp EventFlagAction
 
 AlphaRollDrop:
 ; hl = a drop's item index, rolled by tier: common 50%, uncommon 35%, rare 12%,
@@ -371,4 +448,4 @@ AlphaVeryRareDrops:
 	dw EXP_CANDY_XL
 	assert NUM_ALPHA_VERY_RARE_DROPS == (@ - AlphaVeryRareDrops) / 2
 
-INCLUDE "data/wild/alpha_nests.asm"
+INCLUDE "data/wild/alpha_spots.asm"

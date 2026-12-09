@@ -3,9 +3,14 @@
     python3 test_alphas.py ROM SYM STATE [case ...]
 
 Cases:
-  spawn   - a nest map (patched into AlphaNestMaps) gets an alpha on arrival: its
-            sprite slot's alpha bit, +2 levels, tier 3 DVs, Aggressive and Bold,
-            the alpha colors in its OBJ palette; one per visit
+  spawn   - an alpha spot (patched into AlphaSpots) places an alpha on arrival:
+            its sprite slot's alpha bit, tier 3 DVs, Aggressive and Bold, the
+            alpha colors in its OBJ palette; a new one on the next visit
+  spots   - alpha spots: the spot's place, a fixed species and level, the chance,
+            the condition flag (set / clear), the gone flag, never recycled
+  spots2  - the safety check (a wall, the player's own spot, an object's spot),
+            up to MAX_ALPHA_SPOTS on a map, walking into one for real, caught
+            (party and box) sets the gone flag, fled doesn't
   odds    - RollWildAlpha off a nest: about 1 in 64
   level   - AlphaSpawnLevel against the level cap
   catch   - battling the spawn: "It's an alpha!", the alpha colors, the boss AI,
@@ -55,14 +60,75 @@ def rom_addr(g, label):
     return a if b == 0 else b * 0x4000 + a - 0x4000
 
 
-def nest_game(nest=True):
+SPOT_X, SPOT_Y = 12, 10
+
+
+def spot_bytes(g, mapc=None, x=SPOT_X, y=SPOT_Y, species=0, level=0, chance=100, flag=None, rule=0, gone=None):
+    mapc = mapc or MAP
+    f = 0xffff if flag is None else g.const(flag)
+    gf = 0xffff if gone is None else g.const(gone)
+    sp = species if isinstance(species, int) else g.const16(species)
+    return [g.const(f'GROUP_{mapc}'), g.const(f'MAP_{mapc}'), x + 4, y + 4, sp & 0xff, sp >> 8, level, chance,
+            f & 0xff, f >> 8, rule, gf & 0xff, gf >> 8]
+
+
+def nest_game(nest=True, spots=None, **spot):
+    """warp to MAP; with nest, an alpha spot there (spot_bytes arguments), or
+    several (spots: a list of spot_bytes argument dicts)"""
     g = Game(ROM, SYM, STATE)
     g.seed()
-    if nest:
-        g.poke_rom(rom_addr(g, 'AlphaNestMaps'), [g.const(f'GROUP_{MAP}'), g.const(f'MAP_{MAP}'), 0xff])
-    g.run_script(f'TestScript:\n\twarp {MAP}, 10, 10\n\tend\n')
-    g.frames(300)
+    if spots:
+        set_spots(g, sum((spot_bytes(g, **sp) for sp in spots), []))
+    elif nest:
+        set_spots(g, spot_bytes(g, **spot))
+    else:
+        set_spots(g, [])
+    warp(g)
     return g
+
+
+SPOTS_RAM = 'wOTPartyMon1'  # (only used in trainer battles; AlphaSpots may sit at a bank's end, with no room to patch)
+
+
+def set_spots(g, data):
+    """the alpha spot table PlaceAlphaSpots reads: data + the end, in WRAM"""
+    rom = open(ROM, 'rb').read()
+    at = rom_addr(g, 'PlaceAlphaSpots')
+    assert rom[at] == 0x21 and rom[at + 1] | rom[at + 2] << 8 == g.sym['AlphaSpots'][1], \
+        'PlaceAlphaSpots starts with ld hl, AlphaSpots'
+    addr = g.sym[SPOTS_RAM][1]
+    g.poke_rom(rom_addr(g, 'PlaceAlphaSpots') + 1, [addr & 0xff, addr >> 8])
+    g.wr(SPOTS_RAM, data + [0xff])
+
+
+def land(g, x, y):
+    """True if map coordinates x, y are walkable land (as CheckAlphaSpot sees it)"""
+    callasm(g, f"""	ld d, {x + 4}
+	ld e, {y + 4}
+	call {g.sym['GetCoordTileCollisionRaw'][1]}
+	ld [{ram(g, 'wStringBuffer1')}], a
+	call {g.sym['GetTilePermission'][1]}
+	ld [{ram(g, 'wStringBuffer1') + 1}], a
+""")
+    coll, perm = g.rd('wStringBuffer1', 2)
+    warp_lo, warp_hi = g.const('COLL_PIT'), g.const('COLL_WARP_7F')
+    return coll != 0xff and not (warp_lo <= coll <= warp_hi) and perm == 0
+
+
+def warp(g, mapc=None):
+    g.run_script(f'TestScript:\n\twarp {mapc or MAP}, 10, 10\n\tend\n')
+    g.frames(300)
+
+
+def flag(g, name, on):
+    g.run_script(f'TestScript:\n\t{"setevent" if on else "clearevent"} {name}\n\tend\n')
+    g.frames(20)
+
+
+def check_flag(g, name):
+    g.run_script(f'TestScript:\n\tcheckevent {name}\n\tend\n')
+    g.frames(20)
+    return g.rd('wScriptVar')
 
 
 def spawns(g):
@@ -91,7 +157,7 @@ def case_spawn():
     g = nest_game()
     sp = spawns(g)
     al = alphas_of(g)
-    check('nest: one alpha on arrival', len(al) == 1, [hex(s['word']) for s in sp])
+    check('spot: one alpha on arrival', len(al) == 1, [hex(s['word']) for s in sp])
     if not al:
         return
     a = al[0]
@@ -100,27 +166,208 @@ def case_spawn():
     check('alpha: tier 3 DVs', a['dvs'][0] == 0xff and a['dvs'][1] in (0xfe, 0xff), a['dvs'])
     check('alpha: Aggressive', a['state'] & 0xf == g.const('OW_AGGRESSIVE'), a['state'])
     check('alpha: Bold, not Timid', a['mods'] & g.const('OW_BOLD') and not a['mods'] & g.const('OW_TIMID'), a['mods'])
-    check('alpha: where it was placed (x, y unchanged)', (a['x'], a['y']) != (0, 0))
     # the OBJ palette with the alpha colors (MONCOLOR_ALPHA's light one, 24,6,6)
     pals = g.rd('wOBPals1', 64)
     words = [pals[i] | pals[i + 1] << 8 for i in range(0, 64, 2)]
     light = 24 | 6 << 5 | 6 << 10
     check('alpha: its OBJ palette has the alpha colors', light in words,
           [hex(w) for w in words])
-    # one per visit: more spawns don't make another alpha (outside the 1/64 roll)
-    for _ in range(6):
-        callasm(g, far(g, 'RollWildAlpha') + f'\tld a, [{ram(g, "wWildAlpha")}]\n\tld [{ram(g, "wScriptVar")}], a\n')
-        if g.rd('wScriptVar'):
-            break
-    check('nest: only the first spawn of the visit is sure to be an alpha', g.rd('wAlphaNestPending') == 0)
     # leaving and coming back: a new alpha
-    g.run_script('TestScript:\n\twarp ROUTE_30, 10, 10\n\tend\n')
-    g.frames(300)
-    g.run_script(f'TestScript:\n\twarp {MAP}, 10, 10\n\tend\n')
-    g.frames(300)
-    check('nest: another alpha on the next visit', len(alphas_of(g)) == 1, [hex(s['word']) for s in spawns(g)])
+    warp(g, 'ROUTE_30')
+    check('spot: none on another map', len(alphas_of(g)) == 0)
+    warp(g)
+    check('spot: another alpha on the next visit', len(alphas_of(g)) == 1, [hex(s['word']) for s in spawns(g)])
     g2 = nest_game(nest=False)
-    check('no nest: no alpha on arrival (this seed)', len(alphas_of(g2)) == 0, [hex(s['word']) for s in spawns(g2)])
+    check('no spot: no alpha on arrival (this seed)', len(alphas_of(g2)) == 0, [hex(s['word']) for s in spawns(g2)])
+
+
+def case_spots():
+    g = nest_game()
+    a = alphas_of(g)
+    check('spots: at its place', a and (a[0]['x'], a[0]['y']) == (SPOT_X + 4, SPOT_Y + 4), a and (a[0]['x'], a[0]['y']))
+    # fixed species and level
+    g = nest_game(species='TYRANITAR', level=60)
+    a = alphas_of(g)
+    check('spots: a fixed species', a and a[0]['word'] & 0x3fff == g.const16('TYRANITAR'), a and hex(a[0]['word']))
+    check('spots: a fixed level', a and a[0]['level'] == 60, a and a[0]['level'])
+    # a level of 0: the map's spawn level + 2 (Route 29's spawns are about the others' levels)
+    g = nest_game(species='TYRANITAR', level=0)
+    a = alphas_of(g)
+    lv = [s['level'] for s in spawns(g) if s not in a]
+    check('spots: level 0 is the map\'s spawn level + 2', a and lv and min(lv) <= a[0]['level'] <= max(lv) + 2,
+          (a and a[0]['level'], lv))
+    # the chance (rolled straight through TryAlphaSpot: the harness's RNG comes
+    # out of each warp the same way)
+    g = nest_game(nest=False)
+    entry = spot_bytes(g, chance=50)
+    g.wr('wAlphaSpotEntry', entry)
+    n = 0
+    for i in range(32):
+        callasm(g, far(g, 'ClearWildSpawns') + far(g, 'InitAlphaSpots') + far(g, 'TryAlphaSpot'))
+        obj = g.rd('wAlphaSpotObjects')
+        if obj:
+            n += 1
+            b, ad = g.sym['RemoveWildSpawn']
+            callasm(g, f'\tld a, {obj}\n' + far(g, 'RemoveWildSpawn'))
+    check('spots: a 50% chance comes up about half the time', 8 <= n <= 24, f'{n}/32')
+    # the condition flag
+    for rule, name in ((0, 'ALPHA_IF_SET'), (1, 'ALPHA_IF_CLEAR')):
+        g = nest_game(flag='EVENT_BEAT_ELITE_FOUR', rule=rule)
+        for on in (False, True):
+            flag(g, 'EVENT_BEAT_ELITE_FOUR', on)
+            warp(g)
+            want = on if rule == 0 else not on
+            check(f'spots: {name}, flag {"set" if on else "clear"}: {"there" if want else "not there"}',
+                  (len(alphas_of(g)) == 1) == want, len(alphas_of(g)))
+    # never recycled for being far away: off screen and far, RecycleFarSpawn leaves it
+    g = nest_game()
+    a = alphas_of(g)[0]
+    base = g.sym['wMapObjects'][1] + a['obj'] * 16
+    g.wr(base + 2, [g.rd('wYCoord') + 4 + 20, g.rd('wXCoord') + 4 + 20])
+    g.wr(base + 0, [0xff])  # no object struct
+    for _ in range(4):
+        callasm(g, far(g, 'RecycleFarSpawn'))
+    check('spots: never recycled', g.rd(base + 1) != 0 and alphas_of(g), g.rd(base + 1))
+    # the gone flag: beaten, it's gone for good; fled, it comes back
+    g = nest_game(gone='EVENT_GOT_HM01_CUT')
+    flag(g, 'EVENT_GOT_HM01_CUT', False)
+    warp(g)
+    check('spots: there before it\'s beaten', len(alphas_of(g)) == 1)
+    g.clear_bag()
+    beat(g, True)
+    for _ in range(80):
+        g.frames(10)
+        g.press('A', hold=2, after=6)
+    check('spots: beaten, its gone flag is set', check_flag(g, 'EVENT_GOT_HM01_CUT') == 1)
+    warp(g, 'ROUTE_30')
+    warp(g)
+    check('spots: gone for good', len(alphas_of(g)) == 0, [hex(s['word']) for s in spawns(g)])
+
+
+def walk_into_alpha(g, tries=60):
+    """step toward the alpha (it may move) until a battle starts; if a step is
+    blocked, the other way next"""
+    other = False
+    for i in range(tries):
+        if g.in_battle():
+            return True
+        al = alphas_of(g)
+        if not al:
+            g.frames(30)
+            continue
+        dx = al[0]['x'] - 4 - g.rd('wXCoord')
+        dy = al[0]['y'] - 4 - g.rd('wYCoord')
+        across = (abs(dx) >= abs(dy)) != other and dx != 0 or dy == 0
+        k = ('R' if dx > 0 else 'L') if across else ('D' if dy > 0 else 'U')
+        pos = (g.rd('wXCoord'), g.rd('wYCoord'))
+        g.press(k, hold=10, after=20)
+        g.press('A', after=10)
+        other = (g.rd('wXCoord'), g.rd('wYCoord')) == pos and not other
+    return g.in_battle()
+
+
+def case_spots2():
+    g = nest_game(nest=False)
+    px, py = g.rd('wXCoord'), g.rd('wYCoord')
+    near = [(px + dx, py + dy) for dy in range(-4, 5) for dx in range(-5, 6)]
+    walls = [(x, y) for x, y in near if max(abs(x - px), abs(y - py)) >= 2 and not land(g, x, y)]
+    grounds = [(x, y) for x, y in near if max(abs(x - px), abs(y - py)) >= 3 and land(g, x, y)]
+    print('  walls', walls[:4], 'ground', grounds[:6])
+    # a wall: skipped
+    if walls:
+        g = nest_game(x=walls[0][0], y=walls[0][1])
+        check('safety: not placed on a wall', len(alphas_of(g)) == 0, walls[0])
+    # the player's own spot and the one next to it: skipped
+    for d in (0, 1):
+        g = nest_game(x=px + d, y=py)
+        check(f'safety: not placed {d} step(s) from the player', len(alphas_of(g)) == 0)
+    # up to MAX_ALPHA_SPOTS on a map
+    sp = [dict(x=x, y=y) for x, y in grounds[:5]]
+    g = nest_game(spots=sp)
+    al = alphas_of(g)
+    callasm(g, far(g, 'CountMapMonSprites') + f"\tld a, e\n\tld [{ram(g, 'wStringBuffer1')}], a\n")
+    want = min(g.const('MAX_ALPHA_SPOTS'), 4 - 1 - g.rd('wStringBuffer1'))  # one sprite slot stays for ordinary spawns
+    check(f'several: {want} of 5 spots placed (a sprite slot stays free)', len(al) == want, (len(al), g.rd('wStringBuffer1')))
+    check('several: ordinary spawns still come', len(spawns(g)) > len(al), [hex(x['word']) for x in spawns(g)])
+    # an object's spot: skipped (one spot on another's place: the second is skipped)
+    g = nest_game(spots=[dict(x=grounds[0][0], y=grounds[0][1]), dict(x=grounds[0][0], y=grounds[0][1])])
+    check('safety: not placed where an object stands', len(alphas_of(g)) == 1, len(alphas_of(g)))
+
+    # walking into one for real: a spot 2 steps right of the player (on land)
+    right = [(px + 2, py)] if land(g, px + 2, py) and land(g, px + 1, py) else []
+    if not right:
+        check('walk-in: a spot 2 steps right of the player is land', False)
+    else:
+        g = nest_game(x=px + 2, y=py, gone='EVENT_GOT_HM01_CUT')
+        flag(g, 'EVENT_GOT_HM01_CUT', False)
+        warp(g)
+        a = alphas_of(g)
+        check('walk-in: placed', len(a) == 1)
+        base = g.sym['wMapObjects'][1] + a[0]['obj'] * 16
+        g.set_party([('MEWTWO', 100, None, ['PSYCHIC_M'])])
+        g.wr('wRepelEffect', [250])  # no grass encounters on the way (an alpha is Bold)
+        g.clear_bag()
+        walk_into_alpha(g)
+        check('walk-in: walking into it starts the battle with it', g.in_battle() and g.rd('wWildAlpha') & 1)
+        Battle(g, [('move', 0)] * 3).run(end_presses=0)
+        for _ in range(80):
+            g.frames(10)
+            g.press('A', hold=2, after=6)
+        check('walk-in: beaten, it\'s off the map', len(alphas_of(g)) == 0 and g.rd(base + 1) == 0)
+        check('walk-in: beaten, its gone flag is set', check_flag(g, 'EVENT_GOT_HM01_CUT') == 1)
+        check('walk-in: no longer listed', g.rd('wAlphaSpotObjects', 4) == [0, 0, 0, 0], g.rd('wAlphaSpotObjects', 4))
+
+    # caught (party, then box) and fled. (Started with hLastTalked set by hand:
+    # walking into a moving alpha is unreliable here, and that start leaves a
+    # stale spawn that soon starts another battle, so the gone flag is read
+    # straight from wEventFlags as soon as the drop script has run.)
+    fbit = g.const16('EVENT_GOT_HM01_CUT')
+    for how in ('party', 'box', 'fled'):
+        g = nest_game(nest=False)
+        g.clear_bag()
+        if how == 'fled':
+            party = [('CROBAT', 100, None, ['TACKLE'])]
+        else:
+            party = [('SNORLAX', 100, None, ['TACKLE'])] * (6 if how == 'box' else 1)
+        flag(g, 'EVENT_GOT_HM01_CUT', False)
+        set_spots(g, spot_bytes(g, gone='EVENT_GOT_HM01_CUT'))
+        g.set_party(party, items=[('MASTER_BALL', 1)])
+        warp(g, 'ROUTE_30')
+        warp(g)
+        check(f'{how}: placed', len(alphas_of(g)) == 1)
+        battle_alpha(g, None)
+        check(f'{how}: the battle is with the alpha', g.rd('wWildAlpha') & 1)
+        for i in range(3000):
+            g.frames(1)
+            t = g.screen_text()
+            if 'Fight' in t and 'Run' in t:
+                break
+            if i % 40 == 39:
+                g.press('B', hold=2, after=2)
+        g.frames(60)
+        if how == 'fled':
+            Battle(g, [('run',)]).run(end_presses=0)
+        else:
+            Battle(g, [('item', 'MASTER_BALL', None)]).at_menu()
+        seen_battle_end = False
+        for _ in range(3000):
+            g.frames(2)
+            if not g.in_battle():
+                seen_battle_end = True
+            if seen_battle_end and g.rd('wWildAlpha') == 0:
+                break
+            g.press('B', hold=2, after=2)
+        g.frames(10)
+        got = g.rd('wEventFlags', fbit // 8 + 1)[fbit // 8] >> (fbit % 8) & 1
+        if how == 'fled':
+            check('fled: got away', g.rd('wPartyCount') == 1)
+            check('fled: the gone flag isn\'t set', got == 0, got)
+        else:
+            if how == 'box':
+                check('caught (box): went to the PC', g.rd('wPartyCount') == 6, g.rd('wPartyCount'))
+            else:
+                check('caught (party): in the party', g.rd('wPartyCount') == 2)
+            check(f'caught ({how}): the gone flag is set', got == 1, got)
 
 
 def case_ai():
@@ -186,7 +433,8 @@ def case_level():
 
 def battle_alpha(g, party, items=()):
     a = alphas_of(g)[0]
-    g.set_party(party, items=items)
+    if party:
+        g.set_party(party, items=items)
     g.wr('hLastTalked', [a['obj']])
     b, ad = g.sym['WildSpawnScript']
     g.wr('wOptions', [0x01 | SCENE_OFF])
@@ -374,7 +622,7 @@ def case_hard():
 
 
 def main():
-    cases = sys.argv[4:] or ['spawn', 'odds', 'level', 'ai', 'catch', 'beat', 'drops', 'hard']
+    cases = sys.argv[4:] or ['spawn', 'spots', 'spots2', 'odds', 'level', 'ai', 'catch', 'beat', 'drops', 'hard']
     for c in cases:
         try:
             globals()['case_' + c]()

@@ -896,6 +896,12 @@ GetNewMonFlags:
 	ld a, [wWildAlpha]
 	and 1 << WILD_ALPHA_F
 	assert MON_ALPHA_F == WILD_ALPHA_F
+	ret z
+; (an alpha caught: its alpha spot's gone flag will be set)
+	push hl
+	ld hl, wWildAlpha
+	set WILD_ALPHA_CAUGHT_F, [hl]
+	pop hl
 	ret
 
 GiveEgg::

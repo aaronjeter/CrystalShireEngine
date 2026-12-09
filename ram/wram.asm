@@ -3585,7 +3585,10 @@ wWildSpawnMinDistance:: db ; FindSpawnSpot: steps from the player on one axis
 wWildSpawnShared:: db ; PlaceWildSpawn: TRUE if the sprite slot is shared
 wWildAlpha:: db ; WILD_ALPHA_F, WILD_ALPHA_BEATEN_F (engine/events/alphas.asm)
 wWildAlphaSpecies:: db ; the alpha battled, for its drop
-wAlphaNestPending:: db ; TRUE on a nest map until its alpha of this visit has spawned
+wAlphaSpotObjects:: ds MAX_ALPHA_SPOTS ; map objects of this visit's alpha spots (0: none)
+wAlphaSpotGoneFlags:: ds MAX_ALPHA_SPOTS * 2 ; their gone flags (ALPHA_NO_FLAG: none)
+wAlphaSpotGone:: dw ; the battled alpha's gone flag (ALPHA_NO_FLAG: none)
+wAlphaSpotEntry:: ds ALPHA_SPOT_LENGTH ; the alpha_spot being placed
 wWildSpawnRNG:: dw ; FindSpawnSpot: xorshift state
 wSpawnAreaLeft:: db ; BuildSpawnArea: map x of the area's first column
 wSpawnAreaTop:: db ; BuildSpawnArea: map y of the area's first row
