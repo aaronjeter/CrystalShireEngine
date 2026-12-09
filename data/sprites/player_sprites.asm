@@ -6,6 +6,7 @@ PlayerStateSprites:
 	dw BrendanStateSprites
 	dw MayStateSprites
 	dw GreenStateSprites
+	dw WesStateSprites
 	assert_table_length NUM_PLAYER_CHARACTERS
 
 ChrisStateSprites:
@@ -39,6 +40,13 @@ MayStateSprites:
 GreenStateSprites:
 	db PLAYER_NORMAL,    SPRITE_GREEN
 	db PLAYER_BIKE,      SPRITE_GREEN_BIKE
+	db PLAYER_SURF,      SPRITE_SURF
+	db PLAYER_SURF_PIKA, SPRITE_SURFING_PIKACHU
+	db -1 ; end
+
+WesStateSprites:
+	db PLAYER_NORMAL,    SPRITE_WES
+	db PLAYER_BIKE,      SPRITE_WES_BIKE
 	db PLAYER_SURF,      SPRITE_SURF
 	db PLAYER_SURF_PIKA, SPRITE_SURFING_PIKACHU
 	db -1 ; end

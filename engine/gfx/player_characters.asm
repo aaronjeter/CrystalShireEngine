@@ -22,6 +22,7 @@ PlayerCharacterNames:
 	li "Brendan"
 	li "May"
 	li "Green"
+	li "Wes"
 	assert_list_length NUM_PLAYER_CHARACTERS
 
 PlayerCharacterGenders:
@@ -32,6 +33,7 @@ PlayerCharacterGenders:
 	db 0                            ; CHARACTER_BRENDAN
 	db 1 << PLAYERGENDER_FEMALE_F   ; CHARACTER_MAY
 	db 1 << PLAYERGENDER_FEMALE_F   ; CHARACTER_GREEN
+	db 0                            ; CHARACTER_WES
 	assert_table_length NUM_PLAYER_CHARACTERS
 
 GetPlayerCharacterForGFX:
@@ -113,7 +115,7 @@ INCLUDE "data/sprites/player_sprites.asm"
 GetPlayerIcon:
 ; returns de = the player's overworld sprite gfx, b = its bank
 	ld hl, PlayerIconGFX
-	jr GetPlayerCharacterTableEntry
+	jmp GetPlayerCharacterTableEntry
 
 PlayerIconGFX:
 ; entries correspond to CHARACTER_* constants
@@ -123,6 +125,7 @@ PlayerIconGFX:
 	dba BrendanSpriteGFX
 	dba MaySpriteGFX
 	dba GreenSpriteGFX
+	dba WesSpriteGFX
 	assert_table_length NUM_PLAYER_CHARACTERS
 
 ; Fishing
@@ -178,6 +181,7 @@ PlayerFishingGFX:
 	dba BrendanFishingGFX
 	dba MayFishingGFX
 	dba GreenFishingGFX
+	dba WesFishingGFX
 	assert_table_length NUM_PLAYER_CHARACTERS
 
 ; Battle back pic
@@ -206,6 +210,8 @@ PlayerBackpics:
 	dba MayBackpic
 	db 6 * 6
 	dba GreenBackpic
+	db 6 * 6
+	dba WesBackpic
 	db 6 * 6
 	assert_table_length NUM_PLAYER_CHARACTERS
 
@@ -239,6 +245,7 @@ PlayerCardPics:
 	dba BrendanCardPic
 	dba MayCardPic
 	dba GreenCardPic
+	dba WesCardPic
 	assert_table_length NUM_PLAYER_CHARACTERS
 
 ; Front pic
@@ -273,6 +280,7 @@ PlayerFrontpics:
 	dba BrendanPic
 	dba MayPic
 	dba GreenPic
+	dba WesPic
 	assert_table_length NUM_PLAYER_CHARACTERS
 
 HOF_LoadTrainerFrontpic:
@@ -301,12 +309,16 @@ SECTION "Player Character Pics", ROMX
 BrendanPic:     INCBIN "gfx/player/brendan.2bpp.lz"
 MayPic:         INCBIN "gfx/player/may.2bpp.lz"
 GreenPic:       INCBIN "gfx/player/green.2bpp.lz"
+WesPic:         INCBIN "gfx/player/wes.2bpp.lz"
 BrendanBackpic: INCBIN "gfx/player/brendan_back.2bpp.lz"
 MayBackpic:     INCBIN "gfx/player/may_back.2bpp.lz"
 GreenBackpic:   INCBIN "gfx/player/green_back.2bpp.lz"
+WesBackpic:     INCBIN "gfx/player/wes_back.2bpp.lz"
 BrendanCardPic: INCBIN "gfx/trainer_card/brendan_card.2bpp.lz"
 MayCardPic:     INCBIN "gfx/trainer_card/may_card.2bpp.lz"
 GreenCardPic:   INCBIN "gfx/trainer_card/green_card.2bpp.lz"
+WesCardPic:     INCBIN "gfx/trainer_card/wes_card.2bpp.lz"
 BrendanFishingGFX: INCBIN "gfx/overworld/brendan_fish.2bpp"
 MayFishingGFX:     INCBIN "gfx/overworld/may_fish.2bpp"
 GreenFishingGFX:   INCBIN "gfx/overworld/green_fish.2bpp"
+WesFishingGFX:     INCBIN "gfx/overworld/wes_fish.2bpp"

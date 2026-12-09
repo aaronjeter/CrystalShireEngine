@@ -110,6 +110,8 @@
 	const SPRITE_MAY_BIKE ; 6a
 	const SPRITE_GREEN ; 6b
 	const SPRITE_GREEN_BIKE ; 6c
+	const SPRITE_WES ; 6d
+	const SPRITE_WES_BIKE ; 6e
 DEF NUM_OVERWORLD_SPRITES EQU const_value - 1
 
 ; SpriteMons indexes (see data/sprites/sprite_mons.asm)

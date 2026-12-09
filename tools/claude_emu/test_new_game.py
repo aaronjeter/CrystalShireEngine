@@ -165,9 +165,28 @@ def case_naming():
     check('untyped name follows the style', not row(g, 9).endswith('Chris'), repr(row(g, 9)))
 
 
+def case_wes():
+    """The sixth character: Left from Chris wraps to the last one."""
+    g = to_page1()
+    p(g, 'D L')
+    check('Left from Chris wraps to Wes', row(g, 10) == 'Style Wes' and row(g, 9) == 'Name Wes',
+          repr((row(g, 9), row(g, 10))))
+    if os.environ.get('SHOTS'):
+        g.shot(os.path.join(os.environ['SHOTS'], 'setup_wes.png'), 2)
+    p(g, 'R')
+    check('Right from Wes wraps to Chris', row(g, 10) == 'Style Chris', repr(row(g, 10)))
+    p(g, 'L')
+    p(g, 'START', after=80); p(g, 'START', after=40)
+    ok = finish(g)
+    if os.environ.get('SHOTS'):
+        g.shot(os.path.join(os.environ['SHOTS'], 'intro_wes.png'), 2)
+    s = settings(g)
+    check('Wes applied: character 6, a boy, named Wes', ok and s['char'] == 6 and s['gender'] == 0 and s['name'] == 'Wes', s)
+
+
 def main():
     gb.LIB  # the library loads with the harness
-    cases = dict(defaults=case_defaults, everything=case_everything, naming=case_naming)
+    cases = dict(defaults=case_defaults, everything=case_everything, naming=case_naming, wes=case_wes)
     for n, f in cases.items():
         if not ONLY or n in ONLY:
             f()

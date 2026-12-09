@@ -126,4 +126,6 @@ OverworldSprites:
 	overworld_sprite_lz MayBikeSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
 	overworld_sprite GreenSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
 	overworld_sprite_lz GreenBikeSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
+	overworld_sprite WesSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
+	overworld_sprite_lz WesBikeSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
 	assert_table_length NUM_OVERWORLD_SPRITES
