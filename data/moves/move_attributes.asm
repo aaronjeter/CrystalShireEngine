@@ -115,7 +115,7 @@ MoveAttributeData:
 	move_attr SELECTED                             ; POISONPOWDER
 	move_attr SELECTED                             ; STUN_SPORE
 	move_attr SELECTED                             ; SLEEP_POWDER
-	move_attr RANDOM_FOE, CONTACT                  ; PETAL_DANCE
+	move_attr BOTH_FOES, CONTACT                   ; PETAL_DANCE
 	move_attr BOTH_FOES                            ; STRING_SHOT
 	move_attr SELECTED                             ; DRAGON_RAGE
 	move_attr SELECTED                             ; FIRE_SPIN
@@ -290,7 +290,7 @@ MoveAttributeData:
 	move_attr SELECTED                             ; WILLOWISP
 	move_attr SELECTED                             ; PIXIE_DUST
 	move_attr BOTH_FOES                            ; FAE_VOICE
-	move_attr RANDOM_FOE, SOUND                    ; UPROAR
+	move_attr BOTH_FOES, SOUND                     ; UPROAR
 	move_attr BOTH_FOES                            ; HEAT_WAVE
 	move_attr FIELD                                ; SNOWSCAPE
 	move_attr SELECTED, CONTACT, PUNCH             ; FOCUS_PUNCH

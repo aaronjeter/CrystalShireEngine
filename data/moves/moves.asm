@@ -59,7 +59,7 @@ MovesGen1:
 	move EFFECT_PARALYZE_HIT,       85, NORMAL,         PHYSICAL,		100, 15,  15      ;BODY_SLAM
 	move EFFECT_TRAP_TARGET,        35, GRASS,          PHYSICAL,		100, 20,   0      ;WRAP
 	move EFFECT_RECOIL_HIT,        100, NORMAL,         PHYSICAL,		 90, 20,   0      ;TAKE_DOWN
-	move EFFECT_RAMPAGE,           100, NORMAL,         PHYSICAL,		100, 20,   0      ;THRASH
+	move EFFECT_RAMPAGE,           120, NORMAL,         PHYSICAL,		100, 10,   0      ;THRASH
 	move EFFECT_RECOIL_HIT,        120, NORMAL,         PHYSICAL,		100, 15,   0      ;DOUBLE_EDGE
 	move EFFECT_DEFENSE_DOWN_HIT,   30, NORMAL,         PHYSICAL,		100, 30, 100      ;TAIL_WHIP
 	move EFFECT_POISON_HIT,         35, POISON,         PHYSICAL,		100, 35,  30      ;POISON_STING
@@ -85,7 +85,7 @@ MovesGen1:
 	move EFFECT_CONFUSE_HIT,        65, PSYCHIC_TYPE,   SPECIAL,		100, 20,  10      ;PSYBEAM
 	move EFFECT_SPEED_DOWN_HIT,     55, WATER,          SPECIAL,		100, 20, 100      ;BUBBLEBEAM
 	move EFFECT_ATTACK_DOWN_HIT,    50, ICE,            SPECIAL,		100, 20, 100      ;AURORA_BEAM
-	move EFFECT_HYPER_BEAM,        180, NORMAL,         SPECIAL,		100, 10,   0      ;HYPER_BEAM
+	move EFFECT_HYPER_BEAM,        150, NORMAL,         SPECIAL,		100, 10,   0      ;HYPER_BEAM
 	move EFFECT_NORMAL_HIT,         40, FLYING,         PHYSICAL,		100, 35,   0      ;PECK
 	move EFFECT_NORMAL_HIT,         90, FLYING,         PHYSICAL,		100, 20,   0      ;DRILL_PECK
 	move EFFECT_RECOIL_HIT,        100, FIGHTING,       PHYSICAL,		100, 10,   0      ;SUBMISSION
@@ -102,7 +102,7 @@ MovesGen1:
 	move EFFECT_POISON,              0, POISON,         STATUS,			100, 35,   0      ;POISONPOWDER
 	move EFFECT_PARALYZE,            0, GRASS,          STATUS,			100, 30,   0      ;STUN_SPORE
 	move EFFECT_SLEEP,               0, GRASS,          STATUS,			 70, 15,   0      ;SLEEP_POWDER
-	move EFFECT_RAMPAGE,           100, GRASS,          PHYSICAL,		100, 20,   0      ;PETAL_DANCE
+	move EFFECT_RAMPAGE,           120, GRASS,          PHYSICAL,		100, 10,   0      ;PETAL_DANCE
 	move EFFECT_SPEED_DOWN_HIT,     35, BUG,            SPECIAL,		100, 40, 100      ;STRING_SHOT
 	move EFFECT_STATIC_DAMAGE,      40, DRAGON,         SPECIAL,		100, 10,   0      ;DRAGON_RAGE
 	move EFFECT_TRAP_TARGET,        60, FIRE,           SPECIAL,		100, 15,   0      ;FIRE_SPIN
@@ -228,7 +228,7 @@ MovesGen2:
 	move EFFECT_PROTECT,             0, FIGHTING,       STATUS,			100,  5,   0      ;DETECT
 	move EFFECT_MULTI_HIT,          25, GROUND,         PHYSICAL,		100, 10,   0      ;BONE_RUSH
 	move EFFECT_LOCK_ON,             0, NORMAL,         STATUS,			100,  5,   0      ;LOCK_ON
-	move EFFECT_RAMPAGE,           100, DRAGON,         PHYSICAL,		100, 15,   0      ;OUTRAGE
+	move EFFECT_RAMPAGE,           120, DRAGON,         PHYSICAL,		100, 10,   0      ;OUTRAGE
 	move EFFECT_SANDSTORM,           0, ROCK,           STATUS,			100, 10,   0      ;SANDSTORM
 	move EFFECT_LEECH_HIT,          80, GRASS,          SPECIAL,		100, 10,   0      ;GIGA_DRAIN
 	move EFFECT_ENDURE,              0, NORMAL,         STATUS,			100, 10,   0      ;ENDURE
@@ -283,7 +283,7 @@ MovesGen2:
 	move EFFECT_BURN,                0, FIRE,           STATUS,			 90, 15,   0      ;WILLOWISP
 	move EFFECT_ACCURACY_DOWN_HIT,  35, FAIRY,          SPECIAL,		100, 25,  25      ;PIXIE_DUST
 	move EFFECT_SP_ATK_DOWN_HIT,    50, FAIRY,          SPECIAL,		100, 20, 100      ;FAE_VOICE
-	move EFFECT_RAMPAGE,           100, NORMAL,         SPECIAL,		100, 10,   0      ;UPROAR
+	move EFFECT_RAMPAGE,           110, NORMAL,         SPECIAL,		100, 10,   0      ;UPROAR
 	move EFFECT_BURN_HIT,          100, FIRE,           SPECIAL,		 90, 10,  10      ;HEAT_WAVE
 	move EFFECT_SNOWSCAPE,		         0, ICE,            STATUS,			100, 10,   0      ;SNOWSCAPE 
 	move EFFECT_FLINCH_HIT,         80, FIGHTING,       SPECIAL,		100, 20,  10      ;FOCUS_PUNCH 

@@ -5339,6 +5339,10 @@ CalcBattleStats:
 INCLUDE "engine/battle/move_effects/bide.asm"
 
 BattleCommand_CheckRampage:
+; A later pass of a spread move (Petal Dance in a double battle) counts no turn and starts
+; no rampage: on to the attack.
+	call CheckSpreadLaterPass
+	jr nz, .continue_rampage
 	ld de, wPlayerRolloutCount
 	ldh a, [hBattleTurn]
 	and a
@@ -5354,26 +5358,8 @@ BattleCommand_CheckRampage:
 	ld [de], a
 	jr nz, .continue_rampage
 
+	; the rampage ends (without confusing the user)
 	res SUBSTATUS_RAMPAGE, [hl]
-	call BattleCommand_SwitchTurn
-	call SafeCheckSafeguard
-	push af
-	call BattleCommand_SwitchTurn
-	pop af
-	jr nz, .continue_rampage
-
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_OWN_TEMPO
-	jr z, .continue_rampage
-
-	set SUBSTATUS_CONFUSED, [hl]
-	call BattleRandom
-	and %00000001
-	inc a
-	inc a
-	inc de ; ConfuseCount
-	ld [de], a
 .continue_rampage
 	ld b, rampage_command
 	jmp SkipToBattleCommand

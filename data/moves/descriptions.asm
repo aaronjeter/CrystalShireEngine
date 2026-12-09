@@ -538,8 +538,8 @@ TakeDownDescription:
 	next "hurts the user.@"
 
 ThrashDescription:
-	desc "Works 2-3 turns"
-	next "and confuses user.@"
+	desc "Attacks 2-3 turns"
+	next "in a row.@"
 
 DoubleEdgeDescription:
 	desc "A tackle that also"
@@ -710,8 +710,8 @@ SleepPowderDescription:
 	next "induces sleep.@"
 
 PetalDanceDescription:
-	desc "Works 2-3 turns"
-	next "and confuses user.@"
+	desc "2-3 turns; hits"
+	next "both foes.@"
 
 StringShotDescription:
 	desc "An attack that"
@@ -1335,8 +1335,8 @@ LockOnDescription:
 	next "attack will hit.@"
 
 OutrageDescription:
-	desc "Works 2-3 turns"
-	next "and confuses user.@"
+	desc "Attacks 2-3 turns"
+	next "in a row.@"
 
 SandstormDescription:
 	desc "Inflicts damage"
@@ -1557,8 +1557,8 @@ FaeVoiceDescription:
 ; Gen 3
 
 UproarDescription:
-	desc "Works 2-3 turns"
-	next "and confuses user.@"
+	desc "2-3 turns; hits"
+	next "both foes.@"
 
 HeatWaveDescription:
 	desc "An attack that"
