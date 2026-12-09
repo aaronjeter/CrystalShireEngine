@@ -34,7 +34,7 @@ DEF PCD_STATUS rb ; 0, or 1 + an index into PartyCardStatusStrings
 DEF PCD_HP     rw ; big endian, as in the party struct
 DEF PCD_MAXHP  rw
 DEF PCD_ITEM   rb ITEM_NAME_LENGTH
-DEF PCD_FLAGS  rb ; bit 0: egg, bit 1: shiny
+DEF PCD_FLAGS  rb ; bit 0: egg, bit 1: shiny, bit 2: alpha
 DEF PCD_MODE   rb 12 ; the text in place of the HP bar (TMs, stones, gender), or "@"
 DEF PCD_BARPX  rb
 DEF PCV_W      rb ; canvas width in tiles
@@ -455,6 +455,18 @@ PartyCards_Gather:
 	ld c, PCD_FLAGS
 	call PartyCards_Store
 .not_shiny
+	; an alpha?
+	pop hl
+	push hl
+	ld bc, MON_FLAGS
+	add hl, bc
+	bit MON_ALPHA_F, [hl]
+	jr z, .not_alpha
+	ld c, PCD_FLAGS
+	call PartyCards_Load
+	or 1 << 2
+	call PartyCards_Store
+.not_alpha
 	; the gender (after the name)
 	xor a ; PARTYMON
 	ld [wMonType], a
@@ -794,6 +806,17 @@ PC_GenderSignAt:
 
 PC_DrawItemLine:
 	ld a, [PC_DATA + PCD_FLAGS]
+	bit 2, a
+	jr z, .not_alpha
+	; an alpha sign left of the sparkle's place
+	ld a, 3
+	ld [PC_DATA + PCV_COLOR], a
+	ld hl, .Alpha
+	lb de, 63, 16
+	ld b, 5
+	call PC_BlitRows
+.not_alpha
+	ld a, [PC_DATA + PCD_FLAGS]
 	bit 1, a
 	jr z, .not_shiny
 	; a sparkle at the end of the line
@@ -819,6 +842,13 @@ PC_DrawItemLine:
 	db %11011000
 	db %01110000
 	db %00100000
+
+.Alpha:
+	db %01101000
+	db %10011000
+	db %10010000
+	db %10011000
+	db %01100100
 
 PC_DrawHPBar:
 	ld a, [PC_DATA + PCD_BARPX]

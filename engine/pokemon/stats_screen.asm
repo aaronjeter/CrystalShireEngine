@@ -510,6 +510,12 @@ StatsScreen_PlacePageSwitchArrows:
 	ret
 
 StatsScreen_PlaceShinyIcon:
+	ld a, [wTempMonFlags]
+	bit MON_ALPHA_F, a
+	jr z, .not_alpha
+	hlcoord 19, 2
+	ld [hl], 'α'
+.not_alpha
 	ld bc, wTempMonDVs
 	farcall CheckShininess
 	ret nc

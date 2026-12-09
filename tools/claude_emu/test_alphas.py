@@ -217,6 +217,8 @@ def case_catch():
     check('battle: "It\'s an alpha!"', "an alpha!" in text, text[-200:])
     check('battle: wWildAlpha set', g.rd('wWildAlpha') & 1 == 1)
     check('battle: the alpha colors', g.rd('wWildMonColor') == g.const('MONCOLOR_ALPHA'), g.rd('wWildMonColor'))
+    tm = g.sym['wTilemap'][1]
+    check('battle: "α" on the enemy HUD', g.rd(tm + 20 * 1 + 2) == 0xc1, hex(g.rd(tm + 21)))
     check('battle: the spawn\'s level', g.rd('wEnemyMonLevel') == a['level'], (g.rd('wEnemyMonLevel'), a['level']))
     ev = sum(g.rd('wWildMonEVs', 6))
     check('battle: EVs x2 (tier 3)', ev > a['level'] * 3 * 1.4, ev)

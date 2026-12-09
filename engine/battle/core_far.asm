@@ -1249,8 +1249,10 @@ RollWildMonEVs:
 	add hl, bc
 	ld a, [hl]
 	add 4
+	jr c, .max_ev ; (252 + 4 wraps to 0)
 	cp MAX_EV + 1
 	jr c, .got_ev
+.max_ev
 	ld a, MAX_EV
 .got_ev
 	ld [hl], a

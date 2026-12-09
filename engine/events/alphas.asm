@@ -143,6 +143,26 @@ AlphaHardModeEVs::
 	rst ByteFill
 	ret
 
+AlphaEnemyHUDMark::
+; Wild battle HUD: "α" right of the caught Poké Ball for an alpha.
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	ret z
+	hlcoord 2, 1
+	ld [hl], 'α'
+	ret
+
+AlphaPlayerHUDMark::
+; Player HUD: "α" left of the level for a Pokémon caught as an alpha.
+	ld a, [wCurBattleMon]
+	ld hl, wPartyMon1Flags
+	call GetPartyLocation
+	bit MON_ALPHA_F, [hl]
+	ret z
+	hlcoord 10, 8
+	ld [hl], 'α'
+	ret
+
 AlphaBeaten::
 ; The wild Pokemon fainted: if it's an alpha, it gives Exp x1.5 and a drop.
 	ld hl, wWildAlpha

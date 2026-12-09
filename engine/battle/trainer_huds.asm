@@ -144,6 +144,7 @@ DrawEnemyHUDBorder:
 	dec a
 	ret nz
 	farcall NuzlockeHUDIcon
+	farcall AlphaEnemyHUDMark
 	ld a, [wTempEnemyMonSpecies]
 	call CheckCaughtMon
 	ret z

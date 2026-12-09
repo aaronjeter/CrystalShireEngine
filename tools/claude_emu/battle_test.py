@@ -662,7 +662,12 @@ class Battle:
         assert idx < 4, 'keep test bags small (no scrolling)'
         g.wr(f'wPocketCursors+{pocket}', idx + 1); g.wr(f'wPocketScrollPositions+{pocket}', 0)
         self.menu_pick(2, 1)
-        self.settle()
+        t = self.settle()
+        for _ in range(3):              # the battle menu sometimes misses the A (still drawing)
+            if not t or not ('Fight' in t[14] and 'Run' in t[16]):
+                break
+            g.press('A', after=4)
+            t = self.settle()
         step = 'R' if pocket > BATTLE_POCKET else 'L'
         for _ in range(abs(pocket - BATTLE_POCKET)):  # empty pockets are skipped
             if g.rd('wCurPocket') == pocket:
@@ -677,6 +682,11 @@ class Battle:
         self.open_pocket(p, idx)
         g.press('A', after=4)           # the item
         t = self.settle()
+        for _ in range(3):              # the Pack sometimes misses the first A (still drawing the pocket)
+            if not t or 'Use' in '\n'.join(t) or 'Cancel' not in '\n'.join(t):
+                break
+            g.press('A', after=4)
+            t = self.settle()
         if t and 'Use' in '\n'.join(t):
             g.press('A', after=4)       # "Use"
             t = self.settle()

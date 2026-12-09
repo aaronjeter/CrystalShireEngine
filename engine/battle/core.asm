@@ -4756,6 +4756,7 @@ DrawPlayerHUD:
 	hlcoord 18, 9
 	ld [hl], $73 ; vertical bar
 	call PrintPlayerHUD
+	farcall AlphaPlayerHUDMark
 
 	; HP bar
 	hlcoord 10, 9

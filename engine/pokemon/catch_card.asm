@@ -369,6 +369,12 @@ CatchCard_Draw:
 	hlcoord 18, 3
 	ld [hl], '⁂'
 .not_shiny
+	ld a, [wTempMonFlags]
+	bit MON_ALPHA_F, a
+	jr z, .not_alpha
+	hlcoord 15, 4
+	ld [hl], 'α'
+.not_alpha
 	hlcoord 8, 4
 	call PrintLevel
 	ld a, [wMonType]

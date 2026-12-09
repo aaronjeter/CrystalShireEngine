@@ -126,6 +126,7 @@
 	charmap "┘",         $bf
 
 	charmap "◂",         $c0 ; ▶ mirrored (the registered items' ◀ slot)
+	charmap "α",         $c1 ; an alpha Pokémon (engine/events/alphas.asm)
 	charmap "′",         $ce
 	charmap "″",         $cf
 
