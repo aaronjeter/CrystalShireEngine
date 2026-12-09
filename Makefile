@@ -51,7 +51,7 @@ RGBLINK ?= $(RGBDS)rgblink
 .PRECIOUS:
 .SECONDARY:
 
-all: crystal crystal_debug crystal_vc
+all: crystal crystal_debug
 crystal:       pokecrystal.gbc
 crystal_debug: pokecrystal_debug.gbc
 crystal_vc:    pokecrystal.patch
