@@ -151,6 +151,21 @@ def check_ai_coaching(recs, v):
     return p
 
 
+def check_ai_never(*moves, at_most=0):
+    """The enemy doesn't pick the listed moves (or one of them at most `at_most` times)."""
+    def f(recs, v):
+        p = []
+        t = ' | '.join(texts(recs, v, True))
+        for m in moves:
+            n = t.count(f'Enemy Machamp used {m}!')
+            if n > at_most:
+                p.append(f'the enemy used {m} {n} time(s): {t}')
+        if t.count('Enemy Machamp used ') < 4:
+            p.append(f'fewer than four enemy moves: {t}')
+        return p
+    return f
+
+
 S = dict(cls='COOLTRAINERM', singles=True, result=STOP, fixed_damage=True)
 D = dict(cls='COOLTRAINERM', result=STOP, fixed_damage=True)
 NOFIX = dict(cls='COOLTRAINERM', singles=True, result=STOP)  # (fixed damage also turns critical hits off)
@@ -200,9 +215,25 @@ td.CASES.update({
         party=[('SNORLAX', 50, None, SP), ('PIDGEOT', 50, None, SP)],
         trainer=[(30, 'MACHAMP', None, ['COACHING']), (30, 'RATICATE', None, ['TACKLE'])],
         actions=[('move', 0), ('move', 0)] * 2, check=check_ai_coaching),
+    'ai_singles': dict(S, abilities=AB('SNORLAX', 'MACHAMP'),
+        party=[('SNORLAX', 50, None, SP)], trainer=[(50, 'MACHAMP', None, ['COACHING', 'AROMATIC_MIST', 'LIFE_DEW', 'TACKLE'])],
+        actions=[('move', 0)] * 6, check=check_ai_never('Coaching', 'AromaticMist', 'Life Dew')),
+    'ai_last_mon': dict(S, abilities=AB('SNORLAX', 'MACHAMP'), setup=lambda g: g.wr('wEnemyMonHP', [0, 10]),
+        party=[('SNORLAX', 50, None, SP)], trainer=[(50, 'MACHAMP', None, ['MEMENTO', 'PARTING_SHOT', 'SPLASH'])],
+        actions=[('move', 0)] * 6, check=check_ai_never('Memento', 'Parting Shot')),
+    'ai_jungle_full': dict(S, abilities=AB('SNORLAX', 'MACHAMP'),
+        party=[('SNORLAX', 50, None, SP)], trainer=[(50, 'MACHAMP', None, ['JUNGLE_HEALING', 'SPLASH'])],
+        actions=[('move', 0)] * 6, check=check_ai_never('JungleHealing')),
+    'ai_howl_max': dict(S, abilities=AB('SNORLAX', 'MACHAMP'), setup=lambda g: g.wr('wEnemyAtkLevel', 13),
+        party=[('SNORLAX', 50, None, SP)], trainer=[(50, 'MACHAMP', None, ['HOWL', 'SPLASH'])],
+        actions=[('move', 0)] * 6, check=check_ai_never('Howl', at_most=1)),  # (the level is poked in after the first pick)
+    'ai_lucky_chant': dict(S, abilities=AB('SNORLAX', 'MACHAMP'),
+        party=[('SNORLAX', 50, None, SP)], trainer=[(50, 'MACHAMP', None, ['LUCKY_CHANT', 'TACKLE'])],
+        actions=[('move', 0)] * 5, check=check_ai_never('Lucky Chant', at_most=1)),
 })
 ALL = ['doubles_boosts', 'singles_fail', 'howl_singles', 'life_dew', 'jungle_healing', 'lucky_chant', 'no_lucky_chant',
-       'feint', 'struggle_bug', 'parting_shot', 'memento', 'memento_protect', 'ai_coaching']
+       'feint', 'struggle_bug', 'parting_shot', 'memento', 'memento_protect', 'ai_coaching',
+       'ai_singles', 'ai_last_mon', 'ai_jungle_full', 'ai_howl_max', 'ai_lucky_chant']
 
 if __name__ == '__main__':
     rom, sym, state = sys.argv[1:4]

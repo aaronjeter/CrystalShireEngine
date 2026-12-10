@@ -1,6 +1,7 @@
 SetupEffects:
 	;single stat +1
 	db EFFECT_ATTACK_UP
+	db EFFECT_HOWL
 	db EFFECT_DEFENSE_UP
 	db EFFECT_SPEED_UP
 	db EFFECT_SP_ATK_UP

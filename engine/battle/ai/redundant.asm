@@ -59,6 +59,8 @@ AI_Redundant:
 	dbw EFFECT_AROMATIC_MIST, .AllyBoost
 	dbw EFFECT_LIFE_DEW,     .Heal
 	dbw EFFECT_LUCKY_CHANT,  .LuckyChant
+	dbw EFFECT_HOWL,         .Howl
+	dbw EFFECT_JUNGLE_HEALING, .JungleHealing
 	dbw EFFECT_WIDE_GUARD,   .WideGuard
 	dbw EFFECT_FAKE_OUT,     .FakeOut
 	dbw EFFECT_QUICK_GUARD,  .QuickGuard
@@ -240,6 +242,26 @@ AI_Redundant:
 	ld a, [wEnemyFutureSightCount]
 	and a
 	ret
+
+.Howl:
+; in a single battle, not once the user's Attack is at its highest
+	ld a, [wDoubleBattle]
+	and a
+	jr nz, .NotRedundant
+	ld a, [wEnemyAtkLevel]
+	cp MAX_STAT_LEVEL
+	jr nc, .Redundant
+	jr .NotRedundant
+
+.JungleHealing:
+; in a single battle, not at full HP without a status problem
+	ld a, [wDoubleBattle]
+	and a
+	jr nz, .NotRedundant
+	ld a, [wEnemyMonStatus]
+	and a
+	jr nz, .NotRedundant
+	jr .Heal
 
 .Snow:
 	ld a, [wBattleWeather]

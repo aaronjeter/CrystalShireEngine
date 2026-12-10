@@ -109,6 +109,16 @@ def check_defog_screens(recs, v):
     return p
 
 
+def check_defog_protect(recs, v):
+    """A protected target stops Defog: nothing is cleared and its evasion stays."""
+    p = []
+    t = texts(recs, v, True)
+    if t[0].count('Protected itself!') != 2:  # Protect's own text, then the blocked Defog's
+        p.append('turn 1: Defog was not blocked: ' + t[0])
+    hasnt(p, 'turn 1', t[0], 'The hazards were blown away!', 'Evasion fell!')
+    return p
+
+
 def check_enemy_enters(recs, v):
     """The enemy's next Pokemon comes in on the player's Stealth Rock and Spikes."""
     p = []
@@ -169,6 +179,9 @@ td.CASES.update({
     'defog_screens': dict(S, abilities=AB('SNORLAX', 'SHUCKLE'),
         party=[('SNORLAX', 50, None, ['SPLASH', 'DEFOG'])], trainer=[(30, 'SHUCKLE', None, ['REFLECT'])],
         actions=[('move', 0), ('move', 1), ('move', 0)], check=check_defog_screens),
+    'defog_protect': dict(S, abilities=AB('SNORLAX', 'SHUCKLE'), setup=lambda g: g.wr('wSideHazards', 1),
+        party=[('SNORLAX', 50, None, ['DEFOG', 'SPLASH'])], trainer=[(30, 'SHUCKLE', None, ['PROTECT'])],
+        actions=[('move', 0), ('move', 1), ('move', 1)], check=check_defog_protect),
     'enemy_enters': dict(cls='COOLTRAINERM', singles=True, result=STOP, abilities=AB('SNORLAX', 'RATTATA', 'BLISSEY'),
         party=[('SNORLAX', 80, None, ['STEALTH_ROCK', 'SPIKES', 'BODY_SLAM', 'SPLASH'])],
         trainer=[(5, 'RATTATA', None, SP), (30, 'BLISSEY', None, SP)],
@@ -183,7 +196,7 @@ td.CASES.update({
         actions=[('move', 0)] * 5, check=check_ai_never('Spikes')),
 })
 ALL = ['layers', 'stealth_rock', 'toxic_spikes', 'sticky_web', 'boots', 'magic_guard', 'rapid_spin', 'defog',
-       'defog_screens', 'enemy_enters', 'doubles', 'ai_last_mon']
+       'defog_screens', 'defog_protect', 'enemy_enters', 'doubles', 'ai_last_mon']
 
 if __name__ == '__main__':
     rom, sym, state = sys.argv[1:4]

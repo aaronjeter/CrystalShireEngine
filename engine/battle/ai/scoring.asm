@@ -390,7 +390,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_DEFOG,            AI_Smart_Defog
 	dbw EFFECT_LIFE_DEW,         AI_Smart_Heal
 	dbw EFFECT_JUNGLE_HEALING,   AI_Smart_Heal
-	dbw EFFECT_MEMENTO,          AI_Smart_Selfdestruct
+	dbw EFFECT_MEMENTO,          AI_Smart_Memento
 	dbw EFFECT_PARTING_SHOT,     AI_Smart_PartingShot
 	db -1 ; end
 
@@ -666,6 +666,15 @@ AI_Smart_LockOn:
 
 .dismiss
 	pop hl
+	jmp AIDiscourageMove
+
+AI_Smart_Memento:
+; Dismiss it when the user is the enemy's last Pokemon (it faints without doing damage).
+; Else it follows Selfdestruct's HP rules.
+	push hl
+	farcall FindAliveEnemyMons
+	pop hl
+	jr nc, AI_Smart_Selfdestruct.notlastmon
 	jmp AIDiscourageMove
 
 AI_Smart_Selfdestruct:

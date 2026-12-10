@@ -434,6 +434,16 @@ ClearUserHazards::
 _BattleCommand_Defog::
 ; Defog: the target's side loses Reflect, Light Screen, Aurora Veil and Safeguard, and both
 ; sides lose their hazards. (The move's script lowers the target's evasion afterwards.)
+; A protected target stops all of it.
+	ld a, BATTLE_VARS_SUBSTATUS1_OPP
+	call GetBattleVar
+	bit SUBSTATUS_PROTECT, a
+	jr z, .not_protected
+	ld a, 1
+	ld [wAttackMissed], a
+	ld hl, ProtectingItselfText
+	jp StdBattleTextbox
+.not_protected
 	farcall AnimateCurrentMove
 	call GetTargetScreens
 	ld a, [hl]

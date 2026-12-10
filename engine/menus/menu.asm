@@ -276,7 +276,20 @@ MenuJoypadLoop:
 	push af
 	ld a, $1
 	ldh [hOAMUpdate], a
-	call WaitBGMap
+; WaitBGMap, but a button tapped and let go during the wait still counts as down
+; for the joypad read that follows.
+	ldh [hBGMapMode], a
+	lb bc, 0, 4
+.wait
+	call DelayFrame
+	ldh a, [hJoypadPressed]
+	or b
+	ld b, a
+	dec c
+	jr nz, .wait
+	ldh a, [hJoypadDown]
+	or b
+	ldh [hJoypadDown], a
 	pop af
 	ldh [hOAMUpdate], a
 	xor a
