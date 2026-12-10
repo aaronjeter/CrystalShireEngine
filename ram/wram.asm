@@ -3477,6 +3477,9 @@ wFieldTint:: dw
 ; the entry hazards on the player's side and the enemy's (HAZARD_*; ReadSideHazards)
 wSideHazards:: ds 2
 
+; Lucky Chant: the turns left on the player's side and the enemy's (support_moves_3.asm)
+wLuckyChantCounts:: ds 2
+
 
 SECTION "Battle Field Moves", WRAMX, BANK[1]
 

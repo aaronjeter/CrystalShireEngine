@@ -204,6 +204,7 @@ ENDM
 	command terrain                 ; c7
 	command naturepower             ; c8
 	command defog                   ; c9
+	command supportmove             ; ca
 DEF NUM_EFFECT_COMMANDS EQU const_value - 1
 
 	const_def -1, -1

@@ -1171,6 +1171,8 @@ BattleCommand_Critical:
 	ret z
 	cp ABILITY_SHELL_ARMOR
 	ret z
+	farcall LuckyChantBlocksCrit
+	ret nz
 
 	ldh a, [hBattleTurn]
 	and a
@@ -7350,3 +7352,6 @@ BattleCommand_NaturePower:
 
 BattleCommand_Defog:
 	farjp _BattleCommand_Defog ; hazards.asm
+
+BattleCommand_SupportMove:
+	farjp _BattleCommand_SupportMove ; support_moves_3.asm

@@ -396,6 +396,16 @@ MoveDescriptionsGen2:
 	dw ToxicSpikesDescription
 	dw StickyWebDescription
 	dw DefogDescription
+	dw CoachingDescription
+	dw AromaticMistDescription
+	dw HowlDescription
+	dw LifeDewDescription
+	dw JungleHealingDescription
+	dw LuckyChantDescription
+	dw FeintDescription
+	dw StruggleBugDescription
+	dw PartingShotDescription
+	dw MementoDescription
 .IndirectEnd::
 
 InvalidMoveDescription:
@@ -1921,3 +1931,43 @@ StickyWebDescription:
 DefogDescription:
 	desc "Clears hazards and"
 	next "the foe's screens.@"
+
+CoachingDescription:
+	desc "Ups an ally's"
+	next "Attack and Def.@"
+
+AromaticMistDescription:
+	desc "Ups an ally's"
+	next "Special Defense.@"
+
+HowlDescription:
+	desc "Ups Attack of the"
+	next "user and partner.@"
+
+LifeDewDescription:
+	desc "Heals the user and"
+	next "partner by 1/4.@"
+
+JungleHealingDescription:
+	desc "Heals user/partner"
+	next "and cures status.@"
+
+LuckyChantDescription:
+	desc "5 turns: no crits"
+	next "on user's side.@"
+
+FeintDescription:
+	desc "Goes first. Hits"
+	next "through Protect.@"
+
+StruggleBugDescription:
+	desc "Hits both foes."
+	next "Lowers Sp.Atk.@"
+
+PartingShotDescription:
+	desc "Lowers Atk/Sp.Atk,"
+	next "then switches out.@"
+
+MementoDescription:
+	desc "User faints. Foe's"
+	next "Atk/Sp.Atk fall.@"

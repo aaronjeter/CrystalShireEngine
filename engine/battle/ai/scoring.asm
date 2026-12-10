@@ -388,6 +388,10 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_STEALTH_ROCK,     AI_Smart_Hazard
 	dbw EFFECT_STICKY_WEB,       AI_Smart_Hazard
 	dbw EFFECT_DEFOG,            AI_Smart_Defog
+	dbw EFFECT_LIFE_DEW,         AI_Smart_Heal
+	dbw EFFECT_JUNGLE_HEALING,   AI_Smart_Heal
+	dbw EFFECT_MEMENTO,          AI_Smart_Selfdestruct
+	dbw EFFECT_PARTING_SHOT,     AI_Smart_PartingShot
 	db -1 ; end
 
 AI_Smart_QuickGuard:
@@ -443,6 +447,14 @@ AI_Smart_Hazard:
 	ret c
 	dec [hl]
 	ret
+
+AI_Smart_PartingShot:
+; Dismiss it when the user is the enemy's last Pokemon (it can't switch out).
+	push hl
+	farcall FindAliveEnemyMons
+	pop hl
+	ret nc
+	jmp AIDiscourageMove
 
 AI_Smart_Defog:
 ; Encourage Defog when it clears hazards from the user's side or the player's screens, unless

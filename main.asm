@@ -879,3 +879,8 @@ INCLUDE "engine/events/alphas.asm"
 SECTION "Wild Doubles", ROMX
 
 INCLUDE "engine/battle/wild_doubles.asm"
+
+
+SECTION "Effect Commands 3", ROMX
+
+INCLUDE "engine/battle/move_effects/support_moves_3.asm"

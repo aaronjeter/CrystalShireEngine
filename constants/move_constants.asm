@@ -392,6 +392,16 @@ DEF GEN1_MOVES EQU const_value - 1
 	const TOXIC_SPIKES
 	const STICKY_WEB
 	const DEFOG
+	const COACHING
+	const AROMATIC_MIST
+	const HOWL
+	const LIFE_DEW
+	const JUNGLE_HEALING
+	const LUCKY_CHANT
+	const FEINT
+	const STRUGGLE_BUG
+	const PARTING_SHOT
+	const MEMENTO
 
 DEF GEN2_MOVES EQU const_value - 1
 

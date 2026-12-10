@@ -219,6 +219,16 @@ BattleAnimationsGen2::
 	anim_ptr BattleAnim_ToxicSpikes ; TOXIC_SPIKES
 	anim_ptr BattleAnim_StickyWeb ; STICKY_WEB
 	anim_ptr BattleAnim_Defog ; DEFOG
+	anim_ptr BattleAnim_Coaching ; COACHING
+	anim_ptr BattleAnim_AromaticMist ; AROMATIC_MIST
+	anim_ptr BattleAnim_Howl ; HOWL
+	anim_ptr BattleAnim_LifeDew ; LIFE_DEW
+	anim_ptr BattleAnim_JungleHealing ; JUNGLE_HEALING
+	anim_ptr BattleAnim_LuckyChant ; LUCKY_CHANT
+	anim_ptr BattleAnim_Feint ; FEINT
+	anim_ptr BattleAnim_StruggleBug ; STRUGGLE_BUG
+	anim_ptr BattleAnim_PartingShot ; PARTING_SHOT
+	anim_ptr BattleAnim_Memento ; MEMENTO
 
 .IndirectEnd::
 
@@ -333,6 +343,47 @@ BattleAnim_StickyWeb:
 
 BattleAnim_Defog:
 	anim_call BattleAnim_Gust
+	anim_ret
+
+; The third batch of support moves borrows other moves' animations.
+BattleAnim_Coaching:
+	anim_call BattleAnim_Meditate
+	anim_ret
+
+BattleAnim_AromaticMist:
+	anim_call BattleAnim_SweetScent
+	anim_ret
+
+BattleAnim_Howl:
+	anim_call BattleAnim_Growl
+	anim_ret
+
+BattleAnim_LifeDew:
+	anim_call BattleAnim_Recover
+	anim_ret
+
+BattleAnim_JungleHealing:
+	anim_call BattleAnim_Synthesis
+	anim_ret
+
+BattleAnim_LuckyChant:
+	anim_call BattleAnim_Safeguard
+	anim_ret
+
+BattleAnim_Feint:
+	anim_call BattleAnim_QuickAttack
+	anim_ret
+
+BattleAnim_StruggleBug:
+	anim_call BattleAnim_SilverWind
+	anim_ret
+
+BattleAnim_PartingShot:
+	anim_call BattleAnim_Screech
+	anim_ret
+
+BattleAnim_Memento:
+	anim_call BattleAnim_DestinyBond
 	anim_ret
 
 BattleAnim_Enervate:

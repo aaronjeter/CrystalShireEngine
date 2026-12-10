@@ -421,4 +421,14 @@ MoveAttributeData:
 	move_attr FIELD                                ; TOXIC_SPIKES
 	move_attr FIELD                                ; STICKY_WEB
 	move_attr SELECTED                             ; DEFOG
+	move_attr SELECTED                             ; COACHING (the ally)
+	move_attr SELECTED                             ; AROMATIC_MIST (the ally)
+	move_attr USER, SOUND                          ; HOWL
+	move_attr USER                                 ; LIFE_DEW
+	move_attr USER                                 ; JUNGLE_HEALING
+	move_attr USER_SIDE                            ; LUCKY_CHANT
+	move_attr SELECTED                             ; FEINT
+	move_attr BOTH_FOES                            ; STRUGGLE_BUG
+	move_attr SELECTED, SOUND                      ; PARTING_SHOT
+	move_attr SELECTED                             ; MEMENTO
 .IndirectEnd::

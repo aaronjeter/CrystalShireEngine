@@ -307,7 +307,17 @@ AllyDefaultTarget::
 	ld a, MOVE_EFFECT
 	call GetMoveAttribute
 	pop hl
+	; fallthrough
+
+HelpsItsTarget:
+; Carry if effect a is one that helps its target (Heal Pulse, Coaching, Aromatic Mist).
 	cp EFFECT_HEAL_PULSE
+	scf
+	ret z
+	cp EFFECT_COACHING
+	scf
+	ret z
+	cp EFFECT_AROMATIC_MIST
 	scf
 	ret z
 	and a
@@ -318,11 +328,7 @@ AllyGoneFails::
 ; is gone. Carry if the move fails (one that helps its target); else it goes to a foe.
 ; Preserves bc.
 	call SlotMoveEffect
-	cp EFFECT_HEAL_PULSE
-	scf
-	ret z
-	and a
-	ret
+	jr HelpsItsTarget
 
 SlotMoveEffect:
 ; a = the effect of the move chosen by the battler in slot c (loaded). Preserves bc and de.

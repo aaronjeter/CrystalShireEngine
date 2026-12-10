@@ -117,13 +117,13 @@ DoublesAIChooseMove:
 	ld [wEnemyBattlerLinks + BATTLER_LINK_TARGET], a
 	ld b, a
 
-; Heal Pulse is for its partner
+; Heal Pulse, Coaching and Aromatic Mist are for its partner
 	ld a, [wCurEnemyMove]
 	ld l, a
 	ld a, MOVE_EFFECT
 	call GetMoveAttribute
-	cp EFFECT_HEAL_PULSE
-	jr nz, .not_heal
+	farcall HelpsItsTarget
+	jr nc, .not_heal
 	ld a, [wDoublesAISelf]
 	xor 1
 	call .IsSlotEmpty
@@ -899,6 +899,10 @@ DoublesAISupport:
 	jr z, .follow_me
 	cp EFFECT_WIDE_GUARD
 	jr z, .wide_guard
+	cp EFFECT_COACHING
+	jr z, .coaching
+	cp EFFECT_AROMATIC_MIST
+	jr z, .aromatic_mist
 	cp EFFECT_HEAL_PULSE
 	ret nz
 ; Heal Pulse
@@ -907,6 +911,20 @@ DoublesAISupport:
 	cp 2
 	jr nz, .bad
 	ld d, -DOUBLES_AI_HEAL
+	ret
+
+.coaching
+; for a partner that attacks
+	call AISupportPartnerAttacks
+	jr z, .bad
+	ld d, -DOUBLES_AI_HELP
+	ret
+
+.aromatic_mist
+; for a partner that is out
+	call AISupportPartner
+	jr c, .bad
+	dec d
 	ret
 
 .fake_out

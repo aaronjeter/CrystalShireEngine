@@ -199,4 +199,13 @@ MoveEffectsPointers:
 	dw StealthRock
 	dw StickyWeb
 	dw Defog
+	dw Coaching
+	dw AromaticMist
+	dw Howl
+	dw LifeDew
+	dw JungleHealing
+	dw LuckyChant
+	dw Feint
+	dw PartingShot
+	dw Memento
 	assert_table_length NUM_MOVE_EFFECTS

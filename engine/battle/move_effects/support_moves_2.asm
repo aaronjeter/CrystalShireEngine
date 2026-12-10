@@ -227,6 +227,7 @@ HandleFieldMoves::
 	ld hl, TrickRoomEndText
 	call StdBattleTextbox
 .terrain
+	farcall HandleLuckyChant
 	jp HandleTerrainCount
 
 ; ---------------------------------------------------------------- the AI

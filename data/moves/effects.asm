@@ -2543,6 +2543,70 @@ Defog:
 	statdownmessage
 	endmove
 
+Coaching:
+AromaticMist:
+Howl:
+LifeDew:
+JungleHealing:
+LuckyChant:
+	checkobedience
+	usedmovetext
+	doturn
+	supportmove
+	endmove
+
+Feint:
+	checkobedience
+	usedmovetext
+	doturn
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	supportmove ; (lifts Protect)
+	checkhit
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	buildopponentrage
+	endmove
+
+PartingShot:
+	checkobedience
+	usedmovetext
+	doturn
+	checkhit
+	attackdown
+	lowersub
+	statdownanim
+	raisesub
+	statdownmessage
+	specialattackdown
+	statdownmessage
+	statdownfailtext
+	switchhit
+	endmove
+
+Memento:
+	checkobedience
+	usedmovetext
+	doturn
+	checkhit
+	attackdown2
+	lowersub
+	statdownanim
+	raisesub
+	statdownmessage
+	specialattackdown2
+	statdownmessage
+	statdownfailtext
+	supportmove ; (the user faints)
+	endmove
+
 NaturePower:
 	checkobedience
 	usedmovetext

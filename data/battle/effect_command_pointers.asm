@@ -204,4 +204,5 @@ BattleCommandPointers:
 	dw BattleCommand_Terrain
 	dw BattleCommand_NaturePower
 	dw BattleCommand_Defog
+	dw BattleCommand_SupportMove
 	assert_table_length NUM_EFFECT_COMMANDS

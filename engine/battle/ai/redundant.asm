@@ -55,6 +55,10 @@ AI_Redundant:
 	dbw EFFECT_HELPING_HAND, .NeedsPartner
 	dbw EFFECT_FOLLOW_ME,    .NeedsPartner
 	dbw EFFECT_HEAL_PULSE,   .HealPulse
+	dbw EFFECT_COACHING,     .AllyBoost
+	dbw EFFECT_AROMATIC_MIST, .AllyBoost
+	dbw EFFECT_LIFE_DEW,     .Heal
+	dbw EFFECT_LUCKY_CHANT,  .LuckyChant
 	dbw EFFECT_WIDE_GUARD,   .WideGuard
 	dbw EFFECT_FAKE_OUT,     .FakeOut
 	dbw EFFECT_QUICK_GUARD,  .QuickGuard
@@ -310,6 +314,19 @@ AI_Redundant:
 	farcall AISupportPartner
 	jr c, .Redundant
 	jr .NotRedundant
+
+.AllyBoost:
+; the partner must be out
+	farcall AISupportPartner
+	jp c, .Redundant
+	jp .NotRedundant
+
+.LuckyChant:
+	push hl
+	ld a, 1 ; the enemy's side
+	farcall LuckyChantUp
+	pop hl
+	ret
 
 .HealPulse:
 ; the partner must be out and hurt

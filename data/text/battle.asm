@@ -1700,3 +1700,29 @@ DefogHazardsText:
 	text "The hazards were"
 	line "blown away!"
 	prompt
+
+LuckyChantText:
+	text "<USER>'s team"
+	line "is safe from"
+	cont "critical hits!"
+	prompt
+
+LuckyChantEndedText:
+	text "Your team's Lucky"
+	line "Chant wore off."
+	prompt
+
+LuckyChantEnemyEndedText:
+	text "The foes' Lucky"
+	line "Chant wore off."
+	prompt
+
+FeintText:
+	text "<TARGET>"
+	line "fell for the feint!"
+	prompt
+
+JungleHealingCureText:
+	text "<USER>'s"
+	line "status was cured!"
+	prompt
