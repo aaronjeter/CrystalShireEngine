@@ -15,6 +15,12 @@ Cases:
   cancel  - B on the target menu: back to the battle menu, the ball kept
   nuzlocke - Nuzlocke mode: both catchable at the start; once one is caught the other
             can't be (the ball is refused and kept)
+  pair    - overworld spawn pairs (the pair chance forced): placed next to each other and
+            linked; walking into one starts a double battle with both (the partner's own level
+            and DVs); after it both are gone; removing one unlinks the other
+  grass   - the grass/cave chance (TryWildDoubleEncounter): about 1 in 10 over 256 rolls,
+            none on a roamer's encounter; forced: a second Pokemon of the map's table, then a
+            double battle
 """
 import os
 import sys
@@ -197,6 +203,217 @@ def case_roar():
           recs[-1]['result'])
 
 
+MAP = 'ROUTE_29'
+
+
+def far(g, label):
+    b, a = g.sym[label]
+    return f'\trst $08\n\tdb {b}\n\tdw {a}\n'
+
+
+def rom_addr(g, label):
+    b, a = g.sym[label]
+    return a if b == 0 else b * 0x4000 + a - 0x4000
+
+
+def find_cp(g, label, value, span=200):
+    """ROM address of the first 'cp value' (FE nn) from label"""
+    rom = open(ROM, 'rb').read()
+    at = rom_addr(g, label)
+    for i in range(at, at + span):
+        if rom[i] == 0xFE and rom[i + 1] == value:
+            return i + 1
+    raise AssertionError(f'no cp {value} in {label}')
+
+
+def no_alpha_spots(g):
+    """the alpha spot table PlaceAlphaSpots reads: empty (patched to WRAM)"""
+    rom = open(ROM, 'rb').read()
+    at = rom_addr(g, 'PlaceAlphaSpots')
+    assert rom[at] == 0x21
+    addr = g.sym['wOTPartyMon1'][1]
+    g.poke_rom(at + 1, [addr & 0xff, addr >> 8])
+    g.wr('wOTPartyMon1', [0xff])
+
+
+def warp(g, mapc=MAP):
+    g.run_script(f'TestScript:\n\twarp {mapc}, 10, 10\n\tend\n')
+    g.frames(300)
+
+
+def spawns(g):
+    """{object: {...}} of the map's spawns"""
+    out = {}
+    size = 16
+    base = g.sym['wMapObjects'][1]
+    spr1 = g.const('SPRITE_MON_1')
+    words = g.rd('wMonSpriteSpecies', 32)
+    for obj in range(1, 19):
+        o = g.rd(base + obj * size, size)
+        if o[8] != g.const('OBJECTTYPE_WILDSPAWN') or o[1] < spr1:
+            continue
+        slot = o[1] - spr1
+        out[obj] = {'word': words[2 * slot] | words[2 * slot + 1] << 8, 'level': o[14], 'dvs': (o[10], o[11]),
+                    'y': o[2], 'x': o[3]}
+    return out
+
+
+def partners(g):
+    return g.rd('wSpawnPartners', g.const('NUM_OBJECTS'))
+
+
+def pair_game():
+    g = Game(ROM, SYM, STATE)
+    g.rom_path = ROM
+    g.seed()
+    g.clear_bag()
+    g.set_party([('MACHAMP', 100, None, ['KARATE_CHOP']), ('ARCANINE', 100, None, ['FLAMETHROWER'])])
+    no_alpha_spots(g)
+    g.poke_rom(find_cp(g, 'AddWildSpawn', 256 // 8), [0xff])  # a partner for every spawn
+    warp(g)
+    return g
+
+
+def case_pair():
+    g = pair_game()
+    sp, pt = spawns(g), partners(g)
+    pairs = [(o, pt[o]) for o in sp if pt[o] and o < pt[o]]
+    check('pair: a linked pair placed', len(pairs) >= 1, (list(sp), pt))
+    if not pairs:
+        return
+    a, b = pairs[0]
+    check('pair: linked both ways', pt[a] == b and pt[b] == a)
+    check('pair: both spawns', b in sp, list(sp))
+    if b not in sp:
+        return
+    dist = max(abs(sp[a]['x'] - sp[b]['x']), abs(sp[a]['y'] - sp[b]['y']))
+    check('pair: close together', dist <= 3, dist)
+    lone = [o for o in sp if not pt[o]]
+    check('pair: no partner for spawns past the cap', len(sp) <= 3, len(sp))
+    # the battle, from the first
+    g.wr('hLastTalked', [a])
+    b_, ad = g.sym['WildSpawnScript']
+    g.wr('wOptions', [0x01 | SCENE_OFF])
+    g.run_script(f'TestScript:\n\tdb farsjump_command\n\tdb {b_}\n\tdw {ad}')
+    for _ in range(600):
+        g.frames(2)
+        if g.in_battle():
+            break
+    seen = {}
+
+    def first(g):
+        psize = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
+        seen['double'] = g.rd('wDoubleBattle')
+        seen['lv'] = [g.rd(f'wOTPartyMon1Level+{i * psize}') for i in range(2)]
+        seen['dvs'] = [g.rd(f'wOTPartyMon1DVs+{i * psize}') for i in range(2)]
+    bb = WildBattle(g, [('move', 0, 0), ('move', 0, 1)] * 10, on_first=lambda: first(g))
+    recs = bb.run()
+    check('pair: a double battle', seen.get('double') == 1, seen)
+    check('pair: their levels', seen.get('lv') == [sp[a]['level'], sp[b]['level']], (seen.get('lv'), sp[a]['level'], sp[b]['level']))
+    check('pair: the partner\'s own DVs', seen.get('dvs') and seen['dvs'][1] == sp[b]['dvs'][0],
+          (seen.get('dvs'), sp[a]['dvs'], sp[b]['dvs']))
+    check('pair: won', recs[-1]['result'] & 0xf == 0, recs[-1]['result'])
+    g.frames(120)
+    after = spawns(g)
+    check('pair: both gone after the battle', a not in after and b not in after, (a, b, list(after)))
+    check('pair: links cleared', partners(g)[a] == 0 and partners(g)[b] == 0, partners(g))
+    # removing one of a pair unlinks the other
+    g = pair_game()
+    pt = partners(g)
+    pairs = [(o, pt[o]) for o in range(len(pt)) if pt[o] and o < pt[o]]
+    if pairs:
+        a, b = pairs[0]
+        callasm(g, f'\tld a, {a}\n' + far(g, 'RemoveWildSpawn'))
+        check('pair: a removed spawn unlinks its partner', partners(g)[b] == 0 and a not in spawns(g),
+              (partners(g), list(spawns(g))))
+
+
+def case_grass():
+    g = Game(ROM, SYM, STATE)
+    g.rom_path = ROM
+    g.seed()
+    no_alpha_spots(g)
+    warp(g)
+    lo, hi = g.sym['wStringBuffer1'][1], g.sym['wStringBuffer1'][1] >> 8
+    # 256 rolls: count the partners set (then cleared)
+    callasm(g, f"""	xor a
+	ld [{g.sym['wStringBuffer1'][1]}], a
+	ld [{g.sym['wStringBuffer1'][1] + 1}], a
+.roll
+	xor a
+	ld [{g.sym['wBattleType'][1]}], a
+	ld a, 5
+	ld [{g.sym['wCurPartyLevel'][1]}], a
+	ld a, 1
+	ld [{g.sym['wTempWildMonSpecies'][1]}], a
+""" + far(g, 'TryWildDoubleEncounter') + f"""	ld hl, {g.sym['wWildDoublePartner'][1]}
+	call {g.sym['GetWildDoubleByte'][1]}
+	and a
+	jr z, .none
+	ld hl, {g.sym['wStringBuffer1'][1]}
+	inc [hl]
+	xor a
+	ld hl, {g.sym['wWildDoublePartner'][1]}
+	call {g.sym['SetWildDoubleByte'][1]}
+.none
+	ld hl, {g.sym['wStringBuffer1'][1] + 1}
+	dec [hl]
+	jr nz, .roll
+""")
+    n = g.rd('wStringBuffer1')
+    check('grass: about 1 in 10 (of 256)', 10 <= n <= 45, n)
+    # a roamer's encounter: never
+    callasm(g, f"""	ld a, {g.const('BATTLETYPE_ROAMING')}
+	ld [{g.sym['wBattleType'][1]}], a
+	ld b, 0
+.roll
+	push bc
+""" + far(g, 'TryWildDoubleEncounter') + f"""	pop bc
+	dec b
+	jr nz, .roll
+	xor a
+	ld [{g.sym['wBattleType'][1]}], a
+""")
+    check('grass: none for a roamer', g.rd('wWildDoublePartner') == 0, g.rd('wWildDoublePartner'))
+    # forced: the partner, then the battle
+    g.poke_rom(find_cp(g, 'TryWildDoubleEncounter', 256 // 10), [0xff])
+    callasm(g, f"""	xor a
+	ld [{g.sym['wBattleType'][1]}], a
+	ld a, 1
+	ld [{g.sym['wTempWildMonSpecies'][1]}], a
+	ld a, 5
+	ld [{g.sym['wCurPartyLevel'][1]}], a
+""" + far(g, 'TryWildDoubleEncounter'))
+    sp2, lv2 = g.rd('wWildDoublePartner'), g.rd('wWildDoublePartnerLevel')
+    check('grass: a partner of the map\'s table', sp2 != 0 and lv2 > 0, (sp2, lv2))
+    check('grass: the first kept', g.rd('wTempWildMonSpecies') == 1 and g.rd('wCurPartyLevel') == 5)
+    g.clear_bag()
+    g.set_party([('MACHAMP', 100, None, ['KARATE_CHOP'])])
+    g.wr('wWildDoublePartner', [sp2])  # (set_party may have run scripts)
+    g.wr('wWildDoublePartnerLevel', [lv2])
+    g.start_wild('PIDGEY', 3, 0x01 | SCENE_OFF)
+    seen = {}
+
+    def first(g):
+        psize = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
+        seen['double'] = g.rd('wDoubleBattle')
+        seen['sp'] = g.rd('wOTPartySpecies', 2)
+        seen['lv'] = g.rd(f'wOTPartyMon1Level+{psize}')
+    recs = WildBattle(g, [('move', 0, 0), ('move', 0, 1)] * 10, on_first=lambda: first(g)).run()
+    check('grass: a double battle with it', seen.get('double') == 1 and seen.get('sp', [0, 0])[1] == sp2
+          and seen.get('lv') == lv2, (seen, sp2, lv2))
+    check('grass: won', recs[-1]['result'] & 0xf == 0, recs[-1]['result'])
+
+
+def callasm(g, code):
+    g.run_script(f'TestScript:\n\tcallasm .code\n\tend\n.code\n{code}\tret\n')
+    g.frames(8)
+    for _ in range(200):
+        if not g.rd('wScriptRunning'):
+            break
+        g.frames(4)
+
+
 def party_species(g):
     n = g.rd('wPartyCount')
     return g.rd('wPartySpecies', n) if n > 1 else [g.rd('wPartySpecies')]
@@ -277,7 +494,7 @@ def case_nuzlocke():
 
 
 def main():
-    cases = ARGS or ['win', 'run', 'solo', 'roar', 'catch', 'joined', 'both', 'cancel', 'nuzlocke']
+    cases = ARGS or ['win', 'run', 'solo', 'roar', 'catch', 'joined', 'both', 'cancel', 'nuzlocke', 'pair', 'grass']
     for c in cases:
         try:
             globals()['case_' + c]()

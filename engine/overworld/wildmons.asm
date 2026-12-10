@@ -217,6 +217,7 @@ TryWildEncounter::
 	jr nz, .no_battle
 	call CheckRepelEffect
 	jr nc, .no_battle
+	call TryWildDoubleEncounter
 	xor a
 	ret
 
@@ -236,6 +237,42 @@ TryWildEncounter::
 	call Random
 	cp b
 	ret
+
+DEF WILD_DOUBLE_ENCOUNTER_CHANCE EQU 10 ; 1 in this many grass and cave encounters is double
+
+TryWildDoubleEncounter:
+; 1 in WILD_DOUBLE_ENCOUNTER_CHANCE land encounters (not on water, not a roamer): a second
+; wild Pokémon from the map's land table joins, for a wild double battle.
+	ld a, [wBattleType]
+	and a ; BATTLETYPE_NORMAL
+	ret nz
+	call CheckOnWater
+	ret z
+	call Random
+	cp 256 / WILD_DOUBLE_ENCOUNTER_CHANCE
+	ret nc
+	ld a, [wTempWildMonSpecies]
+	push af
+	ld a, [wCurPartyLevel]
+	push af
+	call ChooseWildSpawnMon
+	ld d, 0
+	jr nz, .got_partner
+	inc d
+	ld a, [wTempWildMonSpecies]
+	ld b, a
+	ld a, [wCurPartyLevel]
+	ld c, a
+.got_partner
+	pop af
+	ld [wCurPartyLevel], a
+	pop af
+	ld [wTempWildMonSpecies], a
+	ld a, d
+	and a
+	ret z
+	ld e, 0 ; (not a spawn)
+	farjp SetWildDoublePartner
 
 GetMapEncounterRate:
 	ld hl, wMornEncounterRate

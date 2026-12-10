@@ -3583,6 +3583,8 @@ wWildSpawnDY:: db ; WildSpawnBrain: player y - its y
 NEXTU
 wSpawnAreaDir:: db ; BuildSpawnArea: the step being checked (SPAWN_STEP_* bit)
 wSpawnAreaCellColl:: db ; BuildSpawnArea: the collision of the cell stepped from
+NEXTU
+wSpawnLeader:: db ; AddWildSpawn: the map object a partner is placed next to (0: none)
 ENDU
 wWildSpawnSteps:: db ; steps since the last respawn (WildSpawnStep); bit 7: WILD_SPAWN_FILLED_F
 wWildSpawnMinDistance:: db ; FindSpawnSpot: steps from the player on one axis
@@ -3869,3 +3871,5 @@ SECTION "Wild Double RAM", WRAMX, BANK[5]
 
 wWildDoublePartner:: db ; the second wild Pokémon of the next wild battle (0: a single battle)
 wWildDoublePartnerLevel:: db
+wWildDoublePartnerObject:: db ; the partner's map object, if it's a spawn (0: none)
+wSpawnPartners:: ds NUM_OBJECTS ; each spawn's partner map object (0: none)

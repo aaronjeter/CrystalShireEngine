@@ -46,6 +46,8 @@ DEF SPAWN_SEARCH_DONE EQU 2
 DEF WILD_SPAWN_FILLED_F EQU 7 ; wWildSpawnSteps: the map has had its cap since the player came in
 assert WILD_SPAWN_RESPAWN_STEPS < 1 << WILD_SPAWN_FILLED_F
 DEF WILD_SPAWN_RADIUS EQU $22 ; wander radius: 2 steps each way
+DEF WILD_SPAWN_PAIR_CHANCE EQU 8 ; 1 in this many spawns (not alphas) comes with a partner next
+                                 ; to it: walking into either starts a wild double battle
 
 ; WildSpawnBrain ranges, in steps from the player (Bold: +2, Timid: -1)
 DEF WILD_SPAWN_NOTICE_RANGE EQU 3 ; skittish
@@ -70,6 +72,8 @@ DEF WILD_SPAWN_EMOTE_FRAMES EQU 90
 SpawnWildMons::
 	call InitStaticWanderers
 	farcall InitAlphaSpots
+	call ClearSpawnPartners
+	farcall ClearWildDoublePartner
 	xor a
 	ld [wSpawnSpotCount], a
 	ld [wSpawnSpotCount + 1], a
@@ -299,6 +303,38 @@ CheckWildSpawnRoom:
 AddWildSpawn:
 ; Add one spawn at least wWildSpawnMinDistance steps from the player.
 ; Carry if there's no room, no wild Pokémon or no spot.
+; 1 in WILD_SPAWN_PAIR_CHANCE (not an alpha) comes with a partner on a spot next to it,
+; if there's room for one more: the two are linked (wSpawnPartners).
+	xor a
+	ld [wSpawnLeader], a
+	call .Add
+	ld hl, wWildAlpha
+	ld b, [hl]
+	ld [hl], 0
+	ret c
+	bit WILD_ALPHA_F, b
+	ret nz ; (alphas stay alone; no carry)
+	call Random
+	cp 256 / WILD_SPAWN_PAIR_CHANCE
+	jr nc, .alone
+	call CheckWildSpawnRoom
+	jr c, .alone
+	ld a, [wWildSpawnSlot]
+	ld [wSpawnLeader], a
+	call .Add
+	ld hl, wWildAlpha
+	ld [hl], 0
+	jr c, .alone
+	ld a, [wSpawnLeader]
+	ld b, a
+	ld a, [wWildSpawnSlot]
+	call LinkSpawnPartners
+.alone
+	and a
+	ret
+
+.Add:
+; one spawn, or the partner of map object wSpawnLeader
 	call FindFreeSpawnSlot
 	ret c
 	ld [wWildSpawnSlot], a
@@ -328,8 +364,12 @@ AddWildSpawn:
 .chosen
 	pop af
 .got_species
+	ld a, [wSpawnLeader]
+	and a
+	jr nz, .not_alpha ; (a partner)
 	farcall RollWildAlpha
 	farcall AlphaSpawnLevel
+.not_alpha
 	call ResetSpawnSlotPal
 	jr .spot
 
@@ -339,11 +379,17 @@ AddWildSpawn:
 	call ChooseSharedSpawnMon
 	ret c
 .spot
+	ld a, [wSpawnLeader]
+	and a
+	jr nz, .partner_spot
 	call FindSpawnSpot
+	jr .got_spot
+.partner_spot
+	call FindPartnerSpot
+.got_spot
 	jr c, .no_spot
 	call PlaceWildSpawn
-	xor a
-	ld [wWildAlpha], a ; (and no carry)
+	and a
 	ret
 
 .no_spot
@@ -1654,6 +1700,185 @@ SetSpawnBehavior:
 	pop bc
 	ret
 
+FindPartnerSpot:
+; d, e = a free spawn spot (map object coordinates) next to map object wSpawnLeader, from
+; a random side, or carry.
+	ld a, [wSpawnLeader]
+	call GetMapObject
+	ld hl, MAPOBJECT_Y_COORD
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl] ; MAPOBJECT_X_COORD
+	call Random
+	ld b, a ; the first side
+	ld c, 4
+.loop
+	push bc
+	push de
+	ld a, b
+	and %11
+	add a
+	ld hl, .Sides
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hli]
+	add d
+	ld d, a
+	ld a, [hl]
+	add e
+	ld e, a
+	call CheckPartnerSpot
+	jr nc, .found
+	pop de
+	pop bc
+	inc b
+	dec c
+	jr nz, .loop
+	scf
+	ret
+
+.found
+	pop hl ; (the leader's spot)
+	pop bc
+	and a
+	ret
+
+.Sides:
+	db 1, 0
+	db -1, 0
+	db 0, 1
+	db 0, -1
+
+CheckPartnerSpot:
+; d, e = a spot (map object coordinates): carry unless it's spawn ground at least
+; wWildSpawnMinDistance steps from the player on either axis, with no object on it.
+; Preserves de.
+	ld a, [wXCoord]
+	add 4
+	sub d
+	jr nc, .dx
+	cpl
+	inc a
+.dx
+	ld hl, wWildSpawnMinDistance
+	cp [hl]
+	jr nc, .far_enough
+	ld a, [wYCoord]
+	add 4
+	sub e
+	jr nc, .dy
+	cpl
+	inc a
+.dy
+	cp [hl]
+	ret c
+.far_enough
+	push de
+	call GetCoordTileCollisionRaw
+	pop de
+	push de
+	call IsSpawnGround
+	pop de
+	scf
+	ret nz
+	ld a, 1
+.objects
+	push af
+	call GetMapObject
+	ld hl, MAPOBJECT_SPRITE
+	add hl, bc
+	ld a, [hli]
+	and a
+	jr z, .next_object
+	ld a, [hli] ; MAPOBJECT_Y_COORD
+	cp e
+	jr nz, .next_object
+	ld a, [hl] ; MAPOBJECT_X_COORD
+	cp d
+	jr z, .taken
+.next_object
+	pop af
+	inc a
+	cp NUM_OBJECTS
+	jr c, .objects
+	and a
+	ret
+
+.taken
+	pop af
+	scf
+	ret
+
+ClearSpawnPartners:
+	ld hl, wSpawnPartners
+	ld c, NUM_OBJECTS
+	xor a
+.loop
+	call SetWildDoubleByte
+	inc hl
+	dec c
+	jr nz, .loop
+	ret
+
+GetSpawnPartner:
+; a = the partner of map object a (0: none). Preserves bc and de.
+	ld hl, wSpawnPartners
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	jp GetWildDoubleByte
+
+LinkSpawnPartners:
+; Map objects a and b are a pair.
+	ld c, a
+	ld hl, wSpawnPartners
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, b
+	call SetWildDoubleByte
+	ld hl, wSpawnPartners
+	ld a, b
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, c
+	jp SetWildDoubleByte
+
+UnlinkSpawnPartner:
+; Map object a leaves its pair, if it's in one. Preserves a.
+	push af
+	push bc
+	push de
+	ld c, a
+	call GetSpawnPartner ; (hl = its entry)
+	ld b, a
+	xor a
+	call SetWildDoubleByte
+	ld a, b
+	and a
+	jr z, .done
+	call GetSpawnPartner
+	cp c
+	jr nz, .done
+	xor a
+	call SetWildDoubleByte
+.done
+	pop de
+	pop bc
+	pop af
+	ret
+
 ClearWildSpawns::
 ; Continue: the saved map objects may hold spawns of a map visit that's over
 ; (their species slots aren't saved): remove them.
@@ -1698,6 +1923,7 @@ ClearWildSpawns::
 
 RemoveWildSpawn:
 ; a = map object: delete its object struct and free the slot.
+	call UnlinkSpawnPartner
 	push af
 	call IsAlphaSpot
 	jr nz, .not_alpha_spot
@@ -2087,13 +2313,54 @@ WildSpawnLoadBattle:
 	ld [wBattleType], a
 	ld a, TRUE
 	ld [wWildSpawnBattle], a
+	call .Partner
 	ld a, [wTempWildMonSpecies]
 	jmp PlayMonCry
 
+.Partner:
+; a linked partner joins: a wild double battle
+	ldh a, [hLastTalked]
+	call GetSpawnPartner
+	and a
+	ret z
+	ld e, a
+	push de
+	call GetMapObject
+	ld hl, MAPOBJECT_SPAWN_LEVEL
+	add hl, bc
+	ld a, [hl]
+	push af
+	ld hl, MAPOBJECT_SPRITE
+	add hl, bc
+	ld a, [hl]
+	sub SPRITE_MON_1
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, wMonSpriteSpecies
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, h
+	and ~(1 << 7 | 1 << SPAWN_SLOT_ALPHA_F) ; the shiny and alpha bits
+	ld h, a
+	call GetPokemonIDFromIndex
+	ld b, a
+	pop af
+	ld c, a
+	pop de
+	farjp SetWildDoublePartner
+
 WildSpawnRemoveLastTalked:
+; (and its partner, if it battled too)
 	xor a
 	ld [wWildSpawnBattle], a
 	ldh a, [hLastTalked]
+	call RemoveWildSpawn
+	farcall TakeWildDoublePartnerObject
+	and a
+	ret z
 	jp RemoveWildSpawn
 
 WildSpawnBrain::

@@ -5,23 +5,29 @@
 
 ; Debug builds (pokecrystal_debug.gbc): every ordinary wild battle is a double, the
 ; partner a twin of the first foe, unless a partner is set. 0 turns this off.
-DEF DEBUG_WILD_DOUBLES EQU 1
+DEF DEBUG_WILD_DOUBLES EQU 0
 
 InitWildDouble::
 ; After InitEnemyWildmon loaded the first foe: if a partner is set and this battle can be
 ; a double, the partner is made too, both go to the OT party, and wDoubleBattle is set.
-; The partner is used up either way.
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wWildDoublePartner)
-	ldh [rSVBK], a
+; The partner is used up either way; wWildDoublePartnerObject stays only if it battles
+; (WildSpawnRemoveLastTalked takes it away after the battle).
 	ld hl, wWildDoublePartner
-	ld b, [hl] ; species
-	ld [hl], 0
+	call GetWildDoubleByte
+	ld b, a ; species
+	xor a
+	call SetWildDoubleByte
 	inc hl
-	ld c, [hl] ; level
-	pop af
-	ldh [rSVBK], a
+	call GetWildDoubleByte
+	ld c, a ; level
+	call .Pair
+	ret c
+	ld hl, wWildDoublePartnerObject
+	xor a
+	jp SetWildDoubleByte
+
+.Pair:
+; carry if the partner battles
 if DEF(_DEBUG) && DEBUG_WILD_DOUBLES
 	ld a, b
 	and a
@@ -52,7 +58,7 @@ endc
 	push de
 	call .SetExempt
 
-	; the partner (a wandering spawn's DVs are only the first's)
+	; the partner (with its own DVs if it's a wandering spawn)
 	pop de
 	pop bc
 	push de
@@ -64,9 +70,16 @@ endc
 	ld [wCurPartyLevel], a
 	ld a, [wWildSpawnBattle]
 	push af
-	xor a
-	ld [wWildSpawnBattle], a
+	ld a, [wWildSpawnDVs]
+	push af
+	ld a, [wWildSpawnDVs + 1]
+	push af
+	call .PartnerSpawnDVs
 	farcall LoadEnemyMon
+	pop af
+	ld [wWildSpawnDVs + 1], a
+	pop af
+	ld [wWildSpawnDVs], a
 	pop af
 	ld [wWildSpawnBattle], a
 	farcall NuzlockeWildEncounter
@@ -90,6 +103,26 @@ endc
 	ld [wOTPartyMonNicknames + MON_NAME_LENGTH], a
 	inc a
 	ld [wDoubleBattle], a
+	scf
+	ret
+
+.PartnerSpawnDVs:
+; wWildSpawnBattle and wWildSpawnDVs for the partner: a spawn's DVs (wWildDoublePartnerObject),
+; else none (random).
+	ld hl, wWildDoublePartnerObject
+	call GetWildDoubleByte
+	and a
+	ld [wWildSpawnBattle], a
+	ret z
+	call GetMapObject
+	ld hl, MAPOBJECT_SPAWN_DVS
+	add hl, bc
+	ld a, [hli]
+	ld [wWildSpawnDVs], a
+	ld a, [hl]
+	ld [wWildSpawnDVs + 1], a
+	ld a, TRUE
+	ld [wWildSpawnBattle], a
 	ret
 
 .SetExempt:
@@ -250,4 +283,35 @@ WildDoubleJoined::
 	ld hl, wOTPartyMon1 + MON_WILD_JOINED
 	call GetPartyLocation
 	ld [hl], 1
+	ret
+
+SetWildDoublePartner::
+; The next wild battle is a double with species b at level c; e = its map object if it's a
+; wandering spawn, else 0.
+	ld hl, wWildDoublePartner
+	ld a, b
+	call SetWildDoubleByte
+	inc hl
+	ld a, c
+	call SetWildDoubleByte
+	inc hl
+	ld a, e
+	jp SetWildDoubleByte
+
+ClearWildDoublePartner::
+	ld hl, wWildDoublePartner
+	xor a
+	call SetWildDoubleByte
+	ld hl, wWildDoublePartnerObject
+	jp SetWildDoubleByte
+
+TakeWildDoublePartnerObject::
+; After a wild battle: a = the partner's map object if it was a spawn that battled (else 0),
+; which is then forgotten.
+	ld hl, wWildDoublePartnerObject
+	call GetWildDoubleByte
+	push af
+	xor a
+	call SetWildDoubleByte
+	pop af
 	ret
