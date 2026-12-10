@@ -5668,7 +5668,6 @@ _MoveSelectionScreen:
 
 .battle_player_moves
 	call MoveInfoBox
-	call GetWeatherImage
 	ld a, [wSwappingMove]
 	and a
 	jr z, .interpret_joypad
@@ -5881,6 +5880,7 @@ MoveInfoBox:
 	xor a
 	ldh [hBGMapMode], a
 	farcall HideTypeIcons
+	call GetWeatherImage ; (right away: HideTypeIcons also hid the terrain's sprites)
 
 	ld a, [wPlayerDisableCount]
 	and a

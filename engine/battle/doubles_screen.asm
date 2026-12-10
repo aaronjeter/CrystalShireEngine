@@ -2245,31 +2245,6 @@ MoveMenuWeatherColumn:
 	ld a, 6
 	ret
 
-MoveMenuWeatherIconX:
-; After GetWeatherImage placed its sprites for column 0 (0-3 and 16-19; 4 is the target arrow,
-; hidden in the move menu): move them with the weather box.
-	call MoveMenuWeatherColumn
-	and a
-	ret z
-	add a
-	add a
-	add a ; * TILE_WIDTH
-	ld hl, wShadowOAMSprite00XCoord
-	call .Move
-	ld hl, wShadowOAMSprite16XCoord
-.Move:
-	ld de, SPRITEOAMSTRUCT_LENGTH
-	ld c, 4
-.loop
-	ld b, a
-	add [hl]
-	ld [hl], a
-	ld a, b
-	add hl, de
-	dec c
-	jr nz, .loop
-	ret
-
 MoveMenuBank1Cells:
 ; Set VRAM_BANK_1 in 4 attributes at hl.
 	ld b, 4

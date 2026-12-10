@@ -591,6 +591,10 @@ FieldImages::
 ; The move menu: the weather's picture (sprites 0-3, tiles 0-3) and the terrain's (sprites
 ; 16-19, tiles 4-7; sprite 4 is the double battles' target arrow, 8-15 the move icons) in
 ; the box above the move info (MoveMenuWeatherBox): side by side, or the only one in the middle.
+; MoveInfoBox calls it right after HideTypeIcons, which hides sprites 8-39 (all the type icon
+; slots) on every move change: the terrain's sprites are put back first, before any wait for a
+; VBlank, so they don't flash; each picture's sprites go up before its tiles (Request2bpp
+; waits for VBlanks; while scrolling the tiles are the same ones).
 	ld a, [wBattleWeather]
 	cp WEATHER_SNOW + 1
 	jr c, .got_weather
@@ -602,40 +606,22 @@ FieldImages::
 	or d
 	ret z
 
-	ld a, d
-	and a
-	jr z, .hide_weather
-	ld c, $18
-	ld a, e
-	and a
-	jr z, .got_weather_x
-	ld c, $10
-.got_weather_x
+	; the box's x (doubles: it can be further right)
 	push de
-	ld a, d
-	ld de, WeatherImages
-	call .Index
-	pop hl
-	push hl
-	ld a, h
-	ld hl, .WeatherPals - 1
-	call .Lookup
-	ld hl, wShadowOAMSprite00
-	ld b, 0
-	call .Draw
+	farcall MoveMenuWeatherColumn
+	add a
+	add a
+	add a ; * TILE_WIDTH
 	pop de
-	jr .terrain
+	push af
 
-.hide_weather
-	ld hl, wShadowOAMSprite00
-	call .Hide
-.terrain
+	; the terrain
 	ld a, e
 	and a
 	jr nz, .show_terrain
 	ld hl, wShadowOAMSprite16
 	call .Hide
-	jr .done
+	jr .weather
 
 .show_terrain
 	ld c, $18
@@ -644,19 +630,56 @@ FieldImages::
 	jr z, .got_terrain_x
 	ld c, $20
 .got_terrain_x
+	pop af
+	push af
+	add c
+	ld c, a
 	push de
 	ld a, e
 	ld de, TerrainImages
 	call .Index
 	pop hl
+	push hl
 	ld a, l
 	ld hl, .TerrainPals - 1
 	call .Lookup
 	ld hl, wShadowOAMSprite16
 	ld b, 4
 	call .Draw
+	pop de
+
+.weather
+	ld a, d
+	and a
+	jr nz, .show_weather
+	ld hl, wShadowOAMSprite00
+	call .Hide
+	jr .done
+
+.show_weather
+	ld c, $18
+	ld a, e
+	and a
+	jr z, .got_weather_x
+	ld c, $10
+.got_weather_x
+	pop af
+	push af
+	add c
+	ld c, a
+	ld a, d
+	push af
+	ld de, WeatherImages
+	call .Index
+	pop af
+	ld hl, .WeatherPals - 1
+	call .Lookup
+	ld hl, wShadowOAMSprite00
+	ld b, 0
+	call .Draw
 .done
-	farjp MoveMenuWeatherIconX ; (doubles: the box can be further right)
+	pop af
+	ret
 
 .Index:
 ; de = picture a (from 1) of the set at de. Preserves bc.
@@ -690,11 +713,17 @@ FieldImages::
 	ret
 
 .Draw:
-; The picture at de: its 4 tiles to tile b (0 or 4) of vTiles0, shown by the 4 sprites at hl
-; with palette a, its left edge at OAM x c.
-	push af
-	push hl
+; The picture at de: shown by the 4 sprites at hl with palette a, its left edge at OAM x c;
+; then its 4 tiles to tile b (0 or 4) of vTiles0.
+	push de
 	push bc
+	ld d, a
+	ld e, $58
+	call .Row
+	ld e, $60
+	call .Row
+	pop bc
+	pop de
 	ld hl, vTiles0
 	ld a, b
 	and a
@@ -702,14 +731,8 @@ FieldImages::
 	ld hl, vTiles0 tile 4
 .got_tiles
 	lb bc, BANK(WeatherImages), 4
-	call Request2bpp
-	pop bc
-	pop hl
-	pop af
-	ld d, a
-	ld e, $58
-	call .Row
-	ld e, $60
+	jmp Request2bpp
+
 .Row:
 	call .Sprite
 	ld a, c
