@@ -2836,10 +2836,6 @@ wMapReentryScriptQueueFlag:: db
 wMapReentryScriptBank:: db
 wMapReentryScriptAddress:: dw
 
-wTimeCyclesSinceLastCall:: db
-wReceiveCallDelay_MinsRemaining:: db
-wReceiveCallDelay_StartTime:: ds 3
-
 wBugContestMinsRemaining:: db
 wBugContestSecsRemaining:: db
 
@@ -3480,6 +3476,9 @@ SECTION "Battle Field Moves", WRAMX, BANK[1]
 wTailwindCounts:: db
 ; Trick Room: the turns left
 wTrickRoomCount:: db
+; the terrain (TERRAIN_*, 0: none) and the turns it has left
+wBattleTerrain:: db
+wTerrainCount:: db
 
 
 SECTION "Doubles Screen RAM", WRAMX, BANK[5], ALIGN[4]

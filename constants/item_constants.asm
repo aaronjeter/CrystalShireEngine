@@ -380,6 +380,10 @@ DEF TM01 EQU const_value
 	add_tm SLUDGE_WAVE
 	add_tm EARTHPOWER	
 	add_tm SHADOW_CLAW
+	add_tm ELECTRIC_TERRAIN
+	add_tm GRASSY_TERRAIN
+	add_tm MISTY_TERRAIN
+	add_tm PSYCHIC_TERRAIN
 	
 DEF NUM_TMS EQU __tmhm_value__ - 1
 

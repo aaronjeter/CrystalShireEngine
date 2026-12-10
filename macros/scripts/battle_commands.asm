@@ -201,6 +201,8 @@ ENDM
 	command tailwind                ; c4
 	command trickroom               ; c5
 	command auroraveil              ; c6
+	command terrain                 ; c7
+	command naturepower             ; c8
 DEF NUM_EFFECT_COMMANDS EQU const_value - 1
 
 	const_def -1, -1

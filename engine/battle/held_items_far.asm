@@ -81,11 +81,13 @@ StatusOrbEffect:
 	ret z
 	cp e
 	ret z
-; abilities (Water Veil, Immunity)
+; abilities (Water Veil, Immunity) and Misty Terrain
 	ld a, BATTLE_VARS_ABILITY
 	call GetBattleVar
 	ld c, a
 	farcall AbilityBlocksStatus
+	ret c
+	call TerrainBlocksStatusUser
 	ret c
 
 	push bc

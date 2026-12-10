@@ -1458,6 +1458,7 @@ DoublesBetweenTurnEffects:
 	call .faints
 	ret c
 	call HandleLeftovers
+	call HandleGrassyTerrain
 	call HandleRootRing
 	call HandleHealAbilities
 	call HandleWeatherHealAbilities
@@ -1466,7 +1467,7 @@ DoublesBetweenTurnEffects:
 	call HandleMysteryberry
 	call HandleSafeguard
 	call HandleScreens
-	farcall HandleFieldMoves ; Tailwind, Trick Room
+	farcall HandleFieldMoves ; Tailwind, Trick Room, the terrain
 	call HandleHealingItems
 	call HandleStatusOrbs
 	call DoublesUpdatePlayersInParty

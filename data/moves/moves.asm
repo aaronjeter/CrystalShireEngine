@@ -287,7 +287,7 @@ MovesGen2:
 	move EFFECT_BURN_HIT,          100, FIRE,           SPECIAL,		 90, 10,  10      ;HEAT_WAVE
 	move EFFECT_SNOWSCAPE,		         0, ICE,            STATUS,			100, 10,   0      ;SNOWSCAPE 
 	move EFFECT_FLINCH_HIT,         80, FIGHTING,       SPECIAL,		100, 20,  10      ;FOCUS_PUNCH 
-	move EFFECT_NORMAL_HIT,         85, GRASS,		    PHYSICAL,		100, 20,   0      ;NATURE_POWER 
+	move EFFECT_NATURE_POWER,       85, GRASS,		    PHYSICAL,		100, 20,   0      ;NATURE_POWER 
 	move EFFECT_CHARGE,              0, ELECTRIC,       STATUS,	    	100, 20,   0      ;CHARGE 
 	move EFFECT_RECOIL_HIT,        100, FIGHTING,       SPECIAL,		100, 10,   0      ;SUPERPOWER 
 	move EFFECT_BRICK_BREAK,        75, FIGHTING,       PHYSICAL,		100, 15,   0      ;BRICK_BREAK
@@ -406,6 +406,10 @@ MovesGen2:
 	move EFFECT_TAILWIND,            0, FLYING,         STATUS,			100, 15,   0      ;TAILWIND
 	move EFFECT_TRICK_ROOM,          0, PSYCHIC_TYPE,   STATUS,			100,  5,   0      ;TRICK_ROOM
 	move EFFECT_AURORA_VEIL,         0, ICE,            STATUS,			100, 20,   0      ;AURORA_VEIL
+	move EFFECT_TERRAIN,             0, ELECTRIC,       STATUS,			100, 10,   0      ;ELECTRIC_TERRAIN
+	move EFFECT_TERRAIN,             0, GRASS,          STATUS,			100, 10,   0      ;GRASSY_TERRAIN
+	move EFFECT_TERRAIN,             0, FAIRY,          STATUS,			100, 10,   0      ;MISTY_TERRAIN
+	move EFFECT_TERRAIN,             0, PSYCHIC_TYPE,   STATUS,			100, 10,   0      ;PSYCHIC_TERRAIN
 
 .IndirectEnd::
 

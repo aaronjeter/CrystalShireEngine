@@ -183,6 +183,11 @@ if DEF(_DEBUG)
 	giveitem TM_BRICK_BREAK
 	giveitem TM_ANCIENTPOWER
 
+	giveitem TM_ELECTRIC_TERRAIN
+	giveitem TM_GRASSY_TERRAIN
+	giveitem TM_MISTY_TERRAIN
+	giveitem TM_PSYCHIC_TERRAIN
+
 	giveitem HATCHET
 	giveitem PICKAXE
 	giveitem FLIPPERS

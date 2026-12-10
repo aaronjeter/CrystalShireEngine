@@ -201,4 +201,6 @@ BattleCommandPointers:
 	dw BattleCommand_Tailwind
 	dw BattleCommand_TrickRoom
 	dw BattleCommand_AuroraVeil
+	dw BattleCommand_Terrain
+	dw BattleCommand_NaturePower
 	assert_table_length NUM_EFFECT_COMMANDS

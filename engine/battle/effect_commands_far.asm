@@ -509,6 +509,8 @@ YawnEndOfTurn::
 	ld b, SLP_MASK
 	farcall AbilityBlocksStatus
 	ret c
+	call TerrainBlocksStatusOpp
+	ret c
 	farcall GetOpponentItem
 	ld a, b
 	cp HELD_PREVENT_SLEEP

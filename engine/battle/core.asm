@@ -319,6 +319,7 @@ HandleBetweenTurnEffects:
 
 .NoMoreFaintingConditions:
 	call HandleLeftovers
+	call HandleGrassyTerrain
 	call HandleRootRing
 	call HandleHealAbilities
 	call HandleWeatherHealAbilities
@@ -327,7 +328,7 @@ HandleBetweenTurnEffects:
 	call HandleMysteryberry
 	call HandleSafeguard
 	call HandleScreens
-	farcall HandleFieldMoves ; Tailwind, Trick Room
+	farcall HandleFieldMoves ; Tailwind, Trick Room, the terrain
 	call HandleHealingItems
 	call HandleStatusOrbs
 	call UpdateBattleMonInParty
@@ -1591,6 +1592,40 @@ HandleLeftovers:
 	call SwitchTurnCore
 	call RestoreHP
 	ld hl, BattleText_TargetRecoveredWithItem
+	jmp StdBattleTextbox
+
+HandleGrassyTerrain:
+; Grassy Terrain heals each battler on the ground by 1/16 of its max HP.
+	ld hl, .do_it
+	jmp ForEachBattler
+
+.do_it
+	farcall GrassyTerrainHeals
+	ret nc
+	ld hl, wBattleMonHP
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_hp
+	ld hl, wEnemyMonHP
+.got_hp
+	; not if it has fainted or is at max HP
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	or b
+	ret z
+	ld a, [hli]
+	cp b
+	jr nz, .restore
+	ld a, [hl]
+	cp c
+	ret z
+.restore
+	call GetSixteenthMaxHP
+	call SwitchTurnCore
+	call RestoreHP
+	ld hl, GrassyTerrainHealText
 	jmp StdBattleTextbox
 
 INCLUDE "engine/battle/end_turn_abilities.asm"
@@ -7556,55 +7591,7 @@ BattleStartMessage:
 	jmp StdBattleTextbox
 
 GetWeatherImage:
-	ld a, [wBattleWeather]
-	and a
-	ret z
-	ld de, RainWeatherImage
-	lb bc, PAL_BATTLE_OB_BLUE, 4
-	cp WEATHER_RAIN
-	jr z, .done
-	ld de, SunWeatherImage
-	ld b, PAL_BATTLE_OB_YELLOW
-	cp WEATHER_SUN
-	jr z, .done
-	ld de, SandstormWeatherImage
-	ld b, PAL_BATTLE_OB_BROWN
-	cp WEATHER_SANDSTORM
-	jr z, .done
-	ld de, SnowWeatherImage
-	ld b, PAL_BATTLE_OB_BLUE
-	cp WEATHER_SNOW
-	ret nz
-
-.done
-	push bc
-	ld b, BANK(WeatherImages) ; c = 4
-	ld hl, vTiles0
-	call Request2bpp
-	pop bc
-	ld hl, wShadowOAMSprite00
-	ld de, .WeatherImageOAMData ; in the box above the move info (MoveMenuWeatherBox)
-.loop
-	ld a, [de]
-	inc de
-	ld [hli], a
-	ld a, [de]
-	inc de
-	ld [hli], a
-	dec c
-	ld a, c
-	ld [hli], a
-	ld a, b
-	ld [hli], a
-	jr nz, .loop
-	farjp MoveMenuWeatherIconX ; (doubles: the box can be further right)
-
-.WeatherImageOAMData
-; positions are backwards since
-; we load them in reverse order
-	db $60, $20 ; y/x - bottom right
-	db $60, $18 ; y/x - bottom left
-	db $58, $20 ; y/x - top right
-	db $58, $18 ; y/x - top left
+; The move menu's weather and terrain pictures.
+	farjp FieldImages ; terrain.asm
 
 

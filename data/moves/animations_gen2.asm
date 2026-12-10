@@ -211,6 +211,10 @@ BattleAnimationsGen2::
 	anim_ptr BattleAnim_Tailwind ; TAILWIND
 	anim_ptr BattleAnim_TrickRoom ; TRICK_ROOM
 	anim_ptr BattleAnim_AuroraVeil ; AURORA_VEIL
+	anim_ptr BattleAnim_ElectricTerrain ; ELECTRIC_TERRAIN
+	anim_ptr BattleAnim_GrassyTerrain ; GRASSY_TERRAIN
+	anim_ptr BattleAnim_MistyTerrain ; MISTY_TERRAIN
+	anim_ptr BattleAnim_PsychicTerrain ; PSYCHIC_TERRAIN
 
 .IndirectEnd::
 
@@ -248,6 +252,23 @@ BattleAnim_TrickRoom:
 
 BattleAnim_AuroraVeil:
 	anim_call BattleAnim_LightScreen
+	anim_ret
+
+; The Terrain moves borrow other moves' animations.
+BattleAnim_ElectricTerrain:
+	anim_call BattleAnim_ThunderWave
+	anim_ret
+
+BattleAnim_GrassyTerrain:
+	anim_call BattleAnim_Synthesis
+	anim_ret
+
+BattleAnim_MistyTerrain:
+	anim_call BattleAnim_Mist
+	anim_ret
+
+BattleAnim_PsychicTerrain:
+	anim_call BattleAnim_PsychUp
 	anim_ret
 
 BattleAnim_Enervate:

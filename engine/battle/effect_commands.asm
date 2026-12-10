@@ -1339,6 +1339,7 @@ BattleCommand_Stab:
 	push de
 	push bc
 	farcall DoWeatherModifiers
+	farcall DoTerrainModifiers
 	pop bc
 	pop de
 	pop hl
@@ -6051,6 +6052,9 @@ BattleCommand_ConfuseTarget:
 	ld b, ABILITY_OWN_TEMPO
 	call CheckOppAbility
 	ret z
+	ld b, 0 ; confusion
+	farcall TerrainBlocksStatusOpp ; Misty Terrain
+	ret c
 	ld a, [wEffectFailed]
 	and a
 	ret nz
@@ -6077,6 +6081,10 @@ BattleCommand_Confuse:
 	jmp StdBattleTextbox
 
 .no_item_protection
+	ld b, 0 ; confusion
+	farcall TerrainBlocksStatusOpp ; Misty Terrain
+	ld c, $ff
+	jmp c, FailStatusMoveAbility
 	ld bc, ABILITY_OWN_TEMPO << 8 | ABILITY_OWN_TEMPO
 	call CheckOppAbility
 	jmp z, FailStatusMoveAbility
@@ -6522,6 +6530,12 @@ BattleCommand_Heal:
 	call GetBattleVar
 	cp ABILITY_INSOMNIA
 	jr z, .insomnia
+	; nor can a battler on the ground fall asleep on Electric or Misty Terrain
+	push bc
+	ld b, SLP_MASK
+	farcall TerrainBlocksStatusUser
+	pop bc
+	jr c, .insomnia
 	pop af
 
 	push hl
@@ -7327,3 +7341,9 @@ BattleCommand_TrickRoom:
 
 BattleCommand_AuroraVeil:
 	farjp _BattleCommand_AuroraVeil ; move_effects/support_moves_2.asm
+
+BattleCommand_Terrain:
+	farjp _BattleCommand_Terrain ; terrain.asm
+
+BattleCommand_NaturePower:
+	farjp _BattleCommand_NaturePower ; terrain.asm

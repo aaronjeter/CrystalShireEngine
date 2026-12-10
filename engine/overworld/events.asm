@@ -1075,7 +1075,7 @@ RunMemScript::
 	push af
 	xor a
 	ld hl, wMapReentryScriptQueueFlag
-	ld bc, 8
+	ld bc, wMapReentryScriptAddress + 2 - wMapReentryScriptQueueFlag
 	rst ByteFill
 	pop af
 	ret

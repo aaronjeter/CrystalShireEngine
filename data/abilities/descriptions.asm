@@ -113,6 +113,10 @@ AbilityDescriptions:
 	dw SynchronizeDesc
 	dw ShellArmorDesc
 	dw PoisonHealDesc
+	dw ElectricSurgeDesc
+	dw GrassySurgeDesc
+	dw MistySurgeDesc
+	dw PsychicSurgeDesc
 	assert_table_length NUM_ABILITIES
 
 NoAbilityDesc:
@@ -554,5 +558,21 @@ ShellArmorDesc:
 PoisonHealDesc:
 	desc  "Poison restores HP"
 	next  "instead of hurting.@"
+
+ElectricSurgeDesc:
+	desc  "Sets Electric"
+	next  "Terrain on entry.@"
+
+GrassySurgeDesc:
+	desc  "Sets Grassy"
+	next  "Terrain on entry.@"
+
+MistySurgeDesc:
+	desc  "Sets Misty"
+	next  "Terrain on entry.@"
+
+PsychicSurgeDesc:
+	desc  "Sets Psychic"
+	next  "Terrain on entry.@"
 
 	end_compress_descriptions

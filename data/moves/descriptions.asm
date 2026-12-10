@@ -388,6 +388,10 @@ MoveDescriptionsGen2:
 	dw TailwindDescription
 	dw TrickRoomDescription
 	dw AuroraVeilDescription
+	dw ElectricTerrainDescription
+	dw GrassyTerrainDescription
+	dw MistyTerrainDescription
+	dw PsychicTerrainDescription
 .IndirectEnd::
 
 InvalidMoveDescription:
@@ -1879,5 +1883,21 @@ SwitchHitDescription:
 AuroraVeilDescription:
 	desc "Halves damage for"
 	next "5 turns in snow.@"
+
+ElectricTerrainDescription:
+	desc "5 turns: Electric"
+	next "up, no sleep.@"
+
+GrassyTerrainDescription:
+	desc "5 turns: Grass up,"
+	next "heals each turn.@"
+
+MistyTerrainDescription:
+	desc "5 turns: no status"
+	next "Dragon is halved.@"
+
+PsychicTerrainDescription:
+	desc "5 turns: Psychic"
+	next "up, no priority.@"
 
 	end_compress_descriptions

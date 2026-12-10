@@ -413,4 +413,8 @@ MoveAttributeData:
 	move_attr USER_SIDE                            ; TAILWIND
 	move_attr FIELD                                ; TRICK_ROOM
 	move_attr USER_SIDE                            ; AURORA_VEIL
+	move_attr FIELD                                ; ELECTRIC_TERRAIN
+	move_attr FIELD                                ; GRASSY_TERRAIN
+	move_attr FIELD                                ; MISTY_TERRAIN
+	move_attr FIELD                                ; PSYCHIC_TERRAIN
 .IndirectEnd::

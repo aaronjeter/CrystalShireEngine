@@ -243,6 +243,15 @@ DEF SUBSTATUS_AQUA_RING EQU 7 ; heals at the end of each turn
 DEF TAILWIND_TURNS   EQU 4 ; with the turn it's used
 DEF TRICK_ROOM_TURNS EQU 5
 
+; wBattleTerrain (engine/battle/terrain.asm)
+	const_def 1
+	const TERRAIN_ELECTRIC ; Electric moves x1.3, no sleep
+	const TERRAIN_GRASSY   ; Grass moves x1.3, heals 1/16 a turn, Earthquake & co. halved
+	const TERRAIN_MISTY    ; no status or confusion, Dragon moves halved
+	const TERRAIN_PSYCHIC  ; Psychic moves x1.3, priority moves fail
+DEF NUM_TERRAINS EQU const_value - 1
+DEF TERRAIN_TURNS EQU 5 ; with the turn it starts
+
 ; values in wBattleWeather
 	const_def
 	const WEATHER_NONE

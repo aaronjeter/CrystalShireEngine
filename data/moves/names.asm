@@ -379,4 +379,8 @@ MoveNames::
 	li "Tailwind"
 	li "Trick Room"
 	li "Aurora Veil"
+	li "Elec Terrain"
+	li "GrassTerrain"
+	li "MistyTerrain"
+	li "PsychTerrain"
 	assert_list_length NUM_ATTACKS

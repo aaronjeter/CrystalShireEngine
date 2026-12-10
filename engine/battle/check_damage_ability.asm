@@ -435,8 +435,12 @@ PoisonTouch:
 ; Status immunity abilities ---------------------------------------------------
 
 OppAbilityBlocksStatus:
-; Return carry if the target's ability prevents status bits b.
+; Return carry if the target's ability prevents status bits b (c = the ability), or the
+; terrain does (c = $ff: Misty and Electric Terrain, terrain.asm).
 ; Preserves b, de and hl.
+	farcall TerrainBlocksStatusOpp
+	ld c, $ff
+	ret c
 	call GetBreakableOppAbility
 	ld c, a
 	; fallthrough
@@ -552,7 +556,11 @@ CheckOppAbility:
 
 FailStatusMoveAbility:
 ; A status move was blocked by the target's ability: its popup, then
-; "It doesn't affect <TARGET>!"
+; "It doesn't affect <TARGET>!". With c = $ff (OppAbilityBlocksStatus) the terrain blocked it.
+	inc c
+	jr nz, .ability
+	farjp FailStatusMoveTerrain
+.ability
 	farcall AbilityPopupTarget
 	call AnimateFailedMove
 	ld hl, ProtectedByAbilityText

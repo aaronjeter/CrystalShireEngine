@@ -100,6 +100,10 @@ ENDM
 	entrance_ability ABILITY_DROUGHT,         ENTRANCE_FIELD,         .HasDrought
 	entrance_ability ABILITY_SAND_STREAM,     ENTRANCE_FIELD,         .HasSandStream
 	entrance_ability ABILITY_SNOW_WARNING,    ENTRANCE_FIELD,         .HasSnowWarning
+	entrance_ability ABILITY_ELECTRIC_SURGE,  ENTRANCE_FIELD,         .HasElectricSurge
+	entrance_ability ABILITY_GRASSY_SURGE,    ENTRANCE_FIELD,         .HasGrassySurge
+	entrance_ability ABILITY_MISTY_SURGE,     ENTRANCE_FIELD,         .HasMistySurge
+	entrance_ability ABILITY_PSYCHIC_SURGE,   ENTRANCE_FIELD,         .HasPsychicSurge
 	entrance_ability ABILITY_INTIMIDATE,      ENTRANCE_EACH_FOE,      .HasIntimidate
 	entrance_ability ABILITY_MYSTIFY,         ENTRANCE_EACH_FOE,      .HasMystify
 	entrance_ability ABILITY_SNARE,           ENTRANCE_EACH_FOE,      .HasSnare
@@ -230,6 +234,28 @@ ENDM
     call StdBattleTextbox
 	;call HandleWeather
 	ret	
+
+.HasElectricSurge:
+	ld a, TERRAIN_ELECTRIC
+	jr .Surge
+.HasGrassySurge:
+	ld a, TERRAIN_GRASSY
+	jr .Surge
+.HasMistySurge:
+	ld a, TERRAIN_MISTY
+	jr .Surge
+.HasPsychicSurge:
+	ld a, TERRAIN_PSYCHIC
+.Surge:
+; The terrain a starts (terrain.asm), unless it is up already.
+	ld hl, wBattleTerrain
+	cp [hl]
+	ret z
+	push af
+	call EntranceAbilityPopup
+	call AbilityAnimationCleanup
+	pop af
+	farjp SurgeAbility
 
 .HasIntimidate:
 	call EntranceAbilityPopup

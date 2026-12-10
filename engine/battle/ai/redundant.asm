@@ -58,6 +58,7 @@ AI_Redundant:
 	dbw EFFECT_TAILWIND,     .Tailwind
 	dbw EFFECT_TRICK_ROOM,   .TrickRoom
 	dbw EFFECT_AURORA_VEIL,  .AuroraVeil
+	dbw EFFECT_TERRAIN,      .Terrain
 	db -1
 
 .LightScreen:
@@ -265,6 +266,10 @@ AI_Redundant:
 	ld a, [wEnemyScreens]
 	bit SCREENS_AURORA_VEIL, a
 	ret
+
+.Terrain:
+; its terrain is up already
+	farjp AITerrainRedundant
 
 .TrickRoom:
 ; to start it when the player's battler is faster, to end it when the enemy's is

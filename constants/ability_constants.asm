@@ -114,6 +114,10 @@
 	const ABILITY_SYNCHRONIZE
 	const ABILITY_SHELL_ARMOR
 	const ABILITY_POISON_HEAL
+	const ABILITY_ELECTRIC_SURGE
+	const ABILITY_GRASSY_SURGE
+	const ABILITY_MISTY_SURGE
+	const ABILITY_PSYCHIC_SURGE
 DEF NUM_ABILITIES EQU const_value
 
 ; ability slots: which of its species' three abilities a Pokemon has

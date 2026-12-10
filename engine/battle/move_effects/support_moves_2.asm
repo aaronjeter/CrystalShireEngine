@@ -24,11 +24,18 @@ _BattleCommand_QuickGuard:
 
 QuickGuardBlocks:
 ; BattleCommand_CheckHit (from WideGuardBlocks): nz (after "<TARGET> is protected by Quick
-; Guard!") if the target's side has Quick Guard up and the move has priority (above
-; BASE_PRIORITY, with Prankster and Gale Wings). Else z.
+; Guard!" or "...by the terrain!") if the move has priority (above BASE_PRIORITY, with
+; Prankster and Gale Wings) and the target's side has Quick Guard up or the target is on
+; the ground on Psychic Terrain. Else z.
 	call GetTargetScreens
 	bit SCREENS_QUICK_GUARD, [hl]
+	ld hl, QuickGuardProtectedText
+	jr nz, .check_priority
+	call TerrainBlocksPriority
 	ret z
+	ld hl, TerrainProtectsText
+.check_priority
+	push hl
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
 	ld c, a
@@ -38,12 +45,12 @@ QuickGuardBlocks:
 	call GetBattleVarAddr
 	ld a, c
 	farcall ApplyPrankster
+	pop hl
 	ld a, b
 	cp BASE_PRIORITY + 1
 	jr c, .no
 	ld c, 40
 	call DelayFrames
-	ld hl, QuickGuardProtectedText
 	call StdBattleTextbox
 	ld c, 40
 	call DelayFrames
@@ -188,7 +195,7 @@ AuroraVeilTick::
 ; ---------------------------------------------------------------- the end of the turn
 
 HandleFieldMoves::
-; Count down each side's tailwind and Trick Room.
+; Count down each side's tailwind, Trick Room and the terrain.
 	ld hl, wTailwindCounts
 	ld a, [hl]
 	and $f
@@ -214,11 +221,13 @@ HandleFieldMoves::
 	ld hl, wTrickRoomCount
 	ld a, [hl]
 	and a
-	ret z
+	jr z, .terrain
 	dec [hl]
-	ret nz
+	jr nz, .terrain
 	ld hl, TrickRoomEndText
-	jmp StdBattleTextbox
+	call StdBattleTextbox
+.terrain
+	jp HandleTerrainCount
 
 ; ---------------------------------------------------------------- the AI
 

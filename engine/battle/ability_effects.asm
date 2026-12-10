@@ -84,6 +84,8 @@ _HandleContactStatusAbilities:
 	farcall AbilityBlocksStatus
 	pop hl
 	ret c
+	farcall TerrainBlocksStatusUser ; Misty Terrain
+	ret c
 
 ; Inflict the status. Switch turns so the attacker is the "opponent";
 ; the existing status helpers all act on the opponent.
@@ -925,6 +927,8 @@ SynchronizeStatus:
 	call GetBattleVar
 	ld c, a
 	farcall AbilityBlocksStatus
+	jp c, .done
+	farcall TerrainBlocksStatusOpp ; Misty Terrain
 	jp c, .done
 
 	ld a, BATTLE_VARS_STATUS_OPP

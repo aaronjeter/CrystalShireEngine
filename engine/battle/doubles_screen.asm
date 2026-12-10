@@ -2204,10 +2204,11 @@ MoveMenuDivider:
 	; fallthrough
 
 MoveMenuWeatherBox:
-; With weather: a box for GetWeatherImage's icon, like the old singles move info box, on rows
-; 8-11 over a back pic (see MoveMenuWeatherColumn). MoveMenuClosed removes it.
+; With weather or a terrain: a box for GetWeatherImage's pictures, like the old singles move
+; info box, on rows 8-11 over a back pic (see MoveMenuWeatherColumn). MoveMenuClosed removes it.
 	ld a, [wBattleWeather]
-	and a
+	ld hl, wBattleTerrain
+	or [hl]
 	ret z
 	call MoveMenuWeatherColumn
 	hlcoord 0, 8
@@ -2233,7 +2234,8 @@ MoveMenuWeatherColumn:
 	ret
 
 MoveMenuWeatherIconX:
-; After GetWeatherImage placed its 4 sprites for column 0: move them with the weather box.
+; After GetWeatherImage placed its sprites for column 0 (0-3 and 16-19; 4 is the target arrow,
+; hidden in the move menu): move them with the weather box.
 	call MoveMenuWeatherColumn
 	and a
 	ret z
@@ -2241,6 +2243,9 @@ MoveMenuWeatherIconX:
 	add a
 	add a ; * TILE_WIDTH
 	ld hl, wShadowOAMSprite00XCoord
+	call .Move
+	ld hl, wShadowOAMSprite16XCoord
+.Move:
 	ld de, SPRITEOAMSTRUCT_LENGTH
 	ld c, 4
 .loop

@@ -111,6 +111,10 @@ AbilityNames:
 	dw SynchronizeNameString
 	dw ShellArmorNameString
 	dw PoisonHealNameString
+	dw ElectricSurgeNameString
+	dw GrassySurgeNameString
+	dw MistySurgeNameString
+	dw PsychicSurgeNameString
 	assert_table_length NUM_ABILITIES
 
 NoAbilityNameString:
@@ -442,3 +446,15 @@ ShellArmorNameString:
 
 PoisonHealNameString:
 	db "Poison Heal@"
+
+ElectricSurgeNameString:
+	db "Electric Surge@"
+
+GrassySurgeNameString:
+	db "Grassy Surge@"
+
+MistySurgeNameString:
+	db "Misty Surge@"
+
+PsychicSurgeNameString:
+	db "Psychic Surge@"

@@ -193,4 +193,6 @@ MoveEffectsPointers:
 	dw Tailwind
 	dw TrickRoom
 	dw AuroraVeil
+	dw Terrain
+	dw NaturePower
 	assert_table_length NUM_MOVE_EFFECTS

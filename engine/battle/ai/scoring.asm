@@ -372,6 +372,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_TAILWIND,         AI_Smart_Tailwind
 	dbw EFFECT_TRICK_ROOM,       AI_Smart_TrickRoom
 	dbw EFFECT_AURORA_VEIL,      AI_Smart_AuroraVeil
+	dbw EFFECT_TERRAIN,          AI_Smart_Terrain
 	db -1 ; end
 
 AI_Smart_QuickGuard:
@@ -407,6 +408,19 @@ AI_Smart_AuroraVeil:
 ; without snow or when it is up).
 	call AICheckEnemyHalfHP
 	ret nc
+	dec [hl]
+	dec [hl]
+	ret
+
+AI_Smart_Terrain:
+; Encourage a Terrain move that helps its user (AITerrainHelps); else discourage it.
+	push hl
+	farcall AITerrainHelps
+	pop hl
+	jr c, .encourage
+	inc [hl]
+	ret
+.encourage
 	dec [hl]
 	dec [hl]
 	ret
@@ -3517,9 +3531,14 @@ AI_Ability:
 .not_poison_heal
 	call AIGetPlayerAbility
 	ld c, a
-	farjp AbilityBlocksStatus
+	farcall AbilityBlocksStatus
+	ret c
+	farjp AITerrainBlocksStatus ; Misty and Electric Terrain
 
 .own_tempo
+	ld b, 0 ; confusion
+	farcall AITerrainBlocksStatus
+	ret c
 	ld c, ABILITY_OWN_TEMPO
 	jr .check_ability
 .sturdy

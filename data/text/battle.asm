@@ -1129,6 +1129,57 @@ AuroraVeilEndText:
 	line "Aurora Veil ended!"
 	prompt
 
+ElectricTerrainText:
+	text "Electricity runs"
+	line "across the field!"
+	prompt
+
+GrassyTerrainText:
+	text "Grass grew to"
+	line "cover the field!"
+	prompt
+
+MistyTerrainText:
+	text "Mist swirled"
+	line "around the field!"
+	prompt
+
+PsychicTerrainText:
+	text "The field got"
+	line "weird!"
+	prompt
+
+ElectricTerrainEndText:
+	text "The electricity"
+	line "left the field."
+	prompt
+
+GrassyTerrainEndText:
+	text "The grass"
+	line "disappeared."
+	prompt
+
+MistyTerrainEndText:
+	text "The mist"
+	line "disappeared."
+	prompt
+
+PsychicTerrainEndText:
+	text "The weirdness"
+	line "left the field."
+	prompt
+
+GrassyTerrainHealText:
+	text "The grass heals"
+	line "<TARGET>!"
+	prompt
+
+TerrainProtectsText:
+	text "The terrain"
+	line "protects"
+	cont "<TARGET>!"
+	prompt
+
 TrickRoomEndText:
 	text "The twisted"
 	line "dimensions went"

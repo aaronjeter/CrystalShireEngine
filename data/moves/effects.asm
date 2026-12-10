@@ -2518,6 +2518,34 @@ AuroraVeil:
 	auroraveil
 	endmove
 
+Terrain:
+	checkobedience
+	usedmovetext
+	doturn
+	terrain
+	endmove
+
+NaturePower:
+	checkobedience
+	usedmovetext
+	doturn
+	critical
+	naturepower
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	buildopponentrage
+	kingsrock
+	endmove
+
 FakeOut:
 	checkobedience
 	usedmovetext

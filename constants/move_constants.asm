@@ -384,6 +384,10 @@ DEF GEN1_MOVES EQU const_value - 1
 	const TAILWIND
 	const TRICK_ROOM
 	const AURORA_VEIL
+	const ELECTRIC_TERRAIN
+	const GRASSY_TERRAIN
+	const MISTY_TERRAIN
+	const PSYCHIC_TERRAIN
 
 DEF GEN2_MOVES EQU const_value - 1
 
