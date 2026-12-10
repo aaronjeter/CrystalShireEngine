@@ -276,9 +276,55 @@ ReadMapEvents::
 
 	pop af
 	and a ; skip object events?
-	ret nz
+	jr nz, RefreshObjectEvents
 
 	jmp ReadObjectEvents
+
+RefreshObjectEvents:
+; Continue (the saved map objects are kept): the map's own objects take everything but their
+; places from its object_events again, hl. A save made with an older build of the ROM keeps
+; script pointers (and sprites, flags...) that a rebuilt ROM may have moved: an item ball's
+; script then read garbage. Wild spawns and alpha spots come after the map's objects and
+; aren't touched. If the map's number of objects changed, only the first ones are refreshed.
+	ld a, [hli]
+	ld c, a
+	ld a, [wCurMapObjectEventCount]
+	cp c
+	jr c, .got_count
+	ld a, c
+.got_count
+	and a
+	ret z
+	ld c, a
+	ld d, h
+	ld e, l
+	ld hl, wMap1Object
+.loop
+	push bc
+	push hl
+	assert MAPOBJECT_SPRITE == 1 && MAPOBJECT_Y_COORD == 2 && MAPOBJECT_X_COORD == 3
+	inc hl
+	ld a, [de] ; sprite
+	inc de
+	ld [hli], a
+	inc de ; (y and x: the saved ones)
+	inc de
+	inc hl
+	inc hl
+	ld b, OBJECT_EVENT_SIZE - 3
+.copy
+	ld a, [de]
+	inc de
+	ld [hli], a
+	dec b
+	jr nz, .copy
+	pop hl
+	ld bc, MAPOBJECT_LENGTH
+	add hl, bc
+	pop bc
+	dec c
+	jr nz, .loop
+	ret
 
 ReadMapScripts::
 	ld hl, wMapScriptsPointer
