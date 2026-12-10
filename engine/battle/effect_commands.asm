@@ -5410,6 +5410,13 @@ BattleCommand_ForceSwitch:
 	jmp z, .fail
 	cp BATTLETYPE_SUICUNE
 	jmp z, .fail
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE
+	jr nz, .not_wild_double
+	ld a, [wDoubleBattle]
+	and a
+	jmp nz, .fail ; wild double battles: nobody is forced out
+.not_wild_double
 	ldh a, [hBattleTurn]
 	and a
 	jmp nz, .force_player_switch

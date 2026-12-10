@@ -8,6 +8,9 @@ BattleCommand_Teleport:
 	jr z, .failed
 	cp BATTLETYPE_SUICUNE
 	jr z, .failed
+	ld a, [wDoubleBattle]
+	and a
+	jr nz, .failed ; (wild double battles too)
 
 	ld a, BATTLE_VARS_SUBSTATUS5_OPP
 	call GetBattleVar

@@ -14,6 +14,16 @@ WildPokemonAppearedText:
 	line "appeared!"
 	prompt
 
+WildPairAppearedText:
+	text "Wild @"
+	text_ram wStringBuffer1
+	text_start
+	line "and @"
+	text_ram wStringBuffer3
+	text_start
+	cont "appeared!"
+	prompt
+
 WildAlphaAppearedText:
 	text "Wild @"
 	text_ram wEnemyMonNickname

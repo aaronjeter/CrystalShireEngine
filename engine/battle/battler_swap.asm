@@ -82,6 +82,9 @@ BattlerSwapList:
 	swap_enemy BSLOT_PARTICIPANTS_ALL,    wBattleParticipantsIncludingFainted, 1
 	swap_enemy BSLOT_HP_AT_PLAYER_SWITCH, wEnemyHPAtTimeOfPlayerSwitch, 2
 	swap_enemy BSLOT_AI_ITEM_STATE,       wEnemyItemState, 1 ; trainer AI item use for this battler
+	swap_enemy BSLOT_WILD_MOVES,          wWildMonMoves, NUM_MOVES ; a wild foe's own moves and PP
+	swap_enemy BSLOT_WILD_PP,             wWildMonPP, NUM_MOVES
+	swap_enemy BSLOT_WILD_MON,            wWildMonEVs, NUM_STATS + 7 ; its EVs, ability slot, marks, color, DVs, Nuzlocke rule
 	db 0 ; end
 
 	assert BATTLER_SWAP_TOTAL == BATTLER_SLOT_SIZE, \
@@ -97,6 +100,7 @@ BattlerSwapList:
 	assert wPlayerProtectCount + 1 - wPlayerRolloutCount == 8
 	assert wEnemyProtectCount + 1 - wEnemyRolloutCount == 8
 	assert wEnemySwitchMonIndex + 1 - wEnemyAISwitchScore == 3
+	assert wNuzlockeEncounter + 1 - wWildMonEVs == NUM_STATS + 7
 
 GetBattlerSlotAddress::
 ; hl = the address of field hl (BSLOT_*) of slot a, in WRAMX bank BANK(wBattlerSlots).
@@ -177,6 +181,43 @@ BattlerSlotMask::
 
 .masks
 	db 1 << BATTLER_SLOT_P1, 1 << BATTLER_SLOT_P2, 1 << BATTLER_SLOT_E1, 1 << BATTLER_SLOT_E2
+
+WildDoubleFleeSpeed::
+; Fleeing a wild double battle: hEnemyMonSpeed = the faster foe's Speed.
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE
+	ret nz
+	ld a, [wDoubleBattle]
+	and a
+	ret z
+	ld a, [wAreaSlots + 1]
+	xor 1 ; the other foe
+	ld b, a
+	call BattlerSlotMask
+	ld hl, wEmptyBattlerSlots
+	and [hl]
+	ret nz
+	ld a, b
+	ld hl, BSLOT_MON + wEnemyMonSpeed - wEnemyMon
+	call ReadBattlerSlotByte
+	ld d, a
+	ld a, b
+	ld hl, BSLOT_MON + wEnemyMonSpeed + 1 - wEnemyMon
+	call ReadBattlerSlotByte
+	ld e, a
+	ldh a, [hEnemyMonSpeed]
+	cp d
+	jr c, .faster
+	ret nz
+	ldh a, [hEnemyMonSpeed + 1]
+	cp e
+	ret nc
+.faster
+	ld a, d
+	ldh [hEnemyMonSpeed], a
+	ld a, e
+	ldh [hEnemyMonSpeed + 1], a
+	ret
 
 SwapInBattlerSlot::
 ; Load slot a into its side's area (wAreaSlots), saving the battler that was loaded there.

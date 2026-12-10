@@ -142,6 +142,30 @@ NuzlockeAreaFlagAction::
 	ld hl, wNuzlockeAreaFlags
 	jmp FlagActionInPlayerData2
 
+NuzlockeAreaUsed::
+; c = nonzero if the current area's catch is used.
+	call GetNuzlockeArea
+	ld b, CHECK_FLAG
+	jr NuzlockeAreaFlagAction
+
+NuzlockeWildPartner::
+; Wild double battles, after NuzlockeWildEncounter for the second foe: d = nonzero if
+; the area's catch was used before the battle. The pair is one encounter: if the first
+; foe used the area, the second can be caught too (unless its family was caught).
+	ld a, [wNuzlockeEncounter]
+	cp NUZLOCKE_AREA_USED
+	ret nz
+	ld a, d
+	and a
+	ret nz
+	call NuzlockeFamilyCaught
+	ld a, NUZLOCKE_FAMILY_CAUGHT
+	jr c, .got_rule
+	ld a, NUZLOCKE_CATCHABLE
+.got_rule
+	ld [wNuzlockeEncounter], a
+	ret
+
 NuzlockeFamilyCaught:
 ; Carry if a Pokémon with the same first evolution stage as wTempEnemyMonSpecies
 ; is registered as caught in the Pokédex.

@@ -3859,3 +3859,9 @@ SECTION "Anim Log", WRAMX, BANK[1]
 wAnimLogCount:: db
 wAnimLog:: ds 2 * 16
 endc
+
+
+SECTION "Wild Double RAM", WRAMX, BANK[5]
+
+wWildDoublePartner:: db ; the second wild Pokémon of the next wild battle (0: a single battle)
+wWildDoublePartnerLevel:: db

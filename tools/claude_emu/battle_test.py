@@ -1021,8 +1021,8 @@ SHARED = {
     'wBattleWeather': 'field', 'wWeatherCount': 'field', 'wLoweredStat': 'per action',
     'wEffectFailed': 'per action', 'wFailedMessage': 'per action', 'wEnemyGoesFirst': 'turn order (step 4)',
     'wTempLevel': 'temp', 'wExpShareShift': 'EXP routine',
-    'wBeatUpHitAtLeastOnce': 'per action', 'wBattleEnded': 'battle', 'wWildMonMoves': 'wild battle',
-    'wWildMonPP': 'wild battle', 'wAmuletCoin': 'battle', 'wSomeoneIsRampaging': 'per action (cleared in DoTurn)',
+    'wBeatUpHitAtLeastOnce': 'per action', 'wBattleEnded': 'battle',
+    'wAmuletCoin': 'battle', 'wSomeoneIsRampaging': 'per action (cleared in DoTurn)',
     'wAbilitySlotOverride': 'Pokemon creation, not battle', 'wBattleMode': 'battle',
     # unnamed padding after a variable
     'wWildMon+1': 'padding', 'wPlayerTurnsTaken+1': 'padding', 

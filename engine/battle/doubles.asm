@@ -1557,7 +1557,15 @@ DoublesFaintSlot:
 	call MarkBattlerSlotEmpty
 	call CheckEnemyTrainerDefeated
 	jr nz, .continue
+	call CheckWildDouble
+	jr c, .wild_won
 	call WinTrainerBattle
+	scf
+	ret
+
+.wild_won
+	ld a, 1
+	ld [wBattleEnded], a
 	scf
 	ret
 

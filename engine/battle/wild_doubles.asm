@@ -1,0 +1,218 @@
+; Wild double battles: two wild Pokémon at once (wWildDoublePartner is the second).
+; Both are made like any wild Pokémon, then kept in the OT party, so the double battle
+; engine sends them out and swaps them like a trainer's. Each foe's wild data (wWildMon*,
+; wNuzlockeEncounter) goes with its battler slot (BattlerSwapList).
+
+; Debug builds (pokecrystal_debug.gbc): every ordinary wild battle is a double, the
+; partner a twin of the first foe, unless a partner is set. 0 turns this off.
+DEF DEBUG_WILD_DOUBLES EQU 1
+
+DEF MON_WILD_RULE EQU MON_OT_ID ; a wild foe's wNuzlockeEncounter, in its OT party struct
+
+InitWildDouble::
+; After InitEnemyWildmon loaded the first foe: if a partner is set and this battle can be
+; a double, the partner is made too, both go to the OT party, and wDoubleBattle is set.
+; The partner is used up either way.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wWildDoublePartner)
+	ldh [rSVBK], a
+	ld hl, wWildDoublePartner
+	ld b, [hl] ; species
+	ld [hl], 0
+	inc hl
+	ld c, [hl] ; level
+	pop af
+	ldh [rSVBK], a
+if DEF(_DEBUG) && DEBUG_WILD_DOUBLES
+	ld a, b
+	and a
+	jr nz, .got_partner
+	ld a, [wEnemyMonSpecies] ; debug builds: a twin of the first foe
+	ld b, a
+	ld a, [wCurPartyLevel]
+	ld c, a
+.got_partner
+endc
+	ld a, b
+	and a
+	ret z
+	call .CanPair
+	ret nc
+	push bc
+
+	; the area's Nuzlocke catch before this encounter (d: nonzero if used)
+	farcall NuzlockeAreaUsed
+	ld d, c
+	ld a, [wNuzlockeEncounter]
+	ld e, a ; the rule a script set for this battle
+	push de
+	farcall NuzlockeWildEncounter
+	xor a
+	call CopyEnemyMonToOTParty
+
+	; the partner (a wandering spawn's DVs are only the first's)
+	pop de
+	pop bc
+	push de
+	ld a, e
+	ld [wNuzlockeEncounter], a
+	ld a, b
+	ld [wTempEnemyMonSpecies], a
+	ld a, c
+	ld [wCurPartyLevel], a
+	ld a, [wWildSpawnBattle]
+	push af
+	xor a
+	ld [wWildSpawnBattle], a
+	farcall LoadEnemyMon
+	pop af
+	ld [wWildSpawnBattle], a
+	farcall NuzlockeWildEncounter
+	pop de
+	farcall NuzlockeWildPartner
+	ld a, 1
+	call CopyEnemyMonToOTParty
+
+	; the OT party: no nicknames
+	ld hl, wOTPartyCount
+	ld a, 2
+	ld [hli], a
+	ld a, [wOTPartyMon1Species]
+	ld [hli], a
+	ld a, [wOTPartyMon2Species]
+	ld [hli], a
+	ld [hl], -1
+	xor a
+	ld [wOTPartyMonNicknames], a
+	ld [wOTPartyMonNicknames + MON_NAME_LENGTH], a
+	inc a
+	ld [wDoubleBattle], a
+	ret
+
+.CanPair:
+; Carry if a partner can join: an ordinary wild battle (no link, boss or alpha).
+	ld a, [wLinkMode]
+	and a
+	ret nz
+	ld a, [wBattleType]
+	cp BATTLETYPE_NORMAL
+	ret nz
+	ld a, [wBossID]
+	and a
+	ret nz
+	ld a, [wWildAlpha]
+	bit WILD_ALPHA_F, a
+	ret nz
+	scf
+	ret
+
+CopyEnemyMonToOTParty:
+; OT party mon a = the wild Pokémon just loaded (wEnemyMon and its wWildMon* data).
+	ld hl, wOTPartyMon1
+	call GetPartyLocation
+	push hl
+	ld bc, PARTYMON_STRUCT_LENGTH
+	xor a
+	rst ByteFill
+	pop bc ; the party struct
+	ld hl, .Fields
+.loop
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a ; de = the source
+	or e
+	jr z, .done
+	ld a, [hli] ; the struct offset
+	push hl
+	push bc
+	add c
+	ld c, a
+	adc b
+	sub c
+	ld b, a ; bc = the field
+	ld a, [hl] ; the length
+	ld h, d
+	ld l, e
+	ld d, b
+	ld e, c
+	ld c, a
+	ld b, 0
+	rst CopyBytes
+	pop bc
+	pop hl
+	inc hl
+	jr .loop
+
+.done
+	ld hl, MON_CAUGHTTIME
+	add hl, bc
+	ld [hl], 0
+	ld hl, MON_WILD_RULE
+	add hl, bc
+	ld a, [wNuzlockeEncounter]
+	ld [hl], a
+	ret
+
+.Fields:
+; source, struct offset, length
+	dw wEnemyMonSpecies
+	db MON_SPECIES, MON_OT_ID - MON_SPECIES ; species, item, moves
+	dw wWildMonEVs
+	db MON_EVS, MON_DVS + 2 - MON_EVS ; EVs, ability slot, marks, color, DVs
+	dw wEnemyMonPP
+	db MON_PP, NUM_MOVES
+	dw wEnemyMonHappiness
+	db MON_HAPPINESS, 1
+	dw wEnemyMonLevel
+	db MON_LEVEL, 1
+	dw wEnemyMonStatus
+	db MON_STATUS, 1
+	dw wEnemyMonHP
+	db MON_HP, MON_STATS + NUM_BATTLE_STATS * 2 - MON_HP ; HP, max HP, stats
+	dw 0
+	assert wEnemyMonSpecies + MON_OT_ID == wEnemyMonDVs
+	assert wEnemyMonHP + 4 == wEnemyMonStats && wEnemyMonStats + 10 == wEnemyMonType
+	assert wWildMonDVs - wWildMonEVs == MON_DVS - MON_EVS
+
+LoadWildDoubleGlobals::
+; Wild double battles, after OT party mon wCurPartyMon was loaded like a trainer's: its
+; wild data (wWildMon*, wNuzlockeEncounter) from its party struct.
+	ld a, [wCurPartyMon]
+	ld hl, wOTPartyMon1EVs
+	call GetPartyLocation
+	ld de, wWildMonEVs
+	ld bc, MON_DVS + 2 - MON_EVS
+	rst CopyBytes
+	ld a, [wCurPartyMon]
+	ld hl, wOTPartyMon1Moves
+	call GetPartyLocation
+	ld de, wWildMonMoves
+	ld bc, NUM_MOVES
+	rst CopyBytes
+	ld a, [wCurPartyMon]
+	ld hl, wOTPartyMon1PP
+	call GetPartyLocation
+	ld de, wWildMonPP
+	ld bc, NUM_MOVES
+	rst CopyBytes
+	ld a, [wCurPartyMon]
+	ld hl, wOTPartyMon1 + MON_WILD_RULE
+	call GetPartyLocation
+	ld a, [hl]
+	ld [wNuzlockeEncounter], a
+	ret
+
+WildPairNames::
+; wStringBuffer1 = the first foe's name, wStringBuffer3 = the second's.
+	ld a, [wOTPartyMon2Species]
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	ld hl, wStringBuffer1
+	ld de, wStringBuffer3
+	ld bc, MON_NAME_LENGTH
+	rst CopyBytes
+	ld a, [wOTPartyMon1Species]
+	ld [wNamedObjectIndex], a
+	jmp GetPokemonName

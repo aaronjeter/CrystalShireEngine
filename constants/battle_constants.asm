@@ -395,6 +395,9 @@ DEF BSLOT_PARTICIPANTS       rb ; wBattleParticipantsNotFainted
 DEF BSLOT_PARTICIPANTS_ALL   rb ; wBattleParticipantsIncludingFainted
 DEF BSLOT_HP_AT_PLAYER_SWITCH rw
 DEF BSLOT_AI_ITEM_STATE      rb
+DEF BSLOT_WILD_MOVES         rb NUM_MOVES ; wild double battles: each foe's wild data
+DEF BSLOT_WILD_PP            rb NUM_MOVES
+DEF BSLOT_WILD_MON           rb NUM_STATS + 7 ; wWildMonEVs through wNuzlockeEncounter
 DEF BATTLER_SLOT_SIZE EQU _RS
 
 ; entrance ability target kinds (engine/battle/entrance_abilities.asm; double battles)

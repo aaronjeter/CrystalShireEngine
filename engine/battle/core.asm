@@ -31,9 +31,12 @@ DoBattle:
 	jr z, .player_2
 
 .not_linked
+	call CheckWildDouble
+	jr c, .send_out ; both wild Pokémon are sent out like a trainer's
 	ld a, [wBattleMode]
 	dec a
 	jr z, .wild
+.send_out
 	call InitDoubleBattleSlots
 	xor a
 	ld [wEnemySwitchMonIndex], a
@@ -2526,9 +2529,12 @@ DoubleSwitch:
 
 UpdateBattleStateAndExperienceAfterEnemyFaint:
 	call UpdateBattleMonInParty
+	call CheckWildDouble
+	jr c, .no_hp ; (CheckEnemyTrainerDefeated counts the wild foes left)
 	ld a, [wBattleMode]
 	dec a
 	jr z, .wild
+.no_hp
 	ld a, [wCurOTMon]
 	ld hl, wOTPartyMon1HP
 	call GetPartyLocation
@@ -2570,7 +2576,7 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	ret z
 	ld a, [wBattleMode]
 	dec a
-	call z, PlayVictoryMusic
+	call z, WildVictoryMusic
 	call EmptyBattleTextbox
 	call LoadTilemapToTempTilemap
 	ld a, [wBattleResult]
@@ -2601,6 +2607,30 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	ld a, b
 	xor %00111111
 	farjp GiveExperiencePoints
+
+WildVictoryMusic:
+; Wild battles: the victory music, once no foe is left (wild double battles).
+	ld a, [wDoubleBattle]
+	and a
+	jmp z, PlayVictoryMusic
+	call CheckEnemyTrainerDefeated
+	ret nz
+	jmp PlayVictoryMusic
+
+CheckWildDouble:
+; Carry if this is a wild double battle. Preserves bc, de and hl.
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE
+	jr nz, .no
+	ld a, [wDoubleBattle]
+	and a
+	ret z
+	scf
+	ret
+
+.no
+	and a
+	ret
 
 StopDangerSound:
 	xor a
@@ -3654,6 +3684,9 @@ ClearEnemyMonBox:
 	jmp FinishBattleAnim
 
 ShowBattleTextEnemySentOut:
+	ld a, [wBattleMode]
+	dec a
+	ret z ; wild double battles: no trainer sends them out
 	farcall Battle_GetTrainerName
 	ld hl, BattleText_EnemySentOut
 	call StdBattleTextbox
@@ -3885,6 +3918,7 @@ TryToRunAwayFromBattle:
 	ldh [hEnemyMonSpeed + 0], a
 	ld a, [de]
 	ldh [hEnemyMonSpeed + 1], a
+	farcall WildDoubleFleeSpeed ; (the faster foe's)
 	call SafeLoadTempTilemapToTilemap
 	ld de, hMultiplicand + 1
 	ld hl, hEnemyMonSpeed
@@ -6186,9 +6220,21 @@ endc
 	ld [wBattleAction], a
 	ret
 
-LoadEnemyMon:
+LoadEnemyMon::
+	call CheckWildDouble
+	jr c, .wild_double
 	farcall _LoadEnemyMon
 	farjp SetEnemyMonAbility
+
+.wild_double
+; both foes are in the OT party (InitWildDouble): loaded like a trainer's, with their wild data
+	ld a, TRAINER_BATTLE
+	ld [wBattleMode], a
+	farcall _LoadEnemyMon
+	farcall SetEnemyMonAbility
+	ld a, WILD_BATTLE
+	ld [wBattleMode], a
+	farjp LoadWildDoubleGlobals
 
 BattleWinSlideInEnemyTrainerFrontpic:
 	farcall DoublesLeaveScreen ; back to the singles layout for the trainer
@@ -6911,9 +6957,12 @@ BattleIntro:
 	lb bc, 4, 10
 	call ClearBox
 	call ClearSprites
+	call CheckWildDouble
+	jr c, .no_hud ; (the double battle screen draws them)
 	ld a, [wBattleMode]
 	cp WILD_BATTLE
 	call z, UpdateEnemyHUD
+.no_hud
 	ld a, $1
 	ldh [hBGMapMode], a
 	ret
@@ -7045,6 +7094,10 @@ InitEnemyWildmon:
 	ld a, WILD_BATTLE
 	ld [wBattleMode], a
 	call LoadEnemyMon
+	farcall InitWildDouble
+	ld a, [wDoubleBattle]
+	and a
+	ret nz ; both are sent out (DoBattle)
 	farcall NuzlockeWildEncounter
 	ld hl, wEnemyMonMoves
 	ld de, wWildMonMoves
@@ -7438,6 +7491,13 @@ BattleStartMessage:
 	jr .PrintBattleStartText
 
 .wild
+	call CheckWildDouble
+	jr nc, .wild_single
+	farcall WildPairNames
+	ld hl, WildPairAppearedText
+	jr .PrintBattleStartText
+
+.wild_single
 	call BattleCheckEnemyShininess
 	jr nc, .not_shiny
 

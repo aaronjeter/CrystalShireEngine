@@ -872,3 +872,8 @@ INCLUDE "engine/pokemon/wild_quality.asm"
 SECTION "Alphas", ROMX
 
 INCLUDE "engine/events/alphas.asm"
+
+
+SECTION "Wild Doubles", ROMX
+
+INCLUDE "engine/battle/wild_doubles.asm"
