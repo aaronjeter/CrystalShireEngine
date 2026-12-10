@@ -392,6 +392,10 @@ MoveDescriptionsGen2:
 	dw GrassyTerrainDescription
 	dw MistyTerrainDescription
 	dw PsychicTerrainDescription
+	dw StealthRockDescription
+	dw ToxicSpikesDescription
+	dw StickyWebDescription
+	dw DefogDescription
 .IndirectEnd::
 
 InvalidMoveDescription:
@@ -1901,3 +1905,19 @@ PsychicTerrainDescription:
 	next "up, no priority.@"
 
 	end_compress_descriptions
+
+StealthRockDescription:
+	desc "Rocks hurt foes"
+	next "that switch in.@"
+
+ToxicSpikesDescription:
+	desc "Poisons foes that"
+	next "switch in.@"
+
+StickyWebDescription:
+	desc "Slows foes that"
+	next "switch in.@"
+
+DefogDescription:
+	desc "Clears hazards and"
+	next "the foe's screens.@"

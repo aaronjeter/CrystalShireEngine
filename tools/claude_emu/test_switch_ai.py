@@ -67,7 +67,7 @@ CASES = {
     # Spikes would knock Golem (5 HP) out on entry: Starmie instead
     'spikes': dict(party=PIKA, trainer=[LEAD, (50, 'GYARADOS', None, ['SURF']), (50, 'GOLEM', None, ['EARTHQUAKE']),
                                         (50, 'STARMIE', None, ['SURF']), DRAGONITE], expect=3,
-                   setup=lambda g: (g.wr('wEnemyScreens', g.rd('wEnemyScreens') | 1),
+                   setup=lambda g: (g.wr('wSideHazards+1', 1),
                                     g.wr(f'wOTPartyMon1HP+{2 * PSIZE}', [0, 5]))),
     # U-turn: the lead survives and switches out to Golem
     'u_turn': dict(party=[('PIKACHU', 100, None, ['GROWL'])],

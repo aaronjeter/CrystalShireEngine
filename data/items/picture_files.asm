@@ -65,6 +65,7 @@ ItemPictureFiles:
 	item_picture_file HARD_STONE,    INCBIN "gfx/items/hard_stone.2bpp.lz"
 	item_picture_file HATCHET,       INCBIN "gfx/items/hatchet.2bpp.lz"
 	item_picture_file HEAVY_BALL,    INCBIN "gfx/items/heavy_ball.2bpp.lz"
+	item_picture_file HEAVY_BOOTS,   INCBIN "gfx/items/heavy_boots.2bpp.lz"
 	item_picture_file HELIX_FOSSIL,  INCBIN "gfx/items/helix_fossil.2bpp.lz"
 	item_picture_file HERB,          INCBIN "gfx/items/herb.2bpp.lz"
 	item_picture_file ICE_STONE,     INCBIN "gfx/items/ice_stone.2bpp.lz"

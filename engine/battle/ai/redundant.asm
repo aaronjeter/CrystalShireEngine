@@ -35,6 +35,9 @@ AI_Redundant:
 	dbw EFFECT_MEAN_LOOK,    .MeanLook
 	dbw EFFECT_NIGHTMARE,    .Nightmare
 	dbw EFFECT_SPIKES,       .Spikes
+	dbw EFFECT_TOXIC_SPIKES, .ToxicSpikes
+	dbw EFFECT_STEALTH_ROCK, .StealthRock
+	dbw EFFECT_STICKY_WEB,   .StickyWeb
 	dbw EFFECT_FORESIGHT,    .Foresight
 	dbw EFFECT_PERISH_SONG,  .PerishSong
 	dbw EFFECT_SANDSTORM,    .Sandstorm
@@ -138,8 +141,8 @@ AI_Redundant:
 .SleepTalk:
 	ld a, [wEnemyMonStatus]
 	and SLP_MASK
-	jr z, .Redundant
-	jr .NotRedundant
+	jp z, .Redundant
+	jp .NotRedundant
 
 .MeanLook:
 	ld a, [wEnemySubStatus5]
@@ -149,14 +152,33 @@ AI_Redundant:
 .Nightmare:
 	ld a, [wBattleMonStatus]
 	and a
-	jr z, .Redundant
+	jp z, .Redundant
 	ld a, [wPlayerSubStatus1]
 	bit SUBSTATUS_NIGHTMARE, a
 	ret
 
 .Spikes:
-	ld a, [wPlayerScreens]
-	bit SCREENS_SPIKES, a
+	lb bc, HAZARD_SPIKES_MASK, MAX_SPIKES_LAYERS
+	jr .Hazard
+
+.ToxicSpikes:
+	lb bc, HAZARD_TOXIC_SPIKES_MASK, MAX_TOXIC_SPIKES_LAYERS * HAZARD_TOXIC_SPIKES_1
+	jr .Hazard
+
+.StealthRock:
+	lb bc, 1 << HAZARD_STEALTH_ROCK_F, 1 << HAZARD_STEALTH_ROCK_F
+	jr .Hazard
+
+.StickyWeb:
+	lb bc, 1 << HAZARD_STICKY_WEB_F, 1 << HAZARD_STICKY_WEB_F
+.Hazard:
+; redundant at the most layers on the player's side
+	xor a
+	farcall ReadSideHazards
+	and b
+	cp c
+	jp z, .Redundant
+	xor a
 	ret
 
 .Foresight:

@@ -209,6 +209,7 @@ ItemEffectsHeldItems:
 	dw NoEffect            ; LUMINOUS_MOSS
 	dw NoEffect            ; SAFETY_GOGGLES
 	dw NoEffect            ; ZOOM_LENS
+	dw NoEffect            ; HEAVY_BOOTS
 .IndirectEnd::
 
 ItemEffectsTraining:

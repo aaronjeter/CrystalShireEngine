@@ -553,11 +553,9 @@ ReflectAbility:
 	jmp StdBattleTextbox
 
 DebrisAbility:
-	call GetTargetScreens
-	bit SCREENS_SPIKES, [hl]
-	ret nz ; spikes already down, do nothing
+	farcall AddSpikesLayer
+	ret c ; spikes already down, do nothing
 
-	set SCREENS_SPIKES, [hl]
 	call EntranceAbilityPopup
 	
 	ld de, SPIKES

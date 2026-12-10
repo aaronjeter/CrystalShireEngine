@@ -410,6 +410,10 @@ MovesGen2:
 	move EFFECT_TERRAIN,             0, GRASS,          STATUS,			100, 10,   0      ;GRASSY_TERRAIN
 	move EFFECT_TERRAIN,             0, FAIRY,          STATUS,			100, 10,   0      ;MISTY_TERRAIN
 	move EFFECT_TERRAIN,             0, PSYCHIC_TYPE,   STATUS,			100, 10,   0      ;PSYCHIC_TERRAIN
+	move EFFECT_STEALTH_ROCK,        0, ROCK,           STATUS,			100, 20,   0      ;STEALTH_ROCK
+	move EFFECT_TOXIC_SPIKES,        0, POISON,         STATUS,			100, 20,   0      ;TOXIC_SPIKES
+	move EFFECT_STICKY_WEB,          0, BUG,            STATUS,			100, 20,   0      ;STICKY_WEB
+	move EFFECT_DEFOG,               0, FLYING,         STATUS,			100, 15,   0      ;DEFOG
 
 .IndirectEnd::
 

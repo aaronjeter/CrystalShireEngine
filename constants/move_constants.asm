@@ -388,6 +388,10 @@ DEF GEN1_MOVES EQU const_value - 1
 	const GRASSY_TERRAIN
 	const MISTY_TERRAIN
 	const PSYCHIC_TERRAIN
+	const STEALTH_ROCK
+	const TOXIC_SPIKES
+	const STICKY_WEB
+	const DEFOG
 
 DEF GEN2_MOVES EQU const_value - 1
 

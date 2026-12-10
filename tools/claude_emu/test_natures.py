@@ -207,7 +207,8 @@ def main():
             if g.rd('wCurPocket') == 2:
                 break
             g.press('R', hold=6, after=30)
-        g.press('A', after=40); g.press('A', after=40)
+        # (held: the Pack's list reads the buttons in ~6 of every 12 frames, so a tap can be missed)
+        g.press('A', hold=8, after=40); g.press('A', hold=8, after=40)
         for _ in range(120):
             g.frames(10)
             g.press('B', after=10)

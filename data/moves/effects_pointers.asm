@@ -195,4 +195,8 @@ MoveEffectsPointers:
 	dw AuroraVeil
 	dw Terrain
 	dw NaturePower
+	dw ToxicSpikes
+	dw StealthRock
+	dw StickyWeb
+	dw Defog
 	assert_table_length NUM_MOVE_EFFECTS

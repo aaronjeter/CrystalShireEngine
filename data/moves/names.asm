@@ -383,4 +383,8 @@ MoveNames::
 	li "GrassTerrain"
 	li "MistyTerrain"
 	li "PsychTerrain"
+	li "Stealth Rock"
+	li "Toxic Spikes"
+	li "Sticky Web"
+	li "Defog"
 	assert_list_length NUM_ATTACKS

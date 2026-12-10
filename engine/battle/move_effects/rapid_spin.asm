@@ -15,16 +15,8 @@ BattleCommand_ClearHazards:
 	ld de, wEnemyWrapCount
 .got_wrap
 	push de
-	call GetUserScreens
+	farcall ClearUserHazards ; with its text
 	pop de
-	bit SCREENS_SPIKES, [hl]
-	jr z, .no_spikes
-	res SCREENS_SPIKES, [hl]
-	ld hl, BlewSpikesText
-	push de
-	call StdBattleTextbox
-	pop de
-.no_spikes
 
 	ld a, [de]
 	and a

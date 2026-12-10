@@ -181,6 +181,7 @@ DEF FIRST_HELD_ITEM EQU const_value
 	const LUMINOUS_MOSS
 	const SAFETY_GOGGLES
 	const ZOOM_LENS
+	const HEAVY_BOOTS
 DEF NUM_HELD_POCKET EQU const_value - FIRST_HELD_ITEM
 assert NUM_HELD_POCKET <= $ff
 
@@ -384,6 +385,10 @@ DEF TM01 EQU const_value
 	add_tm GRASSY_TERRAIN
 	add_tm MISTY_TERRAIN
 	add_tm PSYCHIC_TERRAIN
+	add_tm STEALTH_ROCK
+	add_tm TOXIC_SPIKES
+	add_tm STICKY_WEB
+	add_tm DEFOG
 	
 DEF NUM_TMS EQU __tmhm_value__ - 1
 

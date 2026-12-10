@@ -881,7 +881,7 @@ def check_charm(recs, v):
 # phase 7: the AI's own mid-turn switch gets Spikes and its entrance ability (singles and
 # doubles); a switch-in that Spikes knocks out gets no ability and faints at once
 def ai_switch_in_setup(g, gyarados_hp=None):
-    g.wr('wEnemyScreens', g.rd('wEnemyScreens') | 1)  # SCREENS_SPIKES on the enemy's side
+    g.wr('wSideHazards+1', 1)  # one layer of Spikes on the enemy's side
     if gyarados_hp is not None:
         psize = g.sym['wOTPartyMon2'][1] - g.sym['wOTPartyMon1'][1]
         g.wr16(f'wOTPartyMon1HP+{2 * psize}', gyarados_hp)

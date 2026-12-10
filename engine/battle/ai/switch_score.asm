@@ -283,7 +283,7 @@ SAI_ScoreCandidate:
 	ld [wSAICandAbility], a
 	ld b, a
 
-; its HP, after Spikes
+; its HP, after the entry hazards (Spikes, Stealth Rock)
 	pop hl
 	push hl
 	ld de, MON_HP
@@ -292,33 +292,16 @@ SAI_ScoreCandidate:
 	ld [wSAICandHP], a
 	ld a, [hli]
 	ld [wSAICandHP + 1], a
-	ld a, [wEnemyScreens]
-	bit SCREENS_SPIKES, a
-	jr z, .spikes_done
-	ld a, b
-	cp ABILITY_MAGIC_GUARD
-	jr z, .spikes_done
-	ld a, [wSAICandTypes]
-	cp FLYING
-	jr z, .spikes_done
-	ld a, [wSAICandTypes + 1]
-	cp FLYING
-	jr z, .spikes_done
-; hl = max HP: 1/8 of it, at least 1
+; hl = max HP: what the hazards on its side take
 	ld a, [hli]
 	ld b, a
 	ld c, [hl]
-	srl b
-	rr c
-	srl b
-	rr c
-	srl b
-	rr c
+	ld de, wSAICandTypes
+	ld a, [wSAICandAbility]
+	farcall HazardSwitchDamage
 	ld a, b
 	or c
-	jr nz, .got_spikes
-	inc c
-.got_spikes
+	jr z, .spikes_done
 	ld hl, wSAICandHP + 1
 	ld a, [hl]
 	sub c

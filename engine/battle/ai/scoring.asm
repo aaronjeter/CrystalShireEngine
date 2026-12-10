@@ -383,6 +383,11 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_TRICK_ROOM,       AI_Smart_TrickRoom
 	dbw EFFECT_AURORA_VEIL,      AI_Smart_AuroraVeil
 	dbw EFFECT_TERRAIN,          AI_Smart_Terrain
+	dbw EFFECT_SPIKES,           AI_Smart_Hazard
+	dbw EFFECT_TOXIC_SPIKES,     AI_Smart_Hazard
+	dbw EFFECT_STEALTH_ROCK,     AI_Smart_Hazard
+	dbw EFFECT_STICKY_WEB,       AI_Smart_Hazard
+	dbw EFFECT_DEFOG,            AI_Smart_Defog
 	db -1 ; end
 
 AI_Smart_QuickGuard:
@@ -418,6 +423,47 @@ AI_Smart_AuroraVeil:
 ; without snow or when it is up).
 	call AICheckEnemyHalfHP
 	ret nc
+	dec [hl]
+	dec [hl]
+	ret
+
+AI_Smart_Hazard:
+; Spikes, Toxic Spikes, Stealth Rock, Sticky Web: greatly discourage them when the player has
+; no other Pokemon to send in. Else 50% chance to encourage them on the user's first turn out.
+	push hl
+	call AICheckLastPlayerMon
+	pop hl
+	jr nz, .worth_it
+	jmp AIDiscourageMove
+.worth_it
+	ld a, [wEnemyTurnsTaken]
+	and a
+	ret nz
+	call AI_50_50
+	ret c
+	dec [hl]
+	ret
+
+AI_Smart_Defog:
+; Encourage Defog when it clears hazards from the user's side or the player's screens, unless
+; that would also blow the user's own hazards off the player's side. Else discourage it.
+	xor a ; the player's side
+	farcall ReadSideHazards
+	ld b, a
+	ld a, 1 ; the enemy's side
+	farcall ReadSideHazards
+	and a
+	jr nz, .useful
+	ld a, [wPlayerScreens]
+	and 1 << SCREENS_REFLECT | 1 << SCREENS_LIGHT_SCREEN | 1 << SCREENS_AURORA_VEIL | 1 << SCREENS_SAFEGUARD
+	jr nz, .useful
+	inc [hl]
+	inc [hl]
+	ret
+.useful
+	ld a, b
+	and a
+	ret nz
 	dec [hl]
 	dec [hl]
 	ret
@@ -2414,8 +2460,9 @@ AI_Smart_RapidSpin:
 	bit SUBSTATUS_LEECH_SEED, a
 	jr nz, .encourage
 
-	ld a, [wEnemyScreens]
-	bit SCREENS_SPIKES, a
+	ld a, 1 ; the enemy's side
+	farcall ReadSideHazards
+	and a
 	ret z
 
 .encourage

@@ -1648,3 +1648,55 @@ SpeedBoostText:
 	text "<USER>'s"
 	line "Speed rose!"
 	prompt
+
+ToxicSpikesText:
+	text "Poison spikes"
+	line "scattered around"
+	cont "<TARGET>!"
+	prompt
+
+StealthRockText:
+	text "Pointed stones"
+	line "float around"
+	cont "<TARGET>!"
+	prompt
+
+StickyWebText:
+	text "A sticky web"
+	line "spread around"
+	cont "<TARGET>!"
+	prompt
+
+HurtByStealthRockText:
+	text "<USER>'s"
+	line "hurt by stones!"
+	prompt
+
+AbsorbedToxicSpikesText:
+	text "<USER>"
+	line "absorbed the"
+	cont "Toxic Spikes!"
+	prompt
+
+CaughtInStickyWebText:
+	text "<USER>"
+	line "was caught in"
+	cont "a Sticky Web!"
+	prompt
+
+BlewHazardsText:
+	text "<USER>"
+	line "blew away the"
+	cont "hazards!"
+	prompt
+
+DefogScreensText:
+	text "<TARGET>'s"
+	line "side lost its"
+	cont "barriers!"
+	prompt
+
+DefogHazardsText:
+	text "The hazards were"
+	line "blown away!"
+	prompt

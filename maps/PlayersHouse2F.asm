@@ -187,6 +187,11 @@ if DEF(_DEBUG)
 	giveitem TM_GRASSY_TERRAIN
 	giveitem TM_MISTY_TERRAIN
 	giveitem TM_PSYCHIC_TERRAIN
+	giveitem TM_STEALTH_ROCK
+	giveitem TM_TOXIC_SPIKES
+	giveitem TM_STICKY_WEB
+	giveitem TM_DEFOG
+	giveitem HEAVY_BOOTS
 
 	giveitem HATCHET
 	giveitem PICKAXE

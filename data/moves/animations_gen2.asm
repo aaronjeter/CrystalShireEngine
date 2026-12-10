@@ -215,6 +215,10 @@ BattleAnimationsGen2::
 	anim_ptr BattleAnim_GrassyTerrain ; GRASSY_TERRAIN
 	anim_ptr BattleAnim_MistyTerrain ; MISTY_TERRAIN
 	anim_ptr BattleAnim_PsychicTerrain ; PSYCHIC_TERRAIN
+	anim_ptr BattleAnim_StealthRock ; STEALTH_ROCK
+	anim_ptr BattleAnim_ToxicSpikes ; TOXIC_SPIKES
+	anim_ptr BattleAnim_StickyWeb ; STICKY_WEB
+	anim_ptr BattleAnim_Defog ; DEFOG
 
 .IndirectEnd::
 
@@ -312,6 +316,23 @@ BattleAnim_PsychicTerrain:
 	anim_loop 5, .loop
 	anim_incbgeffect BATTLE_BG_EFFECT_PSYCHIC
 	anim_wait 4
+	anim_ret
+
+; The new hazard moves and Defog borrow other moves' animations.
+BattleAnim_StealthRock:
+	anim_call BattleAnim_RockThrow
+	anim_ret
+
+BattleAnim_ToxicSpikes:
+	anim_call BattleAnim_Spikes
+	anim_ret
+
+BattleAnim_StickyWeb:
+	anim_call BattleAnim_SpiderWeb
+	anim_ret
+
+BattleAnim_Defog:
+	anim_call BattleAnim_Gust
 	anim_ret
 
 BattleAnim_Enervate:

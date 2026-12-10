@@ -2741,7 +2741,7 @@ NEXTU
 wOTPartyData::
 wOTPlayerName:: ds NAME_LENGTH
 wOTPlayerID:: dw
-	ds 8
+	ds 4
 wOTPartyCount::   db
 wOTPartySpecies:: ds PARTY_LENGTH
 wOTPartyEnd::     db ; older code doesn't check PartyCount
@@ -3473,6 +3473,9 @@ wBattlerSlots:: ds NUM_BATTLER_SLOTS * BATTLER_SLOT_SIZE
 ; (Not next to "GBC Video": battle animations clear the whole page of wLYOverridesBackup.)
 wFieldTint:: dw
 	assert BANK(wFieldTint) == BANK(wBGPals2)
+
+; the entry hazards on the player's side and the enemy's (HAZARD_*; ReadSideHazards)
+wSideHazards:: ds 2
 
 
 SECTION "Battle Field Moves", WRAMX, BANK[1]

@@ -2525,6 +2525,24 @@ Terrain:
 	terrain
 	endmove
 
+ToxicSpikes:
+StealthRock:
+StickyWeb:
+	checkobedience
+	usedmovetext
+	doturn
+	spikes
+	endmove
+
+Defog:
+	checkobedience
+	usedmovetext
+	doturn
+	defog
+	evasiondown
+	statdownmessage
+	endmove
+
 NaturePower:
 	checkobedience
 	usedmovetext

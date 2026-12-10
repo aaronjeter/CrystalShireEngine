@@ -191,6 +191,7 @@ ItemDescriptionsHeldItems:
 	dw LuminousMossDesc ; 00CA
 	dw SafetyGogglesDesc ; 00CB
 	dw ZoomLensDesc ; 00CC
+	dw HeavyBootsDesc ; 00CD
 .IndirectEnd::
 
 ItemDescriptionsTraining:
@@ -1095,6 +1096,10 @@ SafetyGogglesDesc:
 ZoomLensDesc:
 	desc "Ups accuracy when"
 	next "moving after foe.@"
+
+HeavyBootsDesc:
+	desc "Entry hazards"
+	next "don't affect it.@"
 
 BrickPieceDesc:
 	desc "A rare chunk of"

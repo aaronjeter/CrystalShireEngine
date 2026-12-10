@@ -417,4 +417,8 @@ MoveAttributeData:
 	move_attr FIELD                                ; GRASSY_TERRAIN
 	move_attr FIELD                                ; MISTY_TERRAIN
 	move_attr FIELD                                ; PSYCHIC_TERRAIN
+	move_attr FIELD                                ; STEALTH_ROCK
+	move_attr FIELD                                ; TOXIC_SPIKES
+	move_attr FIELD                                ; STICKY_WEB
+	move_attr SELECTED                             ; DEFOG
 .IndirectEnd::

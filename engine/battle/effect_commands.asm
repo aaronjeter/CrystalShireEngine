@@ -7347,3 +7347,6 @@ BattleCommand_Terrain:
 
 BattleCommand_NaturePower:
 	farjp _BattleCommand_NaturePower ; terrain.asm
+
+BattleCommand_Defog:
+	farjp _BattleCommand_Defog ; hazards.asm

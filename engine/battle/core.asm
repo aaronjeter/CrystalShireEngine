@@ -4408,48 +4408,8 @@ BreakAttraction:
 	ret
 
 SpikesDamage:
-	ld de, wBattleMonType
-	ld bc, UpdatePlayerHUD
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .ok
-	ld de, wEnemyMonType
-	ld bc, UpdateEnemyHUD
-.ok
-	push de
-	call GetUserScreens
-	pop de
-
-	bit SCREENS_SPIKES, [hl]
-	ret z
-
-	; Flying-types aren't affected by Spikes.
-	ld a, [de]
-	cp FLYING
-	ret z
-	inc de
-	ld a, [de]
-	cp FLYING
-	ret z
-
-	call CheckMagicGuardUser
-	ret c
-
-	push bc
-
-	ld hl, BattleText_UserHurtBySpikes ; "hurt by SPIKES!"
-	call StdBattleTextbox
-
-	call GetEighthMaxHP
-	call SubtractHPFromTarget
-
-	pop hl
-	call .hl
-
-	jmp WaitBGMap
-
-.hl
-	jp hl
+; The entry hazards for the battler whose turn it is (it just came in).
+	farjp EntryHazards ; hazards.asm
 
 PursuitSwitch:
 	ld a, BATTLE_VARS_MOVE

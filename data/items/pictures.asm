@@ -193,6 +193,7 @@ ItemPicturesHeldItems:
 	item_picture LUMINOUSMOSS, 17, 30, 21,  05, 19, 14 ; LUMINOUS_MOSS
 	item_picture SAFE_GOGGLES, 10, 16, 10,  22, 07, 08 ; SAFETY_GOGGLES
 	item_picture ZOOM_LENS,    26, 09, 09,  24, 23, 07 ; ZOOM_LENS
+	item_picture HEAVY_BOOTS,  25, 18, 10,  13, 08, 05 ; HEAVY_BOOTS
 .IndirectEnd::
 
 ItemPicturesTraining:

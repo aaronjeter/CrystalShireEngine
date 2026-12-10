@@ -231,7 +231,7 @@ DEF SUBSTATUS_AQUA_RING EQU 7 ; heals at the end of each turn
 
 ; wPlayerScreens or wEnemyScreens bit flags
 	const_def
-	const SCREENS_SPIKES
+	const SCREENS_SPIKES ; unused: the hazards are in wSideHazards (HAZARD_*)
 	const_skip
 	const SCREENS_SAFEGUARD
 	const SCREENS_LIGHT_SCREEN
@@ -239,6 +239,16 @@ DEF SUBSTATUS_AQUA_RING EQU 7 ; heals at the end of each turn
 	const SCREENS_WIDE_GUARD ; this turn only: spread moves miss the side
 	const SCREENS_QUICK_GUARD ; this turn only: priority moves miss the side
 	const SCREENS_AURORA_VEIL ; acts as Reflect and Light Screen (GetAreaScreensByte)
+
+; wSideHazards bytes (engine/battle/hazards.asm)
+DEF HAZARD_SPIKES_MASK       EQU %00000011 ; layers
+DEF HAZARD_TOXIC_SPIKES_MASK EQU %00001100 ; layers
+DEF HAZARD_TOXIC_SPIKES_1    EQU %00000100 ; one layer
+	const_def 4
+	const HAZARD_STEALTH_ROCK_F
+	const HAZARD_STICKY_WEB_F
+DEF MAX_SPIKES_LAYERS       EQU 3
+DEF MAX_TOXIC_SPIKES_LAYERS EQU 2
 
 DEF TAILWIND_TURNS   EQU 4 ; with the turn it's used
 DEF TRICK_ROOM_TURNS EQU 5

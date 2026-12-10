@@ -664,6 +664,7 @@ INCLUDE "engine/battle/move_effects/support_moves.asm"
 INCLUDE "engine/battle/move_effects/support_moves_2.asm"
 INCLUDE "engine/battle/terrain.asm"
 INCLUDE "engine/battle/held_items_far.asm"
+INCLUDE "engine/battle/hazards.asm"
 
 
 SECTION "16-bit ID stuff", ROMX

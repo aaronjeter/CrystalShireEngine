@@ -173,6 +173,7 @@ HeldItemsNames::
 	li "LuminousMoss"
 	li "Safe Goggles"
 	li "Zoom Lens"
+	li "Heavy Boots"
 	assert_list_length NUM_HELD_POCKET
 
 TrainingNames::

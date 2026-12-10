@@ -203,4 +203,5 @@ BattleCommandPointers:
 	dw BattleCommand_AuroraVeil
 	dw BattleCommand_Terrain
 	dw BattleCommand_NaturePower
+	dw BattleCommand_Defog
 	assert_table_length NUM_EFFECT_COMMANDS

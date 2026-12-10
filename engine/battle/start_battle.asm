@@ -176,6 +176,7 @@ ClearBattleRAM:
 	ld [wTrickRoomCount], a
 	ld [wBattleTerrain], a
 	ld [wTerrainCount], a
+	farcall ClearBattleHazards
 	ld a, BATTLER_SLOT_E1 ; the player's area holds P1 (0)
 	ld [wAreaSlots + 1], a
 

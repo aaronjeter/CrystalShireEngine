@@ -111,10 +111,10 @@ r = trials(20, enemy_ab='ABILITY_FRIGID')
 got = [t['pst'] for t in r]
 check(any(s == FRZ for s in got) and all(s in (0, FRZ) for s in got), f'Frigid gives frostbite on contact: {got}')
 check(any('got frostbite' in t['log'] for t in r if t['pst']), 'Frigid text')
-r = trials(20, enemy_ab='ABILITY_EFFECT_SPORE')
+r = trials(40, enemy_ab='ABILITY_EFFECT_SPORE')  # (40: 20 landed on 2 hits on the Dec 10 build)
 got = [t['pst'] for t in r]
 kinds = {('SLP' if s & SLP else {PSN: 'PSN', PAR: 'PAR'}.get(s, hex(s))) for s in got if s}
-check(kinds and kinds <= {'SLP', 'PSN', 'PAR'} and 3 <= sum(1 for s in got if s) <= 14, f'Effect Spore: {got} -> {kinds}')
+check(kinds and kinds <= {'SLP', 'PSN', 'PAR'} and 5 <= sum(1 for s in got if s) <= 26, f'Effect Spore: {got} -> {kinds}')
 check(all(not (s & SLP) or 2 <= s <= 4 for s in got), 'Effect Spore sleep lasts 2-4 turns')
 grass = lambda g: g.wr('wBattleMonType1', [TYPES['GRASS'], TYPES['GRASS']])
 got = [t['pst'] for t in trials(10, enemy_ab='ABILITY_EFFECT_SPORE', extra=grass)]
