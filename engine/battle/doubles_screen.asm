@@ -1910,7 +1910,8 @@ DoublesTargetMenu:
 ; Left and right switch between the foes, down goes to the battler's ally and up back to a
 ; foe, A chooses, B goes back. a = the default slot; returns a = the chosen slot, carry if B
 ; was pressed. The cursor is wMenuCursorY (1: E1, 2: E2, 3: the ally), which the battle test
-; writes.
+; writes. With wCurPlayerMove 0 it's a ball's target (wild double battles): "<ball> on",
+; foes only.
 	cp BATTLER_SLOT_E1
 	jr c, .ally_default
 	sub BATTLER_SLOT_E1 - 1
@@ -1924,8 +1925,16 @@ DoublesTargetMenu:
 	call DoublesLoadArrowGFX
 	farcall EmptyBattleTextbox
 	ld a, [wCurPlayerMove]
+	and a
+	jr z, .ball
 	ld [wNamedObjectIndex], a
 	call GetMoveName
+	jr .got_name
+.ball
+	ld a, [wCurItem]
+	ld [wNamedObjectIndex], a
+	call GetItemName
+.got_name
 	hlcoord 1, 14
 	rst PlaceString
 	ld h, b
@@ -2005,6 +2014,9 @@ DoublesTargetMenu:
 	jr .loop
 
 .to_ally
+	ld a, [wCurPlayerMove]
+	and a
+	jr z, .loop ; (a ball: foes only)
 	ld c, 3
 	call .Available
 	jr nz, .loop

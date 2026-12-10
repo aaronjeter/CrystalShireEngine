@@ -148,6 +148,20 @@ NuzlockeAreaUsed::
 	ld b, CHECK_FLAG
 	jr NuzlockeAreaFlagAction
 
+NuzlockeExempt::
+; Carry if the wild Pokémon just loaded is always catchable: a shiny or a legendary.
+	ld a, [wWildMonAbilitySlot]
+	bit MON_SHINY_F, a
+	scf
+	ret nz
+	ld a, [wTempEnemyMonSpecies]
+	call GetPokemonIndexFromID
+	ld b, h
+	ld c, l
+	ld hl, NuzlockeLegendaries
+	ld de, 2
+	jmp IsInWordArray
+
 NuzlockeWildPartner::
 ; Wild double battles, after NuzlockeWildEncounter for the second foe: d = nonzero if
 ; the area's catch was used before the battle. The pair is one encounter: if the first

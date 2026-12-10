@@ -306,6 +306,9 @@ PokeBallEffect:
 	dec a
 	jmp nz, UseBallInTrainerBattle
 
+	ld a, [wDoubleBattle]
+	and a
+	jr nz, .no_bounce ; a wild double battle: the target's Nuzlocke rule is checked once it's chosen
 	ld a, [wNuzlockeEncounter]
 	dec a
 	cp NUZLOCKE_FAMILY_CAUGHT
@@ -332,11 +335,29 @@ PokeBallEffect:
 	jmp c, Ball_BoxIsFullMessage
 
 .room_in_party
-	xor a
-	ld [wWildMon], a
+	ld a, [wDoubleBattle]
+	and a
+	jr z, .return_to_battle
+	; a wild double battle: the foe it's thrown at (the battle screen is back)
+	farcall WildDoubleBallTarget
+	jr c, .back_to_menu
+	ld a, [wNuzlockeEncounter]
+	dec a
+	cp NUZLOCKE_FAMILY_CAUGHT
+	jr nc, .thrown
+	call Ball_NuzlockeRefusedMessage
+.back_to_menu
+	ld a, BATTLEPLAYERACTION_BACK_TO_MENU
+	ld [wItemEffectSucceeded], a
+	ret
+
+.return_to_battle
 	ld a, [wBattleType]
 	cp BATTLETYPE_CONTEST
 	call nz, ReturnToBattle_UseBall
+.thrown
+	xor a
+	ld [wWildMon], a
 
 	ld hl, wOptions
 	res NO_TEXT_SCROLL, [hl]
@@ -584,7 +605,13 @@ PokeBallEffect:
 	ld [wCurPartySpecies], a
 	ld a, [wEnemyMonLevel]
 	ld [wCurPartyLevel], a
+	ld a, [wCurPartyMon]
+	push af
+	ld a, [wCurOTMon]
+	ld [wCurPartyMon], a ; (a wild double battle's foes are OT party mons)
 	farcall LoadEnemyMon
+	pop af
+	ld [wCurPartyMon], a
 
 	pop af
 	ld [wEnemySubStatus5], a
@@ -691,6 +718,7 @@ PokeBallEffect:
 	call ClearSprites
 
 	predef TryAddMonToParty
+	farcall WildDoubleJoined
 
 	farcall SetCaughtDataWithBall
 

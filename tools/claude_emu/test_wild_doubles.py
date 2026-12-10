@@ -8,6 +8,13 @@ Cases:
   run     - running away against the faster foe
   solo    - one fit party Pokémon: 1v2
   roar    - Roar fails in a wild double
+  catch   - a ball at E2 (the target menu): it's caught, its spot empties, the battle goes
+            on against E1 and ends when E1 faints; the ball flies to its target
+  joined  - a caught foe joins the party but can't battle (no send-in, no switch)
+  both    - catching both: the battle ends at the second catch
+  cancel  - B on the target menu: back to the battle menu, the ball kept
+  nuzlocke - Nuzlocke mode: both catchable at the start; once one is caught the other
+            can't be (the ball is refused and kept)
 """
 import os
 import sys
@@ -16,7 +23,7 @@ import battle_test as bt
 from battle_test import Game, SCENE_OFF
 from test_doubles import DoublesBattle, slot_reader
 
-ROM, SYM, STATE = sys.argv[1:4]
+ROM, SYM, STATE = (sys.argv[1:4] + ['../../pokecrystal.gbc', '../../pokecrystal.sym', '/root/st/ow.state'][len(sys.argv[1:4]):])
 ARGS = [a for a in sys.argv[4:]]
 SHOTS = None
 if '--shots' in ARGS:
@@ -57,22 +64,54 @@ def set_partner(g, species, level):
 ''')
 
 
-def wild_double(party, sp1, lv1, sp2, lv2, actions, setup=None, on_first=None):
+class WildBattle(DoublesBattle):
+    """('throw', 'BALL', foe): a ball at foe 0 (E1) or 1 (E2); foe 'cancel': B on the target menu."""
+
+    def at_menu(self):
+        act = self.actions[0] if self.actions else None
+        if act and act[0] == 'throw':
+            self.actions[0] = ('item', act[1], None)
+            super().at_menu()
+            if act[2] == 'cancel':
+                t = self.settle()
+                self.cancel_seen = t and t[14].rstrip().endswith(' on')
+                self.g.press('B', after=8)
+            self.target = act[2] if act[2] != 'cancel' else 0
+            return
+        super().at_menu()
+
+    def note(self, t):
+        super().note(t)
+        s = self.g.screen_text()
+        if 'is over!' in s:             # "It can't battle / until this battle / is over!": back out
+            self.cant_battle = True
+            for _ in range(4):
+                self.g.press('B', after=30)
+        if 'DEL' in s and 'END' in s:   # Nuzlocke mode: the naming screen
+            self.g.press('START', after=8)
+            self.g.press('A', after=30)
+
+
+def wild_double(party, sp1, lv1, sp2, lv2, actions, setup=None, on_first=None, items=None, nuzlocke=False):
     g = Game(ROM, SYM, STATE)
     g.rom_path = ROM
     g.seed()
     g.clear_bag()
-    g.set_party(party)
+    g.set_party(party, items=items) if items else g.set_party(party)
+    if nuzlocke:
+        g.wr('wOptions2', g.rd('wOptions2') | 1 << g.const('NUZLOCKE_ON'))
+        g.wr('wNuzlockeAreaFlags', [0] * g.const('NUM_NUZLOCKE_AREA_BYTES'))
     if setup:
         setup(g)
     set_partner(g, sp2, lv2)
     g.start_wild(sp1, lv1, 0x01 | SCENE_OFF)
-    b = DoublesBattle(g, actions, on_first=lambda: on_first(g) if on_first else None)
+    b = WildBattle(g, actions, on_first=lambda: on_first(g) if on_first else None)
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
         b.shots = SHOTS
     g.exp_before = exps(g)
     recs = b.run()
+    g.battle = b
     return g, recs
 
 
@@ -158,8 +197,87 @@ def case_roar():
           recs[-1]['result'])
 
 
+def party_species(g):
+    n = g.rd('wPartyCount')
+    return g.rd('wPartySpecies', n) if n > 1 else [g.rd('wPartySpecies')]
+
+
+def case_catch():
+    seen = []
+
+    def first(g):
+        seen.append(g.rd('wEmptyBattlerSlots'))
+    g, recs = wild_double([('MACHOP', 14, None, ['KARATE_CHOP'])], 'PIDGEY', 3, 'RATTATA', 3,
+                          [('throw', 'MASTER_BALL', 1)] + [('move', 0, 0)] * 6, items=[('MASTER_BALL', 5)],
+                          on_first=first)
+    log = logs(recs)
+    menus = [r for r in recs if 'action' in r]
+    check('catch: "Master Ball on" target menu', any('Master Ball' in m for m in log), log[:6])
+    check('catch: Rattata (E2) caught', any('Gotcha! Rattata' in m for m in log), [m for m in log if 'Gotcha' in m])
+    check('catch: the battle went on', len(menus) >= 2 and any('Pidgey' in m and 'fainted' in m for m in log),
+          len(menus))
+    check('catch: Rattata in the party', len(party_species(g)) == 2, party_species(g))
+    check('catch: won', recs[-1]['result'] & 0xf == 0, recs[-1]['result'])
+    balls = g.rd('wNumBalls')
+    check('catch: one ball used', balls == 1 and g.rd('wBalls+1') == 4, (balls, g.rd('wBalls', 2)))
+
+
+def case_joined():
+    # one party Pokémon (1v2): the caught one isn't sent out to the empty spot, nor can it be
+    # switched in
+    g, recs = wild_double([('MACHOP', 14, None, ['KARATE_CHOP'])], 'PIDGEY', 3, 'RATTATA', 3,
+                          [('throw', 'MASTER_BALL', 0), ('switch', 1)] + [('move', 0, 0)] * 6,
+                          items=[('MASTER_BALL', 5)])
+    log = logs(recs)
+    check('joined: Pidgey caught', any('Gotcha! Pidgey' in m for m in log))
+    check('joined: not sent out', not any(m.startswith('Go!') and 'Machop' not in m for m in log),
+          [m for m in log if m.startswith('Go!')])
+    check("joined: can't be switched in", getattr(g.battle, 'cant_battle', False))
+    check('joined: won', recs[-1]['result'] & 0xf == 0, recs[-1]['result'])
+
+
+def case_both():
+    g, recs = wild_double([('MACHOP', 14, None, ['KARATE_CHOP'])], 'PIDGEY', 3, 'RATTATA', 3,
+                          [('throw', 'MASTER_BALL', 0), ('throw', 'MASTER_BALL', 1)] + [('move', 0, 0)] * 4,
+                          items=[('MASTER_BALL', 5)])
+    log = logs(recs)
+    got = [m for m in log if 'Gotcha' in m]
+    check('both: both caught', len(got) == 2 and 'Pidgey' in got[0] and 'Rattata' in got[1], got)
+    check('both: three in the party', len(party_species(g)) == 3, party_species(g))
+    check('both: nothing fainted', not any('fainted' in m for m in log))
+
+
+def case_cancel():
+    g, recs = wild_double([('MACHOP', 14, None, ['KARATE_CHOP'])], 'PIDGEY', 3, 'RATTATA', 3,
+                          [('throw', 'MASTER_BALL', 'cancel')] + [('move', 0, 0), ('move', 0, 1)] * 6,
+                          items=[('MASTER_BALL', 5)])
+    log = logs(recs)
+    check('cancel: the target menu was up', getattr(g.battle, 'cancel_seen', False))
+    check('cancel: no ball thrown', not any('used the Master' in m for m in log) and g.rd('wBalls+1') == 5,
+          g.rd('wBalls', 2))
+    check('cancel: the battle went on to a win', recs[-1]['result'] & 0xf == 0 and sum('fainted' in m for m in log) == 2)
+
+
+def case_nuzlocke():
+    rules = {}
+
+    def first(g):
+        psize = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
+        rules['start'] = [g.rd(f'wOTPartyMon1+{i * psize + g.const("MON_WILD_RULE")}') for i in range(2)]
+    g, recs = wild_double([('MACHOP', 14, None, ['KARATE_CHOP'])], 'PIDGEY', 3, 'RATTATA', 3,
+                          [('throw', 'MASTER_BALL', 0), ('throw', 'MASTER_BALL', 1)] + [('move', 0, 0)] * 6,
+                          items=[('MASTER_BALL', 5)], nuzlocke=True, on_first=first)
+    log = logs(recs)
+    cat = g.const('NUZLOCKE_CATCHABLE')
+    check('nuzlocke: both catchable at the start', rules.get('start') == [cat, cat], rules)
+    got = [m for m in log if 'Gotcha' in m]
+    check('nuzlocke: the first caught', len(got) == 1 and 'Pidgey' in got[0], got)
+    check('nuzlocke: the second refused', any('already used' in m for m in log), [m for m in log if 'catch' in m])
+    check('nuzlocke: the battle went on to a win', recs[-1]['result'] & 0xf == 0 and any('Rattata' in m and 'fainted' in m for m in log))
+
+
 def main():
-    cases = ARGS or ['win', 'run', 'solo', 'roar']
+    cases = ARGS or ['win', 'run', 'solo', 'roar', 'catch', 'joined', 'both', 'cancel', 'nuzlocke']
     for c in cases:
         try:
             globals()['case_' + c]()
@@ -170,4 +288,5 @@ def main():
     print(f'{sum(1 for r in RESULTS if r)}/{len(RESULTS)} passed')
 
 
-main()
+if __name__ == "__main__":
+    main()

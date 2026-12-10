@@ -6,7 +6,8 @@
 ; offset (singles user position -> its slot's position) blended into the target's offset,
 ; by how far along the singles player -> enemy path it is (its x position). Objects on the
 ; user or the target just move with it; paths between them land between the real slots.
-; Objects without RELATIVE_X (screen-wide ones: Surf, Haze, balls...) aren't moved.
+; Objects without RELATIVE_X (screen-wide ones: Surf, Haze...) aren't moved, except in the
+; ball throw (wild double battles: the ball goes to the foe it's thrown at).
 
 ; wDoublesAnimMap
 rsreset
@@ -140,7 +141,15 @@ DoublesRemapAnimObj:
 	ld hl, BATTLEANIMSTRUCT_OAMFLAGS
 	add hl, bc
 	bit BATTLEANIMSTRUCT_OAMFLAGS_FIX_COORDS_F, [hl] ; RELATIVE_X
-	ret z
+	jr nz, .remap
+	; a thrown ball goes to its target too (wild double battles)
+	ld a, [wFXAnimID + 1]
+	cp HIGH(ANIM_THROW_POKE_BALL)
+	ret nz
+	ld a, [wFXAnimID]
+	cp LOW(ANIM_THROW_POKE_BALL)
+	ret nz
+.remap
 	push bc
 	ld a, [wBattleAnimTempXOffset]
 	ld b, a

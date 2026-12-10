@@ -1574,6 +1574,119 @@ DoublesFaintSlot:
 	and a
 	ret
 
+PartyMonsThatCanBattle:
+; a = wPartyCount, less the Pokémon caught in this wild double battle: they're at the end of
+; the party and can't battle until it ends (MON_WILD_JOINED). Preserves bc, de and hl.
+	push bc
+	ld a, [wPartyCount]
+	ld b, a
+	call CheckWildDouble
+	jr nc, .done
+	ld a, [wOTPartyMon1 + MON_WILD_JOINED]
+	and a
+	jr z, .second
+	dec b
+.second
+	ld a, [wOTPartyMon2 + MON_WILD_JOINED]
+	and a
+	jr z, .done
+	dec b
+.done
+	ld a, b
+	pop bc
+	ret
+
+WildDoubleBallTarget::
+; A ball thrown in a wild double battle: the battle screen comes back and the foe it's thrown
+; at is loaded (if both are out, the player picks; the default is the loaded one, opposite
+; the chooser). Carry if B was pressed.
+	farcall _ReturnToBattle_UseBall
+	ld a, [wAreaSlots + 1]
+	ld c, a
+	xor 1
+	call DoublesIsSlotEmpty
+	ld a, c
+	jr nz, .load ; the other foe is gone
+	ld a, [wCurPlayerMove]
+	push af
+	xor a
+	ld [wCurPlayerMove], a ; (the menu's ball mode)
+	ld a, c
+	farcall DoublesTargetMenu
+	pop bc
+	push af
+	ld a, b
+	ld [wCurPlayerMove], a
+	pop af
+	ret c
+.load
+	call DoublesSwapIn
+	and a
+	ret
+
+WildDoubleCaught:
+; A wild Pokémon was caught (wWildMon). Carry if it was a wild double battle's foe and the
+; other one is still out: the caught one's slot empties and the battle goes on. If its catch
+; used the area's Nuzlocke catch, the other one can't be caught now. (Exp was given as in a
+; wild single.)
+	call CheckWildDouble
+	ret nc
+	; d = 1 if the catch used the area's
+	ld d, 0
+	ld a, [wNuzlockeEncounter]
+	cp NUZLOCKE_CATCHABLE
+	jr nz, .got_used
+	call .Exempt
+	jr nz, .got_used
+	inc d
+.got_used
+	; it's gone: no HP (CheckEnemyTrainerDefeated, DoublesSideHasBench)
+	ld a, [wCurOTMon]
+	ld hl, wOTPartyMon1HP
+	call GetPartyLocation
+	xor a
+	ld [hli], a
+	ld [hl], a
+	ld [wEnemyMonHP], a
+	ld [wEnemyMonHP + 1], a
+	inc a ; the enemy's area
+	farcall BattlerLeavesField
+	push de
+	ld a, [wAreaSlots + 1]
+	call MarkBattlerSlotEmpty
+	call CheckEnemyTrainerDefeated
+	pop de
+	ret z ; nc: no foe is left
+	ld a, [wAreaSlots + 1]
+	xor 1
+	call DoublesSwapIn
+	ld a, d
+	and a
+	jr z, .done
+	ld a, [wNuzlockeEncounter]
+	cp NUZLOCKE_CATCHABLE
+	jr nz, .done
+	call .Exempt
+	jr nz, .done
+	ld a, NUZLOCKE_AREA_USED
+	ld [wNuzlockeEncounter], a
+	ld a, [wCurOTMon]
+	ld hl, wOTPartyMon1 + MON_WILD_RULE
+	call GetPartyLocation
+	ld [hl], NUZLOCKE_AREA_USED
+.done
+	scf
+	ret
+
+.Exempt:
+; nz if the loaded foe is always catchable (MON_WILD_EXEMPT). Preserves de.
+	ld a, [wCurOTMon]
+	ld hl, wOTPartyMon1 + MON_WILD_EXEMPT
+	call GetPartyLocation
+	ld a, [hl]
+	and a
+	ret
+
 DoublesReplaceFainted:
 ; End of the turn: refill each empty slot whose side has a mon left that isn't on the field
 ; (the player picks; the AI picks for the enemy; no Shift prompt). Then Spikes and the entrance
@@ -1632,6 +1745,11 @@ DoublesSideHasBench:
 	ld a, b
 	ld [wDoublesTemp], a
 	ld a, [de]
+	ld c, a
+	ld a, b
+	and a
+	ld a, c
+	call z, PartyMonsThatCanBattle ; (not the ones caught in this battle)
 	ld b, a
 	ld c, 0
 .loop

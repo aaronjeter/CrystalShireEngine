@@ -452,3 +452,8 @@ DEF SPAWN_SLOT_ALPHA_F EQU 6 ; in the high byte
 ; with a 1 in WILD_TYPE_COLORS_ODDS chance
 DEF WILD_TYPE_COLORS_ODDS EQU 100
 DEF WILD_TYPE_COLORS_CHANCE EQU 65536 / WILD_TYPE_COLORS_ODDS
+
+; wild double battles: a wild foe's own data, in fields its OT party struct doesn't use
+DEF MON_WILD_RULE   EQU MON_OT_ID     ; its wNuzlockeEncounter
+DEF MON_WILD_EXEMPT EQU MON_OT_ID + 1 ; nonzero: always catchable (forced, shiny, legendary)
+DEF MON_WILD_JOINED EQU MON_EXP       ; nonzero: caught into the party (it can't battle yet)

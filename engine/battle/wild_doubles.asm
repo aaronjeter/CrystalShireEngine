@@ -7,8 +7,6 @@
 ; partner a twin of the first foe, unless a partner is set. 0 turns this off.
 DEF DEBUG_WILD_DOUBLES EQU 1
 
-DEF MON_WILD_RULE EQU MON_OT_ID ; a wild foe's wNuzlockeEncounter, in its OT party struct
-
 InitWildDouble::
 ; After InitEnemyWildmon loaded the first foe: if a partner is set and this battle can be
 ; a double, the partner is made too, both go to the OT party, and wDoubleBattle is set.
@@ -50,6 +48,9 @@ endc
 	farcall NuzlockeWildEncounter
 	xor a
 	call CopyEnemyMonToOTParty
+	pop de
+	push de
+	call .SetExempt
 
 	; the partner (a wandering spawn's DVs are only the first's)
 	pop de
@@ -73,6 +74,7 @@ endc
 	farcall NuzlockeWildPartner
 	ld a, 1
 	call CopyEnemyMonToOTParty
+	call .SetExempt
 
 	; the OT party: no nicknames
 	ld hl, wOTPartyCount
@@ -88,6 +90,26 @@ endc
 	ld [wOTPartyMonNicknames + MON_NAME_LENGTH], a
 	inc a
 	ld [wDoubleBattle], a
+	ret
+
+.SetExempt:
+; OT party struct bc: MON_WILD_EXEMPT = whether the foe just made is always catchable (a
+; forced battle's, a shiny or a legendary): catching it doesn't use the area's catch. e = the
+; rule a script set for this battle.
+	ld a, e
+	cp NUZLOCKE_FORCED
+	jr z, .exempt
+	push bc
+	farcall NuzlockeExempt
+	pop bc
+	ld a, 0
+	jr nc, .got_exempt
+.exempt
+	ld a, 1
+.got_exempt
+	ld hl, MON_WILD_EXEMPT
+	add hl, bc
+	ld [hl], a
 	ret
 
 .CanPair:
@@ -108,7 +130,8 @@ endc
 	ret
 
 CopyEnemyMonToOTParty:
-; OT party mon a = the wild Pokémon just loaded (wEnemyMon and its wWildMon* data).
+; OT party mon a = the wild Pokémon just loaded (wEnemyMon, its wWildMon* data, and its
+; Nuzlocke rule in MON_WILD_RULE). Returns bc = its party struct.
 	ld hl, wOTPartyMon1
 	call GetPartyLocation
 	push hl
@@ -216,3 +239,15 @@ WildPairNames::
 	ld a, [wOTPartyMon1Species]
 	ld [wNamedObjectIndex], a
 	jmp GetPokemonName
+
+WildDoubleJoined::
+; Wild double battles: the foe just caught joined the party, where it can't battle until the
+; battle ends (PartyMonsThatCanBattle).
+	ld a, [wDoubleBattle]
+	and a
+	ret z
+	ld a, [wCurOTMon]
+	ld hl, wOTPartyMon1 + MON_WILD_JOINED
+	call GetPartyLocation
+	ld [hl], 1
+	ret

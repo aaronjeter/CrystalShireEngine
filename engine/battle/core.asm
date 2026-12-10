@@ -3841,7 +3841,7 @@ ResetEnemyStatLevels:
 
 CheckPlayerPartyForFitMon:
 ; Has the player any mon in his Party that can fight?
-	ld a, [wPartyCount]
+	call PartyMonsThatCanBattle
 	ld e, a
 	xor a
 	ld hl, wPartyMon1HP
@@ -3857,7 +3857,12 @@ CheckPlayerPartyForFitMon:
 	ret
 
 CheckIfCurPartyMonIsFitToFight:
+	call PartyMonsThatCanBattle
+	ld b, a
 	ld a, [wCurPartyMon]
+	cp b
+	ld hl, BattleText_CaughtMonCantBattle
+	jr nc, .print_textbox ; caught in this battle
 	ld hl, wPartyMon1HP
 	call GetPartyLocation
 	ld a, [hli]
@@ -5220,7 +5225,12 @@ BattleMenu_Pack:
 .UseItem:
 	ld a, [wWildMon]
 	and a
-	jr nz, .run
+	jr z, .item_used
+	call WildDoubleCaught
+	jr nc, .run
+	xor a
+	ld [wWildMon], a ; the other foe is left
+.item_used
 	farcall CheckItemPocket
 	ld a, [wItemAttributeValue]
 	cp BALL

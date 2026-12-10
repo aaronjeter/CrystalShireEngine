@@ -273,6 +273,12 @@ BattleText_EnemySentOut:
 	text "!"
 	done
 
+BattleText_CaughtMonCantBattle:
+	text "It can't battle"
+	line "until this battle"
+	cont "is over!"
+	prompt
+
 BattleText_TheresNoWillToBattle:
 	text "There's no will to"
 	line "battle!"
