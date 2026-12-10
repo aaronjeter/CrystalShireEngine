@@ -236,36 +236,146 @@ BattleAnimationsGen2::
 ; bank, so each one calls the borrowed script with a far anim_call.
 ; The support moves (Dec 6, 2026) borrow theirs for now.
 BattleAnim_HelpingHand:
-	anim_call BattleAnim_Encore
+; Hands clap beside the user and sparkles rise.
+	anim_2gfx BATTLE_ANIM_GFX_OBJECTS, BATTLE_ANIM_GFX_SPEED
+	anim_obj BATTLE_ANIM_OBJ_ENCORE_HAND, 48, 84, $90
+	anim_obj BATTLE_ANIM_OBJ_ENCORE_HAND, 48, 84, $10
+	anim_sound 0, 0, SFX_ENCORE
+	anim_wait 16
+.loop
+	anim_obj BATTLE_ANIM_OBJ_METRONOME_SPARKLE, 48, 72, $0
+	anim_wait 8
+	anim_loop 4, .loop
+	anim_wait 24
 	anim_ret
 
 BattleAnim_FollowMe:
-	anim_call BattleAnim_Growth
+; A finger wags above the user while it glows.
+	anim_2gfx BATTLE_ANIM_GFX_MISC, BATTLE_ANIM_GFX_SPEED
+	anim_call BattleAnim_TargetObj_1Row
+	anim_bgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING, $0, BG_EFFECT_USER, $40
+	anim_sound 0, 0, SFX_METRONOME
+	anim_obj BATTLE_ANIM_OBJ_METRONOME_HAND, 72, 80, $0
+	anim_wait 72
+	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT_REPEATING
+	anim_call BattleAnim_ShowMon_0
 	anim_ret
 
 BattleAnim_WideGuard:
-	anim_call BattleAnim_Safeguard
+; A wide wall of shields in front of the user's side.
+	anim_1gfx BATTLE_ANIM_GFX_OBJECTS
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_MID_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
+	anim_sound 0, 0, SFX_PROTECT
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 56, 80, $0
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 56, 80, $1a
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 56, 80, $34
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 80, 80, $d
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 80, 80, $27
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 80, 80, $0
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 104, 80, $1a
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 104, 80, $34
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 104, 80, $d
+	anim_wait 96
 	anim_ret
 
 BattleAnim_FakeOut:
-	anim_call BattleAnim_QuickAttack
+; Hands clap in the target's face.
+	anim_2gfx BATTLE_ANIM_GFX_OBJECTS, BATTLE_ANIM_GFX_HIT
+	anim_obj BATTLE_ANIM_OBJ_ENCORE_HAND, 136, 52, $90
+	anim_obj BATTLE_ANIM_OBJ_ENCORE_HAND, 136, 52, $10
+	anim_wait 12
+	anim_sound 0, 1, SFX_COMET_PUNCH
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $8, $3
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 56, $0
+	anim_wait 16
 	anim_ret
 
 ; Quick Guard, Tailwind and Trick Room (Dec 8, 2026) borrow theirs too.
 BattleAnim_QuickGuard:
-	anim_call BattleAnim_Protect
+; Speed lines, then a shield snaps up.
+	anim_2gfx BATTLE_ANIM_GFX_SPEED, BATTLE_ANIM_GFX_OBJECTS
+	anim_sound 0, 0, SFX_MENU
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 40, 88, $2
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 48, 88, $1
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 56, 88, $0
+	anim_obj BATTLE_ANIM_OBJ_SPEED_LINE, 64, 88, $80
+	anim_wait 10
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_MID_OBPALS_GRAY_AND_YELLOW, $0, $2, $0
+	anim_sound 0, 0, SFX_PROTECT
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 80, 80, $0
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 80, 80, $d
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 80, 80, $1a
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 80, 80, $27
+	anim_obj BATTLE_ANIM_OBJ_PROTECT, 80, 80, $34
+	anim_wait 56
 	anim_ret
 
 BattleAnim_Tailwind:
-	anim_call BattleAnim_Agility
+; Wind streams across the whole field from behind the user's side.
+	anim_1gfx BATTLE_ANIM_GFX_WIND
+	anim_obp0 $fc
+.loop
+	anim_sound 0, 0, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 24, $10
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 56, $2
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 88, $8
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 40, $6
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 72, $c
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 104, $4
+	anim_wait 6
+	anim_loop 5, .loop
+	anim_wait 24
 	anim_ret
 
 BattleAnim_TrickRoom:
-	anim_call BattleAnim_PsychUp
+; Purple walls close around both sides while the colors flip.
+	anim_2gfx BATTLE_ANIM_GFX_SPEED, BATTLE_ANIM_GFX_REFLECT
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_PURPLE
+	anim_bgeffect BATTLE_BG_EFFECT_CYCLE_BGPALS_INVERTED, $0, $4, $0
+	anim_sound 0, 0, SFX_PSYCHIC
+	anim_obj BATTLE_ANIM_OBJ_SCREEN, 72, 80, $0
+	anim_wait 8
+	anim_obj BATTLE_ANIM_OBJ_SCREEN, 112, 48, $0
+	anim_wait 8
+	anim_sound 0, 1, SFX_PSYCHIC
+	anim_obj BATTLE_ANIM_OBJ_SCREEN, 72, 80, $0
+	anim_wait 8
+	anim_obj BATTLE_ANIM_OBJ_SCREEN, 112, 48, $0
+	anim_wait 56
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_YELLOW
 	anim_ret
 
 BattleAnim_AuroraVeil:
-	anim_call BattleAnim_LightScreen
+; A screen shimmers through the aurora's colors.
+	anim_2gfx BATTLE_ANIM_GFX_SPEED, BATTLE_ANIM_GFX_REFLECT
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_ICE
+	anim_sound 0, 0, SFX_FLASH
+	anim_obj BATTLE_ANIM_OBJ_SCREEN, 72, 80, $0
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $0
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $10
+	anim_wait 10
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_GREEN
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $20
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $30
+	anim_wait 10
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_PINK
+	anim_sound 0, 0, SFX_FLASH
+	anim_obj BATTLE_ANIM_OBJ_SCREEN, 72, 80, $0
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $8
+	anim_wait 10
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_ICE
+	anim_obj BATTLE_ANIM_OBJ_SHINY, 72, 80, $18
+	anim_wait 10
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_GREEN
+	anim_wait 10
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_PINK
+	anim_wait 40
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_YELLOW
 	anim_ret
 
 BattleAnim_ElectricTerrain:
@@ -328,62 +438,279 @@ BattleAnim_PsychicTerrain:
 	anim_wait 4
 	anim_ret
 
-; The new hazard moves and Defog borrow other moves' animations.
 BattleAnim_StealthRock:
-	anim_call BattleAnim_RockThrow
+; Stones rise out of the ground around the target's side.
+	anim_1gfx BATTLE_ANIM_GFX_ROCKS
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $20, $1, $0
+	anim_sound 0, 1, SFX_STRENGTH
+	anim_obj BATTLE_ANIM_OBJ_ANCIENTPOWER, 108, 76, $20
+	anim_wait 6
+	anim_sound 0, 1, SFX_STRENGTH
+	anim_obj BATTLE_ANIM_OBJ_ANCIENTPOWER, 160, 76, $20
+	anim_wait 6
+	anim_sound 0, 1, SFX_STRENGTH
+	anim_obj BATTLE_ANIM_OBJ_ANCIENTPOWER, 124, 84, $20
+	anim_wait 6
+	anim_sound 0, 1, SFX_STRENGTH
+	anim_obj BATTLE_ANIM_OBJ_ANCIENTPOWER, 146, 84, $20
+	anim_wait 6
+	anim_sound 0, 1, SFX_STRENGTH
+	anim_obj BATTLE_ANIM_OBJ_ANCIENTPOWER, 134, 72, $20
+	anim_wait 48
 	anim_ret
 
 BattleAnim_ToxicSpikes:
-	anim_call BattleAnim_Spikes
+; Purple spikes scatter at the target's feet.
+	anim_1gfx BATTLE_ANIM_GFX_MISC
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_TOXIC
+	anim_sound 6, 2, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_SPIKES, 48, 88, $20
+	anim_wait 8
+	anim_sound 6, 2, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_SPIKES, 48, 88, $30
+	anim_wait 8
+	anim_sound 6, 2, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_SPIKES, 48, 88, $28
+	anim_wait 64
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_StickyWeb:
-	anim_call BattleAnim_SpiderWeb
+; Threads fly over and a yellow web settles on the target's ground.
+	anim_1gfx BATTLE_ANIM_GFX_WEB
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_YELLOW
+	anim_sound 6, 2, SFX_SPIDER_WEB
+	anim_obj BATTLE_ANIM_OBJ_STRING_SHOT, 64, 80, $0
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_STRING_SHOT, 64, 88, $0
+	anim_wait 4
+	anim_obj BATTLE_ANIM_OBJ_STRING_SHOT, 64, 84, $0
+	anim_wait 20
+	anim_sound 6, 2, SFX_SPIDER_WEB
+	anim_obj BATTLE_ANIM_OBJ_SPIDER_WEB, 132, 60, $0
+	anim_wait 64
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_Defog:
-	anim_call BattleAnim_Gust
+; Fog hangs over both sides, then a wind sweeps the field clear.
+	anim_2gfx BATTLE_ANIM_GFX_HAZE, BATTLE_ANIM_GFX_WIND
+	anim_sound 0, 1, SFX_SURF
+	anim_obj BATTLE_ANIM_OBJ_HAZE, 48, 56, $0
+	anim_obj BATTLE_ANIM_OBJ_HAZE, 132, 16, $0
+	anim_wait 12
+	anim_obj BATTLE_ANIM_OBJ_HAZE, 48, 56, $0
+	anim_obj BATTLE_ANIM_OBJ_HAZE, 132, 16, $0
+	anim_wait 24
+.loop
+	anim_sound 0, 1, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 32, $10
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 64, $2
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 96, $8
+	anim_wait 6
+	anim_loop 2, .loop
+	anim_clearobjs
+.loop2
+	anim_sound 0, 1, SFX_RAZOR_WIND
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 32, $10
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 64, $2
+	anim_obj BATTLE_ANIM_OBJ_AGILITY, 8, 96, $8
+	anim_wait 6
+	anim_loop 3, .loop2
+	anim_wait 32
 	anim_ret
 
-; The third batch of support moves borrows other moves' animations.
 BattleAnim_Coaching:
-	anim_call BattleAnim_Meditate
+; Red energy rises around the user.
+	anim_1gfx BATTLE_ANIM_GFX_SPEED
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_RED
+.loop
+	anim_sound 0, 0, SFX_SWORDS_DANCE
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 44, 108, $6
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 28, 108, $8
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 60, 108, $6
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 36, 108, $8
+	anim_wait 2
+	anim_obj BATTLE_ANIM_OBJ_FOCUS, 52, 108, $6
+	anim_wait 2
+	anim_loop 3, .loop
+	anim_wait 24
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_YELLOW
 	anim_ret
 
 BattleAnim_AromaticMist:
-	anim_call BattleAnim_SweetScent
+; Pink mist drifts over the user's side.
+	anim_1gfx BATTLE_ANIM_GFX_HAZE
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_PINK
+	anim_sound 0, 0, SFX_SWEET_SCENT
+.loop
+	anim_obj BATTLE_ANIM_OBJ_MIST, 48, 56, $0
+	anim_wait 8
+	anim_loop 6, .loop
+	anim_wait 72
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_Howl:
-	anim_call BattleAnim_Growl
+; The user cries out; red sound waves roll forward.
+	anim_1gfx BATTLE_ANIM_GFX_NOISE
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_RED
+	anim_cry $0
+.loop
+	anim_call BattleAnimSub_Sound
+	anim_wait 12
+	anim_loop 4, .loop
+	anim_wait 24
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_LifeDew:
-	anim_call BattleAnim_Recover
+; Blue drops of light settle on the user's side.
+	anim_1gfx BATTLE_ANIM_GFX_SHINE
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_BLUE
+.loop
+	anim_sound 0, 0, SFX_METRONOME
+	anim_obj BATTLE_ANIM_OBJ_GLIMMER, 24, 64, $0
+	anim_wait 5
+	anim_obj BATTLE_ANIM_OBJ_GLIMMER, 80, 104, $0
+	anim_wait 5
+	anim_obj BATTLE_ANIM_OBJ_GLIMMER, 24, 104, $0
+	anim_wait 5
+	anim_obj BATTLE_ANIM_OBJ_GLIMMER, 72, 64, $0
+	anim_wait 5
+	anim_obj BATTLE_ANIM_OBJ_GLIMMER, 48, 84, $0
+	anim_wait 5
+	anim_loop 2, .loop
+	anim_wait 32
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_JungleHealing:
-	anim_call BattleAnim_Synthesis
+; Green light grows from the ground and sparkles over the user's side.
+	anim_2gfx BATTLE_ANIM_GFX_CHARGE, BATTLE_ANIM_GFX_SHINE
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_GREEN
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GREEN
+	anim_sound 0, 0, SFX_SWORDS_DANCE
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $0
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $10
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $20
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $30
+	anim_wait 40
+.loop
+	anim_sound 0, 0, SFX_METRONOME
+	anim_obj BATTLE_ANIM_OBJ_GLIMMER, 24, 64, $0
+	anim_wait 5
+	anim_obj BATTLE_ANIM_OBJ_GLIMMER, 80, 104, $0
+	anim_wait 5
+	anim_obj BATTLE_ANIM_OBJ_GLIMMER, 48, 84, $0
+	anim_wait 5
+	anim_loop 2, .loop
+	anim_wait 24
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_YELLOW
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_LuckyChant:
-	anim_call BattleAnim_Safeguard
+; Pink notes float up around the user.
+	anim_1gfx BATTLE_ANIM_GFX_NOISE
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_PINK
+.loop
+	anim_sound 0, 0, SFX_HEAL_BELL
+	anim_obj BATTLE_ANIM_OBJ_HEAL_BELL_NOTE, 56, 76, $0
+	anim_wait 8
+	anim_sound 0, 0, SFX_HEAL_BELL
+	anim_obj BATTLE_ANIM_OBJ_HEAL_BELL_NOTE, 76, 84, $1
+	anim_wait 8
+	anim_sound 0, 0, SFX_HEAL_BELL
+	anim_obj BATTLE_ANIM_OBJ_HEAL_BELL_NOTE, 66, 68, $2
+	anim_wait 8
+	anim_loop 3, .loop
+	anim_wait 48
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_Feint:
-	anim_call BattleAnim_QuickAttack
+; The user lunges and stops short, then strikes.
+	anim_1gfx BATTLE_ANIM_GFX_HIT
+	anim_call BattleAnim_TargetObj_1Row
+	anim_bgeffect BATTLE_BG_EFFECT_TACKLE, $0, BG_EFFECT_USER, $0
+	anim_sound 0, 0, SFX_MENU
+	anim_wait 20
+	anim_bgeffect BATTLE_BG_EFFECT_TACKLE, $0, BG_EFFECT_USER, $0
+	anim_wait 4
+	anim_sound 0, 1, SFX_COMET_PUNCH
+	anim_obj BATTLE_ANIM_OBJ_HIT_YFIX, 136, 52, $0
+	anim_wait 12
+	anim_call BattleAnim_ShowMon_0
 	anim_ret
 
 BattleAnim_StruggleBug:
-	anim_call BattleAnim_SilverWind
+; Green barbs fly at the target.
+	anim_2gfx BATTLE_ANIM_GFX_HORN, BATTLE_ANIM_GFX_HIT
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GREEN
+.loop
+	anim_obj BATTLE_ANIM_OBJ_NEEDLE, 64, 92, $28
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_NEEDLE, 56, 84, $28
+	anim_sound 0, 1, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL, 136, 56, $0
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_NEEDLE, 60, 96, $28
+	anim_sound 0, 1, SFX_POISON_STING
+	anim_obj BATTLE_ANIM_OBJ_HIT_SMALL, 128, 48, $0
+	anim_wait 6
+	anim_loop 2, .loop
+	anim_wait 16
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_PartingShot:
-	anim_call BattleAnim_Screech
+; A purple shout shakes the screen.
+	anim_1gfx BATTLE_ANIM_GFX_PSYCHIC
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_PURPLE
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_X, $8, $1, $20
+	anim_sound 6, 2, SFX_SCREECH
+.loop
+	anim_obj BATTLE_ANIM_OBJ_WAVE, 64, 88, $2
+	anim_wait 6
+	anim_loop 4, .loop
+	anim_wait 40
+	anim_clearobjs
+	anim_wait 1
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_Memento:
-	anim_call BattleAnim_DestinyBond
+; A spirit leaves the user while the target dims.
+	anim_1gfx BATTLE_ANIM_GFX_ANGELS
+	anim_call BattleAnim_TargetObj_1Row
+	anim_bgeffect BATTLE_BG_EFFECT_FADE_MONS_TO_BLACK_REPEATING, $0, BG_EFFECT_TARGET, $10
+	anim_sound 6, 2, SFX_WHIRLWIND
+	anim_obj BATTLE_ANIM_OBJ_DESTINY_BOND, 44, 120, $2
+	anim_wait 96
+	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MONS_TO_BLACK_REPEATING
+	anim_call BattleAnim_ShowMon_0
 	anim_ret
 
 BattleAnim_Enervate:
