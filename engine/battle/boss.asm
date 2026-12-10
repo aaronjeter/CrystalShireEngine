@@ -45,14 +45,14 @@ BossSetBars::
 	ret
 
 BossIsActive::
-; nz if the enemy's loaded battler is the boss: any wild boss, or a trainer's
-; boss whose party index is wCurOTMon
+; nz if the enemy's loaded battler is the boss: a wild boss (in a wild boss double
+; battle, OT party mon 0), or a trainer's boss whose party index is wCurOTMon
 	ld a, [wBossID]
 	and a
 	ret z
 	ld a, [wOtherTrainerClass]
 	and a
-	jr z, .yes
+	jr z, .wild
 	ld a, [wBossSlot]
 	ld b, a
 	ld a, [wCurOTMon]
@@ -63,6 +63,26 @@ BossIsActive::
 
 .yes
 	or 1
+	ret
+
+.wild
+; a wild boss double battle (BOSS_DOUBLE): the boss is the OT party's first, its allies
+; come after it
+	ld a, [wDoubleBattle]
+	and a
+	jr z, .yes
+	ld a, [wCurOTMon]
+	and a
+	jr z, .yes
+	xor a
+	ret
+
+BossDoubleRecord::
+; nz if wBossID's record has BOSS_DOUBLE
+	call GetBossRecord
+	inc hl ; BOSS_FLAGS
+	ld a, [hl]
+	and BOSS_DOUBLE
 	ret
 
 BossText:
@@ -319,6 +339,7 @@ BossRunCommands:
 	dw .Stat
 	dw .Weather
 	dw .Text
+	dw .Call
 
 .Stat:
 	ld a, [hli]
@@ -417,6 +438,23 @@ BossRunCommands:
 	ld h, d
 	ld l, e
 	call BattleTextbox
+	pop hl
+	jmp BossRunCommands
+
+.Call:
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	push hl
+	ld h, d
+	ld l, e
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a ; species (0: the map's)
+	ld d, [hl] ; level
+	farcall WildDoubleBossCall
 	pop hl
 	jmp BossRunCommands
 

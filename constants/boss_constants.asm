@@ -64,9 +64,11 @@ DEF NUM_BOSSES EQU const_value
 	const BOSS_AUTO_CATCH_F  ; caught when its last bar runs out
 	const BOSS_CAN_FLEE_F    ; the player may run
 	const BOSS_KEEP_STATUS_F ; status and volatile effects stay on a new bar
+	const BOSS_DOUBLE_F      ; a wild boss: a double battle, the boss alone; boss_call brings allies
 DEF BOSS_AUTO_CATCH  EQU 1 << BOSS_AUTO_CATCH_F
 DEF BOSS_CAN_FLEE    EQU 1 << BOSS_CAN_FLEE_F
 DEF BOSS_KEEP_STATUS EQU 1 << BOSS_KEEP_STATUS_F
+DEF BOSS_DOUBLE      EQU 1 << BOSS_DOUBLE_F
 
 ; aura and phase commands (BossRunCommands)
 	const_def
@@ -74,6 +76,7 @@ DEF BOSS_KEEP_STATUS EQU 1 << BOSS_KEEP_STATUS_F
 	const BOSSCMD_STAT    ; boss_stat STAT, stages (1-6)
 	const BOSSCMD_WEATHER ; boss_weather WEATHER_*, turns (255: until replaced); WEATHER_NONE clears it
 	const BOSSCMD_TEXT    ; boss_text TextLabel (in the "Boss Battles" section)
+	const BOSSCMD_CALL    ; boss_call AllyRecord (boss_ally / boss_ally_map; BOSS_DOUBLE bosses)
 
 ; boss record layout (BossRecords)
 rsreset

@@ -142,12 +142,20 @@ DoublesRemapAnimObj:
 	add hl, bc
 	bit BATTLEANIMSTRUCT_OAMFLAGS_FIX_COORDS_F, [hl] ; RELATIVE_X
 	jr nz, .remap
-	; a thrown ball goes to its target too (wild double battles)
+	; a thrown ball goes to its target too (wild double battles), and a boss's
+	; bounced ball
 	ld a, [wFXAnimID + 1]
 	cp HIGH(ANIM_THROW_POKE_BALL)
-	ret nz
+	jr nz, .not_throw
 	ld a, [wFXAnimID]
 	cp LOW(ANIM_THROW_POKE_BALL)
+	jr z, .remap
+.not_throw
+	ld a, [wFXAnimID + 1]
+	cp HIGH(ANIM_BOSS_BALL_BOUNCE)
+	ret nz
+	ld a, [wFXAnimID]
+	cp LOW(ANIM_BOSS_BALL_BOUNCE)
 	ret nz
 .remap
 	push bc

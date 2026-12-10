@@ -20,11 +20,49 @@ InitWildDouble::
 	inc hl
 	call GetWildDoubleByte
 	ld c, a ; level
+	call .BossDouble
+	jr c, .no_partner
 	call .Pair
 	ret c
+.no_partner
 	ld hl, wWildDoublePartnerObject
 	xor a
 	jp SetWildDoubleByte
+
+.BossDouble:
+; A wild boss whose record has BOSS_DOUBLE: a double battle with the boss alone, the OT
+; party's only Pokémon (its allies come with boss_call). Carry if so. Preserves bc.
+	ld a, [wBossID]
+	and a
+	ret z
+	ld a, [wLinkMode]
+	and a
+	ret nz
+	push bc
+	farcall BossDoubleRecord
+	pop bc
+	ret z ; (no carry)
+	push bc
+	farcall NuzlockeWildEncounter ; (a boss is a forced battle)
+	xor a
+	call CopyEnemyMonToOTParty
+	ld hl, MON_WILD_EXEMPT
+	add hl, bc
+	ld [hl], 1
+	ld hl, wOTPartyCount
+	ld a, 1
+	ld [hli], a
+	ld a, [wOTPartyMon1Species]
+	ld [hli], a
+	ld [hl], -1
+	xor a
+	ld [wOTPartyMonNicknames], a
+	ld [wBossSlot], a
+	inc a
+	ld [wDoubleBattle], a
+	pop bc
+	scf
+	ret
 
 .Pair:
 ; carry if the partner battles
@@ -315,3 +353,132 @@ TakeWildDoublePartnerObject::
 	call SetWildDoubleByte
 	pop af
 	ret
+
+WildDoubleBossCall::
+; boss_call, in a wild boss double battle (BOSS_DOUBLE): the boss calls an ally. bc = its
+; species (0: one of the map's wild Pokémon); d = its level (over wWildLevel, as with
+; loadwildmon; for the map's: levels below the boss, 0: the map's own level). It's made
+; like any wild Pokémon and added to the OT party; the end of the turn sends it into the
+; boss's empty spot (or it waits for one).
+; Nothing in a single battle or with the OT party full.
+	ld a, [wBattleMode]
+	dec a ; WILD_BATTLE
+	ret nz
+	ld a, [wDoubleBattle]
+	and a
+	ret z
+	ld a, [wOTPartyCount]
+	cp PARTY_LENGTH
+	ret nc
+	push de ; (d: the level)
+	push bc ; (the species)
+	ld hl, BossCalledForHelpText
+	call StdBattleTextbox
+	; the loaded foe (the boss) waits in its battler slot meanwhile
+	ld a, [wAreaSlots + 1]
+	farcall SaveBattlerSlot
+	ld a, [wCurPartyLevel]
+	push af
+	ld a, [wTempEnemyMonSpecies]
+	push af
+	ld a, [wCurPartySpecies]
+	push af
+	ld a, [wWildSpawnBattle]
+	push af
+	ld hl, sp + 8
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a ; species
+	inc hl
+	ld d, [hl] ; level
+
+	; the ally's species and level
+	ld a, b
+	or c
+	jr nz, .fixed
+	push de
+	farcall ChooseWildSpawnMon
+	pop de
+	jr nz, .no_ally
+	ld a, d
+	and a
+	jr z, .got_ally ; the map's level
+	ld a, [wEnemyMonLevel] ; (the boss's)
+	sub d
+	jr z, .min_level
+	jr nc, .map_level
+.min_level
+	ld a, 1
+.map_level
+	ld [wCurPartyLevel], a
+	jr .got_ally
+
+.fixed
+	ld h, b
+	ld l, c
+	call GetPokemonIDFromIndex
+	ld [wTempWildMonSpecies], a
+	ld a, [wWildLevel] ; scaled like loadwildmon's level
+	add d
+	jr c, .max_level
+	cp MAX_LEVEL + 1
+	jr c, .fixed_level
+.max_level
+	ld a, MAX_LEVEL
+.fixed_level
+	ld [wCurPartyLevel], a
+.got_ally
+	ld a, [wTempWildMonSpecies]
+	ld [wTempEnemyMonSpecies], a
+	; made like a wild single's foe (LoadEnemyMon's wild path)
+	xor a
+	ld [wDoubleBattle], a
+	ld [wWildSpawnBattle], a
+	farcall LoadEnemyMon
+	ld a, 1
+	ld [wDoubleBattle], a
+	ld a, NUZLOCKE_NO_RULE ; (it can't be caught)
+	ld [wNuzlockeEncounter], a
+	ld a, [wOTPartyCount]
+	call CopyEnemyMonToOTParty
+	; the OT party
+	ld hl, wOTPartyCount
+	ld a, [hl]
+	inc [hl]
+	ld e, a
+	ld d, 0
+	inc hl
+	add hl, de
+	ld a, [wEnemyMonSpecies]
+	ld [hli], a
+	ld [hl], -1
+	ld a, e
+	ld hl, wOTPartyMonNicknames
+	ld bc, MON_NAME_LENGTH
+	rst AddNTimes
+	ld [hl], 0
+	ld hl, 0 ; (its text comes when it joins)
+	jr .restore
+
+.no_ally
+	ld hl, BossNoAllyCameText
+.restore
+	push hl
+	ld a, [wAreaSlots + 1]
+	farcall LoadBattlerSlot ; back to the boss
+	pop hl
+	pop af
+	ld [wWildSpawnBattle], a
+	pop af
+	ld [wCurPartySpecies], a
+	pop af
+	ld [wTempEnemyMonSpecies], a
+	pop af
+	ld [wCurPartyLevel], a
+	pop bc
+	pop de
+	ld a, h
+	or l
+	ret z
+	jmp StdBattleTextbox

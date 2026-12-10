@@ -14,6 +14,24 @@ WildPokemonAppearedText:
 	line "appeared!"
 	prompt
 
+BossCalledForHelpText:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "called for help!"
+	prompt
+
+BossNoAllyCameText:
+	text "But no one came!"
+	prompt
+
+WildAllyJoinedText:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "joined the battle!"
+	prompt
+
 WildPairAppearedText:
 	text "Wild @"
 	text_ram wStringBuffer1

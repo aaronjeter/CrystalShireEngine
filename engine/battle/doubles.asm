@@ -1556,15 +1556,17 @@ DoublesFaintSlot:
 	call UpdateBattleStateAndExperienceAfterEnemyFaint
 	ld a, [wAreaSlots + 1]
 	call MarkBattlerSlotEmpty
+	call CheckWildDouble
+	jr c, .wild
 	call CheckEnemyTrainerDefeated
 	jr nz, .continue
-	call CheckWildDouble
-	jr c, .wild_won
 	call WinTrainerBattle
 	scf
 	ret
 
-.wild_won
+.wild
+	call CheckWildFoesDefeated
+	jr nz, .continue
 	ld a, 1
 	ld [wBattleEnded], a
 	scf
@@ -1573,6 +1575,18 @@ DoublesFaintSlot:
 .continue
 	and a
 	ret
+
+CheckWildFoesDefeated:
+; z if a wild double battle is won: no foe left, or the boss of a wild boss double battle
+; (OT party mon 0, the loaded foe) is down, its allies or not.
+	ld a, [wBossID]
+	and a
+	jr z, .foes
+	ld a, [wCurOTMon]
+	and a
+	ret z
+.foes
+	jmp CheckEnemyTrainerDefeated
 
 PartyMonsThatCanBattle:
 ; a = wPartyCount, less the Pokémon caught in this wild double battle: they're at the end of
@@ -1601,6 +1615,10 @@ WildDoubleBallTarget::
 ; at is loaded (if both are out, the player picks; the default is the loaded one, opposite
 ; the chooser). Carry if B was pressed.
 	farcall _ReturnToBattle_UseBall
+	ld a, [wBossID]
+	and a
+	ld a, BATTLER_SLOT_E1
+	jr nz, .load ; a boss double battle: only the boss can be caught
 	ld a, [wAreaSlots + 1]
 	ld c, a
 	xor 1
@@ -1631,6 +1649,9 @@ WildDoubleCaught:
 ; wild single.)
 	call CheckWildDouble
 	ret nc
+	ld a, [wBossID]
+	and a
+	ret nz ; (no carry) a boss double battle ends with the boss's catch (allies can't be caught)
 	; d = 1 if the catch used the area's
 	ld d, 0
 	ld a, [wNuzlockeEncounter]
@@ -1686,6 +1707,27 @@ WildDoubleCaught:
 	ld a, [hl]
 	and a
 	ret
+
+WildBossDoublesSetup:
+; Wild double battles, after the leads' entrance abilities: a boss's aura (an ally it calls
+; joins at once).
+	call CheckWildDouble
+	ret nc
+	ld a, BATTLER_SLOT_E2
+	call DoublesIsSlotEmpty
+	jr z, .e2_loaded
+	; a boss alone: E2 never held a mon, so it points at the boss (not at the bench)
+	call DoublesSwapIn
+	xor a
+	ld [wCurOTMon], a
+.e2_loaded
+	ld a, BATTLER_SLOT_E1
+	call DoublesSwapIn
+	call SetEnemyTurn
+	farcall BossAura
+	xor a
+	ld [wBattleHasJustStarted], a ; (else the AI sends in OT party mon 0, the boss)
+	jp DoublesReplaceFainted
 
 DoublesReplaceFainted:
 ; End of the turn: refill each empty slot whose side has a mon left that isn't on the field

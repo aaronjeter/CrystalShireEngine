@@ -26,6 +26,27 @@ MACRO boss_text
 	dw \1
 ENDM
 
+MACRO boss_call
+; The boss calls for help: the ally (a boss_ally or boss_ally_map record) joins the
+; battle, in the boss's empty spot (at the end of the turn), or when that spot frees up.
+; Only for a wild boss with BOSS_DOUBLE; at most PARTY_LENGTH - 1 allies.
+	db BOSSCMD_CALL
+	dw \1
+ENDM
+
+MACRO boss_ally
+; species, level: a boss_call's ally (the level is scaled like loadwildmon's)
+	dw \1
+	db \2
+ENDM
+
+MACRO boss_ally_map
+; levels below the boss (0: the map's own level): a boss_call's ally, one of the map's
+; wild Pokémon (its grass/cave table)
+	dw 0
+	db \1
+ENDM
+
 MACRO boss_end
 	db BOSSCMD_END
 ENDM

@@ -16,8 +16,7 @@ WildAIProfilePointer::
 
 WildAIGetProfile:
 ; a = the wild enemy's WILDAI_* profile.
-	ld a, [wBossID]
-	and a
+	farcall BossIsActive ; (in a wild boss double battle, not its allies)
 	jr z, .species
 	farjp BossGetAIProfile
 

@@ -342,6 +342,8 @@ PokeBallEffect:
 	; a wild double battle: the foe it's thrown at (the battle screen is back)
 	farcall WildDoubleBallTarget
 	jr c, .back_to_menu
+	farcall BossBallBounces ; (a boss with bars left)
+	jr c, .back_to_menu
 	ld a, [wNuzlockeEncounter]
 	dec a
 	cp NUZLOCKE_FAMILY_CAUGHT

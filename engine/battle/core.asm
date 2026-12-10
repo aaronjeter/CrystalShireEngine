@@ -100,7 +100,7 @@ DoBattle:
 
 	farcall StartOverworldBattleWeather
 	call DoublesLeadAbilities
-	jr nz, BattleTurn ; double battles: the leads' entrance abilities ran
+	jr nz, WildBossDoublesStart ; double battles: the leads' entrance abilities ran
 
 	call SetEnemyTurn
 	ld a, [wEnemyMonAbility]
@@ -155,6 +155,10 @@ WildFled_EnemyFled_LinkBattleCanceled:
 	ld a, 1
 	ld [wBattleEnded], a
 	ret
+
+WildBossDoublesStart:
+	call WildBossDoublesSetup
+	jr BattleTurn
 
 BattleTurn:
 	ld a, [wDoubleBattle]
@@ -2644,11 +2648,11 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	farjp GiveExperiencePoints
 
 WildVictoryMusic:
-; Wild battles: the victory music, once no foe is left (wild double battles).
+; Wild battles: the victory music, once the battle is won (wild double battles).
 	ld a, [wDoubleBattle]
 	and a
 	jmp z, PlayVictoryMusic
-	call CheckEnemyTrainerDefeated
+	call CheckWildFoesDefeated
 	ret nz
 	jmp PlayVictoryMusic
 
@@ -3721,7 +3725,18 @@ ClearEnemyMonBox:
 ShowBattleTextEnemySentOut:
 	ld a, [wBattleMode]
 	dec a
-	ret z ; wild double battles: no trainer sends them out
+	jr nz, .trainer
+	; wild double battles: no trainer sends them out; a boss's ally joins
+	ld a, [wBossID]
+	and a
+	ret z
+	ld a, [wCurPartyMon] ; (LoadEnemyMonToSwitchTo's OT party mon)
+	and a
+	ret z ; (the boss)
+	ld hl, WildAllyJoinedText
+	jmp StdBattleTextbox
+
+.trainer
 	farcall Battle_GetTrainerName
 	ld hl, BattleText_EnemySentOut
 	call StdBattleTextbox
@@ -7499,6 +7514,9 @@ BattleStartMessage:
 .wild
 	call CheckWildDouble
 	jr nc, .wild_single
+	ld a, [wOTPartyCount]
+	dec a
+	jr z, .skip_cry ; a wild boss double battle: the boss alone (not out yet)
 	farcall WildPairNames
 	ld hl, WildPairAppearedText
 	jr .PrintBattleStartText
