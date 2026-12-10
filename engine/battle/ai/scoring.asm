@@ -36,6 +36,16 @@ AI_Basic:
 	pop hl
 	jr nz, .discourage
 
+; Dismiss damaging priority moves that Psychic Terrain would stop.
+	push hl
+	push de
+	push bc
+	farcall AITerrainBlocksPriority
+	pop bc
+	pop de
+	pop hl
+	jr nz, .discourage
+
 ; Dismiss status-only moves if the player can't be statused.
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	push hl

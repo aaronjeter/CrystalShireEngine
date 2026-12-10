@@ -7212,6 +7212,7 @@ ExitBattle:
 
 CleanUpBattleRAM:
 	call BattleEnd_HandleRoamMons
+	farcall ClearFieldTint
 	xor a
 	ldh [hDoublesScreen], a
 	ld [wLowHealthAlarm], a

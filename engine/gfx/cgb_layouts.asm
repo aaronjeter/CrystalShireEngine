@@ -13,6 +13,7 @@ LoadSGBLayout:
 .not_default
 	cp SCGB_PARTY_MENU_HP_BARS
 	jmp z, CGB_ApplyPartyMenuHPPals
+	farcall SetFieldTintForLayout ; a terrain's tint, on the battle screen only
 	call ResetBGPals
 	ld l, a
 	ld h, 0

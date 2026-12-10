@@ -3469,6 +3469,11 @@ SECTION "Battler Slots", WRAMX, BANK[5]
 ; See BattlerSwapList in engine/battle/battler_swap.asm.
 wBattlerSlots:: ds NUM_BATTLER_SLOTS * BATTLER_SLOT_SIZE
 
+; the color ForceUpdateCGBPals shows instead of white in the BG palettes (0: none; SetFieldTint).
+; (Not next to "GBC Video": battle animations clear the whole page of wLYOverridesBackup.)
+wFieldTint:: dw
+	assert BANK(wFieldTint) == BANK(wBGPals2)
+
 
 SECTION "Battle Field Moves", WRAMX, BANK[1]
 

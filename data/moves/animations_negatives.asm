@@ -1,4 +1,8 @@
 BattleAnimationsNegatives::
+	anim_ptr BattleAnim_InPsychicTerrain
+	anim_ptr BattleAnim_InMistyTerrain
+	anim_ptr BattleAnim_InGrassyTerrain
+	anim_ptr BattleAnim_InElectricTerrain
 	anim_ptr BattleAnim_BossBallBounce
 	anim_ptr BattleAnim_BossStatUp
 	anim_ptr BattleAnim_BossBarBreak
@@ -433,6 +437,50 @@ BattleAnim_InSnow:
 	anim_wait 64
 	anim_clearobjs
 	anim_setobjpal PAL_BATTLE_OB_BLUE, PAL_BTLCUSTOM_BLUE
+	anim_ret
+
+BattleAnim_InElectricTerrain:
+; The end of each turn on a terrain: a short reminder on both sides of the field.
+	anim_1gfx BATTLE_ANIM_GFX_LIGHTNING
+	anim_sound 0, 1, SFX_THUNDERSHOCK
+	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE, 44, 96, $0
+	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE, 136, 60, $0
+	anim_wait 28
+	anim_ret
+
+BattleAnim_InGrassyTerrain:
+	anim_1gfx BATTLE_ANIM_GFX_CHARGE
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_GREEN
+	anim_sound 0, 0, SFX_SWORDS_DANCE
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $0
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $20
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 136, 72, $10
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 136, 72, $30
+	anim_wait 32
+	anim_clearobjs
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_YELLOW
+	anim_ret
+
+BattleAnim_InMistyTerrain:
+	anim_1gfx BATTLE_ANIM_GFX_HAZE
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_PINK
+	anim_sound 0, 0, SFX_SURF
+	anim_obj BATTLE_ANIM_OBJ_MIST, 48, 72, $0
+	anim_obj BATTLE_ANIM_OBJ_HAZE, 132, 32, $0
+	anim_wait 6
+	anim_obj BATTLE_ANIM_OBJ_MIST, 48, 72, $0
+	anim_obj BATTLE_ANIM_OBJ_HAZE, 132, 32, $0
+	anim_wait 30
+	anim_clearobjs
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
+	anim_ret
+
+BattleAnim_InPsychicTerrain:
+	anim_bgeffect BATTLE_BG_EFFECT_PSYCHIC, $0, $0, $0
+	anim_sound 6, 2, SFX_PSYCHIC
+	anim_wait 32
+	anim_incbgeffect BATTLE_BG_EFFECT_PSYCHIC
+	anim_wait 4
 	anim_ret
 
 BattleAnim_BossAura:

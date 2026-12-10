@@ -429,6 +429,10 @@ DEF NUM_ATTACKS EQU const_value - 1
 	const ANIM_BOSS_BAR_BREAK
 	const ANIM_BOSS_STAT_UP
 	const ANIM_BOSS_BALL_BOUNCE
+	const ANIM_IN_ELECTRIC_TERRAIN ; the end of a turn on a terrain (HandleTerrainCount)
+	const ANIM_IN_GRASSY_TERRAIN
+	const ANIM_IN_MISTY_TERRAIN
+	const ANIM_IN_PSYCHIC_TERRAIN
 DEF NUM_BATTLE_ANIMS EQU -const_value - 1
 
 ; wNumHits uses offsets from ANIM_MISS

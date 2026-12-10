@@ -42,10 +42,14 @@ _BattleCommand_Terrain:
 	; fallthrough
 
 StartTerrain::
-; a = TERRAIN_*: it starts (replacing another), with its text.
+; a = TERRAIN_*: it starts (replacing another), with its tint and its text.
+	push af
+	call ClearFieldTint
+	pop af
 	ld [wBattleTerrain], a
 	ld a, TERRAIN_TURNS
 	ld [wTerrainCount], a
+	call SetFieldTint
 	ld hl, TerrainStartTexts
 	; fallthrough
 
@@ -67,6 +71,124 @@ TerrainStartTexts:
 	dw GrassyTerrainText
 	dw MistyTerrainText
 	dw PsychicTerrainText
+
+SetFieldTintForLayout::
+; LoadSGBLayout, a = SCGB_*: the terrain's tint goes on with the battle screen's palettes and
+; off with any other screen's. Preserves all registers.
+	push af
+	push bc
+	push de
+	push hl
+	ld b, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBattleTerrain) ; (battle animations run with another WRAM bank)
+	ldh [rSVBK], a
+	ld a, b
+	cp SCGB_BATTLE_COLORS + 1
+	jr nc, .off
+	ld a, [wBattleMode]
+	and a
+	jr z, .off
+	call SetFieldTint
+	jr .done
+.off
+	ld de, 0
+	call WriteFieldTint
+.done
+	pop af
+	ldh [rSVBK], a
+	pop hl
+	pop de
+	pop bc
+	pop af
+	ret
+	assert SCGB_BATTLE_GRAYSCALE == 0 && SCGB_BATTLE_COLORS == 1
+	assert BANK(wBattleTerrain) == BANK(wBattleMode)
+
+SetFieldTint:
+; wFieldTint = the color of the terrain that is up (none: 0), shown from the next palette update.
+	ld de, 0
+	ld a, [wBattleTerrain]
+	and a
+	jr z, WriteFieldTint
+	dec a
+	add a
+	ld e, a
+	ld hl, TerrainTints
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	; fallthrough
+
+WriteFieldTint:
+; wFieldTint = de, and a palette update.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wFieldTint)
+	ldh [rSVBK], a
+	ld hl, wFieldTint + 1
+	ld [hl], 0 ; (off while it changes)
+	dec hl
+	ld a, e
+	ld [hli], a
+	ld [hl], d
+	pop af
+	ldh [rSVBK], a
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+TerrainTints:
+; entries correspond to TERRAIN_* constants
+	RGB 31, 31, 23 ; TERRAIN_ELECTRIC
+	RGB 26, 31, 25 ; TERRAIN_GRASSY
+	RGB 31, 27, 30 ; TERRAIN_MISTY
+	RGB 28, 26, 31 ; TERRAIN_PSYCHIC
+
+ClearFieldTint::
+; No tint: the BG palettes' tinted color 0 is white again.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wFieldTint)
+	ldh [rSVBK], a
+	ld hl, wFieldTint
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	xor a
+	ld [hld], a
+	ld [hl], a
+	ld a, d
+	and a
+	jr z, .done
+	ld hl, wBGPals2
+	ld b, 8
+.loop
+	ld a, [hli]
+	cp e
+	jr nz, .next
+	ld a, [hl]
+	cp d
+	jr nz, .next
+	ld a, HIGH(PALRGB_WHITE)
+	ld [hld], a
+	ld a, LOW(PALRGB_WHITE)
+	ld [hli], a
+.next
+	push de
+	ld de, 1 palettes - 1
+	add hl, de
+	pop de
+	dec b
+	jr nz, .loop
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+.done
+	pop af
+	ldh [rSVBK], a
+	ret
 
 SurgeAbility::
 ; Entrance abilities, a = TERRAIN_*: carry if that terrain is up already (the Surge does
@@ -104,12 +226,43 @@ HandleTerrainCount:
 	and a
 	ret z
 	dec [hl]
-	ret nz
+	jr z, .ended
+	; it goes on: a short animation from the player's side (not with battle animations off)
+	farcall CheckBattleScene
+	ret c
+	ld a, [wBattleTerrain]
+	dec a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, .Anims
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	ldh a, [hBattleTurn]
+	push af
+	xor a
+	ldh [hBattleTurn], a
+	ld [wNumHits], a
+	farcall Call_PlayBattleAnim
+	pop af
+	ldh [hBattleTurn], a
+	ret
+
+.ended
+	call ClearFieldTint
 	ld hl, .EndTexts
 	call TerrainText
 	xor a
 	ld [wBattleTerrain], a
 	ret
+
+.Anims:
+	dw ANIM_IN_ELECTRIC_TERRAIN
+	dw ANIM_IN_GRASSY_TERRAIN
+	dw ANIM_IN_MISTY_TERRAIN
+	dw ANIM_IN_PSYCHIC_TERRAIN
 
 .EndTexts:
 	dw ElectricTerrainEndText
@@ -269,6 +422,43 @@ AITerrainHelps::
 	ret
 .yes
 	scf
+	ret
+
+AITerrainBlocksPriority::
+; AI_Basic: nz if the enemy's move (wEnemyMoveStruct) is a damaging move with priority (with
+; Gale Wings) that Psychic Terrain keeps from the player's battler.
+	ld a, [wBattleTerrain]
+	cp TERRAIN_PSYCHIC
+	jr nz, .no
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	and a
+	ret z
+	ldh a, [hBattleTurn]
+	push af
+	ld a, 1
+	ldh [hBattleTurn], a
+	call OpponentGrounded
+	jr nc, .restore_no
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	ld c, a
+	farcall GetMovePriority
+	ld b, a
+	ld a, BATTLE_VARS_ABILITY
+	call GetBattleVarAddr
+	ld a, c
+	farcall ApplyPrankster
+	pop af
+	ldh [hBattleTurn], a
+	ld a, b
+	cp BASE_PRIORITY + 1
+	jr c, .no
+	or 1
+	ret
+.restore_no
+	pop af
+	ldh [hBattleTurn], a
+.no
+	xor a
 	ret
 
 FailStatusMoveTerrain::

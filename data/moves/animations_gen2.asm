@@ -254,21 +254,64 @@ BattleAnim_AuroraVeil:
 	anim_call BattleAnim_LightScreen
 	anim_ret
 
-; The Terrain moves borrow other moves' animations.
 BattleAnim_ElectricTerrain:
-	anim_call BattleAnim_ThunderWave
+; Sparks crackle on both sides of the field.
+	anim_1gfx BATTLE_ANIM_GFX_LIGHTNING
+	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $4, $3
+.loop
+	anim_sound 0, 1, SFX_THUNDERSHOCK
+	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE, 44, 96, $0
+	anim_wait 8
+	anim_obj BATTLE_ANIM_OBJ_SPARKS_CIRCLE, 136, 60, $0
+	anim_wait 8
+	anim_loop 3, .loop
+	anim_wait 32
 	anim_ret
 
 BattleAnim_GrassyTerrain:
-	anim_call BattleAnim_Synthesis
+; Green light rises from the ground on both sides of the field.
+	anim_1gfx BATTLE_ANIM_GFX_CHARGE
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_GREEN
+	anim_bgeffect BATTLE_BG_EFFECT_WHITE_HUES, $0, $8, $0
+	anim_sound 0, 0, SFX_SWORDS_DANCE
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $0
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $10
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $20
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $30
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 136, 72, $8
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 136, 72, $18
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 136, 72, $28
+	anim_obj BATTLE_ANIM_OBJ_GROWTH, 136, 72, $38
+	anim_wait 72
+	anim_clearobjs
+	anim_setobjpal PAL_BATTLE_OB_YELLOW, PAL_BTLCUSTOM_YELLOW
 	anim_ret
 
 BattleAnim_MistyTerrain:
-	anim_call BattleAnim_Mist
+; Pink mist settles on both sides of the field.
+	anim_1gfx BATTLE_ANIM_GFX_HAZE
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_PINK
+	anim_sound 0, 0, SFX_SURF
+.loop
+	anim_obj BATTLE_ANIM_OBJ_MIST, 48, 72, $0
+	anim_obj BATTLE_ANIM_OBJ_HAZE, 132, 28, $0
+	anim_wait 12
+	anim_loop 4, .loop
+	anim_wait 80
+	anim_clearobjs
+	anim_setobjpal PAL_BATTLE_OB_GRAY, PAL_BTLCUSTOM_GRAY
 	anim_ret
 
 BattleAnim_PsychicTerrain:
-	anim_call BattleAnim_PsychUp
+; The whole field ripples in strange colors.
+	anim_bgeffect BATTLE_BG_EFFECT_ALTERNATE_HUES, $0, $2, $0
+	anim_bgeffect BATTLE_BG_EFFECT_PSYCHIC, $0, $0, $0
+.loop
+	anim_sound 6, 2, SFX_PSYCHIC
+	anim_wait 16
+	anim_loop 5, .loop
+	anim_incbgeffect BATTLE_BG_EFFECT_PSYCHIC
+	anim_wait 4
 	anim_ret
 
 BattleAnim_Enervate:

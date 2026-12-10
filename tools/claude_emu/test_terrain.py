@@ -235,11 +235,14 @@ td.CASES.update({
     'ai_status_blocked': dict(S, abilities=AB('BLISSEY', SNORLAX='ABILITY_MISTY_SURGE'),
         party=[('SNORLAX', 50, None, ['SPLASH'])], trainer=[(30, 'BLISSEY', None, ['THUNDER_WAVE', 'TACKLE'])],
         actions=[('move', 0)] * 5, check=check_ai_never('Thunder Wave')),
+    'ai_no_priority': dict(S, abilities=AB('RATICATE', SNORLAX='ABILITY_PSYCHIC_SURGE'),
+        party=[('SNORLAX', 50, None, ['SPLASH'])], trainer=[(30, 'RATICATE', None, ['QUICK_ATTACK', 'TACKLE'])],
+        actions=[('move', 0)] * 5, check=check_ai_never('Quick Attack')),
 })
 
 ALL = ['electric', 'electric_no_sleep', 'electric_flying_sleeps', 'grassy', 'grassy_boost', 'misty_toxic',
        'misty_confuse', 'misty_paralyze', 'misty_dragon', 'psychic', 'psychic_flying', 'misty_surge',
-       'nature_power', 'doubles_grassy', 'ai_uses', 'ai_no_use', 'ai_status_blocked']
+       'nature_power', 'doubles_grassy', 'ai_uses', 'ai_no_use', 'ai_status_blocked', 'ai_no_priority']
 
 if __name__ == '__main__':
     rom, sym, state = sys.argv[1:4]
