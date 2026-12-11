@@ -111,9 +111,8 @@ EntryHazards::
 	call UserHazards
 	and a
 	ret z
-	farcall GetUserItem
-	ld a, b
-	cp HELD_HEAVY_BOOTS
+	ld a, HELD_HEAVY_BOOTS
+	farcall UserHasHeldEffect
 	ret z
 
 ; Spikes: 1/8, 1/6, 1/4 of its HP by layers

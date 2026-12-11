@@ -800,9 +800,8 @@ DoublesTurnKeys:
 	pop hl
 	ld [hli], a
 	push hl
-	farcall GetUserItem
-	ld a, b
-	cp HELD_QUICK_CLAW
+	ld a, HELD_QUICK_CLAW
+	farcall UserHasHeldEffect
 	jr nz, .no_claw
 	call BattleRandom
 	cp c

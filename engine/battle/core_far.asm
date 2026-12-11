@@ -725,22 +725,25 @@ GiveExperiencePoints:
 	push de
 	push bc
 	ld b, a
-	farcall GetItemHeldEffect
+	ld a, HELD_MACHO_BRACE
+	farcall ItemHasHeldEffect
+	jr z, .macho_brace
+	ld a, HELD_POWER_ITEM
+	farcall ItemHasHeldEffect
 	ld h, b
 	ld l, c
 	pop bc
 	pop de
-	ld a, h
-	cp HELD_MACHO_BRACE
-	jr nz, .not_macho_brace
-	set 1, e
-	jr .no_macho_brace
-.not_macho_brace
-	cp HELD_POWER_ITEM
 	jr nz, .no_macho_brace
 	ld a, NUM_STATS
 	sub l
 	ld d, a
+	jr .no_macho_brace
+
+.macho_brace
+	pop bc
+	pop de
+	set 1, e
 .no_macho_brace
 	ld hl, MON_EVS
 	add hl, bc

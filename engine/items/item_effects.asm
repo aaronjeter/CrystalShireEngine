@@ -506,11 +506,8 @@ PokeBallEffect:
 
 	ld d, a
 	push de
-	ld a, [wBattleMonItem]
-	ld b, a
-	farcall GetItemHeldEffect
-	ld a, b
-	cp HELD_CATCH_CHANCE
+	ld a, HELD_CATCH_CHANCE
+	farcall PlayerHasHeldEffect
 	pop de
 	ld a, d
 	jr nz, .max_2

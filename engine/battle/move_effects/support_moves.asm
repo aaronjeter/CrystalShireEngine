@@ -169,10 +169,9 @@ FollowMeRedirect::
 .got_item
 	push bc
 	ld b, a
-	farcall GetItemHeldEffect
-	ld a, b
+	ld a, HELD_SAFETY_GOGGLES
+	farcall ItemHasHeldEffect
 	pop bc
-	cp HELD_SAFETY_GOGGLES
 	jr z, .keep
 .redirect
 	ld a, c

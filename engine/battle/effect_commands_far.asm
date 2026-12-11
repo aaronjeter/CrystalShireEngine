@@ -508,9 +508,8 @@ YawnEndOfTurn::
 	ret c
 	call TerrainBlocksStatusOpp
 	ret c
-	farcall GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_SLEEP
+	ld a, HELD_PREVENT_SLEEP
+	farcall OppHasHeldEffect
 	ret z
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
@@ -787,20 +786,18 @@ MoveBlocked:
 	jr z, .no
 	push bc
 	ld b, a
-	farcall GetItemHeldEffect
-	ld a, b
-	pop bc
-	cp HELD_ASSAULT_VEST
+	ld a, HELD_ASSAULT_VEST
+	farcall ItemHasHeldEffect
 	jr nz, .not_vest
+	pop bc
 	ld a, b
 	and a
 	jr nz, .yes
 	jr .no
 .not_vest
-	cp HELD_CHOICE_BAND
-	jr c, .no
-	cp HELD_CHOICE_SCARF + 1
-	jr nc, .no
+	farcall ItemHasChoiceEffect
+	pop bc
+	jr nz, .no
 	call ChoiceLockAddresses
 	ld a, [bc]
 	and a
@@ -872,12 +869,8 @@ ChoiceLockMove::
 .set_count
 	ld [hl], a
 .counted
-	farcall GetUserItem
-	ld a, b
-	cp HELD_CHOICE_BAND
-	jr c, .done
-	cp HELD_CHOICE_SCARF + 1
-	jr nc, .done
+	farcall UserHasChoiceEffect
+	jr nz, .done
 	ldh a, [hBattleTurn]
 	ld e, a
 	call ChoiceLockAddresses
@@ -917,9 +910,8 @@ GetMoveBlockedText::
 	and SUBSTATUS_TAUNT_MASK
 	ld hl, CantUseAfterTauntText
 	ret nz
-	farcall GetUserItem
-	ld a, b
-	cp HELD_ASSAULT_VEST
+	ld a, HELD_ASSAULT_VEST
+	farcall UserHasHeldEffect
 	ld hl, AssaultVestBlocksText
 	ret z
 	ldh a, [hBattleTurn]

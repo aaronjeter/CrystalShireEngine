@@ -414,10 +414,9 @@ AIPlanScoreMoves:
 	push de
 	ld a, 1
 	ldh [hBattleTurn], a
-	farcall GetOpponentItem
+	ld a, HELD_ROCKY_HELMET
+	farcall OppHasHeldEffect
 	pop de
-	ld a, b
-	cp HELD_ROCKY_HELMET
 	jr nz, .got_recoil
 	; + max HP / 6, at least 1
 	push de

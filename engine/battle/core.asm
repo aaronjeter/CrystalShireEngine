@@ -554,15 +554,16 @@ DetermineMoveOrder:
 
 .equal_priority
 	call SetPlayerTurn
-	farcall GetUserItem
+	ld a, HELD_QUICK_CLAW
+	farcall OppHasHeldEffect ; the enemy's: c = its chance
+	push af
 	push bc
-	farcall GetOpponentItem
-	pop de
-	ld a, d
-	cp HELD_QUICK_CLAW
+	ld a, HELD_QUICK_CLAW
+	farcall UserHasHeldEffect ; the player's
+	ld e, c
+	pop bc
 	jr nz, .player_no_quick_claw
-	ld a, b
-	cp HELD_QUICK_CLAW
+	pop af
 	jr z, .both_have_quick_claw
 	call BattleRandom
 	cp e
@@ -570,8 +571,7 @@ DetermineMoveOrder:
 	jr .player_first
 
 .player_no_quick_claw
-	ld a, b
-	cp HELD_QUICK_CLAW
+	pop af
 	jr nz, .speed_check
 	call BattleRandom
 	cp c
@@ -1561,15 +1561,12 @@ HandleLeftovers:
 
 .do_it
 
-	farcall GetUserItem
+	ld a, HELD_LEFTOVERS
+	farcall UserHasHeldEffect
+	ret nz
 	ld a, [hl]
-	and a
-	ret z ; if no item
 	ld [wNamedObjectIndex], a
 	call GetItemName
-	ld a, b
-	cp HELD_LEFTOVERS
-	ret nz
 
 	ld hl, wBattleMonHP
 	ldh a, [hBattleTurn]
@@ -3942,12 +3939,10 @@ TryToRunAwayFromBattle:
 
 	push hl
 	push de
-	ld a, [wBattleMonItem]
+	ld a, HELD_ESCAPE
+	farcall PlayerHasHeldEffect
+	ld a, [hl]
 	ld [wNamedObjectIndex], a
-	ld b, a
-	farcall GetItemHeldEffect
-	ld a, b
-	cp HELD_ESCAPE
 	pop de
 	pop hl
 	jr nz, .no_flee_item
@@ -5531,11 +5526,8 @@ BattleMenu_Run:
 	jmp BattleMenu
 
 CheckAmuletCoin:
-	ld a, [wBattleMonItem]
-	ld b, a
-	farcall GetItemHeldEffect
-	ld a, b
-	cp HELD_AMULET_COIN
+	ld a, HELD_AMULET_COIN
+	farcall PlayerHasHeldEffect
 	ret nz
 	ld a, 1
 	ld [wAmuletCoin], a

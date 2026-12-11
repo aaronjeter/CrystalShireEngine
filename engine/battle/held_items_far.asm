@@ -52,13 +52,13 @@ StatusOrbEffect:
 ; and its types and ability allow it. Safeguard doesn't stop it.
 	farcall HasUserFainted
 	ret z
-	farcall GetUserItem
-	ld a, b
+	ld a, HELD_FLAME_ORB
+	farcall UserHasHeldEffect
 	ld de, FIRE << 8 | FIRE
 	ld b, 1 << BRN
-	cp HELD_FLAME_ORB
 	jr z, .got_orb
-	cp HELD_TOXIC_ORB
+	ld a, HELD_TOXIC_ORB
+	farcall UserHasHeldEffect
 	ret nz
 	ld de, POISON << 8 | STEEL
 	ld b, 1 << PSN
@@ -136,9 +136,8 @@ BlackSludgeEffect:
 ; with Magic Guard).
 	farcall HasUserFainted
 	ret z
-	farcall GetUserItem
-	ld a, b
-	cp HELD_BLACK_SLUDGE
+	ld a, HELD_BLACK_SLUDGE
+	farcall UserHasHeldEffect
 	ret nz
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
@@ -200,24 +199,28 @@ HeldItemDamageBoost:
 ; BattleCommand_DamageCalc (so the AI's estimate too): Life Orb x1.3; Choice Band x1.5 and
 ; Muscle Band x1.1 for physical moves, Choice Specs x1.5 and Wise Glasses x1.1 for special
 ; moves; Metronome +20% per consecutive use of the same move.
-	farcall GetUserItem
-	ld a, b
-	cp HELD_METRONOME
+	ld a, HELD_METRONOME
+	farcall UserHasHeldEffect
 	jr z, .metronome
+	ld a, HELD_LIFE_ORB
+	farcall UserHasHeldEffect
 	ld bc, 13 << 8 | 10
-	cp HELD_LIFE_ORB
 	jr z, .multiply
+	ld a, HELD_CHOICE_BAND
+	farcall UserHasHeldEffect
 	ld bc, 15 << 8 | PHYSICAL
-	cp HELD_CHOICE_BAND
 	jr z, .category
-	ld c, SPECIAL
-	cp HELD_CHOICE_SPECS
+	ld a, HELD_CHOICE_SPECS
+	farcall UserHasHeldEffect
+	ld bc, 15 << 8 | SPECIAL
 	jr z, .category
+	ld a, HELD_MUSCLE_BAND
+	farcall UserHasHeldEffect
 	ld bc, 11 << 8 | PHYSICAL
-	cp HELD_MUSCLE_BAND
 	jr z, .category
-	ld c, SPECIAL
-	cp HELD_WISE_GLASSES
+	ld a, HELD_WISE_GLASSES
+	farcall UserHasHeldEffect
+	ld bc, 11 << 8 | SPECIAL
 	ret nz
 .category
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -250,9 +253,8 @@ ExpertBeltBoost:
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1
 	ret c
-	farcall GetUserItem
-	ld a, b
-	cp HELD_EXPERT_BELT
+	ld a, HELD_EXPERT_BELT
+	farcall UserHasHeldEffect
 	ret nz
 	ld bc, 12 << 8 | 10
 	farjp MultiplyCurDamage
@@ -343,14 +345,14 @@ PostMoveHeldItems:
 	farcall HasUserFainted
 	jr z, .done
 	push de
-	farcall GetUserItem
+	ld a, HELD_SHELL_BELL
+	farcall UserHasHeldEffect
+	jr z, .shell_bell_item
+	ld a, HELD_LIFE_ORB
+	farcall UserHasHeldEffect
 	pop de
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
-	ld a, b
-	cp HELD_SHELL_BELL
-	jr z, .shell_bell
-	cp HELD_LIFE_ORB
 	jr nz, .done
 	farcall CheckMagicGuardUser
 	jr c, .done
@@ -376,6 +378,10 @@ PostMoveHeldItems:
 .done
 	jmp PopBCDEHL
 
+.shell_bell_item
+	pop de
+	ld a, [hl]
+	ld [wNamedObjectIndex], a
 .shell_bell
 	push de
 	call HeldItemsUserAtFullHP
@@ -405,9 +411,8 @@ PostMoveHeldItems:
 RockyHelmetDamage:
 ; HandleRockyHelmet (BattleCommand_CheckFaint): the attacker (whose turn it is) hit the holder
 ; with a contact move: it loses 1/6 of its max HP (at least 1), unless it has Magic Guard.
-	farcall GetOpponentItem
-	ld a, b
-	cp HELD_ROCKY_HELMET
+	ld a, HELD_ROCKY_HELMET
+	farcall OppHasHeldEffect
 	ret nz
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
@@ -442,19 +447,19 @@ BigRootBoostUser:
 ; bc = HP the battler whose turn it is heals: x1.3 if it holds a Big Root. Preserves de, hl.
 	push hl
 	push bc
-	farcall GetUserItem
+	ld a, HELD_BIG_ROOT
+	farcall UserHasHeldEffect
 	jr BigRootBoost
 
 BigRootBoostOpponent:
 ; The same for hBattleTurn's opponent (Leech Seed's seeder). Preserves de, hl.
 	push hl
 	push bc
-	farcall GetOpponentItem
+	ld a, HELD_BIG_ROOT
+	farcall OppHasHeldEffect
 BigRootBoost:
-	ld a, b
 	pop bc
 	pop hl
-	cp HELD_BIG_ROOT
 	ret nz
 ; bc = bc * 13 / 10
 	push hl
@@ -504,9 +509,8 @@ BindingBandMark:
 	push hl
 	push de
 	push bc
-	farcall GetUserItem
-	ld a, b
-	cp HELD_BINDING_BAND
+	ld a, HELD_BINDING_BAND
+	farcall UserHasHeldEffect
 	push af
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
 	call GetBattleVarAddr
@@ -548,16 +552,25 @@ MachoBraceSpeed:
 .Item:
 	push hl
 	push bc
-	farcall GetUserItem
-	ld a, b
+	ld a, HELD_CHOICE_SCARF
+	farcall UserHasHeldEffect
+	jr z, .item_scarf
+	ld a, HELD_MACHO_BRACE
+	farcall UserHasHeldEffect
+	jr z, .item_halve
+	ld a, HELD_POWER_ITEM
+	farcall UserHasHeldEffect
+.item_halve
 	pop bc
 	pop hl
-	cp HELD_CHOICE_SCARF
-	jr z, .scarf
-	cp HELD_MACHO_BRACE
-	jr z, .halve
-	cp HELD_POWER_ITEM
 	ret nz
+	jr .halve
+
+.item_scarf
+	pop bc
+	pop hl
+	jr .scarf
+
 .halve
 	srl b
 	rr c
@@ -589,11 +602,11 @@ EvioliteBoost:
 	push hl
 	push de
 	push bc
-	farcall GetOpponentItem
-	ld a, b
-	cp HELD_ASSAULT_VEST
+	ld a, HELD_ASSAULT_VEST
+	farcall OppHasHeldEffect
 	jr z, .assault_vest
-	cp HELD_EVIOLITE
+	ld a, HELD_EVIOLITE
+	farcall OppHasHeldEffect
 	jr nz, .no
 	ldh a, [hBattleTurn]
 	and a
@@ -727,17 +740,21 @@ WideLensBoost:
 	push hl
 	push de
 	push bc
-	farcall GetUserItem
-	ld a, b
+	ld a, HELD_WIDE_LENS
+	farcall UserHasHeldEffect
+	jr z, .wide_lens
+	ld a, HELD_ZOOM_LENS
+	farcall UserHasHeldEffect
 	pop bc
-	ld e, 10
-	cp HELD_WIDE_LENS
-	jr z, .boost
-	cp HELD_ZOOM_LENS
 	jr nz, .done
 	farcall CheckOpponentWentFirst
 	jr z, .done
 	ld e, 5
+	jr .boost
+
+.wide_lens
+	pop bc
+	ld e, 10
 .boost
 ; b += b / e
 	ld a, b
@@ -942,12 +959,11 @@ ScreenTurns:
 	push hl
 	push de
 	push bc
-	farcall GetUserItem
-	ld a, b
+	ld a, HELD_LIGHT_CLAY
+	farcall UserHasHeldEffect
 	pop bc
 	pop de
 	pop hl
-	cp HELD_LIGHT_CLAY
 	ld a, 5
 	ret nz
 	ld a, 8
@@ -1232,9 +1248,8 @@ LoadedDiceHits:
 	push de
 	push bc
 	ld e, a
-	farcall GetUserItem
-	ld a, b
-	cp HELD_LOADED_DICE
+	ld a, HELD_LOADED_DICE
+	farcall UserHasHeldEffect
 	ld a, e
 	jr nz, .done
 	call BattleRandom
@@ -1249,9 +1264,8 @@ LoadedDiceHits:
 SafetyGogglesPowder:
 ; BattleCommand_CheckHit: carry (a miss; the move's effect prints "It didn't affect") if
 ; the move is a powder move and the target holds Safety Goggles.
-	farcall GetOpponentItem
-	ld a, b
-	cp HELD_SAFETY_GOGGLES
+	ld a, HELD_SAFETY_GOGGLES
+	farcall OppHasHeldEffect
 	jr nz, .no
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
@@ -1294,11 +1308,10 @@ WeatherDamageBlocked:
 	ret c
 	push hl
 	push bc
-	farcall GetUserItem
-	ld a, b
+	ld a, HELD_SAFETY_GOGGLES
+	farcall UserHasHeldEffect
 	pop bc
 	pop hl
-	cp HELD_SAFETY_GOGGLES
 	jr nz, .no
 	scf
 	ret

@@ -1267,9 +1267,8 @@ BattleCommand_Critical:
 
 .ScopeLens:
 	push bc
-	call GetUserItem
-	ld a, b
-	cp HELD_CRITICAL_UP ; Increased critical chance. Only Scope Lens has this.
+	ld a, HELD_CRITICAL_UP ; Increased critical chance. Only Scope Lens has this.
+	call UserHasHeldEffect
 	pop bc
 	jr nz, .Tally
 
@@ -1764,9 +1763,8 @@ BattleCommand_CheckHit:
 
 .BrightPowder:
 	push bc
-	call GetOpponentItem
-	ld a, b
-	cp HELD_BRIGHTPOWDER
+	ld a, HELD_BRIGHTPOWDER
+	call OppHasHeldEffect
 	ld a, c ; % miss
 	pop bc
 	jr nz, .skip_brightpowder
@@ -2403,11 +2401,12 @@ BattleCommand_ApplyDamage:
 	jr .damage
 
 .focus_band
-	call GetOpponentItem
+	call GetOpponentItem ; (Focus Sash is used up: the held item itself)
 	ld a, b
 	cp HELD_FOCUS_SASH
 	jr z, .focus_sash
-	cp HELD_FOCUS_BAND
+	ld a, HELD_FOCUS_BAND
+	call OppHasHeldEffect
 	ld b, 0
 	jr nz, .damage
 
@@ -3453,12 +3452,6 @@ ConfusionDamageCalc:
 	and a
 	jr nz, .DoneItem
 
-	call GetUserItem
-
-	ld a, b
-	and a
-	jr z, .DoneItem
-
 	ld hl, TypeBoostItems
 
 .NextItem:
@@ -3467,7 +3460,9 @@ ConfusionDamageCalc:
 	jr z, .DoneItem
 
 ; Item effect
-	cp b
+	push hl
+	call UserHasHeldEffect ; c = its boost
+	pop hl
 	ld a, [hli]
 	jr nz, .NextItem
 
@@ -4053,9 +4048,8 @@ UpdateMoveData:
 	jmp CopyName1
 
 BattleCommand_SleepTarget:
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_SLEEP
+	ld a, HELD_PREVENT_SLEEP
+	call OppHasHeldEffect
 	jr nz, .not_protected_by_item
 
 	ld a, [hl]
@@ -4133,9 +4127,8 @@ BattleCommand_PoisonTarget:
 	ret z
 	call CheckIfTargetIsPoisonType
 	ret z
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_POISON
+	ld a, HELD_PREVENT_POISON
+	call OppHasHeldEffect
 	ret z
 	ld b, 1 << PSN
 	call OppAbilityBlocksStatus
@@ -4177,9 +4170,8 @@ BattleCommand_Poison:
 	call OppAbilityBlocksStatus
 	jmp c, FailStatusMoveAbility
 
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_POISON
+	ld a, HELD_PREVENT_POISON
+	call OppHasHeldEffect
 	jr nz, .do_poison
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
@@ -4376,9 +4368,8 @@ BattleCommand_BurnTarget:
 	ret z
 	call CheckMoveTypeMatchesTarget ; Don't burn a Fire-type
 	ret z
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_BURN
+	ld a, HELD_PREVENT_BURN
+	call OppHasHeldEffect
 	ret z
 	ld b, 1 << BRN
 	call OppAbilityBlocksStatus
@@ -4446,9 +4437,8 @@ BattleCommand_FreezeTarget:
 	ret z
 	call CheckMoveTypeMatchesTarget ; Don't freeze an Ice-type
 	ret z
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_FREEZE
+	ld a, HELD_PREVENT_FREEZE
+	call OppHasHeldEffect
 	ret z
 	ld b, 1 << FRZ
 	call OppAbilityBlocksStatus
@@ -4487,9 +4477,8 @@ BattleCommand_ParalyzeTarget:
 	ld a, [wTypeModifier]
 	and EFFECTIVENESS_MASK
 	ret z
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_PARALYZE
+	ld a, HELD_PREVENT_PARALYZE
+	call OppHasHeldEffect
 	ret z
 	ld b, 1 << PAR
 	call OppAbilityBlocksStatus
@@ -5808,9 +5797,8 @@ BattleCommand_HeldFlinch:
 	and a
 	ret nz
 
-	call GetUserItem
-	ld a, b
-	cp HELD_FLINCH
+	ld a, HELD_FLINCH
+	call UserHasHeldEffect
 	ret nz
 
 	call CheckSubstituteOpp
@@ -5825,7 +5813,8 @@ BattleCommand_HeldFlinch:
 	call GetBattleVarAddr
 	ld d, h
 	ld e, l
-	call GetUserItem
+	ld a, HELD_FLINCH
+	call UserHasHeldEffect ; c = its chance
 	call BattleRandom
 	cp c
 	ret nc
@@ -6048,9 +6037,8 @@ BattleCommand_Recoil:
 	farjp _BattleCommand_Recoil ; effect_commands_far.asm
 
 BattleCommand_ConfuseTarget:
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_CONFUSE
+	ld a, HELD_PREVENT_CONFUSE
+	call OppHasHeldEffect
 	ret z
 	ld b, ABILITY_OWN_TEMPO
 	call CheckOppAbility
@@ -6072,9 +6060,8 @@ BattleCommand_ConfuseTarget:
 	jr BattleCommand_FinishConfusingTarget
 
 BattleCommand_Confuse:
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_CONFUSE
+	ld a, HELD_PREVENT_CONFUSE
+	call OppHasHeldEffect
 	jr nz, .no_item_protection
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
@@ -6169,9 +6156,8 @@ BattleCommand_Paralyze:
 	jr z, .didnt_affect
 	call CheckMoveTypeMatchesTarget ; Don't paralyze an Electric-type
 	jr z, .didnt_affect
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_PARALYZE
+	ld a, HELD_PREVENT_PARALYZE
+	call OppHasHeldEffect
 	jr nz, .no_item_protection
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
@@ -7063,6 +7049,67 @@ CheckHiddenOpponent:
 	call GetBattleVar
 	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
 	ret
+
+UserHasHeldEffect:
+; z if hBattleTurn's battler holds an item with effect a; then c = its parameter and hl =
+; its item ID. For passive effects (the forks' charms count here too); a used-up item
+; (berries, herbs, Focus Sash, Air Balloon...) is the held item itself: GetUserItem.
+; Preserves a and de.
+	push af
+	call GetUserItem
+	jr _HasHeldEffect
+
+OppHasHeldEffect:
+; UserHasHeldEffect for the battler opposite hBattleTurn's. Preserves a and de.
+	push af
+	call GetOpponentItem
+_HasHeldEffect:
+	pop af
+	cp b
+	ret
+
+PlayerHasHeldEffect:
+; UserHasHeldEffect for the player's battler (wBattleMonItem). Preserves a and de.
+	push af
+	ld hl, wBattleMonItem
+	ld b, [hl]
+	call GetItemHeldEffect
+	jr _HasHeldEffect
+
+ItemHasHeldEffect:
+; z if item b has effect a (c = its parameter): for an item that isn't a battler's (a
+; Pokémon in a slot or in the party; the forks add its charm). Preserves a, b, de and hl.
+	push hl
+	push af
+	ld h, b
+	call GetItemHeldEffect
+	pop af
+	cp b
+	ld b, h
+	pop hl
+	ret
+
+ItemHasChoiceEffect:
+; z if item b is a Choice item (Band, Specs or Scarf). Preserves b, de and hl.
+	ld a, HELD_CHOICE_BAND
+	call ItemHasHeldEffect
+	ret z
+	ld a, HELD_CHOICE_SPECS
+	call ItemHasHeldEffect
+	ret z
+	ld a, HELD_CHOICE_SCARF
+	jr ItemHasHeldEffect
+
+UserHasChoiceEffect:
+; z if hBattleTurn's battler has a Choice item (Band, Specs or Scarf). Preserves de.
+	ld a, HELD_CHOICE_BAND
+	call UserHasHeldEffect
+	ret z
+	ld a, HELD_CHOICE_SPECS
+	call UserHasHeldEffect
+	ret z
+	ld a, HELD_CHOICE_SCARF
+	jr UserHasHeldEffect
 
 GetUserItem:
 ; Return the effect of the user's item in bc, and its id at hl.
