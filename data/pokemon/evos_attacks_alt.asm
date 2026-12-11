@@ -216,6 +216,7 @@ GalladeEvosAttacks:
 	dbw 25, SLASH
 	dbw 28, BULK_UP
 	dbw 31, SUCKER_PUNCH
+	dbw 32, COACHING
 	dbw 34, NIGHT_SLASH
 	dbw 37, SWORDS_DANCE
 	dbw 40, LEAF_BLADE
@@ -308,6 +309,7 @@ AnnihilapeEvosAttacks:
 	dbw 25, SCREECH
 	dbw 28, THRASH
 	dbw 31, DRAIN_PUNCH
+	dbw 32, COACHING
 	dbw 34, SHADOW_PUNCH
 	dbw 37, TAUNT
 	dbw 40, CROSS_CHOP

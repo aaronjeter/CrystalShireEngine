@@ -118,6 +118,7 @@ ChikoritaLearnset:
 	dbw 10, LEECH_SEED
 	dbw 13, MAGICAL_LEAF
 	dbw 16, REFLECT
+	dbw 18, HELPING_HAND
 	dbw 19, STUN_SPORE
 	dbw 22, RAZOR_LEAF
 	dbw 25, SYNTHESIS
@@ -451,6 +452,7 @@ TogepiLearnset:
 	dbw 10, YAWN
 	dbw 13, METRONOME
 	dbw 16, TWISTER
+	dbw 18, HELPING_HAND
 	dbw 19, FAE_VOICE
 	dbw 22, ANCIENTPOWER
 	dbw 25, ENCORE
@@ -526,6 +528,7 @@ MareepLearnset:
 	dbw 10, CHARGE_BEAM
 	dbw 13, CONFUSE_RAY
 	dbw 16, ELECTRO_BALL
+	dbw 18, HELPING_HAND
 	dbw 19, ELECTRO_WEB
 	dbw 22, DRAGON_RAGE
 	dbw 25, LIGHT_SCREEN
@@ -566,6 +569,7 @@ BellossomEvosAttacks:
 	dbw 10, POISONPOWDER
 	dbw 13, MEGA_DRAIN
 	dbw 16, SLEEP_POWDER
+	dbw 18, HELPING_HAND
 	dbw 19, DRAININGKISS
 	dbw 22, RAZOR_LEAF
 	dbw 24, LUCKY_CHANT
@@ -759,6 +763,7 @@ SunkernLearnset:
 	dbw 10, MEGA_DRAIN
 	dbw 13, INGRAIN
 	dbw 16, MAGICAL_LEAF
+	dbw 18, HELPING_HAND
 	dbw 19, WILLOWISP
 	dbw 22, FIRE_SPIN
 	dbw 25, SYNTHESIS
@@ -1107,6 +1112,7 @@ DunsparceEvosAttacks:
 	dbw 10, GLARE
 	dbw 13, SPITE
 	dbw 16, SCREECH
+	dbw 18, HELPING_HAND
 	dbw 19, HEADBUTT
 	dbw 22, BULLDOZE
 	dbw 25, YAWN
@@ -1174,6 +1180,7 @@ SnubbullLearnset:
 	dbw 10, ROAR
 	dbw 13, FAINT_ATTACK
 	dbw 16, HEADBUTT
+	dbw 18, HELPING_HAND
 	dbw 19, HYPER_FANG
 	dbw 22, GLARE
 	dbw 25, DIZZY_PUNCH
@@ -1302,6 +1309,7 @@ HeracrossLearnset:
 	dbw 25, ROCK_BLAST
 	dbw 28, FACADE
 	dbw 31, FLAIL
+	dbw 32, COACHING
 	dbw 34, KNOCK_OFF
 	dbw 37, TRIPLE_KICK
 	dbw 40, CROSS_CHOP
@@ -1610,6 +1618,7 @@ HoundourLearnset:
 	dbw 10, ROAR
 	dbw 13, FIRE_SPIN
 	dbw 16, FAINT_ATTACK
+	dbw 18, HELPING_HAND
 	dbw 19, SNARL
 	dbw 22, FIRE_FANG
 	dbw 25, WILLOWISP
@@ -1739,6 +1748,7 @@ TyrogueEvosAttacks:
 	dbw 13, DOUBLE_KICK
 	dbw 16, RAPID_SPIN
 	dbw 19, ROCK_SMASH
+	dbw 32, COACHING
 	db 0 ; no more level-up moves
 
 HitmontopEvosAttacks:
@@ -1761,6 +1771,7 @@ HitmontopEvosAttacks:
 	dbw 25, FAINT_ATTACK
 	dbw 28, FORCE_PALM
 	dbw 31, TRIPLE_KICK
+	dbw 32, COACHING
 	dbw 34, DIZZY_PUNCH
 	dbw 37, GYRO_BALL
 	dbw 40, BLAZE_KICK

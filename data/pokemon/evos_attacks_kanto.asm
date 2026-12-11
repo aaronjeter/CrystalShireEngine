@@ -521,6 +521,7 @@ PikachuLearnset:
 	dbw 13, SWEET_KISS
 	dbw 16, DOUBLE_TEAM
 	dbw 16, FEINT
+	dbw 18, HELPING_HAND
 	dbw 19, CHARGE_BEAM
 	dbw 22, SPARK
 	dbw 25, CHARM
@@ -679,6 +680,7 @@ ClefairyLearnset:
 	dbw 13, DOUBLESLAP
 	dbw 16, METRONOME
 	dbw 16, LIFE_DEW
+	dbw 18, HELPING_HAND
 	dbw 19, SWEET_KISS
 	dbw 22, MINIMIZE
 	dbw 25, DRAININGKISS
@@ -755,6 +757,7 @@ JigglypuffLearnset:
 	dbw 10, ROLLOUT
 	dbw 13, DOUBLESLAP
 	dbw 16, WILLOWISP
+	dbw 18, HELPING_HAND
 	dbw 19, DRAININGKISS
 	dbw 22, YAWN
 	dbw 25, REST
@@ -1041,6 +1044,7 @@ MankeyLearnset:
 	dbw 25, SCREECH
 	dbw 28, THRASH
 	dbw 31, DRAIN_PUNCH
+	dbw 32, COACHING
 	dbw 34, SHADOW_PUNCH
 	dbw 37, TAUNT
 	dbw 40, CROSS_CHOP
@@ -1100,6 +1104,7 @@ PoliwagEvosAttacks:
 PoliwagLearnset:
 	dbw 1, BUBBLE
 	dbw 1, POUND
+	dbw 1, COACHING
 	dbw 4, WATER_GUN
 	dbw 7, HYPNOSIS
 	dbw 10, DOUBLESLAP
@@ -1189,6 +1194,7 @@ MachopLearnset:
 	dbw 25, FORCE_PALM
 	dbw 28, BULLET_PUNCH
 	dbw 31, BRICK_BREAK
+	dbw 32, COACHING
 	dbw 34, VITAL_THROW
 	dbw 37, FACADE
 	dbw 40, CROSS_CHOP
@@ -1449,6 +1455,7 @@ FarfetchDLearnset:
 	dbw 28, JUMP_KICK
 	dbw 30, TAILWIND
 	dbw 31, PSYCHO_CUT
+	dbw 32, COACHING
 	dbw 34, BRICK_BREAK
 	dbw 35, DEFOG
 	dbw 37, KNOCK_OFF
@@ -1508,6 +1515,7 @@ SeelLearnset:
 	dbw 10, AQUA_JET
 	dbw 13, ENCORE
 	dbw 16, HEADBUTT
+	dbw 18, HELPING_HAND
 	dbw 19, AURORA_BEAM
 	dbw 22, FROSTBITE
 	dbw 25, BUBBLEBEAM
@@ -1858,6 +1866,7 @@ HitmonleeEvosAttacks:
 	dbw 28, COUNTER
 	dbw 28, FEINT
 	dbw 31, TRIPLE_KICK
+	dbw 32, COACHING
 	dbw 34, BLAZE_KICK
 	dbw 37, AGILITY
 	dbw 40, KNOCK_OFF
@@ -1888,6 +1897,7 @@ HitmonchanEvosAttacks:
 	dbw 25, THUNDERPUNCH
 	dbw 28, ICE_PUNCH
 	dbw 31, FIRE_PUNCH
+	dbw 32, COACHING
 	dbw 34, DRAIN_PUNCH
 	dbw 37, SUCKER_PUNCH
 	dbw 40, COUNTER
@@ -2061,6 +2071,7 @@ KangaskhanEvosAttacks:
 	dbw 10, BITE
 	dbw 13, LEER
 	dbw 16, STOMP
+	dbw 18, HELPING_HAND
 	dbw 19, DIZZY_PUNCH
 	dbw 22, MEGA_PUNCH
 	dbw 25, SUCKER_PUNCH
@@ -2423,6 +2434,7 @@ LaprasEvosAttacks:
 	dbw 13, WATER_PULSE
 	dbw 15, LIFE_DEW
 	dbw 16, AURORA_BEAM
+	dbw 18, HELPING_HAND
 	dbw 19, BUBBLEBEAM
 	dbw 22, FROSTBITE
 	dbw 25, BODY_SLAM

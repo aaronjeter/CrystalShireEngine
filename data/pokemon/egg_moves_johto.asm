@@ -838,7 +838,6 @@ SunkernEggMoves:
 	dw LEAF_BLADE
 	dw NATURE_POWER
 	dw MORNING_SUN
-	dw HELPING_HAND
 	dw GRASSY_TERRAIN
 	dw -1 ; end
 

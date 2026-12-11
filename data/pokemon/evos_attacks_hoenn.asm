@@ -196,6 +196,7 @@ TorchicLearnset:
 	dbw 25, AERIAL_ACE
 	dbw 28, FOCUS_ENERGY
 	dbw 31, SLASH
+	dbw 32, COACHING
 	dbw 34, BULK_UP
 	dbw 37, BLAZE_KICK
 	dbw 40, MYSTICAL_FIRE
@@ -273,6 +274,7 @@ PoochyenaLearnset:
 	dbw 10, PURSUIT
 	dbw 13, SNARL
 	dbw 16, FAINT_ATTACK
+	dbw 18, HELPING_HAND
 	dbw 19, SCARY_FACE
 	dbw 22, FIRE_FANG
 	dbw 25, YAWN
@@ -565,6 +567,7 @@ RaltsLearnset:
 	dbw 13, CONFUSE_RAY
 	dbw 14, LUCKY_CHANT
 	dbw 16, DRAININGKISS
+	dbw 18, HELPING_HAND
 	dbw 19, HYPNOSIS
 	dbw 21, LIFE_DEW
 	dbw 22, PSYBEAM
@@ -806,6 +809,7 @@ MakuhitaLearnset:
 	dbw 25, FACADE
 	dbw 28, BULK_UP
 	dbw 31, DETECT
+	dbw 32, COACHING
 	dbw 34, BRICK_BREAK
 	dbw 37, VITAL_THROW
 	dbw 40, BELLY_DRUM
@@ -933,6 +937,7 @@ MawileEvosAttacks:
 	dbw 10, SCARY_FACE
 	dbw 13, FAINT_ATTACK
 	dbw 16, SPIKES
+	dbw 18, HELPING_HAND
 	dbw 19, ICE_FANG
 	dbw 22, FIRE_FANG
 	dbw 25, THUNDER_FANG
@@ -1396,6 +1401,7 @@ SpindaEvosAttacks:
 	dbw 8, FAINT_ATTACK
 	dbw 12, HYPNOSIS
 	dbw 16, STOMP
+	dbw 18, HELPING_HAND
 	dbw 20, PSYBEAM
 	dbw 23, DIZZY_PUNCH
 	dbw 26, ENCORE
@@ -1953,6 +1959,7 @@ ChimechoLearnset:
 	dbw 9, YAWN
 	dbw 13, UPROAR
 	dbw 17, PSYBEAM
+	dbw 18, HELPING_HAND
 	dbw 21, HEAL_BELL
 	dbw 25, SAFEGUARD
 	dbw 29, LIGHT_SCREEN
