@@ -116,3 +116,76 @@ BattleVarLocations:
 	dw wLastPlayerMove,            wLastEnemyMove
 	dw wBattleMonAbility,          wEnemyMonAbility
 	assert_table_length NUM_BATTLE_VAR_LOCATION_PAIRS
+
+; Ability checks in battle. In LBC a battler has one ability (wBattleMonAbility or
+; wEnemyMonAbility; SlotHasAbility for a double battle's slots): every battle check of a
+; battler's ability goes through these, so giving a battler more abilities only changes them.
+
+UserHasAbility::
+; z if hBattleTurn's battler has ability a. Preserves a, bc, de and hl.
+	push hl
+	ld l, BATTLE_VARS_ABILITY
+	jr _BattleVarHasAbility
+
+OppHasAbility::
+; z if the battler opposite hBattleTurn's has ability a. Preserves a, bc, de and hl.
+	push hl
+	ld l, BATTLE_VARS_ABILITY_OPP
+_BattleVarHasAbility:
+	push af
+	ld a, l
+	call GetBattleVarAddr
+	pop af
+	cp [hl]
+	pop hl
+	ret
+
+HasAbilityAt::
+; z if the battler whose ability variable is at hl has ability a. Preserves a, bc, de and
+; hl.
+	cp [hl]
+	ret
+
+OppHasBreakableAbility::
+; OppHasAbility for the abilities Mold Breaker ignores: nz if hBattleTurn's battler has Mold
+; Breaker. Preserves a, bc, de and hl.
+	push af
+	ld a, ABILITY_MOLD_BREAKER
+	call UserHasAbility
+	jr z, .ignored
+	pop af
+	jr OppHasAbility
+
+.ignored
+	pop af
+	or a ; nz (abilities aren't 0)
+	ret
+
+ForEachUserAbility::
+; Call hl with a = each of hBattleTurn's battler's abilities until it returns carry, and
+; return that (no carry if none did). bc and de go to hl as they are.
+	push hl
+	ld a, BATTLE_VARS_ABILITY
+	jmp GetBattleVar ; and "return" to hl
+
+ForEachOppAbility::
+; ForEachUserAbility for the battler opposite hBattleTurn's.
+	push hl
+	ld a, BATTLE_VARS_ABILITY_OPP
+	jmp GetBattleVar ; and "return" to hl
+
+ForEachAbilityAtDE::
+; Call hl with a = each ability of the battler whose ability variable is at de until it
+; returns carry, and return that (no carry if none did). bc and de go to hl as they are.
+	push hl
+	ld a, [de]
+	ret ; to hl
+
+ForEachBreakableOppAbility::
+; ForEachOppAbility for the checks Mold Breaker ignores: none (no carry) if hBattleTurn's
+; battler has Mold Breaker.
+	ld a, ABILITY_MOLD_BREAKER
+	call UserHasAbility
+	jr nz, ForEachOppAbility
+	and a
+	ret

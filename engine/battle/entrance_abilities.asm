@@ -1,12 +1,19 @@
 Check_Entrance_Ability:
-; Run the entrance effect of ability [wTempAbility], if it has one.
-; hBattleTurn is the side of the Pokemon that just entered.
+; Run the entrance effects of the abilities of hBattleTurn's battler (the Pokemon that just
+; entered), each as [wTempAbility], if it has one.
 ; A handler that does something shows the ability popup (EntranceAbilityPopup); it's
-; hidden after the handler.
+; hidden after the handlers.
 	farcall AirBalloonEntrance
-	call .Run
+	ld hl, .Each
+	call ForEachUserAbility
 	farcall HideAbilityPopup
 	farjp BossEntranceAura
+
+.Each:
+	ld [wTempAbility], a
+	call .Run
+	and a ; (the next ability)
+	ret
 
 .Run:
 	ld a, [wTempAbility]

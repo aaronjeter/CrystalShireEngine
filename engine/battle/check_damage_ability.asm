@@ -46,8 +46,12 @@ CheckStabAbility:
 ; Elemental Blade (slicing moves).
 ; Preserves hl.
 	push hl
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
+	ld hl, .Ability
+	call ForEachUserAbility
+	pop hl
+	ret
+
+.Ability:
 	ld h, MOVEFLAG_PUNCH
 	cp ABILITY_ELEMENTAL_FIST
 	jr z, .check_move
@@ -57,7 +61,6 @@ CheckStabAbility:
 	ld h, MOVEFLAG_SLICING
 	cp ABILITY_ELEMENTAL_BLADE
 	jr z, .check_move
-	pop hl
 	and a
 	ret
 
@@ -66,7 +69,6 @@ CheckStabAbility:
 	call GetAbilityMove
 	call GetMoveFlags
 	and h
-	pop hl
 	ret z
 	scf
 	ret
@@ -76,11 +78,15 @@ CheckMoveGroupBoost:
 ; Iron Fist (punching moves), Strong Jaw (biting moves),
 ; Sharpness (slicing moves) or Tough Claws (contact moves).
 ; Preserves hl.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
+	push hl
+	ld hl, .Ability
+	call ForEachUserAbility
+	pop hl
+	ret
+
+.Ability:
 	cp ABILITY_TOUGH_CLAWS
 	jp z, CheckContactMove
-	push hl
 	ld h, MOVEFLAG_PUNCH
 	cp ABILITY_IRON_FIST
 	jr z, CheckStabAbility.check_move
@@ -90,15 +96,13 @@ CheckMoveGroupBoost:
 	ld h, MOVEFLAG_SLICING
 	cp ABILITY_SHARPNESS
 	jr z, CheckStabAbility.check_move
-	pop hl
 	and a
 	ret
 
 CheckStabilityMon:
 ; Return carry if the attacker has Stability.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_STABILITY
+	ld a, ABILITY_STABILITY
+	call UserHasAbility
 	scf
 	ret z
 	and a
@@ -114,11 +118,21 @@ ApplyThickFat:
 ; or Insulated and the move is Water or Electric type. Preserves bc, de and hl.
 	push bc
 	push de
+	push hl
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	and TYPE_MASK
 	ld b, a
-	call GetBreakableOppAbility
+	ld hl, .Ability
+	call ForEachBreakableOppAbility
+	call c, HalveDamage
+	pop hl
+	pop de
+	pop bc
+	ret
+
+.Ability:
+; a = an ability, b = the move's type -> carry if it halves the damage
 	ld c, FIRE
 	ld d, ICE
 	cp ABILITY_THICK_FAT
@@ -126,28 +140,26 @@ ApplyThickFat:
 	ld c, WATER
 	ld d, ELECTRIC
 	cp ABILITY_INSULATED
-	jr nz, .done
+	jr nz, .no
 .check_type
 	ld a, b
 	cp c
-	jr z, .halve
+	jr z, .yes
 	cp d
-	jr nz, .done
-.halve
-	push hl
-	call HalveDamage
-	pop hl
-.done
-	pop de
-	pop bc
+	jr z, .yes
+.no
+	and a
+	ret
+
+.yes
+	scf
 	ret
 
 KeenEyeIgnoreEvasion:
 ; Keen Eye: the target's evasion level c counts as no higher than normal.
 ; Returns a = c. Preserves b, de and hl.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_KEEN_EYE
+	ld a, ABILITY_KEEN_EYE
+	call UserHasAbility
 	ld a, c
 	ret nz
 	cp BASE_STAT_LEVEL + 1
@@ -159,26 +171,37 @@ KeenEyeIgnoreEvasion:
 ApplyPlusMinus:
 ; hl = the user's Sp. Atk -> x1.5 if it has Plus or Minus and so does its ally
 ; (double battles only). Preserves bc and de.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	call .IsPlusMinus
-	ret nz
-	farcall AllyAbility
-	call .IsPlusMinus
+	push hl
+	ld hl, .IsPlusMinus
+	call ForEachUserAbility
+	pop hl
+	ret nc
+	ld a, ABILITY_PLUS
+	farcall AllyHasAbility
+	jr z, ApplyGuts.boost
+	ld a, ABILITY_MINUS
+	farcall AllyHasAbility
 	ret nz
 	jr ApplyGuts.boost
 
 .IsPlusMinus:
+; a = an ability -> carry if Plus or Minus
 	cp ABILITY_PLUS
-	ret z
+	jr z, .yes
 	cp ABILITY_MINUS
+	jr z, .yes
+	and a
+	ret
+
+.yes
+	scf
 	ret
 
 ApplyMultiscale:
 ; Halve the damage if the target has Multiscale and full HP.
 ; Clobbers bc and hl.
-	call GetBreakableOppAbility
-	cp ABILITY_MULTISCALE
+	ld a, ABILITY_MULTISCALE
+	call OppHasBreakableAbility
 	ret nz
 
 	ld hl, wEnemyMonHP
@@ -212,9 +235,8 @@ CheckTechnician:
 	cp 60 + 1
 	ret nc
 
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_TECHNICIAN
+	ld a, ABILITY_TECHNICIAN
+	call UserHasAbility
 	scf
 	ret z
 	and a
@@ -230,9 +252,8 @@ ApplyGuts:
 	and a
 	ret z
 
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_GUTS
+	ld a, ABILITY_GUTS
+	call UserHasAbility
 	ret nz
 
 .boost
@@ -247,8 +268,8 @@ ApplyGuts:
 
 ApplyFriendGuard:
 ; Double battles: cut the damage by 25% if the target's ally has Friend Guard.
-	farcall TargetAllyAbility
-	cp ABILITY_FRIEND_GUARD
+	ld a, ABILITY_FRIEND_GUARD
+	farcall TargetAllyHasAbility
 	ret nz
 	jmp ReduceDamageByQuarter
 
@@ -260,8 +281,8 @@ ApplyDurable:
 	cp EFFECTIVE + 1
 	ret c
 
-	call GetBreakableOppAbility
-	cp ABILITY_DURABLE
+	ld a, ABILITY_DURABLE
+	call OppHasBreakableAbility
 	ret nz
 	jmp ReduceDamageByQuarter
 
@@ -273,9 +294,8 @@ ApplySereneGrace:
 ; Clobbers bc and hl. Preserves de.
 	push de
 	ld b, a
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_SERENE_GRACE
+	ld a, ABILITY_SERENE_GRACE
+	call UserHasAbility
 	ld a, b ; ld leaves the zero flag from the ability check alone
 	jr nz, .done
 
@@ -324,9 +344,12 @@ HandleContactStatusAbilities:
 ; Poison Touch: the attacker's contact moves may poison the target.
 	call PoisonTouch
 
+	ld hl, .Ability
+	jmp ForEachOppAbility
+
+.Ability:
+; a = an ability of the Pokémon that was hit (no carry: each one has its turn)
 ; Rough Skin and Iron Barbs hurt the attacker, whatever its status.
-	ld a, BATTLE_VARS_ABILITY_OPP
-	call GetBattleVar
 	cp ABILITY_ROUGH_SKIN
 	jr z, .rough_skin
 	cp ABILITY_IRON_BARBS
@@ -336,29 +359,34 @@ HandleContactStatusAbilities:
 	cp ABILITY_CUTE_CHARM
 	jr z, .cute_charm
 
+; Is it a contact status ability?
+	sub ABILITY_STATIC
+	cp ABILITY_EFFECT_SPORE - ABILITY_STATIC + 1
+	ret nc
+	ld c, a
 ; The attacker must not already have a status condition.
 	ld a, BATTLE_VARS_STATUS
 	call GetBattleVar
 	and a
 	ret nz
-
-; Does the Pokemon that was hit have a contact status ability?
-	ld a, BATTLE_VARS_ABILITY_OPP
-	call GetBattleVar
-	sub ABILITY_STATIC
-	cp ABILITY_EFFECT_SPORE - ABILITY_STATIC + 1
-	ret nc
-	ld c, a
-	farjp _HandleContactStatusAbilities
+	farcall _HandleContactStatusAbilities
+	and a
+	ret
 
 .rough_skin
-	farjp RoughSkinDamage
+	farcall RoughSkinDamage
+	and a
+	ret
 
 .gooey
-	farjp GooeyAbility
+	farcall GooeyAbility
+	and a
+	ret
 
 .cute_charm
-	farjp CuteCharmAbility
+	farcall CuteCharmAbility
+	and a
+	ret
 
 HandleRockyHelmet:
 ; Called after each hit (after HandleContactStatusAbilities), on the attacker's turn.
@@ -378,13 +406,11 @@ HandleRockyHelmet:
 PoisonTouch:
 ; The attacker has Poison Touch: 30% chance to poison the target (not through Shield Dust;
 ; BattleCommand_PoisonTarget does the other checks: status, type, item, ability, Safeguard).
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_POISON_TOUCH
+	ld a, ABILITY_POISON_TOUCH
+	call UserHasAbility
 	ret nz
-	ld a, BATTLE_VARS_ABILITY_OPP
-	call GetBattleVar
-	cp ABILITY_SHIELD_DUST
+	ld a, ABILITY_SHIELD_DUST
+	call OppHasAbility
 	ret z
 	; not a target that fainted
 	ld hl, wEnemyMonHP
@@ -441,7 +467,13 @@ OppAbilityBlocksStatus:
 	farcall TerrainBlocksStatusOpp
 	ld c, $ff
 	ret c
-	call GetBreakableOppAbility
+	push hl
+	ld hl, .Ability
+	call ForEachBreakableOppAbility
+	pop hl
+	ret
+
+.Ability:
 	ld c, a
 	; fallthrough
 
@@ -481,9 +513,8 @@ ApplyTintedLens:
 	ret z
 	cp EFFECTIVE
 	ret nc
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_TINTED_LENS
+	ld a, ABILITY_TINTED_LENS
+	call UserHasAbility
 	ret nz
 	jmp DoubleDamage
 
@@ -491,9 +522,8 @@ ForesightOrScrappy:
 ; nz if the type chart's Foresight entries are skipped (Normal and Fighting moves hit Ghost
 ; types): the target was identified (Foresight), or the attacker has Scrappy.
 ; Preserves bc, de and hl.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_SCRAPPY
+	ld a, ABILITY_SCRAPPY
+	call UserHasAbility
 	jr nz, .foresight
 	or 1
 	ret
@@ -507,9 +537,8 @@ SheerForceApplies:
 ; Carry if the attacker has Sheer Force and its move (with power) has an added effect
 ; (a chance), which then doesn't happen and the move does x1.3. Thief, Hex/Venoshock and
 ; plain hits with a stray chance don't count. Preserves bc, de and hl.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_SHEER_FORCE
+	ld a, ABILITY_SHEER_FORCE
+	call UserHasAbility
 	jr nz, .no
 	ld a, BATTLE_VARS_MOVE_POWER
 	call GetBattleVar
@@ -537,22 +566,10 @@ SheerForceApplies:
 	and a
 	ret
 
-GetBreakableOppAbility:
-; a = the target's ability, for the checks Mold Breaker ignores: NO_ABILITY if the
-; attacker (hBattleTurn's battler) has Mold Breaker. Preserves bc, de and hl.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_MOLD_BREAKER
-	ld a, NO_ABILITY
-	ret z
-	ld a, BATTLE_VARS_ABILITY_OPP
-	jmp GetBattleVar
-
 CheckOppAbility:
-; Return z if the target has ability b. Preserves bc, de and hl.
-	call GetBreakableOppAbility
-	cp b
-	ret
+; Return z if the target has ability b (OppHasBreakableAbility). Preserves bc, de and hl.
+	ld a, b
+	jmp OppHasBreakableAbility
 
 FailStatusMoveAbility:
 ; A status move was blocked by the target's ability: its popup, then

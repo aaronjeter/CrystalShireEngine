@@ -1921,13 +1921,6 @@ DoublesEntrances:
 	call SpikesDamage
 	call HasUserFainted
 	jr z, .next
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [wBattleMonAbility]
-	jr z, .got_ability
-	ld a, [wEnemyMonAbility]
-.got_ability
-	ld [wTempAbility], a
 	farcall Check_Entrance_Ability
 	call DrawLoadedBattlers ; (its animation draws where singles has the pics)
 .next

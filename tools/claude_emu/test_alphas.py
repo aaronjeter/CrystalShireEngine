@@ -135,11 +135,10 @@ def spawns(g):
     """[(object, slot index, slot word, level, dvs, state, mods)] of the map's spawns"""
     out = []
     size = g.sym['wMapObject2'][1] - g.sym['wMapObject1'][1] if 'wMapObject2' in g.sym.d else 16
-    base = g.sym['wMapObjects'][1]
     spr1 = g.const('SPRITE_MON_1')
     words = g.rd('wMonSpriteSpecies', 32)
     for obj in range(1, 19):
-        o = g.rd(base + obj * size, size)
+        o = g.rd(f'wMapObjects+{obj * size}', size)  # (by label: WRAM bank 1)
         if o[8] != g.const('OBJECTTYPE_WILDSPAWN') or o[1] < spr1:
             continue
         slot = o[1] - spr1
@@ -222,12 +221,12 @@ def case_spots():
     # never recycled for being far away: off screen and far, RecycleFarSpawn leaves it
     g = nest_game()
     a = alphas_of(g)[0]
-    base = g.sym['wMapObjects'][1] + a['obj'] * 16
-    g.wr(base + 2, [g.rd('wYCoord') + 4 + 20, g.rd('wXCoord') + 4 + 20])
-    g.wr(base + 0, [0xff])  # no object struct
+    base = a['obj'] * 16  # (wMapObjects offset: by label, WRAM bank 1)
+    g.wr(f'wMapObjects+{base + 2}', [g.rd('wYCoord') + 4 + 20, g.rd('wXCoord') + 4 + 20])
+    g.wr(f'wMapObjects+{base + 0}', [0xff])  # no object struct
     for _ in range(4):
         callasm(g, far(g, 'RecycleFarSpawn'))
-    check('spots: never recycled', g.rd(base + 1) != 0 and alphas_of(g), g.rd(base + 1))
+    check('spots: never recycled', g.rd(f'wMapObjects+{base + 1}') != 0 and alphas_of(g), g.rd(f'wMapObjects+{base + 1}'))
     # the gone flag: beaten, it's gone for good; fled, it comes back
     g = nest_game(gone='EVENT_GOT_HM01_CUT')
     flag(g, 'EVENT_GOT_HM01_CUT', False)
@@ -303,7 +302,7 @@ def case_spots2():
         warp(g)
         a = alphas_of(g)
         check('walk-in: placed', len(a) == 1)
-        base = g.sym['wMapObjects'][1] + a[0]['obj'] * 16
+        base = a[0]['obj'] * 16  # (wMapObjects offset: by label, WRAM bank 1)
         g.set_party([('MEWTWO', 100, None, ['PSYCHIC_M'])])
         g.wr('wRepelEffect', [250])  # no grass encounters on the way (an alpha is Bold)
         g.clear_bag()
@@ -313,7 +312,7 @@ def case_spots2():
         for _ in range(80):
             g.frames(10)
             g.press('A', hold=2, after=6)
-        check('walk-in: beaten, it\'s off the map', len(alphas_of(g)) == 0 and g.rd(base + 1) == 0)
+        check('walk-in: beaten, it\'s off the map', len(alphas_of(g)) == 0 and g.rd(f'wMapObjects+{base + 1}') == 0)
         check('walk-in: beaten, its gone flag is set', check_flag(g, 'EVENT_GOT_HM01_CUT') == 1)
         check('walk-in: no longer listed', g.rd('wAlphaSpotObjects', 4) == [0, 0, 0, 0], g.rd('wAlphaSpotObjects', 4))
 

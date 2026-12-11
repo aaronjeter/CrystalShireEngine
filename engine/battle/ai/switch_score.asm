@@ -688,15 +688,18 @@ SAI_StayAdjust:
 	ld c, a
 .confusion_done
 
-	ld a, [wEnemyMonAbility]
-	cp ABILITY_NATURAL_CURE
+	ld a, ABILITY_NATURAL_CURE
+	ld hl, wEnemyMonAbility
+	call HasAbilityAt
 	jr nz, .not_natural_cure
 	ld a, [wEnemyMonStatus]
 	and a
 	call nz, .Penalty
 	jr .abilities_done
 .not_natural_cure
-	cp ABILITY_REGENERATOR
+	ld a, ABILITY_REGENERATOR
+	ld hl, wEnemyMonAbility
+	call HasAbilityAt
 	jr nz, .abilities_done
 ; HP * 3 < max HP * 2
 	push bc

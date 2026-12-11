@@ -1166,10 +1166,11 @@ BattleCommand_Critical:
 	ret z
 
 	; Battle Armor, Shell Armor: no critical hits
-	call GetBreakableOppAbility
-	cp ABILITY_BATTLE_ARMOR
+	ld a, ABILITY_BATTLE_ARMOR
+	call OppHasBreakableAbility
 	ret z
-	cp ABILITY_SHELL_ARMOR
+	ld a, ABILITY_SHELL_ARMOR
+	call OppHasBreakableAbility
 	ret z
 	farcall LuckyChantBlocksCrit
 	ret nz
@@ -1277,9 +1278,8 @@ BattleCommand_Critical:
 
 .Tally:
 ; Sniper: +1 critical level
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_SNIPER
+	ld a, ABILITY_SNIPER
+	call UserHasAbility
 	jr nz, .no_sniper
 	inc c
 .no_sniper
@@ -1810,8 +1810,8 @@ BattleCommand_CheckHit:
 
 	;Then, we check if the target has Levitate
 
-	call GetBreakableOppAbility
-	cp ABILITY_LEVITATE
+	ld a, ABILITY_LEVITATE
+	call OppHasBreakableAbility
 	jr z, .Levitating
 	farcall OpponentHasAirBalloon
 	jr c, .Balloon
@@ -1841,8 +1841,8 @@ BattleCommand_CheckHit:
 	ret nz	
 
 	;Then, we check if the target has Waterproof
-	call GetBreakableOppAbility
-	cp ABILITY_WATERPROOF
+	ld a, ABILITY_WATERPROOF
+	call OppHasBreakableAbility
 	jr z, .IsWaterproof
 	
 	or 1
@@ -4867,11 +4867,12 @@ BattleCommand_StatDown:
 CheckClearBodyOpp:
 ; Return carry if the opponent's ability blocks lowering stat [wLoweredStat]:
 ; Clear Body (any stat) or Keen Eye (accuracy).
-	call GetBreakableOppAbility
-	cp ABILITY_CLEAR_BODY
+	ld a, ABILITY_CLEAR_BODY
+	call OppHasBreakableAbility
 	scf
 	ret z
-	cp ABILITY_KEEN_EYE
+	ld a, ABILITY_KEEN_EYE
+	call OppHasBreakableAbility
 	jr nz, .no
 	ld a, [wLoweredStat]
 	and $f
@@ -5836,8 +5837,8 @@ BattleCommand_HeldFlinch:
 
 BattleCommand_OHKO:
 	call ResetDamage
-	call GetBreakableOppAbility ; Sturdy: one-hit KO moves fail
-	cp ABILITY_STURDY
+	ld a, ABILITY_STURDY ; one-hit KO moves fail
+	call OppHasBreakableAbility
 	jr z, .sturdy
 	ld a, [wTypeModifier]
 	and EFFECTIVENESS_MASK
@@ -6528,9 +6529,8 @@ BattleCommand_Heal:
 
 ; Insomnia prevents Rest. Keep the flags: they're pushed below.
 	push af
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_INSOMNIA
+	ld a, ABILITY_INSOMNIA
+	call UserHasAbility
 	jr z, .insomnia
 	; nor can a battler on the ground fall asleep on Electric or Misty Terrain
 	push bc

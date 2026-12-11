@@ -306,9 +306,8 @@ UserGrounded::
 	ld a, [hl]
 	cp FLYING
 	jr z, .no
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_LEVITATE
+	ld a, ABILITY_LEVITATE
+	call UserHasAbility
 	jr z, .no
 	farcall GetUserItem
 	ld a, b

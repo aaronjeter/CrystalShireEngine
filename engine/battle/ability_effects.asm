@@ -77,11 +77,9 @@ _HandleContactStatusAbilities:
 
 ; Ability immunity: Limber, Insomnia, Immunity, Water Veil, Magma Armor.
 	ld b, [hl]
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	ld c, a
 	push hl
-	farcall AbilityBlocksStatus
+	ld hl, AbilityBlocksStatusFar
+	call ForEachUserAbility
 	pop hl
 	ret c
 	farcall TerrainBlocksStatusUser ; Misty Terrain
@@ -164,11 +162,18 @@ _HandleContactStatusAbilities:
 	cp b
 	ret
 
+AbilityBlocksStatusFar:
+; a = an ability, b = status bits -> carry if it prevents any of them (AbilityBlocksStatus)
+	ld c, a
+	farjp AbilityBlocksStatus
+
 CheckLowHPTypeBoost:
 ; Return carry if the attacker's Blaze, Torrent, Overgrow or Swarm boosts the
 ; current move: a move of its type, at 1/3 of max HP or less.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
+	ld hl, .Ability
+	jmp ForEachUserAbility
+
+.Ability:
 	ld b, a
 	ld hl, LowHPTypeBoostAbilities
 .loop
@@ -228,8 +233,8 @@ LowHPTypeBoostAbilities:
 CheckShieldDust:
 ; Return carry if the target's Shield Dust blocks the current move's
 ; secondary effect. Effects on the user (stat boosts) and Thief still work.
-	call _GetBreakableOppAbility
-	cp ABILITY_SHIELD_DUST
+	ld a, ABILITY_SHIELD_DUST
+	call OppHasBreakableAbility
 	jr nz, .no
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
@@ -306,7 +311,11 @@ CheckAbsorbAbility:
 	call GetBattleVar
 	and TYPE_MASK
 	ld b, a
-	call _GetBreakableOppAbility
+	ld hl, .Ability
+	jmp ForEachBreakableOppAbility
+
+.Ability:
+; a = an ability of the target, b = the move's type
 	ld c, a
 	ld hl, AbsorbAbilities
 .loop
@@ -410,9 +419,8 @@ AbsorbAbilities:
 KeenEyeAccuracyBoost:
 ; Keen Eye: the accuracy in hQuotient + 2/3 (from BattleCommand_CheckHit.StatModifiers)
 ; x 1.2. Preserves bc, de and hl.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_KEEN_EYE
+	ld a, ABILITY_KEEN_EYE
+	call UserHasAbility
 	ret nz
 	push bc
 	ld a, 6
@@ -436,9 +444,8 @@ CriticalDamageMultiplier:
 	ld b, a
 	ldh a, [hQuotient + 3]
 	ld c, a
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_SNIPER
+	ld a, ABILITY_SNIPER
+	call UserHasAbility
 	ld a, 1
 	jr nz, .loop
 	inc a
@@ -464,9 +471,8 @@ CriticalDamageMultiplier:
 SpeedBoostAbility:
 ; End of turn: Speed Boost raises the Speed of the battler whose turn it is one stage,
 ; unless it entered this turn (a lead or an end-of-turn replacement boosts the next turn).
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_SPEED_BOOST
+	ld a, ABILITY_SPEED_BOOST
+	call UserHasAbility
 	ret nz
 	farcall EnteredThisTurn ; not on the turn it came in
 	ret c
@@ -489,8 +495,8 @@ SpeedBoostAbility:
 CheckSturdyFullHP:
 ; Carry if the target (hBattleTurn's opponent) has Sturdy and full HP.
 ; Preserves bc, de and hl.
-	call _GetBreakableOppAbility
-	cp ABILITY_STURDY
+	ld a, ABILITY_STURDY
+	call OppHasBreakableAbility
 	jr z, CheckOppFullHP
 	and a
 	ret
@@ -555,16 +561,17 @@ AbilityLeavingField::
 	ld e, l
 	ld a, c
 	and a
-	ld a, [wBattleMonAbility]
-	ld hl, wBattleMonStatus
+	ld hl, wBattleMonAbility
 	jr z, .got_side
-	ld a, [wEnemyMonAbility]
-	ld hl, wEnemyMonStatus
+	ld hl, wEnemyMonAbility
 .got_side
-	cp ABILITY_NATURAL_CURE
+	ld a, ABILITY_NATURAL_CURE
+	call HasAbilityAt
 	jr z, .natural_cure
-	cp ABILITY_REGENERATOR
+	ld a, ABILITY_REGENERATOR
+	call HasAbilityAt
 	jr nz, .done
+	call .Status
 
 ; Regenerator: hl = its status; HP and max HP follow (big-endian)
 	assert wBattleMonHP - wBattleMonStatus == wEnemyMonHP - wEnemyMonStatus
@@ -628,6 +635,7 @@ AbilityLeavingField::
 	jr .done
 
 .natural_cure
+	call .Status
 	ld [hl], 0
 	ld a, d
 	or e
@@ -639,6 +647,15 @@ AbilityLeavingField::
 	pop hl
 	pop de
 	pop bc
+	ret
+
+.Status:
+; hl = the status of the battler in area c
+	ld a, c
+	and a
+	ld hl, wBattleMonStatus
+	ret z
+	ld hl, wEnemyMonStatus
 	ret
 
 TelepathyBlocks::
@@ -659,8 +676,8 @@ TelepathyBlocks::
 	call GetBattleVar
 	and a
 	ret z
-	call _GetBreakableOppAbility
-	cp ABILITY_TELEPATHY
+	ld a, ABILITY_TELEPATHY
+	call OppHasBreakableAbility
 	jr nz, .no
 	scf
 	ret
@@ -668,17 +685,6 @@ TelepathyBlocks::
 .no
 	and a
 	ret
-
-_GetBreakableOppAbility:
-; (GetBreakableOppAbility for this bank) a = the target's ability, for the checks Mold Breaker ignores: NO_ABILITY if the
-; attacker (hBattleTurn's battler) has Mold Breaker. Preserves bc, de and hl.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_MOLD_BREAKER
-	ld a, NO_ABILITY
-	ret z
-	ld a, BATTLE_VARS_ABILITY_OPP
-	jmp GetBattleVar
 
 ; The type-changing abilities' damage boost: x1.25 (between Gen 6's x1.3 and Gen 7+'s x1.2)
 DEF TYPE_CHANGE_BOOST_NUM EQU 5
@@ -708,8 +714,10 @@ ApplyTypeChangeAbility:
 ; type. The damage x1.25 (TYPE_CHANGE_BOOST_NUM / _DEN). Later hits of a multi-hit move
 ; (already converted, a Normal move in the move data) are boosted again. Hidden Power keeps
 ; its own type.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
+	ld hl, .Ability
+	jmp ForEachUserAbility
+
+.Ability:
 	ld c, a
 	ld hl, TypeChangeAbilities
 .find
@@ -865,9 +873,8 @@ SynchronizeStatus:
 ; Synchronize and it's poison (badly too), a burn, paralysis or frostbite, the attacker gets it,
 ; unless it already has a status, has fainted, or its type or ability protects it.
 ; Called from the status-giving commands, before UseHeldStatusHealingItem.
-	ld a, BATTLE_VARS_ABILITY_OPP
-	call GetBattleVar
-	cp ABILITY_SYNCHRONIZE
+	ld a, ABILITY_SYNCHRONIZE
+	call OppHasAbility
 	ret nz
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVar
@@ -923,10 +930,8 @@ SynchronizeStatus:
 	jp z, .done
 
 	; ability immunity (Limber, Immunity, Water Veil...)
-	ld a, BATTLE_VARS_ABILITY_OPP
-	call GetBattleVar
-	ld c, a
-	farcall AbilityBlocksStatus
+	ld hl, AbilityBlocksStatusFar
+	call ForEachOppAbility
 	jp c, .done
 	farcall TerrainBlocksStatusOpp ; Misty Terrain
 	jp c, .done

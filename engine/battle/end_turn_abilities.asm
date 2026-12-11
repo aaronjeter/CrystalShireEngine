@@ -2,9 +2,8 @@ CheckUserAbility:
 ; in:  b = ABILITY_* constant
 ; out: carry if the Pokemon whose turn it is has that ability
 ; Preserves bc, de and hl.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp b
+	ld a, b
+	call UserHasAbility
 	scf
 	ret z
 	and a

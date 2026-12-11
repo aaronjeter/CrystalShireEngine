@@ -475,11 +475,13 @@ DoublesAIAllyHits:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .next
-	ld a, [wEnemyMonAbility]
-	cp ABILITY_MOLD_BREAKER
+	ld a, ABILITY_MOLD_BREAKER
+	ld hl, wEnemyMonAbility
+	call HasAbilityAt
 	jr z, .no_telepathy
-	ld a, [wBattleMonAbility]
-	cp ABILITY_TELEPATHY
+	ld a, ABILITY_TELEPATHY
+	ld hl, wBattleMonAbility
+	call HasAbilityAt
 	jr z, .next
 .no_telepathy
 	ld a, [wDoublesAISelf]

@@ -257,17 +257,20 @@ EntryHazards::
 	call GetUserScreens
 	bit SCREENS_SAFEGUARD, [hl]
 	jr nz, .cant
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	ld c, a
 	ld b, 1 << PSN
-	farcall AbilityBlocksStatus
+	ld hl, .AbilityBlocks
+	call ForEachUserAbility
 	ret c
 	ld b, 1 << PSN
 	jp TerrainBlocksStatusUser
 .cant
 	scf
 	ret
+
+.AbilityBlocks:
+; a = an ability, b = status bits -> carry if it prevents any of them
+	ld c, a
+	farjp AbilityBlocksStatus
 
 .Damage:
 ; The user loses bc HP.

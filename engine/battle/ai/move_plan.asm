@@ -334,8 +334,8 @@ AIPlanScoreMoves:
 	jr z, .no
 	ld a, 1
 	ldh [hBattleTurn], a
-	farcall GetBreakableOppAbility
-	cp ABILITY_STURDY
+	ld a, ABILITY_STURDY
+	call OppHasBreakableAbility
 	jr z, .yes
 	farcall GetOpponentItem
 	ld a, b
@@ -355,11 +355,19 @@ AIPlanScoreMoves:
 	ld a, [wEnemyMonStatus]
 	and a
 	ret nz
-	ld a, [wBattleMonAbility]
+	push de
+	ld de, wBattleMonAbility
+	ld hl, .IsContactStatusAbility
+	call ForEachAbilityAtDE
+	pop de
+	ret nc
+	jr .IsContact
+
+.IsContactStatusAbility:
+; a = an ability -> carry if it's a contact status ability
 	sub ABILITY_STATIC
 	cp ABILITY_EFFECT_SPORE - ABILITY_STATIC + 1
-	ret nc
-	; fallthrough
+	ret
 
 .IsContact:
 ; Carry if the move makes contact. Preserves de.
@@ -373,16 +381,19 @@ AIPlanScoreMoves:
 .RecoilFaints:
 ; Carry if the move makes contact and its recoil (Rough Skin and Iron Barbs: 1/8 of the AI's
 ; max HP; Rocky Helmet: 1/6) would knock the AI out.
-	ld a, [wEnemyMonAbility]
-	cp ABILITY_MAGIC_GUARD
+	ld a, ABILITY_MAGIC_GUARD
+	ld hl, wEnemyMonAbility
+	call HasAbilityAt
 	jr z, .no
 	call .IsContact
 	ret nc
 	ld de, 0 ; the recoil
-	ld a, [wBattleMonAbility]
-	cp ABILITY_ROUGH_SKIN
+	ld hl, wBattleMonAbility
+	ld a, ABILITY_ROUGH_SKIN
+	call HasAbilityAt
 	jr z, .eighth
-	cp ABILITY_IRON_BARBS
+	ld a, ABILITY_IRON_BARBS
+	call HasAbilityAt
 	jr nz, .helmet
 .eighth
 	ld a, [wEnemyMonMaxHP]
@@ -434,7 +445,7 @@ AIPlanScoreMoves:
 .got_recoil
 	ld a, d
 	or e
-	jr z, .no
+	jp z, .no
 ; carry if HP <= the recoil
 	ld a, [wEnemyMonHP + 1]
 	ld c, a

@@ -103,8 +103,6 @@ DoBattle:
 	jr nz, WildBossDoublesStart ; double battles: the leads' entrance abilities ran
 
 	call SetEnemyTurn
-	ld a, [wEnemyMonAbility]
-	ld [wTempAbility], a
 	farcall Check_Entrance_Ability
 	farcall BossAura
 
@@ -1008,10 +1006,11 @@ ApplyPrankster:
 	call GetMoveAttribute
 	pop hl
 	ld d, a ; type and category
-	ld a, [hl]
-	cp ABILITY_GALE_WINGS
+	ld a, ABILITY_GALE_WINGS
+	call HasAbilityAt
 	jr z, .gale_wings
-	cp ABILITY_PRANKSTER
+	ld a, ABILITY_PRANKSTER
+	call HasAbilityAt
 	jr nz, .done
 	ld a, d
 	and ~TYPE_MASK ; keep only the category bits
@@ -1792,9 +1791,8 @@ HandleShedSkin:
 	jr c, .shed_skin
 
 	; Hydration: always, in the rain
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_HYDRATION
+	ld a, ABILITY_HYDRATION
+	call UserHasAbility
 	ret nz
 	ld a, [wBattleWeather]
 	cp WEATHER_RAIN
@@ -4298,8 +4296,6 @@ SendOutPlayerMon:
 	jr c, .statused
 	ld a, $f0
 	ld [wCryTracks], a
-	ld a, [wBattleMonAbility]
-	ld [wTempAbility], a
 	ld a, [wCurPartySpecies]
 	call PlayStereoCry	
 	ld a, [wDoublesDeferEntrance]
@@ -4390,8 +4386,6 @@ EnemyMonEntersField:
 	farcall UpdateFieldMons
 	call SetEnemyTurn
 	call SpikesDamage
-	ld a, [wEnemyMonAbility]
-	ld [wTempAbility], a
 	farjp Check_Entrance_Ability
 
 AISwitchInEntersField:
@@ -4402,8 +4396,6 @@ AISwitchInEntersField:
 	call SpikesDamage
 	call HasEnemyFainted
 	ret z
-	ld a, [wEnemyMonAbility]
-	ld [wTempAbility], a
 	farcall Check_Entrance_Ability
 	ld a, [wDoubleBattle]
 	and a
@@ -6407,9 +6399,10 @@ ApplyBrnEffectOnAttack:
 	ld a, [wBattleMonStatus]
 	and 1 << BRN
 	ret z
-	ld a, [wBattleMonAbility]
-	call CheckGutsAbility
-	ret c
+	ld a, ABILITY_GUTS
+	ld hl, wBattleMonAbility
+	call HasAbilityAt
+	ret z
 	ld hl, wBattleMonAttack + 1
 	ld a, [hld]
 	ld b, a
@@ -6429,9 +6422,10 @@ ApplyBrnEffectOnAttack:
 	ld a, [wEnemyMonStatus]
 	and 1 << BRN
 	ret z
-	ld a, [wEnemyMonAbility]
-	call CheckGutsAbility
-	ret c
+	ld a, ABILITY_GUTS
+	ld hl, wEnemyMonAbility
+	call HasAbilityAt
+	ret z
 	ld hl, wEnemyMonAttack + 1
 	ld a, [hld]
 	ld b, a
@@ -6445,14 +6439,6 @@ ApplyBrnEffectOnAttack:
 
 .enemy_ok
 	ld [hl], b
-	ret
-
-CheckGutsAbility:
-; Return carry if ability a is Guts.
-	cp ABILITY_GUTS
-	scf
-	ret z
-	and a
 	ret
 
 ApplyStatLevelMultiplierOnAllStats:

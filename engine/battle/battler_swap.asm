@@ -1394,48 +1394,69 @@ SlotAbility:
 	pop hl
 	ret
 
-TargetAllyAbility::
-; a = the ability of the ally of the battler opposite hBattleTurn's (the move's target):
-; NO_ABILITY in a single battle, if that slot is empty, or if hBattleTurn's battler (the
-; attacker) has Mold Breaker. Preserves bc, de and hl.
-	ld a, [wDoubleBattle]
-	and a
-	ret z
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [wBattleMonAbility]
-	jr z, .got_user_ability
-	ld a, [wEnemyMonAbility]
-.got_user_ability
-	cp ABILITY_MOLD_BREAKER
-	ld a, NO_ABILITY
-	ret z
+SlotHasAbility::
+; z if the battler in slot c (loaded or stored) has ability a; nz if the slot is empty.
+; Preserves a, bc, de and hl.
 	push bc
+	ld b, a
+	call SlotAbility
+	cp b
+	ld a, b
+	pop bc
+	ret
+
+ForEachSlotAbility:
+; Call hl with a = each ability of the battler in slot c (NO_ABILITY if it's empty) until it
+; returns carry, and return that (no carry if none did). bc and de go to hl as they are.
 	push hl
+	jr SlotAbility ; and "return" to hl
+
+TargetAllyHasAbility::
+; z if the ally of the battler opposite hBattleTurn's (the move's target) has ability a: nz
+; in a single battle, if that slot is empty, or if hBattleTurn's battler (the attacker) has
+; Mold Breaker. Preserves a, bc, de and hl.
+	push af
+	ld a, ABILITY_MOLD_BREAKER
+	call UserHasAbility
+	jr z, AllyHasAbility.ignored
 	ldh a, [hBattleTurn]
 	xor 1
-	jr AllyAbility.got_side
+	jr AllyHasAbility.got_side
 
-AllyAbility::
-; a = the ability of the ally of hBattleTurn's battler: NO_ABILITY in a single battle or
-; if its ally's slot is empty. Preserves bc, de and hl.
-	ld a, [wDoubleBattle]
-	and a
-	ret z
-	push bc
-	push hl
+AllyHasAbility::
+; z if the ally of hBattleTurn's battler has ability a: nz in a single battle or if its
+; ally's slot is empty. Preserves a, bc, de and hl.
+	push af
 	ldh a, [hBattleTurn]
 .got_side
+; a = the side whose battler's ally is checked; the ability pushed
+	push hl
+	push bc
 	ld c, a
+	ld a, [wDoubleBattle]
+	and a
+	jr z, .single
 	ld b, 0
 	ld hl, wAreaSlots
 	add hl, bc
 	ld a, [hl]
 	xor 1
-	ld c, a
-	call SlotAbility
-	pop hl
+	ld c, a ; the ally's slot
+	ld hl, sp + 5 ; the pushed a
+	ld a, [hl]
+	call SlotHasAbility
 	pop bc
+	pop hl
+	inc sp ; (the pushed af, keeping the flags)
+	inc sp
+	ret
+
+.single
+	pop bc
+	pop hl
+.ignored
+	pop af
+	or a ; nz (abilities aren't 0)
 	ret
 
 DoublesRedirectTarget::
@@ -1444,8 +1465,8 @@ DoublesRedirectTarget::
 ; Preserves bc, de and hl.
 	push de
 	ld e, a
-	call SlotAbility
-	cp ABILITY_MOLD_BREAKER
+	ld a, ABILITY_MOLD_BREAKER
+	call SlotHasAbility
 	ld a, e
 	jr z, .done
 	ld a, [wCurPlayerMove]
@@ -1483,14 +1504,14 @@ RedirectTargetSlot::
 	cp WATER
 	jr nz, .keep
 .check
-	call SlotAbility
-	cp b
+	ld a, b
+	call SlotHasAbility
 	jr z, .keep
 	ld a, c
 	xor 1
 	ld c, a
-	call SlotAbility
-	cp b
+	ld a, b
+	call SlotHasAbility
 	jr z, .keep ; redirected to the ally
 	ld a, c
 	xor 1
@@ -1506,28 +1527,36 @@ AirLockOnField::
 	ld a, [wDoubleBattle]
 	and a
 	jr nz, .doubles
-	ld a, [wBattleMonAbility]
-	call .IsAirLock
-	jr z, .yes
-	ld a, [wEnemyMonAbility]
-	call .IsAirLock
+	push hl
+	ld hl, wBattleMonAbility
+	call .IsAirLockAt
+	jr z, .single_yes
+	ld hl, wEnemyMonAbility
+	call .IsAirLockAt
+.single_yes
+	pop hl
 	jr z, .yes
 	and a
 	ret
 
-.IsAirLock:
-	cp ABILITY_AIR_LOCK
+.IsAirLockAt:
+; z if the battler whose ability variable is at hl has Air Lock or Cloud Nine
+	ld a, ABILITY_AIR_LOCK
+	call HasAbilityAt
 	ret z
-	cp ABILITY_CLOUD_NINE
-	ret
+	ld a, ABILITY_CLOUD_NINE
+	jmp HasAbilityAt
 
 .doubles
 	push bc
 	ld c, NUM_BATTLER_SLOTS
 .loop
 	dec c
-	call SlotAbility
-	call .IsAirLock
+	ld a, ABILITY_AIR_LOCK
+	call SlotHasAbility
+	jr z, .found
+	ld a, ABILITY_CLOUD_NINE
+	call SlotHasAbility
 	jr z, .found
 	inc c
 	dec c
@@ -1550,26 +1579,15 @@ TrappedByAbility::
 	push bc
 	push de
 	push hl
-	ld e, a
-	and a
-	ld a, [wBattleMonAbility]
-	ld hl, wBattleMonType1
-	jr z, .got_battler
-	ld a, [wEnemyMonAbility]
-	ld hl, wEnemyMonType1
-.got_battler
-	ld d, a
-	ld a, [hli]
-	ld l, [hl]
-	ld h, a ; h, l = its types
-	cp GHOST
-	jr z, .no
-	ld a, l
-	cp GHOST
+	; b: bit 7 = the area, bit 0 = it has Shadow Tag, bit 1 = it has Levitate
+	rrca
+	and 1 << 7
+	ld b, a
+	ld a, GHOST
+	call .HasType
 	jr z, .no
 	; Ingrain: its own roots trap it
-	ld a, e
-	and a
+	bit 7, b
 	ld a, [wPlayerSubStatus2]
 	jr z, .got_ingrain
 	ld a, [wEnemySubStatus2]
@@ -1577,30 +1595,43 @@ TrappedByAbility::
 	bit SUBSTATUS_INGRAIN, a
 	scf
 	jr nz, .done
+	bit 7, b
+	ld hl, wBattleMonAbility
+	ld de, wEnemyMonAbility ; the foe's (single battles)
+	jr z, .got_own
+	ld hl, wEnemyMonAbility
+	ld de, wBattleMonAbility
+.got_own
+	ld a, ABILITY_SHADOW_TAG
+	call HasAbilityAt
+	jr nz, .no_shadow_tag
+	set 0, b
+.no_shadow_tag
+	ld a, ABILITY_LEVITATE
+	call HasAbilityAt
+	jr nz, .no_levitate
+	set 1, b
+.no_levitate
+	ld hl, .Traps
 	ld a, [wDoubleBattle]
 	and a
 	jr nz, .doubles
-	ld a, e
-	and a
-	ld a, [wEnemyMonAbility]
-	jr z, .got_foe
-	ld a, [wBattleMonAbility]
-.got_foe
-	call .Traps
+	call ForEachAbilityAtDE
 	jr .done
 
 .doubles
 	; the foes' slots: 2 and 3 for the player's battler, 0 and 1 for the enemy's
-	ld a, e
+	ld a, b
+	rlca
 	xor 1
+	and 1
 	add a
 	ld c, a
-	call SlotAbility
-	call .Traps
+	call ForEachSlotAbility
 	jr c, .done
 	inc c
-	call SlotAbility
-	call .Traps
+	ld hl, .Traps
+	call ForEachSlotAbility
 	jr .done
 
 .no
@@ -1612,40 +1643,47 @@ TrappedByAbility::
 	ret
 
 .Traps:
-; a = a foe's ability, h/l = the battler's types, d = its ability -> carry if trapped
+; a = a foe's ability, b = as above -> carry if it traps the battler
 	cp ABILITY_SHADOW_TAG
 	jr nz, .arena_trap
-	ld a, d
-	cp ABILITY_SHADOW_TAG
-	jr z, .not_trapped
+	bit 0, b
+	jr nz, .not_trapped
 	scf
 	ret
 .arena_trap
 	cp ABILITY_ARENA_TRAP
 	jr nz, .magnet_pull
-	ld a, h
-	cp FLYING
+	ld a, FLYING
+	call .HasType
 	jr z, .not_trapped
-	ld a, l
-	cp FLYING
-	jr z, .not_trapped
-	ld a, d
-	cp ABILITY_LEVITATE
-	jr z, .not_trapped
+	bit 1, b
+	jr nz, .not_trapped
 	scf
 	ret
 .magnet_pull
 	cp ABILITY_MAGNET_PULL
 	jr nz, .not_trapped
-	ld a, h
-	cp STEEL
-	jr z, .trapped
-	ld a, l
-	cp STEEL
+	ld a, STEEL
+	call .HasType
 	jr nz, .not_trapped
-.trapped
 	scf
 	ret
 .not_trapped
 	and a
+	ret
+
+.HasType:
+; z if the battler in area (bit 7 of b) has type a. Preserves bc and de.
+	push hl
+	bit 7, b
+	ld hl, wBattleMonType1
+	jr z, .got_types
+	ld hl, wEnemyMonType1
+.got_types
+	cp [hl]
+	jr z, .got_type
+	inc hl
+	cp [hl]
+.got_type
+	pop hl
 	ret

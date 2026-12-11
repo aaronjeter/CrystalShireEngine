@@ -394,9 +394,8 @@ _BattleCommand_StrengthSap:
 	call GetBattleVar
 	and 1 << BRN
 	jr z, .got_attack
-	ld a, BATTLE_VARS_ABILITY_OPP
-	call GetBattleVar
-	cp ABILITY_GUTS
+	ld a, ABILITY_GUTS
+	call OppHasAbility
 	jr z, .got_attack
 	add hl, hl
 	jr .got_attack
@@ -503,11 +502,9 @@ YawnEndOfTurn::
 	ret nz
 	farcall SafeCheckSafeguard
 	ret nz
-	ld a, BATTLE_VARS_ABILITY_OPP
-	call GetBattleVar
-	ld c, a
 	ld b, SLP_MASK
-	farcall AbilityBlocksStatus
+	ld hl, AbilityBlocksStatusHere
+	call ForEachOppAbility
 	ret c
 	call TerrainBlocksStatusOpp
 	ret c
@@ -556,9 +553,8 @@ BodyPressAttackStat::
 	call GetBattleVar
 	and 1 << BRN
 	jr z, .done
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_GUTS
+	ld a, ABILITY_GUTS
+	call UserHasAbility
 	jr z, .done
 	srl h
 	rr l
@@ -1996,9 +1992,8 @@ _BattleCommand_Recoil:
 	farcall CheckMagicGuardUser
 	ret c
 ; Rock Head: no recoil damage, except from Struggle.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_ROCK_HEAD
+	ld a, ABILITY_ROCK_HEAD
+	call UserHasAbility
 	jr nz, .no_rock_head
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
@@ -2059,3 +2054,8 @@ _BattleCommand_Recoil:
 	call RefreshBattleHuds
 	ld hl, RecoilText
 	jmp StdBattleTextbox
+
+AbilityBlocksStatusHere:
+; a = an ability, b = status bits -> carry if it prevents any of them (AbilityBlocksStatus)
+	ld c, a
+	farjp AbilityBlocksStatus

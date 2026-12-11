@@ -79,9 +79,8 @@ BattleCommand_ConditionalBoost:
 	ret z
 	and 1 << BRN
 	jp z, DoubleDamage
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_GUTS ; Guts already skipped the burn's Attack halving
+	ld a, ABILITY_GUTS ; Guts already skipped the burn's Attack halving
+	call UserHasAbility
 	jp z, DoubleDamage
 	call DoubleDamage
 	jp DoubleDamage

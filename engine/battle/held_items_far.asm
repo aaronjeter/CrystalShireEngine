@@ -82,10 +82,10 @@ StatusOrbEffect:
 	cp e
 	ret z
 ; abilities (Water Veil, Immunity) and Misty Terrain
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	ld c, a
-	farcall AbilityBlocksStatus
+	push hl
+	ld hl, HeldItemsAbilityBlocksStatus
+	call ForEachUserAbility
+	pop hl
 	ret c
 	call TerrainBlocksStatusUser
 	ret c
@@ -167,9 +167,8 @@ BlackSludgeEffect:
 PoisonHealResidual:
 ; Carry if the battler whose turn it is has Poison Heal and is poisoned (normal or bad):
 ; it heals 1/8 of its max HP (if not at full HP) instead of taking poison damage.
-	ld a, BATTLE_VARS_ABILITY
-	call GetBattleVar
-	cp ABILITY_POISON_HEAL
+	ld a, ABILITY_POISON_HEAL
+	call UserHasAbility
 	jr nz, .no
 	ld a, BATTLE_VARS_STATUS
 	call GetBattleVar
@@ -1178,8 +1177,7 @@ AIPlayerTypeImmunity:
 ; AIDamageCalc: b = the enemy's move type -> carry if the loaded player battler takes no
 ; damage from it: its ability (AbilityTypeImmunity, as the enemy's Mold Breaker lets it
 ; work), or an Air Balloon against Ground. Preserves bc, de, hl.
-	farcall AIGetPlayerAbility
-	farcall AbilityTypeImmunity
+	farcall AIPlayerAbilityTypeImmunity
 	ret c
 	ld a, b
 	cp GROUND
@@ -1372,3 +1370,8 @@ ShinyCharmSpawnDV:
 	pop de
 	pop hl
 	ret
+
+HeldItemsAbilityBlocksStatus:
+; a = an ability, b = status bits -> carry if it prevents any of them (AbilityBlocksStatus)
+	ld c, a
+	farjp AbilityBlocksStatus

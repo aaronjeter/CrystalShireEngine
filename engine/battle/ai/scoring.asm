@@ -3479,15 +3479,59 @@ AIDiscourageMove:
 	ld [hl], a
 	ret
 
-AIGetPlayerAbility:
-; a = the player's ability as the enemy's moves meet it: NO_ABILITY if the enemy has
-; Mold Breaker. Preserves bc, de and hl.
-	ld a, [wEnemyMonAbility]
-	cp ABILITY_MOLD_BREAKER
-	ld a, NO_ABILITY
-	ret z
-	ld a, [wBattleMonAbility]
+AIPlayerHasAbility:
+; z if the player's battler has ability a as the enemy's moves meet it: nz if the enemy has
+; Mold Breaker. Preserves a, bc, de and hl.
+	push hl
+	push af
+	ld a, ABILITY_MOLD_BREAKER
+	ld hl, wEnemyMonAbility
+	call HasAbilityAt
+	jr z, .ignored
+	pop af
+	ld hl, wBattleMonAbility
+	call HasAbilityAt
+	pop hl
 	ret
+
+.ignored
+	pop af
+	pop hl
+	or a ; nz (abilities aren't 0)
+	ret
+
+AIForEachPlayerAbility:
+; Call hl (this bank) with a = each of the player's battler's abilities as the enemy's moves
+; meet them (none if the enemy has Mold Breaker) until it returns carry; return that.
+; bc goes to hl as it is. Preserves de.
+	push de
+	push hl
+	ld a, ABILITY_MOLD_BREAKER
+	ld hl, wEnemyMonAbility
+	call HasAbilityAt
+	pop hl
+	jr z, .none
+	ld de, wBattleMonAbility
+	call ForEachAbilityAtDE
+	pop de
+	ret
+
+.none
+	pop de
+	and a
+	ret
+
+AIPlayerAbilityTypeImmunity::
+; b = a move type -> carry if the player's battler's ability makes it immune
+; (AbilityTypeImmunity), as the enemy's moves meet it. Preserves bc, de and hl.
+	push hl
+	ld hl, .Ability
+	call AIForEachPlayerAbility
+	pop hl
+	ret
+
+.Ability:
+	farjp AbilityTypeImmunity
 
 AIGetEnemyMove:
 ; Load attributes of move a into ram
@@ -3568,13 +3612,13 @@ AI_Ability:
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
 	and TYPE_MASK
 	ld b, a
-	call AIGetPlayerAbility
-	farcall AbilityTypeImmunity
+	call AIPlayerAbilityTypeImmunity
 	ret c
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	ld b, a
-	ld a, [wBattleMonAbility]
-	cp ABILITY_MAGIC_GUARD
+	ld a, ABILITY_MAGIC_GUARD
+	ld hl, wBattleMonAbility
+	call HasAbilityAt
 	jr nz, .not_magic_guard
 	ld a, b
 	cp EFFECT_TOXIC
@@ -3601,15 +3645,15 @@ AI_Ability:
 	jr nz, .status_loop
 	ld b, a ; the status bits
 	; Poison Heal: poisoning heals it
-	ld a, [wBattleMonAbility]
-	cp ABILITY_POISON_HEAL
+	ld a, ABILITY_POISON_HEAL
+	ld hl, wBattleMonAbility
+	call HasAbilityAt
 	jr nz, .not_poison_heal
 	bit PSN, b
 	jr nz, .yes
 .not_poison_heal
-	call AIGetPlayerAbility
-	ld c, a
-	farcall AbilityBlocksStatus
+	ld hl, .BlocksStatus
+	call AIForEachPlayerAbility
 	ret c
 	farjp AITerrainBlocksStatus ; Misty and Electric Terrain
 
@@ -3622,11 +3666,16 @@ AI_Ability:
 .sturdy
 	ld c, ABILITY_STURDY
 .check_ability
-	call AIGetPlayerAbility
-	cp c
+	ld a, c
+	call AIPlayerHasAbility
 	jr z, .yes
 	and a
 	ret
+
+.BlocksStatus:
+; a = an ability, b = status bits
+	ld c, a
+	farjp AbilityBlocksStatus
 
 .yes
 	scf
