@@ -171,6 +171,16 @@ def check_ai_never(name):
     return f
 
 
+def check_hidden_surge(text, want=True):
+    """A Surge from the species' own hidden slot (no ability poked in): the terrain at the start."""
+    def f(recs, v):
+        p = []
+        start = ' | '.join(recs[0].get('log') or []) + ' | ' + texts(recs, v, True)[0]
+        (has if want else hasnt)(p, 'the start', start, text)
+        return p
+    return f
+
+
 S = dict(cls='COOLTRAINERM', singles=True, result=STOP, fixed_damage=True)
 HIT = dict(setup=lambda g: g.poke_rom(g.rom_addr('BattleCommand_CheckHit'), [0xC9]))
 SPLASH = ('move', 2)
@@ -211,6 +221,22 @@ td.CASES.update({
     'misty_surge': dict(S, **HIT, abilities=AB('BLISSEY', SNORLAX='ABILITY_MISTY_SURGE'),
         party=[('SNORLAX', 50, None, ['SPLASH'])], trainer=[(20, 'BLISSEY', None, ['TOXIC'])],
         actions=[('move', 0)] * 7, check=check_surge),
+    # the Surges given to hidden slots in the move distribution, from the species' own data
+    'hidden_electric_surge': dict(S, abilities=AB('BLISSEY'), ability_slots={0: 'ABILITY_SLOT_HIDDEN'},
+        party=[('MANECTRIC', 50, None, ['SPLASH'])], trainer=[(20, 'BLISSEY', None, ['SPLASH'])],
+        actions=[('move', 0)] * 2, check=check_hidden_surge('Electricity runs')),
+    'hidden_grassy_surge': dict(S, abilities=AB('BLISSEY'), ability_slots={0: 'ABILITY_SLOT_HIDDEN'},
+        party=[('MEGANIUM', 50, None, ['SPLASH'])], trainer=[(20, 'BLISSEY', None, ['SPLASH'])],
+        actions=[('move', 0)] * 2, check=check_hidden_surge('Grass grew to')),
+    'hidden_misty_surge': dict(S, abilities=AB('BLISSEY'), ability_slots={0: 'ABILITY_SLOT_HIDDEN'},
+        party=[('PRIMARINA', 50, None, ['SPLASH'])], trainer=[(20, 'BLISSEY', None, ['SPLASH'])],
+        actions=[('move', 0)] * 2, check=check_hidden_surge('Mist swirled')),
+    'hidden_psychic_surge': dict(S, abilities=AB('BLISSEY'), ability_slots={0: 'ABILITY_SLOT_HIDDEN'},
+        party=[('GRUMPIG', 50, None, ['SPLASH'])], trainer=[(20, 'BLISSEY', None, ['SPLASH'])],
+        actions=[('move', 0)] * 2, check=check_hidden_surge('The field got')),
+    'slot1_no_surge': dict(S, abilities=AB('BLISSEY'), ability_slots={0: 'ABILITY_SLOT_1'},
+        party=[('MANECTRIC', 50, None, ['SPLASH'])], trainer=[(20, 'BLISSEY', None, ['SPLASH'])],
+        actions=[('move', 0)] * 2, check=check_hidden_surge('Electricity runs', want=False)),
     'nature_power': dict(S, abilities=AB('SNORLAX', 'PIDGEOT'),
         party=[('SNORLAX', 40, None, ['NATURE_POWER', 'ELECTRIC_TERRAIN'])], trainer=[(100, 'PIDGEOT', None, ['SPLASH'])],
         actions=[('move', 0), ('move', 1), ('move', 0), ('move', 0)], check=check_nature_power),
@@ -242,7 +268,8 @@ td.CASES.update({
 
 ALL = ['electric', 'electric_no_sleep', 'electric_flying_sleeps', 'grassy', 'grassy_boost', 'misty_toxic',
        'misty_confuse', 'misty_paralyze', 'misty_dragon', 'psychic', 'psychic_flying', 'misty_surge',
-       'nature_power', 'doubles_grassy', 'ai_uses', 'ai_no_use', 'ai_status_blocked', 'ai_no_priority']
+       'nature_power', 'doubles_grassy', 'ai_uses', 'ai_no_use', 'ai_status_blocked', 'ai_no_priority',
+       'hidden_electric_surge', 'hidden_grassy_surge', 'hidden_misty_surge', 'hidden_psychic_surge', 'slot1_no_surge']
 
 if __name__ == '__main__':
     rom, sym, state = sys.argv[1:4]

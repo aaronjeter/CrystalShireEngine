@@ -49,19 +49,25 @@ def pickup(name, mapc, x, y, item):
     check(f'{name}: picked up {item}', False, 'no side worked')
 
 
-def mart_list(name, script, want):
+def mart_list(name, script, want, scroll=0):
+    """(scroll: presses down the list once it shows, collecting what each screen shows)"""
     g = game()
     g.run_script(f'TestScript:\n\topentext\n{script}\n\tclosetext\n\tend')
     rows = ''
     for i in range(60):  # the greeting, then A once on "Buy" to show the list
         g.frames(10)
         rows = g.screen_text().replace('\n', ' ')
-        if all(w in rows for w in want):
+        if all(w in rows for w in want) or scroll and 'Owned' in rows:
             break
         if 'BUY' in rows.upper() and 'SELL' in rows.upper():
             g.press('A', after=60)
         elif i % 6 == 5:
             g.press('A', after=10)
+    seen = rows
+    for _ in range(scroll):
+        g.press('D', hold=8, after=40)
+        seen += ' ' + g.screen_text().replace('\n', ' ')
+    rows = seen
     missing = [w for w in want if w not in rows]
     check(f'{name}: list shows {want}', not missing, f'missing={missing} screen={rows[:300]}')
 
@@ -103,7 +109,45 @@ def case_bp_tier1():
     check('BP Tier 1 lists the 9 batch 4 items (scrolled to the 12th)', want <= seen, f'missing={sorted(want - seen)}')
 
 
-CASES = [case_pickups, case_shops, case_bp_tier1]
+def case_distribution():
+    """The Dec 10 move distribution's sources (claude/move-distribution.md, "Pickups")."""
+    pickup('Union Cave B2F item ball (was Hyper Potion)', 'UNION_CAVE_B2F', 12, 19, 'TM_STEALTH_ROCK')
+    pickup('Ilex Forest item ball (was Ether)', 'ILEX_FOREST', 27, 1, 'TM_STICKY_WEB')
+    pickup('Route 119 North item ball (was PP Up)', 'ROUTE_119_NORTH', 7, 9, 'TM_DEFOG')
+    pickup('Route 113 item ball (was Exp. Candy M)', 'ROUTE_113', 23, 4, 'HEAVY_BOOTS')
+    terrains = ['TM76', 'TM77', 'TM78', 'TM79']
+    mart_list('Celadon 3F TM counter', '\tpokemart MARTTYPE_STANDARD, MART_CELADON_3F', terrains, scroll=8)
+    mart_list('Lilycove 3F TM counter', '\tpokemart MARTTYPE_STANDARD, MART_LILYCOVE_3F_TMS', terrains, scroll=8)
+    mart_list('Fuchsia specialty counter', '\tpokemart MARTTYPE_STANDARD, MART_FUCHSIA', ['TM81'])
+
+
+def case_bp_heavy_boots():
+    """Heavy Boots, the 4th Tier 2 item (4 BP), bought at Saffron's second clerk with 5 BP."""
+    from harness import warp_script
+    g = game()
+    g.run_script(warp_script('SAFFRON_CHALLENGE_HALL', 9, 9))
+    g.frames(200)
+    g.wr('wBattlePoints', [0, 5])
+    g.press('U', hold=4, after=40)
+    for _ in range(12):
+        if 'Owned' in g.screen_text():
+            break
+        g.press('A', after=40)
+    g.frames(30)
+    for _ in range(3):
+        g.press('D', hold=8, after=40)
+    shown = g.screen_text().replace('\n', ' ')
+    g.press('A', after=150)
+    g.press('A', after=150)
+    g.press('A', after=60)
+    for _ in range(6):
+        g.press('B', after=40)
+    check('BP Tier 2: Heavy Boots listed', 'Heavy Boots' in shown, shown[:300])
+    check('BP Tier 2: Heavy Boots bought for 4 BP', has_item(g, 'HEAVY_BOOTS') == 1 and g.rd('wBattlePoints', 2) == [0, 1],
+          g.rd('wBattlePoints', 2))
+
+
+CASES = [case_pickups, case_shops, case_bp_tier1, case_distribution, case_bp_heavy_boots]
 
 
 def main():

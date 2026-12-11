@@ -166,6 +166,45 @@ def check_ai_never(*moves, at_most=0):
     return f
 
 
+def check_chant_doubles(recs, v):
+    """Two foes Slash for 12 turns under a Lucky Chant renewed every 5: no critical hit on either."""
+    p = []
+    t = ' | '.join(texts(recs, v, False))
+    has(p, 'the battle', t, 'is safe from critical hits!')
+    hasnt(p, 'the battle', t, 'critical hit!')
+    if t.count('Enemy Raticate used Slash!') < 12:
+        p.append(f"fewer than 12 Slashes: {t.count('Enemy Raticate used Slash!')}")
+    return p
+
+
+def check_no_chant_doubles(recs, v):
+    p = []
+    has(p, 'the battle', ' | '.join(texts(recs, v, False)), 'critical hit!')
+    return p
+
+
+def chant_turns(chant, n=12):
+    """n doubles turns: Pidgeot's Lucky Chant every 5 turns (with chant), else Splash; Snorlax
+    Splash. Two Splash slots each, used in turn (Splash has 10 PP here)."""
+    out = []
+    for i in range(n):
+        out += [('move', 0 if chant and i % 5 == 0 else 1 + i % 2), ('move', i % 2)]
+    return out
+
+
+def check_ai_uses(move, *after):
+    """The enemy uses the move at least once, and it works (the texts after it)."""
+    def f(recs, v):
+        p = []
+        t = ' | '.join(texts(recs, v, False))
+        has(p, 'the battle', t, f'Enemy Machamp used {move}!', *after)
+        i = t.find(f'Enemy Machamp used {move}!')
+        if i >= 0 and t[i:i + 80].find(FAILED) >= 0:
+            p.append(f'{move} failed: {t[i:i + 80]}')
+        return p
+    return f
+
+
 S = dict(cls='COOLTRAINERM', singles=True, result=STOP, fixed_damage=True)
 D = dict(cls='COOLTRAINERM', result=STOP, fixed_damage=True)
 NOFIX = dict(cls='COOLTRAINERM', singles=True, result=STOP)  # (fixed damage also turns critical hits off)
@@ -223,17 +262,52 @@ td.CASES.update({
         actions=[('move', 0)] * 6, check=check_ai_never('Memento', 'Parting Shot')),
     'ai_jungle_full': dict(S, abilities=AB('SNORLAX', 'MACHAMP'),
         party=[('SNORLAX', 50, None, SP)], trainer=[(50, 'MACHAMP', None, ['JUNGLE_HEALING', 'SPLASH'])],
-        actions=[('move', 0)] * 6, check=check_ai_never('JungleHealing')),
+        actions=[('move', 0)] * 6, check=check_ai_never('Jungle Heal')),
     'ai_howl_max': dict(S, abilities=AB('SNORLAX', 'MACHAMP'), setup=lambda g: g.wr('wEnemyAtkLevel', 13),
         party=[('SNORLAX', 50, None, SP)], trainer=[(50, 'MACHAMP', None, ['HOWL', 'SPLASH'])],
         actions=[('move', 0)] * 6, check=check_ai_never('Howl', at_most=1)),  # (the level is poked in after the first pick)
     'ai_lucky_chant': dict(S, abilities=AB('SNORLAX', 'MACHAMP'),
         party=[('SNORLAX', 50, None, SP)], trainer=[(50, 'MACHAMP', None, ['LUCKY_CHANT', 'TACKLE'])],
         actions=[('move', 0)] * 5, check=check_ai_never('Lucky Chant', at_most=1)),
+    # doubles: Lucky Chant covers both of the user's side; the AI with a partner
+    'lucky_chant_doubles': dict(cls='COOLTRAINERM', result=STOP, abilities=AB('PIDGEOT', 'SNORLAX', 'RATICATE', 'RATICATE'),
+        party=[('PIDGEOT', 80, None, ['LUCKY_CHANT', 'SPLASH', 'SPLASH']), ('SNORLAX', 80, None, SP * 2)],
+        trainer=[(20, 'RATICATE', None, ['SLASH']), (20, 'RATICATE', None, ['SLASH'])],
+        actions=chant_turns(True), check=check_chant_doubles),
+    'no_lucky_chant_doubles': dict(cls='COOLTRAINERM', result=STOP, abilities=AB('PIDGEOT', 'SNORLAX', 'RATICATE', 'RATICATE'),
+        party=[('PIDGEOT', 80, None, ['LUCKY_CHANT', 'SPLASH', 'SPLASH']), ('SNORLAX', 80, None, SP * 2)],
+        trainer=[(20, 'RATICATE', None, ['SLASH']), (20, 'RATICATE', None, ['SLASH'])],
+        actions=chant_turns(False), check=check_no_chant_doubles),
+    'ai_d_aromatic': dict(D, abilities=AB('SNORLAX', 'PIDGEOT', 'MACHAMP', 'RATICATE'),
+        party=[('SNORLAX', 50, None, SP), ('PIDGEOT', 50, None, SP)],
+        trainer=[(30, 'MACHAMP', None, ['AROMATIC_MIST']), (30, 'RATICATE', None, ['TACKLE'])],
+        actions=[('move', 0), ('move', 0)] * 2, check=check_ai_uses('AromaticMist', 'Enemy Raticate Spcl.Def went up!')),
+    'ai_d_howl': dict(D, abilities=AB('SNORLAX', 'PIDGEOT', 'MACHAMP', 'RATICATE'),
+        party=[('SNORLAX', 50, None, SP), ('PIDGEOT', 50, None, SP)],
+        trainer=[(70, 'MACHAMP', None, ['HOWL', 'SPLASH']), (70, 'RATICATE', None, SP)],  # (safe to set up)
+        actions=[('move', 0), ('move', 0)] * 4, check=check_ai_uses('Howl', 'Enemy Raticate Attack went up!')),
+    'ai_d_heal_full': dict(D, abilities=AB('SNORLAX', 'PIDGEOT', 'MACHAMP', 'RATICATE'),
+        party=[('SNORLAX', 50, None, SP), ('PIDGEOT', 50, None, SP)],
+        trainer=[(50, 'MACHAMP', None, ['LIFE_DEW', 'JUNGLE_HEALING', 'SPLASH']), (50, 'RATICATE', None, SP)],
+        actions=[('move', 0), ('move', 0)] * 5, check=check_ai_never('Life Dew', 'Jungle Heal')),
+    'ai_d_parting_no_bench': dict(D, abilities=AB('SNORLAX', 'PIDGEOT', 'MACHAMP', 'RATICATE'),
+        party=[('SNORLAX', 50, None, SP), ('PIDGEOT', 50, None, SP)],
+        trainer=[(50, 'MACHAMP', None, ['PARTING_SHOT', 'MEMENTO', 'SPLASH']), (50, 'RATICATE', None, SP)],
+        actions=[('move', 0), ('move', 0)] * 5, check=check_ai_never('Parting Shot', 'Memento')),
+    'ai_d_parting_bench': dict(D, abilities=AB('SNORLAX', 'PIDGEOT', 'MACHAMP', 'RATICATE', 'BLISSEY'),
+        party=[('SNORLAX', 50, None, SP), ('PIDGEOT', 50, None, SP)],
+        trainer=[(50, 'MACHAMP', None, ['PARTING_SHOT']), (50, 'RATICATE', None, SP), (50, 'BLISSEY', None, SP)],
+        actions=[('move', 0), ('move', 0)] * 3, check=check_ai_uses('Parting Shot', 'Spcl.Atk fell!')),
+    'ai_d_lucky_chant': dict(D, abilities=AB('SNORLAX', 'PIDGEOT', 'MACHAMP', 'RATICATE'),
+        party=[('SNORLAX', 50, None, SP), ('PIDGEOT', 50, None, SP)],
+        trainer=[(50, 'MACHAMP', None, ['LUCKY_CHANT', 'TACKLE']), (50, 'RATICATE', None, SP)],
+        actions=[('move', 0), ('move', 0)] * 5, check=check_ai_never('Lucky Chant', at_most=1)),
 })
 ALL = ['doubles_boosts', 'singles_fail', 'howl_singles', 'life_dew', 'jungle_healing', 'lucky_chant', 'no_lucky_chant',
        'feint', 'struggle_bug', 'parting_shot', 'memento', 'memento_protect', 'ai_coaching',
-       'ai_singles', 'ai_last_mon', 'ai_jungle_full', 'ai_howl_max', 'ai_lucky_chant']
+       'ai_singles', 'ai_last_mon', 'ai_jungle_full', 'ai_howl_max', 'ai_lucky_chant',
+       'lucky_chant_doubles', 'no_lucky_chant_doubles', 'ai_d_aromatic', 'ai_d_howl', 'ai_d_heal_full',
+       'ai_d_parting_no_bench', 'ai_d_parting_bench', 'ai_d_lucky_chant']
 
 if __name__ == '__main__':
     rom, sym, state = sys.argv[1:4]

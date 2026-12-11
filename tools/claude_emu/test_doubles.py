@@ -1773,6 +1773,9 @@ def run_case(rom, sym, state, name, shot_dir=None, shots_dir=None):
         g.wr16(f'wPartyMon1HP+{i * psize}', 0)
     for i, hp in c.get('hp', {}).items():
         g.wr16(f'wPartyMon1HP+{i * psize}', hp)
+    for i, slot in c.get('ability_slots', {}).items():  # ABILITY_SLOT_* of a party Pokemon
+        at = f'wPartyMon1+{i * psize + g.const("MON_ABILITY_SLOT")}'
+        g.wr(at, [g.rd(at) & ~g.const('ABILITY_SLOT_MASK') & 0xff | g.const(slot)])
     g.seed()
     g.set_trainer(c['cls'], 'Doubles', c['trainer'], doubles=not c.get('singles'))
     g.seed()
