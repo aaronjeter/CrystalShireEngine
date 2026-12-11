@@ -112,6 +112,7 @@ ChikoritaEvosAttacks:
 ChikoritaLearnset:
 	dbw 1, TACKLE
 	dbw 1, GROWL
+	dbw 1, JUNGLE_HEALING
 	dbw 4, VINE_WHIP
 	dbw 7, SWEET_SCENT
 	dbw 10, LEECH_SEED
@@ -244,7 +245,9 @@ SentretLearnset:
 	dbw 10, FURY_SWIPES
 	dbw 13, TWISTER
 	dbw 16, SCARY_FACE
+	dbw 16, HELPING_HAND
 	dbw 19, HYPER_FANG
+	dbw 19, FOLLOW_ME
 	dbw 22, DRAGON_RAGE
 	dbw 25, AGILITY
 	dbw 28, FIRE_FANG
@@ -279,6 +282,7 @@ HoothootLearnset:
 	dbw 7, ASTONISH
 	dbw 10, CONFUSION
 	dbw 13, HYPNOSIS
+	dbw 15, DEFOG
 	dbw 16, NIGHT_SHADE
 	dbw 19, REFLECT
 	dbw 22, PSYBEAM
@@ -317,6 +321,7 @@ LedybaLearnset:
 	dbw 13, REFLECT
 	dbw 16, LIGHT_SCREEN
 	dbw 19, FURY_CUTTER
+	dbw 20, STRUGGLE_BUG
 	dbw 22, SAFEGUARD
 	dbw 25, BULLET_PUNCH
 	dbw 28, AGILITY
@@ -353,6 +358,7 @@ SpinarakLearnset:
 	dbw 13, NIGHT_SHADE
 	dbw 16, SPIDER_WEB
 	dbw 19, FURY_SWIPES
+	dbw 20, STRUGGLE_BUG
 	dbw 22, SHADOWSNEAK
 	dbw 25, POISON_FANG
 	dbw 28, PSYBEAM
@@ -362,6 +368,7 @@ SpinarakLearnset:
 	dbw 40, KNOCK_OFF
 	dbw 43, POISON_JAB
 	dbw 46, SIGNAL_BEAM
+	dbw 47, STICKY_WEB
 	dbw 49, TOXIC
 	dbw 52, NIGHT_SLASH
 	dbw 55, SHADOW_BALL
@@ -438,6 +445,7 @@ TogepiLearnset:
 	dbw 1, POUND
 	dbw 4, PIXIE_DUST
 	dbw 7, SWEET_KISS
+	dbw 8, LIFE_DEW
 	dbw 10, YAWN
 	dbw 13, METRONOME
 	dbw 16, TWISTER
@@ -449,6 +457,7 @@ TogepiLearnset:
 	dbw 34, HEADBUTT
 	dbw 37, BATON_PASS
 	dbw 40, EXTRASENSORY
+	dbw 40, FOLLOW_ME
 	dbw 43, MOONBLAST
 	dbw 46, CALM_MIND
 	dbw 49, HEAL_BELL
@@ -473,9 +482,11 @@ NatuLearnset:
 	dbw 1, PECK
 	dbw 1, LEER
 	dbw 1, TELEPORT
+	dbw 1, TAILWIND
 	dbw 4, CONFUSION
 	dbw 7, NIGHT_SHADE
 	dbw 10, PSYWAVE
+	dbw 12, LUCKY_CHANT
 	dbw 13, CONFUSE_RAY
 	dbw 16, REFLECT
 	dbw 19, LIGHT_SCREEN
@@ -545,6 +556,8 @@ BellossomEvosAttacks:
 	db 0 ; no more evolutions
 	dbw 1, ABSORB
 	dbw 1, PIXIE_DUST
+	dbw 1, AROMATIC_MIST
+	dbw 1, GRASSY_TERRAIN
 	dbw 4, SWEET_SCENT
 	dbw 7, STUN_SPORE
 	dbw 10, POISONPOWDER
@@ -552,6 +565,7 @@ BellossomEvosAttacks:
 	dbw 16, SLEEP_POWDER
 	dbw 19, DRAININGKISS
 	dbw 22, RAZOR_LEAF
+	dbw 24, LUCKY_CHANT
 	dbw 25, FAE_VOICE
 	dbw 28, SYNTHESIS
 	dbw 31, GROWTH
@@ -577,6 +591,7 @@ MarillLearnset:
 	dbw 1, SPLASH
 	dbw 1, WATER_GUN
 	dbw 1, TAIL_WHIP
+	dbw 1, HELPING_HAND
 	dbw 4, POUND
 	dbw 7, DEFENSE_CURL
 	dbw 10, CHARM
@@ -673,10 +688,12 @@ HoppipLearnset:
 	dbw 25, ACROBATICS
 	dbw 28, COTTON_SPORE
 	dbw 30, REFLECT
+	dbw 31, RAGE_POWDER
 	dbw 32, LIGHT_SCREEN
 	dbw 34, U_TURN
 	dbw 36, SUNNY_DAY
 	dbw 38, SYNTHESIS
+	dbw 38, MEMENTO
 	dbw 40, ENCORE
 	dbw 43, GIGA_DRAIN
 	dbw 46, LEAF_BLADE
@@ -774,12 +791,14 @@ YanmaLearnset:
 	dbw 13, SONICBOOM
 	dbw 16, AIR_CUTTER
 	dbw 19, DETECT
+	dbw 20, STRUGGLE_BUG
 	dbw 22, HYPNOSIS
 	dbw 25, SILVER_WIND
 	dbw 28, ANCIENTPOWER
 	dbw 31, U_TURN
 	dbw 34, SCREECH
 	dbw 37, DRAGONBREATH
+	dbw 38, FEINT
 	dbw 40, SIGNAL_BEAM
 	dbw 43, DRAGON_DANCE
 	dbw 46, DRAGON_CLAW
@@ -828,6 +847,7 @@ EspeonEvosAttacks:
 	dbw 1, TACKLE
 	dbw 1, TAIL_WHIP
 	dbw 1, CONFUSION
+	dbw 1, HELPING_HAND
 	dbw 4, SAND_ATTACK
 	dbw 7, QUICK_ATTACK
 	dbw 10, CONFUSE_RAY
@@ -854,6 +874,7 @@ UmbreonEvosAttacks:
 	dbw 1, TACKLE
 	dbw 1, TAIL_WHIP
 	dbw 1, BITE
+	dbw 1, HELPING_HAND
 	dbw 4, SAND_ATTACK
 	dbw 7, QUICK_ATTACK
 	dbw 10, CONFUSE_RAY
@@ -883,6 +904,7 @@ MurkrowLearnset:
 	dbw 1, PECK
 	dbw 1, ASTONISH
 	dbw 1, GUST
+	dbw 1, PARTING_SHOT
 	dbw 4, BITE
 	dbw 7, HAZE
 	dbw 10, PURSUIT
@@ -899,6 +921,7 @@ MurkrowLearnset:
 	dbw 43, DRILL_PECK
 	dbw 46, DARK_PULSE
 	dbw 49, CALM_MIND
+	dbw 50, TAILWIND
 	dbw 52, WHIRLWIND
 	dbw 55, HURRICANE
 	dbw 60, SKY_ATTACK
@@ -923,6 +946,7 @@ SlowkingEvosAttacks:
 	dbw 37, PSYCHIC_M
 	dbw 40, SLUDGE_WAVE
 	dbw 43, GRASS_KNOT
+	dbw 45, HEAL_PULSE
 	dbw 46, HEAL_BELL
 	dbw 50, RAIN_DANCE
 	dbw 60, HYDRO_PUMP
@@ -936,6 +960,7 @@ MisdreavusLearnset:
 	dbw 1, GROWL
 	dbw 1, LICK
 	dbw 1, CONFUSION
+	dbw 1, LUCKY_CHANT
 	dbw 4, ASTONISH
 	dbw 7, SPITE
 	dbw 10, PSYWAVE
@@ -1037,12 +1062,14 @@ PinecoLearnset:
 	dbw 1, TACKLE
 	dbw 1, STRING_SHOT
 	dbw 1, PROTECT
+	dbw 1, TOXIC_SPIKES
 	dbw 4, HARDEN
 	dbw 7, BIDE
 	dbw 10, SELFDESTRUCT
 	dbw 13, TWINEEDLE
 	dbw 16, RAPID_SPIN
 	dbw 19, TAKE_DOWN
+	dbw 20, STRUGGLE_BUG
 	dbw 22, SPIKES
 	dbw 25, LEECH_SEED
 	dbw 28, SPIKE_CANNON
@@ -1106,6 +1133,7 @@ GligarLearnset:
 	dbw 13, KNOCK_OFF
 	dbw 16, BULLDOZE
 	dbw 19, POISON_TAIL
+	dbw 20, STRUGGLE_BUG
 	dbw 22, ACROBATICS
 	dbw 25, FOCUS_ENERGY
 	dbw 28, MAGNITUDE
@@ -1178,6 +1206,7 @@ QwilfishEvosAttacks:
 	dbw 28, SPIKE_CANNON
 	dbw 31, AQUA_RING
 	dbw 34, SELFDESTRUCT
+	dbw 36, TOXIC_SPIKES
 	dbw 37, ACID_ARMOR
 	dbw 40, SCALD
 	dbw 43, PAIN_SPLIT
@@ -1197,12 +1226,14 @@ ScizorLearnset:
 	dbw 1, BULLET_PUNCH
 	dbw 1, LEER
 	dbw 1, STRING_SHOT
+	dbw 1, FEINT
 	dbw 4, FOCUS_ENERGY
 	dbw 7, FALSE_SWIPE
 	dbw 10, FURY_CUTTER
 	dbw 13, METAL_CLAW
 	dbw 16, PURSUIT
 	dbw 19, AERIAL_ACE
+	dbw 20, STRUGGLE_BUG
 	dbw 22, AGILITY
 	dbw 25, SLASH
 	dbw 28, U_TURN
@@ -1226,6 +1257,7 @@ ShuckleEvosAttacks:
 	dbw 4, WRAP
 	dbw 7, ROCK_THROW
 	dbw 10, ENCORE
+	dbw 10, STRUGGLE_BUG
 	dbw 13, ROLLOUT
 	dbw 16, SAFEGUARD
 	dbw 19, SPIKES
@@ -1239,6 +1271,7 @@ ShuckleEvosAttacks:
 	dbw 43, BATON_PASS
 	dbw 46, ROCK_SLIDE
 	dbw 49, COSMIC_POWER
+	dbw 50, STICKY_WEB
 	dbw 52, KNOCK_OFF
 	dbw 55, SUBSTITUTE
 	dbw 58, STONE_EDGE
@@ -1253,10 +1286,12 @@ HeracrossLearnset:
 	dbw 1, ARM_THRUST
 	dbw 4, FURY_ATTACK
 	dbw 7, ENDURE
+	dbw 7, FEINT
 	dbw 10, DOUBLE_KICK
 	dbw 13, HORN_ATTACK
 	dbw 16, FURY_CUTTER
 	dbw 19, TWINEEDLE
+	dbw 20, STRUGGLE_BUG
 	dbw 22, COUNTER
 	dbw 25, ROCK_BLAST
 	dbw 28, FACADE
@@ -1418,10 +1453,12 @@ CorsolaEvosAttacks:
 	dbw 16, RECOVER
 	dbw 19, BUBBLEBEAM
 	dbw 22, FROSTBITE
+	dbw 23, LUCKY_CHANT
 	dbw 25, ANCIENTPOWER
 	dbw 28, RAPID_SPIN
 	dbw 31, SPIKES
 	dbw 34, SAFEGUARD
+	dbw 35, LIFE_DEW
 	dbw 37, FLAIL
 	dbw 40, COSMIC_POWER
 	dbw 43, POWER_GEM
@@ -1439,6 +1476,7 @@ RemoraidEvosAttacks:
 RemoraidLearnset:
 	dbw 1, WATER_GUN
 	dbw 1, FOCUS_ENERGY
+	dbw 1, HELPING_HAND
 	dbw 4, SMOKESCREEN
 	dbw 7, WATER_PULSE
 	dbw 10, AURORA_BEAM
@@ -1507,6 +1545,7 @@ MantineEvosAttacks:
 	dbw 10, CONFUSE_RAY
 	dbw 13, PSYBEAM
 	dbw 16, AIR_CUTTER
+	dbw 16, WIDE_GUARD
 	dbw 19, BUBBLEBEAM
 	dbw 22, AQUA_RING
 	dbw 25, AGILITY
@@ -1536,6 +1575,7 @@ SkarmoryLearnset:
 	dbw 13, STEEL_WING
 	dbw 16, SPIKES
 	dbw 19, AGILITY
+	dbw 20, FEINT
 	dbw 22, WING_ATTACK
 	dbw 25, CURSE
 	dbw 28, RECOVER
@@ -1558,6 +1598,7 @@ HoundourLearnset:
 	dbw 1, LEER
 	dbw 1, EMBER
 	dbw 4, SMOG
+	dbw 4, HOWL
 	dbw 7, BITE
 	dbw 10, ROAR
 	dbw 13, FIRE_SPIN
@@ -1682,6 +1723,8 @@ TyrogueEvosAttacks:
 	db 0 ; no more evolutions
 	dbw 1, TACKLE
 	dbw 1, FOCUS_ENERGY
+	dbw 1, FAKE_OUT
+	dbw 1, HELPING_HAND
 	dbw 4, FORESIGHT
 	dbw 7, LOW_KICK
 	dbw 10, MACH_PUNCH
@@ -1695,12 +1738,17 @@ HitmontopEvosAttacks:
 	dbw 1, TACKLE
 	dbw 1, FOCUS_ENERGY
 	dbw 1, LOW_KICK
+	dbw 1, FAKE_OUT
+	dbw 1, FEINT
+	dbw 1, HELPING_HAND
 	dbw 4, QUICK_ATTACK
 	dbw 7, AGILITY
 	dbw 10, RAPID_SPIN
 	dbw 13, MACH_PUNCH
 	dbw 16, DOUBLE_KICK
 	dbw 19, ROLLING_KICK
+	dbw 21, QUICK_GUARD
+	dbw 21, WIDE_GUARD
 	dbw 22, PURSUIT
 	dbw 25, FAINT_ATTACK
 	dbw 28, FORCE_PALM
@@ -1775,6 +1823,7 @@ RaikouEvosAttacks:
 	dbw 28, FAINT_ATTACK
 	dbw 32, REFLECT
 	dbw 36, CALM_MIND
+	dbw 36, HOWL
 	dbw 40, VOLT_SWITCH
 	dbw 44, THUNDER_FANG
 	dbw 48, EXTRASENSORY
@@ -1823,6 +1872,7 @@ SuicuneEvosAttacks:
 	dbw 28, ICE_FANG
 	dbw 32, CALM_MIND
 	dbw 36, RECOVER
+	dbw 36, TAILWIND
 	dbw 40, MIST_BALL
 	dbw 44, CRUNCH
 	dbw 48, EXTRASENSORY
@@ -1905,6 +1955,7 @@ HoOhEvosAttacks:
 	dbw 1, WHIRLWIND
 	dbw 4, WEATHER_BALL
 	dbw 8, SAFEGUARD
+	dbw 9, LIFE_DEW
 	dbw 12, FIRE_SPIN
 	dbw 16, FLAME_CHARGE
 	dbw 20, WING_ATTACK
@@ -1927,6 +1978,7 @@ CelebiEvosAttacks:
 	dbw 1, LEECH_SEED
 	dbw 1, PIXIE_DUST
 	dbw 1, CONFUSION
+	dbw 1, JUNGLE_HEALING
 	dbw 4, MAGICAL_LEAF
 	dbw 8, STUN_SPORE
 	dbw 12, SLEEP_POWDER
@@ -1937,6 +1989,7 @@ CelebiEvosAttacks:
 	dbw 32, BATON_PASS
 	dbw 36, MOONBLAST
 	dbw 40, RECOVER
+	dbw 40, LIFE_DEW
 	dbw 44, GIGA_DRAIN
 	dbw 48, HEAL_BELL
 	dbw 52, CALM_MIND

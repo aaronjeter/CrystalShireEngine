@@ -420,7 +420,7 @@ _CGB_StatsScreenHPPals:
 
 	hlcoord 17, 5, wAttrmap
 	lb bc, 2, 2
-	ld a, $6 ; orange page palette
+	ld a, $3 ; the pink page palette's second colour (StatsScreen_PageIndicators)
 	call FillBoxCGB
 
 	call ApplyAttrmap

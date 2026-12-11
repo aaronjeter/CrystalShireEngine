@@ -19,6 +19,27 @@ DEF STATS_BAR_PIXELS EQU 9 * TILE_WIDTH
 DEF PAL_STATS_EXP    EQU 2
 DEF PAL_STATS_NATURE EQU 7
 
+; Pictures (StatsScreenItemPicture): 3x3 tiles each in VRAM bank 0 (vTiles2 $42-$53 and
+; $79-$7e are unused on the stats screen).
+; The held item's, in the top half on every page, right of the Pokémon: palette 6 (the
+; orange page square's, which shares the pink one's: StatsScreen_PageIndicators).
+DEF STATS_TOP_PICTURE_TILE EQU $42
+DEF PAL_STATS_TOP_PICTURE  EQU 6
+DEF STATS_TOP_PICTURE_X EQU 7
+DEF STATS_TOP_PICTURE_Y EQU 4
+; The ball's, on the orange page: colours 1-2 of palette 0 (the HP bar's colours; the
+; page shows no bar). StatsScreen_SetPagePals puts them back.
+DEF STATS_BALL_PICTURE_TILE EQU $4b
+DEF PAL_STATS_BALL_PICTURE  EQU 0
+DEF STATS_BALL_PICTURE_X EQU 17
+DEF STATS_BALL_PICTURE_Y EQU 8
+; The orange page square's tiles in colour 1 (StatsScreen_LoadTabVariants)
+DEF STATS_TAB_VARIANT_TILE EQU $79
+; Low PP (a quarter or less) shows in colour 2 of the exp bar's palette, orange on the
+; green page; no PP in the nature palette's red.
+DEF PAL_STATS_PP_LOW   EQU PAL_STATS_EXP
+DEF PAL_STATS_PP_EMPTY EQU PAL_STATS_NATURE
+
 StatsScreen_PageTilemap:
 	ld a, [wStatsScreenFlags]
 	maskbits NUM_STAT_PAGES
@@ -35,7 +56,7 @@ StatsScreen_PageTilemap:
 	assert_table_length NUM_STAT_PAGES
 
 .Green:
-	farjp LoadGreenPage
+	jmp StatsScreen_GreenPage
 
 StatsScreen_ClearBottom:
 ; Clear rows 8-17 and undo the blue page's X-flipped bar tiles and nature tints.
@@ -75,8 +96,11 @@ StatsScreen_TransferTilemap:
 	farcall HDMATransferTilemapToWRAMBank3
 	ld a, [wStatsScreenFlags]
 	maskbits NUM_STAT_PAGES
+	cp GREEN_PAGE ; the PP tints
+	jr z, .attrmap
 	cp BLUE_PAGE
 	ret nz
+.attrmap
 	farjp HDMATransferAttrmapToWRAMBank3
 
 StatsScreen_PlaceTypeIconsFar:
@@ -122,7 +146,7 @@ StatsScreen_PlaceTypeIconsFar:
 	pop bc
 	push bc
 	push de
-	ld c, 60 ; x in pixels, as in PlaceStatsMoveIcons
+	ld c, 84 ; x in pixels, as in PlaceStatsMoveIcons
 	ld e, d
 	farcall PlaceTypeIconAtX
 .hp_next
@@ -893,25 +917,16 @@ LoadOrangePage:
 	ld de, wTempMonID
 	call PrintNum
 
-; the ball it was caught in, right-aligned on the same row
+; the picture of the ball it was caught in, right of the ability
 	ld a, [wTempMonCaughtTime]
 	farcall GetCaughtBallItem
-	ld [wNamedObjectIndex], a
-	call GetItemName
-	ld hl, wStringBuffer1
-	ld c, SCREEN_WIDTH
-.ball_length
-	ld a, [hli]
-	cp '@'
-	jr z, .got_ball_length
-	dec c
-	jr .ball_length
-.got_ball_length
-	ld b, 0
-	hlcoord 0, 15
-	add hl, bc
-	ld de, wStringBuffer1
-	rst PlaceString
+	ld c, PAL_STATS_BALL_PICTURE
+	ld hl, vTiles2 tile STATS_BALL_PICTURE_TILE
+	farcall StatsScreenItemPicture
+	hlcoord STATS_BALL_PICTURE_X, STATS_BALL_PICTURE_Y
+	ld a, STATS_BALL_PICTURE_TILE
+	ld d, PAL_STATS_BALL_PICTURE
+	call StatsScreen_PlacePicture
 
 ; Met/ level and time; the place on the next row
 	ld de, .MetStr
@@ -1193,7 +1208,7 @@ StatsScreen_MovesSubpage:
 	hlcoord 0, 8
 	lb bc, 10, SCREEN_WIDTH
 	call ClearBox
-	farcall LoadGreenPage
+	call StatsScreen_GreenPage
 	call .Draw
 	call StatsScreen_PlaceTypeIconsFar
 	jmp .loop
@@ -1307,11 +1322,21 @@ StatsScreen_MovesSubpage:
 	ret
 
 .Cursors:
-; ▶ on the highlighted move, ▷ on the marked one (column 0 of rows 10-16)
-	hlcoord 0, 10
-	ld bc, SCREEN_WIDTH * 2
+; ▶ on the highlighted move, ▷ on the marked one, left of each name (rows 10-16)
+	hlcoord 1, 10
 	ld d, 0
 .cursor_loop
+	push hl
+.find_name
+	ld a, [hli]
+	cp ' '
+	jr z, .find_name
+	cp '▶'
+	jr z, .find_name
+	cp '▷'
+	jr z, .find_name
+	dec hl
+	dec hl
 	ld e, ' '
 	ld a, [wMovesSubpageMark]
 	dec a
@@ -1325,6 +1350,8 @@ StatsScreen_MovesSubpage:
 	ld e, '▶'
 .place_cursor
 	ld [hl], e
+	pop hl
+	ld bc, SCREEN_WIDTH * 2
 	add hl, bc
 	inc d
 	ld a, d
@@ -1421,5 +1448,371 @@ StatsScreen_MovesSubpage:
 
 .DashesStr:
 	db "---@"
+
+StatsScreen_GreenPage:
+; The item's name (row 8), the moves' names (rows 10-16) and their PP
+; (rows 11-17, low PP tinted).
+	ld de, .ItemStr
+	hlcoord 0, 8
+	rst PlaceString
+	ld de, .ThreeDashesStr
+	ld a, [wTempMonItem]
+	and a
+	jr z, .got_item_name
+	ld [wNamedObjectIndex], a
+	call GetItemName
+.got_item_name
+	hlcoord 8, 8
+	rst PlaceString
+	ld hl, wTempMonMoves
+	ld de, wListMoves_MoveIndicesBuffer
+	ld bc, NUM_MOVES
+	rst CopyBytes
+	hlcoord 1, 10
+	ld a, SCREEN_WIDTH * 2
+	ld [wListMovesLineSpacing], a
+	predef ListMoves ; (sets wNumMoves for ListMovePP)
+	hlcoord 12, 11
+	ld a, SCREEN_WIDTH * 2
+	ld [wListMovesLineSpacing], a
+	predef ListMovePP
+	call StatsScreen_ClearPPLabels
+	jmp StatsScreen_TintPP
+
+.ItemStr:
+	db "Item@"
+
+.ThreeDashesStr:
+	db "---@"
+
+StatsScreen_PlacePicture:
+; The 3x3 picture tiles from tile a (StatsScreenItemPicture) at hl, in BG palette d.
+	ld c, 3
+.row
+	ld b, 3
+.col
+	ld [hli], a
+	push hl
+	push de
+	ld de, wAttrmap - wTilemap - 1
+	add hl, de
+	pop de
+	ld [hl], d
+	pop hl
+	inc a
+	dec b
+	jr nz, .col
+	push de
+	ld de, SCREEN_WIDTH - 3
+	add hl, de
+	pop de
+	dec c
+	jr nz, .row
+	ret
+
+StatsScreen_PlaceTopItem:
+; The held item's picture right of the Pokémon (rows 4-6), on every page.
+	ld a, [wTempMonItem]
+	and a
+	jr z, .none
+	ld c, PAL_STATS_TOP_PICTURE
+	ld hl, vTiles2 tile STATS_TOP_PICTURE_TILE
+	farcall StatsScreenItemPicture
+	hlcoord STATS_TOP_PICTURE_X, STATS_TOP_PICTURE_Y
+	ld a, STATS_TOP_PICTURE_TILE
+	ld d, PAL_STATS_TOP_PICTURE
+	jr StatsScreen_PlacePicture
+
+.none
+	hlcoord STATS_TOP_PICTURE_X, STATS_TOP_PICTURE_Y
+	lb bc, 3, 3
+	jmp ClearBox
+
+StatsScreen_LoadTabVariants:
+; The orange page's square shares the pink page's palette, in its colour 1: copies of the
+; small square's bottom tiles ($38-$39) and the large square's ($3a-$3d) with colour 2
+; turned into colour 1, in vTiles2 tiles STATS_TAB_VARIANT_TILE (6).
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDecompressScratch)
+	ldh [rSVBK], a
+	ld hl, StatsScreenPageTilesGFX + ($38 - $31) tiles
+	ld de, wDecompressScratch
+	ld bc, 6 tiles
+	ld a, BANK(StatsScreenPageTilesGFX)
+	call FarCopyBytes
+	ld hl, wDecompressScratch
+	ld b, 6 * TILE_WIDTH ; rows
+.loop
+	ld a, [hli]
+	ld c, a ; first bit plane
+	ld e, [hl] ; second bit plane
+	or e
+	dec hl
+	ld [hli], a ; colours 1, 2 and 3 set the first plane
+	ld a, c
+	and e
+	ld [hli], a ; only colour 3 sets the second
+	dec b
+	jr nz, .loop
+	ld de, wDecompressScratch
+	ld hl, vTiles2 tile STATS_TAB_VARIANT_TILE
+	lb bc, BANK(@), 6 ; (the source is in WRAM)
+	call Get2bppViaHDMA
+	pop af
+	ldh [rSVBK], a
+	ret
+
+StatsScreen_PageIndicators::
+; The four page squares on rows 5-6, page c's the large one. The orange page's use the
+; tiles in colour 1 (StatsScreen_LoadTabVariants). Preserves bc.
+	push bc
+	hlcoord 11, 5
+	ld b, PINK_PAGE
+.square
+	ld a, b
+	cp c
+	ld e, 0
+	jr nz, .small
+	ld e, 4
+.small
+	cp ORANGE_PAGE
+	jr nz, .got_tiles
+	ld a, e
+	add 8
+	ld e, a
+.got_tiles
+	ld d, 0
+	push hl
+	ld hl, .Squares
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	push hl
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	inc de
+	ld [hl], a
+	push bc
+	ld bc, SCREEN_WIDTH - 1
+	add hl, bc
+	pop bc
+	ld a, [de]
+	inc de
+	ld [hli], a
+	ld a, [de]
+	ld [hl], a
+	pop hl
+	inc hl
+	inc hl
+	inc b
+	ld a, b
+	cp NUM_STAT_PAGES
+	jr nz, .square
+	pop bc
+	ret
+
+.Squares:
+	db $36, $37, $38, $39 ; small: top left, top right, bottom left, bottom right
+	db $3a, $3b, $3c, $3d ; large
+	db $36, $37, STATS_TAB_VARIANT_TILE, STATS_TAB_VARIANT_TILE + 1 ; orange, small
+	db STATS_TAB_VARIANT_TILE + 2, STATS_TAB_VARIANT_TILE + 3, STATS_TAB_VARIANT_TILE + 4, STATS_TAB_VARIANT_TILE + 5 ; orange, large
+
+StatsScreen_MoveRow:
+; hl = column 0 of move a's name row (row 10 + 2a). Preserves bc.
+	hlcoord 0, 10
+	ld de, SCREEN_WIDTH * 2
+	and a
+	ret z
+.loop
+	add hl, de
+	dec a
+	jr nz, .loop
+	ret
+
+StatsScreen_ClearPPLabels:
+; Take away ListMovePP's "PP" (or "-") at column 12 of rows 11-17.
+	hlcoord 12, 11
+	ld de, SCREEN_WIDTH * 2 - 1
+	ld b, NUM_MOVES
+	ld a, ' '
+.loop
+	ld [hli], a
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .loop
+	ret
+
+StatsScreen_TintPP:
+; Each move's PP numbers (columns 15-19 of the row under its name): orange when a quarter
+; or less of its PP is left, red when none is (StatsScreen_TintNatureRows's way).
+	ld b, 0
+.loop
+	push bc
+	ld a, b
+	call StatsScreen_MoveRow
+	ld bc, SCREEN_WIDTH + 15
+	add hl, bc
+	push hl
+	; untinted first (a reordered move's row may have been tinted)
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	xor a
+	ld bc, 5
+	rst ByteFill
+	pop hl
+	pop bc
+	push bc
+	push hl
+	ld a, [wNumMoves]
+	cp b
+	jr z, .done
+	jr c, .done
+	; the max PP (as ListMovePP gets it)
+	ld hl, wMenuCursorY
+	ld a, [hl]
+	push af
+	ld [hl], b
+	push hl
+	farcall GetMaxPPOfMove
+	pop hl
+	pop af
+	ld [hl], a
+	pop hl
+	pop bc
+	push bc
+	push hl
+	ld a, b
+	ld hl, wTempMonPP
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	and PP_MASK
+	ld c, VRAM_BANK_1 | PAL_STATS_PP_EMPTY
+	jr z, .tint
+	add a
+	add a
+	ld b, a
+	ld a, [wTempPP]
+	cp b
+	jr c, .done ; more than a quarter left
+	ld c, VRAM_BANK_1 | PAL_STATS_PP_LOW
+.tint
+	pop hl
+	push hl
+	ld b, 5
+.cell
+	ld a, [hl]
+	cp $80
+	jr c, .next_cell ; a blank
+	push hl
+	push bc
+	call StatsScreen_TintNatureRows.CopyTile
+	pop bc
+	pop hl
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld [hl], c
+	pop hl
+.next_cell
+	inc hl
+	dec b
+	jr nz, .cell
+.done
+	pop hl
+	pop bc
+	inc b
+	ld a, b
+	cp NUM_MOVES
+	jr nz, .loop
+	ret
+
+StatsScreen_PlaceSpeciesAndItem:
+; The species' name on row 4 (unless the nickname on row 2 is that name), the held item's
+; picture and the orange page square's tiles.
+	call StatsScreen_LoadTabVariants
+	call StatsScreen_PlaceTopItem
+	ld a, [wBaseSpecies]
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	hlcoord 8, 2
+	push de
+.compare
+	ld a, [de]
+	cp '@'
+	jr z, .name_end
+	cp [hl]
+	jr nz, .different
+	inc de
+	inc hl
+	jr .compare
+
+.name_end
+	ld a, [hl]
+	cp ' '
+	jr nz, .different
+	pop de
+	ret
+
+.different
+	pop de
+	hlcoord 10, 4 ; (right of the item's picture)
+	rst PlaceString
+	ret
+
+StatsScreen_SetPagePals:
+; c = the page about to show (before LoadStatsScreenPals applies the palettes). The pink
+; and blue pages get the HP bar's colours back in palette 0 (the pictures borrow them);
+; the green page's colour 2 of palette 2 is the low PP's orange, the others' the exp
+; bar's blue. Preserves bc.
+	push bc
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld a, c
+	push af
+	cp GREEN_PAGE
+	jr z, .no_hp
+	cp ORANGE_PAGE
+	jr z, .no_hp
+	ld a, [wCurHPPal]
+	add a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, HPBarPals
+	add hl, de
+	ld de, wBGPals1 palette 0 + PAL_COLOR_SIZE
+	ld bc, PAL_COLOR_SIZE * 2
+	ld a, BANK(HPBarPals)
+	call FarCopyBytes
+.no_hp
+	pop af
+	cp GREEN_PAGE
+	ld hl, .LowPPOrange
+	ld a, BANK(@)
+	jr z, .got_color
+	ld hl, ExpBarPalette + PAL_COLOR_SIZE
+	ld a, BANK(ExpBarPalette)
+.got_color
+	ld de, wBGPals1 palette PAL_STATS_EXP + PAL_COLOR_SIZE * 2
+	ld bc, PAL_COLOR_SIZE
+	call FarCopyBytes
+	pop af
+	ldh [rSVBK], a
+	pop bc
+	ret
+
+.LowPPOrange:
+	RGB 31, 15, 00
 
 INCLUDE "engine/pokemon/print_abilities.asm"

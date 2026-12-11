@@ -114,6 +114,7 @@ SylveonEvosAttacks:
 	dbw 1, TACKLE
 	dbw 1, TAIL_WHIP
 	dbw 1, PIXIE_DUST
+	dbw 1, HELPING_HAND
 	dbw 4, SAND_ATTACK
 	dbw 7, QUICK_ATTACK
 	dbw 10, CHARM
@@ -125,6 +126,7 @@ SylveonEvosAttacks:
 	dbw 28, BATON_PASS
 	dbw 31, PSYCH_UP
 	dbw 34, HYPER_VOICE
+	dbw 35, MISTY_TERRAIN
 	dbw 37, CALM_MIND
 	dbw 40, MOONBLAST
 	dbw 43, FAERIEGLEAM
@@ -140,6 +142,7 @@ LeafeonEvosAttacks:
 	dbw 1, TACKLE
 	dbw 1, TAIL_WHIP
 	dbw 1, VINE_WHIP
+	dbw 1, HELPING_HAND
 	dbw 4, SAND_ATTACK
 	dbw 7, QUICK_ATTACK
 	dbw 10, LEECH_SEED
@@ -166,6 +169,7 @@ GlaceonEvosAttacks:
 	dbw 1, TACKLE
 	dbw 1, TAIL_WHIP
 	dbw 1, POWDER_SNOW
+	dbw 1, HELPING_HAND
 	dbw 4, SAND_ATTACK
 	dbw 7, QUICK_ATTACK
 	dbw 10, BITE
@@ -182,6 +186,7 @@ GlaceonEvosAttacks:
 	dbw 43, MIRROR_COAT
 	dbw 46, FREEZE_DRY
 	dbw 50, RECOVER
+	dbw 50, AURORA_VEIL
 	dbw 55, SNOWSCAPE
 	dbw 60, BLIZZARD
 	dbw 65, AURA_SPHERE
@@ -197,10 +202,14 @@ GalladeEvosAttacks:
 	dbw 1, LEER
 	dbw 1, PIXIE_DUST
 	dbw 1, CONFUSION
+	dbw 1, LIFE_DEW
 	dbw 4, TELEPORT
 	dbw 7, FURY_CUTTER
+	dbw 9, HELPING_HAND
 	dbw 10, FALSE_SWIPE
+	dbw 12, FEINT
 	dbw 13, CONFUSE_RAY
+	dbw 14, LUCKY_CHANT
 	dbw 16, MACH_PUNCH
 	dbw 19, AERIAL_ACE
 	dbw 22, PSYCHO_CUT
@@ -213,8 +222,11 @@ GalladeEvosAttacks:
 	dbw 43, ZEN_HEADBUTT
 	dbw 46, CROSS_CHOP
 	dbw 49, RECOVER
+	dbw 49, HEAL_PULSE
 	dbw 52, DRAIN_PUNCH
 	dbw 55, PLAY_ROUGH
+	dbw 56, QUICK_GUARD
+	dbw 56, WIDE_GUARD
 	dbw 58, DRAGON_DANCE
 	dbw 60, SUBMISSION
 	dbw 65, GUILLOTINE
@@ -242,6 +254,7 @@ FroslassLearnset:
 	dbw 46, FREEZE_DRY
 	dbw 49, PROTECT
 	dbw 52, DESTINY_BOND
+	dbw 54, AURORA_VEIL
 	dbw 55, PERISH_SONG
 	dbw 60, BLIZZARD
 	db 0 ; no more level-up moves
@@ -319,6 +332,7 @@ KleavorEvosAttacks:
 	dbw 13, ROCK_THROW
 	dbw 16, PURSUIT
 	dbw 19, ROCK_TOMB
+	dbw 20, STRUGGLE_BUG
 	dbw 22, AGILITY
 	dbw 25, SLASH
 	dbw 28, U_TURN
@@ -331,6 +345,7 @@ KleavorEvosAttacks:
 	dbw 50, SWORDS_DANCE
 	dbw 55, SHADOW_CLAW
 	dbw 60, STONE_EDGE
+	dbw 61, FEINT
 	dbw 65, GUILLOTINE
 	db 0 ; no more level-up moves
 
@@ -342,6 +357,7 @@ AraichuEvosAttacks:
 	dbw 1, PSYWAVE
 	dbw 1, TAIL_WHIP
 	dbw 1, QUICK_ATTACK
+	dbw 1, FEINT
 	dbw 10, THUNDER_WAVE
 	dbw 13, CONFUSION
 	dbw 16, DOUBLE_TEAM
@@ -411,6 +427,7 @@ AgrimerLearnset:
 	dbw 41, POISON_JAB
 	dbw 44, ACID_ARMOR
 	dbw 47, REST
+	dbw 48, MEMENTO
 	dbw 50, SLUDGE_BOMB
 	dbw 53, FACADE
 	dbw 60, DOUBLE_EDGE
@@ -442,6 +459,7 @@ AsandshrewLearnset:
 	dbw 43, NIGHT_SLASH
 	dbw 46, VICEGRIP
 	dbw 49, KNOCK_OFF
+	dbw 50, AURORA_VEIL
 	dbw 52, EARTHQUAKE
 	dbw 56, GUILLOTINE
 	dbw 60, METEOR_MASH
@@ -475,6 +493,7 @@ AvulpixLearnset:
 	dbw 37, MIST
 	dbw 40, ICE_BEAM
 	dbw 43, FAERIEGLEAM
+	dbw 44, AURORA_VEIL
 	dbw 46, EXTRASENSORY
 	dbw 49, CALM_MIND
 	dbw 52, DESTINY_BOND
@@ -504,6 +523,7 @@ AgeodudeLearnset:
 	dbw 22, ROCK_BLAST
 	dbw 25, BODY_SLAM
 	dbw 28, CURSE
+	dbw 28, STEALTH_ROCK
 	dbw 31, VOLT_SWITCH
 	dbw 34, ROCK_SLIDE
 	dbw 37, GYRO_BALL
@@ -548,6 +568,7 @@ HvoltorbLearnset:
 	dbw 43, GIGA_DRAIN
 	dbw 46, MIRROR_COAT
 	dbw 50, CHARGE
+	dbw 50, GRASSY_TERRAIN
 	dbw 55, EXPLOSION
 	dbw 60, THUNDER
 	dbw 65, POWER_GEM
@@ -566,10 +587,12 @@ HgrowlitheLearnset:
 	dbw 1, BITE
 	dbw 1, EMBER
 	dbw 4, ROAR
+	dbw 4, HOWL
 	dbw 7, ROCK_THROW
 	dbw 10, QUICK_ATTACK
 	dbw 13, FLAME_CHARGE
 	dbw 16, FIRE_SPIN
+	dbw 16, HELPING_HAND
 	dbw 19, DOUBLE_KICK
 	dbw 22, FIRE_FANG
 	dbw 25, TAKE_DOWN
@@ -611,6 +634,7 @@ GponytaLearnset:
 	dbw 28, TAKE_DOWN
 	dbw 31, PSYCHO_CUT
 	dbw 34, SAFEGUARD
+	dbw 35, HEAL_PULSE
 	dbw 37, ZEN_HEADBUTT
 	dbw 40, PLAY_ROUGH
 	dbw 43, MORNING_SUN
@@ -665,6 +689,8 @@ GweezingEvosAttacks:
 	db 0 ; no more evolutions
 	dbw 1, TACKLE
 	dbw 1, POISON_GAS
+	dbw 1, AROMATIC_MIST
+	dbw 1, DEFOG
 	dbw 4, EMBER
 	dbw 7, SMOG
 	dbw 10, SMOKESCREEN
@@ -682,8 +708,10 @@ GweezingEvosAttacks:
 	dbw 46, PAIN_SPLIT
 	dbw 50, EXPLOSION
 	dbw 55, HAZE
+	dbw 56, MEMENTO
 	dbw 60, HEAT_WAVE
 	dbw 65, FAERIEGLEAM
+	dbw 68, MISTY_TERRAIN
 	dbw 70, DESTINY_BOND
 	db 0 ; no more level-up moves
 
@@ -692,6 +720,7 @@ IronbundleEvosAttacks:
 	dbw 1, PRESENT
 	dbw 1, POWDER_SNOW
 	dbw 1, GUST
+	dbw 1, ELECTRIC_TERRAIN
 	dbw 7, ENCORE
 	dbw 11, AURORA_BEAM
 	dbw 14, WHIRLPOOL
@@ -701,6 +730,7 @@ IronbundleEvosAttacks:
 	dbw 28, DRILL_PECK
 	dbw 31, RAZOR_WIND
 	dbw 34, REFLECT
+	dbw 35, HELPING_HAND
 	dbw 37, TRI_ATTACK
 	dbw 40, SURF
 	dbw 42, FREEZE_DRY
@@ -713,6 +743,7 @@ IronbundleEvosAttacks:
 	dbw 60, BLIZZARD
 	dbw 65, HYDRO_PUMP
 	dbw 70, HYPER_BEAM
+	dbw 84, AURORA_VEIL
 	db 0 ; no more level-up moves
 
 Voltorb2EvosAttacks:
@@ -1265,6 +1296,7 @@ MrRimeEvosAttacks:
 	dbw 1, POUND
 	dbw 1, BARRIER
 	dbw 1, PIXIE_DUST
+	dbw 1, MISTY_TERRAIN
 	dbw 4, CONFUSION
 	dbw 7, DOUBLESLAP
 	dbw 10, RAPID_SPIN

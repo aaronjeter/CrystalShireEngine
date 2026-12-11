@@ -57,7 +57,7 @@ UnionCaveB2FElixer:
 	itemball ELIXER
 
 UnionCaveB2FHyperPotion:
-	itemball HYPER_POTION
+	itemball TM_STEALTH_ROCK
 
 CooltrainerfGwenSeenText:
 	text "I'm in training."

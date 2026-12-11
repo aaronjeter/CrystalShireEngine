@@ -191,6 +191,44 @@ ShowItemPictureAt::
 	pop bc
 	jr ShowItemPicture
 
+StatsScreenItemPicture::
+; The stats screen: the picture of item a in VRAM bank 0 at hl (3x3 tiles) and its two
+; colours as colours 1-2 of BG palette c in wBGPals1 (the page's palettes are applied
+; after).
+	push hl
+	push bc
+	call GetItemPictureEntry
+	push hl
+	call DecompressItemPicture
+	pop hl
+	pop bc
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld a, c
+	add a
+	add a
+	add a ; 1 palette
+	add LOW(wBGPals1 + PAL_COLOR_SIZE)
+	ld e, a
+	adc HIGH(wBGPals1 + PAL_COLOR_SIZE)
+	sub e
+	ld d, a
+	ld bc, PAL_COLOR_SIZE * 2
+	rst CopyBytes
+	pop af
+	pop hl
+	push af
+	ld a, BANK(wDecompressScratch)
+	ldh [rSVBK], a
+	ld de, wDecompressScratch
+	lb bc, BANK(@), ITEM_PICTURE_TILES ; (the source is in WRAM)
+	call Get2bppViaHDMA
+	pop af
+	ldh [rSVBK], a
+	ret
+
 ShowPackPicture:
 ; The Pack shows picture a in the two colours at hl.
 	push af

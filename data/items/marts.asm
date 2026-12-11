@@ -272,6 +272,10 @@ Marts:
 	dw TM_PROTECT
 	dw TM_RAIN_DANCE
 	dw TM_SANDSTORM
+	dw TM_ELECTRIC_TERRAIN
+	dw TM_GRASSY_TERRAIN
+	dw TM_MISTY_TERRAIN
+	dw TM_PSYCHIC_TERRAIN
 	end_mart_list
 
 	mart_list MartCeladon4F
@@ -310,6 +314,7 @@ Marts:
 	dw POISON_BARB
 	dw SMOKE_BALL
 	dw BLACK_SLUDGE
+	dw TM_TOXIC_SPIKES
 	end_mart_list
 
 	mart_list MartSaffron
@@ -380,6 +385,10 @@ Marts:
 	dw TM_DIG
 	dw TM_SANDSTORM
 	dw TM_SNOWSCAPE
+	dw TM_ELECTRIC_TERRAIN
+	dw TM_GRASSY_TERRAIN
+	dw TM_MISTY_TERRAIN
+	dw TM_PSYCHIC_TERRAIN
 	end_mart_list
 
 	mart_list Lilycove4FStones

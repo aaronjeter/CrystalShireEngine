@@ -273,9 +273,9 @@ EggMovePointers2::
 	dw NoEggMoves2			;amuk
 	dw AsandshrewEggMoves			;asandshrew
 	dw NoEggMoves2			;asandslash
-	dw NoEggMoves2			;avulpix
+	dw AvulpixEggMoves
 	dw NoEggMoves2			;aninetales
-	dw NoEggMoves2			;ageodude
+	dw AgeodudeEggMoves
 	dw NoEggMoves2			;agraveler
 	dw NoEggMoves2			;agolem
 	dw NoEggMoves2			;hvoltorb
@@ -389,6 +389,8 @@ ChikoritaEggMoves:
 	dw CHARM
 	dw INGRAIN
 	dw GRASS_KNOT
+	dw HEAL_PULSE
+	dw GRASSY_TERRAIN
 	dw -1 ; end
 
 CyndaquilEggMoves:
@@ -397,6 +399,7 @@ CyndaquilEggMoves:
 	dw FORESIGHT
 	dw SUBMISSION
 	dw EXTRASENSORY
+	dw HOWL
 	dw -1 ; end
 
 TotodileEggMoves:
@@ -431,6 +434,7 @@ LedybaEggMoves:
 	dw SILVER_WIND
 	dw SWORDS_DANCE
 	dw PLAY_ROUGH
+	dw TAILWIND
 	dw -1 ; end
 
 SpinarakEggMoves:
@@ -441,6 +445,8 @@ SpinarakEggMoves:
 	dw PIN_MISSILE
 	dw TWINEEDLE
 	dw AGILITY
+	dw RAGE_POWDER
+	dw TOXIC_SPIKES
 	dw -1 ; end
 
 ChinchouEggMoves:
@@ -459,6 +465,9 @@ PichuEggMoves:
 	dw DOUBLESLAP
 	dw CHARGE
 	dw FLAIL
+	dw FAKE_OUT
+	dw ELECTRIC_TERRAIN
+	dw LUCKY_CHANT
 	dw -1 ; end
 
 CleffaEggMoves:
@@ -468,6 +477,8 @@ CleffaEggMoves:
 	dw SPLASH
 	dw MIMIC
 	dw SUBSTITUTE
+	dw HEAL_PULSE
+	dw MISTY_TERRAIN
 	dw -1 ; end
 
 IgglybuffEggMoves:
@@ -475,6 +486,8 @@ IgglybuffEggMoves:
 	dw FAINT_ATTACK
 	dw CHARM
 	dw MIMIC
+	dw HEAL_PULSE
+	dw MISTY_TERRAIN
 	dw -1 ; end
 
 TogepiEggMoves:
@@ -485,6 +498,7 @@ TogepiEggMoves:
 	dw FUTURE_SIGHT
 	dw MIRROR_COAT
 	dw DOUBLE_EDGE
+	dw LUCKY_CHANT
 	dw -1 ; end
 
 NatuEggMoves:
@@ -502,6 +516,7 @@ MareepEggMoves:
 	dw SCREECH
 	dw AGILITY
 	dw FLASHCANNON
+	dw ELECTRIC_TERRAIN
 	dw -1 ; end
 
 SudowoodoEggMoves:
@@ -510,6 +525,7 @@ SudowoodoEggMoves:
 	dw PURSUIT
 	dw HARDEN
 	dw BODY_SLAM
+	dw STEALTH_ROCK
 	dw -1 ; end
 
 HoppipEggMoves:
@@ -520,6 +536,8 @@ HoppipEggMoves:
 	dw PAY_DAY
 	dw RAZOR_WIND
 	dw DRAININGKISS
+	dw HELPING_HAND
+	dw GRASSY_TERRAIN
 	dw -1 ; end
 
 AipomEggMoves:
@@ -530,6 +548,8 @@ AipomEggMoves:
 	dw ROCK_BLAST
 	dw BONE_RUSH
 	dw QUICK_ATTACK
+	dw FAKE_OUT
+	dw QUICK_GUARD
 	dw -1 ; end
 
 YanmaEggMoves:
@@ -539,6 +559,7 @@ YanmaEggMoves:
 	dw PIN_MISSILE
 	dw PSYBEAM
 	dw AGILITY
+	dw FEINT
 	dw -1 ; end
 
 WooperEggMoves:
@@ -564,6 +585,7 @@ MisdreavusEggMoves:
 	dw HYPNOSIS
 	dw ENCORE
 	dw DRAININGKISS
+	dw MEMENTO
 	dw -1 ; end
 
 GirafarigEggMoves:
@@ -573,6 +595,7 @@ GirafarigEggMoves:
 	dw BEAT_UP
 	dw MAGNITUDE
 	dw DOUBLE_KICK
+	dw PSYCHIC_TERRAIN
 	dw -1 ; end
 
 PinecoEggMoves:
@@ -582,6 +605,8 @@ PinecoEggMoves:
 	dw SWIFT
 	dw KNOCK_OFF
 	dw SIGNAL_BEAM
+	dw STEALTH_ROCK
+	dw TOXIC_SPIKES
 	dw -1 ; end
 
 DunsparceEggMoves:
@@ -600,6 +625,7 @@ GligarEggMoves:
 	dw COUNTER
 	dw FAINT_ATTACK
 	dw VICEGRIP
+	dw FEINT
 	dw -1 ; end
 
 SnubbullEggMoves:
@@ -626,6 +652,7 @@ ShuckleEggMoves:
 	dw ACID_ARMOR
 	dw HAZE
 	dw PAIN_SPLIT
+	dw HELPING_HAND
 	dw -1 ; end
 
 HeracrossEggMoves:
@@ -645,6 +672,8 @@ SneaselEggMoves:
 	dw BITE
 	dw MACH_PUNCH
 	dw FROSTBITE
+	dw FAKE_OUT
+	dw FEINT
 	dw -1 ; end
 
 TeddiursaEggMoves:
@@ -663,6 +692,7 @@ SlugmaEggMoves:
 	dw ROCK_SLIDE
 	dw BODY_SLAM
 	dw SPIKES
+	dw MEMENTO
 	dw -1 ; end
 
 SwinubEggMoves:
@@ -671,6 +701,7 @@ SwinubEggMoves:
 	dw AMNESIA
 	dw MIST
 	dw FROSTBITE
+	dw STEALTH_ROCK
 	dw -1 ; end
 
 CorsolaEggMoves:
@@ -696,6 +727,9 @@ DelibirdEggMoves:
 	dw SPLASH
 	dw DESTINY_BOND
 	dw MIRROR_MOVE
+	dw FAKE_OUT
+	dw AURORA_VEIL
+	dw MEMENTO
 	dw -1 ; end
 
 MantineEggMoves:
@@ -705,6 +739,7 @@ MantineEggMoves:
 	dw WING_ATTACK
 	dw BULLET_SEED
 	dw SAFEGUARD
+	dw TAILWIND
 	dw -1 ; end
 
 SkarmoryEggMoves:
@@ -713,6 +748,7 @@ SkarmoryEggMoves:
 	dw COUNTER
 	dw AIR_CUTTER
 	dw HURRICANE
+	dw STEALTH_ROCK
 	dw -1 ; end
 
 HoundourEggMoves:
@@ -722,6 +758,7 @@ HoundourEggMoves:
 	dw REVERSAL
 	dw POISON_FANG
 	dw FLAME_WHEEL
+	dw FEINT
 	dw -1 ; end
 
 PhanpyEggMoves:
@@ -747,11 +784,13 @@ TyrogueEggMoves:
 	dw BULLET_PUNCH
 	dw COUNTER
 	dw PURSUIT
+	dw FEINT
 	dw -1 ; end
 
 SmoochumEggMoves:
 	dw ICY_WIND
 	dw SING
+	dw FAKE_OUT
 	dw -1 ; end
 
 ElekidEggMoves:
@@ -759,6 +798,8 @@ ElekidEggMoves:
 	dw BARRIER
 	dw ROLLING_KICK
 	dw MEDITATE
+	dw FOLLOW_ME
+	dw FEINT
 	dw -1 ; end
 
 MagbyEggMoves:
@@ -769,6 +810,7 @@ MagbyEggMoves:
 	dw CROSS_CHOP
 	dw BELLY_DRUM
 	dw FOCUS_ENERGY
+	dw FOLLOW_ME
 	dw -1 ; end
 
 MiltankEggMoves:
@@ -777,6 +819,7 @@ MiltankEggMoves:
 	dw SEISMIC_TOSS
 	dw BELLY_DRUM
 	dw SLEEP_TALK
+	dw HELPING_HAND
 	dw -1 ; end
 
 LarvitarEggMoves:
@@ -785,6 +828,7 @@ LarvitarEggMoves:
 	dw ANCIENTPOWER
 	dw BULK_UP
 	dw COUNTER
+	dw STEALTH_ROCK
 	dw -1 ; end
 
 SunkernEggMoves:
@@ -794,6 +838,8 @@ SunkernEggMoves:
 	dw LEAF_BLADE
 	dw NATURE_POWER
 	dw MORNING_SUN
+	dw HELPING_HAND
+	dw GRASSY_TERRAIN
 	dw -1 ; end
 
 WurmpleEggMoves:
@@ -806,18 +852,23 @@ RowletEggMoves:
 	dw HAZE
 	dw CONFUSE_RAY
 	dw BATON_PASS
+	dw DEFOG
 	dw -1 ; end
 
 LittenEggMoves:
 	dw PURSUIT
 	dw REVERSAL
 	dw NIGHT_SLASH
+	dw FAKE_OUT
+	dw PARTING_SHOT
 	dw -1 ; end
 
 PopplioEggMoves:
 	dw CHARM
 	dw AQUA_JET
 	dw MIST
+	dw AROMATIC_MIST
+	dw LIFE_DEW
 	dw -1 ; end
 
 NosepassEggMoves:
@@ -825,6 +876,8 @@ NosepassEggMoves:
 	dw EXPLOSION
 	dw HEAVY_SLAM
 	dw CURSE
+	dw WIDE_GUARD
+	dw STEALTH_ROCK
 	dw -1 ; end
 
 LunatoneEggMoves:
@@ -851,6 +904,7 @@ LileepEggMoves:
 	dw MIRROR_COAT
 	dw ROCK_SLIDE
 	dw STUN_SPORE
+	dw STEALTH_ROCK
 	dw -1 ; end
 
 AnorithEggMoves:
@@ -871,6 +925,7 @@ KecleonEggMoves:
 	dw DIZZY_PUNCH
 	dw FOCUS_PUNCH
 	dw TAUNT
+	dw FAKE_OUT
 	dw -1 ; end
 
 ShuppetEggMoves:
@@ -883,6 +938,7 @@ DuskullEggMoves:
 	dw DARK_PULSE
 	dw HAZE
 	dw SHADOWSNEAK
+	dw MEMENTO
 	dw -1 ; end
 
 TropiusEggMoves:
@@ -940,6 +996,7 @@ LuvdiscEggMoves:
 	dw SUPERSONIC
 	dw SPLASH
 	dw HEAL_BELL
+	dw HEAL_PULSE
 	dw -1 ; end
 
 BagonEggMoves:
@@ -981,6 +1038,7 @@ AdiglettEggMoves:
 	dw FAINT_ATTACK
 	dw REVERSAL
 	dw THRASH
+	dw MEMENTO
 	dw -1 ; end
 
 IronbundleEggMoves:
@@ -1060,6 +1118,14 @@ JupiterEggMoves:
 	dw ACROBATICS
 	dw -1 ; end
 
+AgeodudeEggMoves:
+	dw WIDE_GUARD
+	dw -1 ; end
+
+AvulpixEggMoves:
+	dw HOWL
+	dw -1 ; end
+
 NoEggMoves2:
 	dw -1 ; end
 
@@ -1079,6 +1145,7 @@ TreeckoEggMoves:
 	dw BULLET_SEED
 	dw AGILITY
 	dw GRASS_KNOT
+	dw GRASSY_TERRAIN
 	dw -1 ; end
 
 TorchicEggMoves:
@@ -1088,6 +1155,7 @@ TorchicEggMoves:
 	dw FIRE_SPIN
 	dw MIRROR_MOVE
 	dw REVERSAL
+	dw FEINT
 	dw -1 ; end
 
 MudkipEggMoves:
@@ -1097,6 +1165,7 @@ MudkipEggMoves:
 	dw ICE_BALL
 	dw HAZE
 	dw DOUBLE_EDGE
+	dw WIDE_GUARD
 	dw -1 ; end
 
 PoochyenaEggMoves:
@@ -1113,6 +1182,7 @@ ZigzagoonEggMoves:
 	dw PIN_MISSILE
 	dw MUD_SLAP
 	dw SWORDS_DANCE
+	dw HELPING_HAND
 	dw -1 ; end
 
 LotadEggMoves:
@@ -1132,6 +1202,8 @@ SeedotEggMoves:
 	dw TAKE_DOWN
 	dw PURSUIT
 	dw TAUNT
+	dw GRASSY_TERRAIN
+	dw DEFOG
 	dw -1 ; end
 
 TaillowEggMoves:
@@ -1140,6 +1212,7 @@ TaillowEggMoves:
 	dw SUPERSONIC
 	dw STEEL_WING
 	dw RAGE
+	dw DEFOG
 	dw -1 ; end
 
 WingullEggMoves:
@@ -1147,6 +1220,7 @@ WingullEggMoves:
 	dw GUST
 	dw MIST
 	dw TWISTER
+	dw WIDE_GUARD
 	dw -1 ; end
 
 RaltsEggMoves:
@@ -1154,6 +1228,8 @@ RaltsEggMoves:
 	dw DISABLE
 	dw MEAN_LOOK
 	dw WILLOWISP
+	dw MISTY_TERRAIN
+	dw MEMENTO
 	dw -1 ; end
 
 SurskitEggMoves:
@@ -1165,11 +1241,15 @@ ShroomishEggMoves:
 	dw CHARM
 	dw FALSE_SWIPE
 	dw SWAGGER
+	dw HELPING_HAND
 	dw -1 ; end
 
 MakuhitaEggMoves:
 	dw DYNAMICPUNCH
 	dw FAINT_ATTACK
+	dw HELPING_HAND
+	dw WIDE_GUARD
+	dw FEINT
 	dw -1 ; end
 
 AzurillEggMoves:
@@ -1187,6 +1267,7 @@ SkittyEggMoves:
 	dw SWORDS_DANCE
 	dw SUCKER_PUNCH
 	dw ZEN_HEADBUTT
+	dw HELPING_HAND
 	dw -1 ; end
 
 SableyeEggMoves:
@@ -1194,6 +1275,7 @@ SableyeEggMoves:
 	dw PURSUIT
 	dw SPITE
 	dw BATON_PASS
+	dw FEINT
 	dw -1 ; end
 
 MawileEggMoves:
@@ -1201,16 +1283,20 @@ MawileEggMoves:
 	dw CHARM
 	dw SWEET_SCENT
 	dw FAE_VOICE
+	dw MISTY_TERRAIN
 	dw -1 ; end
 
 AronEggMoves:
 	dw BODY_SLAM
 	dw STOMP
+	dw STEALTH_ROCK
 	dw -1 ; end
 
 MedititeEggMoves:
 	dw BATON_PASS
 	dw COUNTER
+	dw FAKE_OUT
+	dw QUICK_GUARD
 	dw -1 ; end
 
 ElectrikeEggMoves:
@@ -1221,10 +1307,12 @@ ElectrikeEggMoves:
 
 PlusleEggMoves:
 	dw SUBSTITUTE
+	dw LUCKY_CHANT
 	dw -1 ; end
 
 MinunEggMoves:
 	dw SUBSTITUTE
+	dw LUCKY_CHANT
 	dw -1 ; end
 
 VolbeatEggMoves:
@@ -1236,6 +1324,7 @@ IllumiseEggMoves:
 
 RoseliaEggMoves:
 	dw PIN_MISSILE
+	dw LIFE_DEW
 	dw -1 ; end
 
 GulpinEggMoves:
@@ -1262,6 +1351,7 @@ NumelEggMoves:
 	dw ROLLOUT
 	dw SCARY_FACE
 	dw STOMP
+	dw HOWL
 	dw -1 ; end
 
 TorkoalEggMoves:
@@ -1270,11 +1360,13 @@ TorkoalEggMoves:
 
 SpoinkEggMoves:
 	dw SUBSTITUTE
+	dw LUCKY_CHANT
 	dw -1 ; end
 
 SpindaEggMoves:
 	dw DISABLE
 	dw ROCK_SLIDE
+	dw FAKE_OUT
 	dw -1 ; end
 
 TrapinchEggMoves:
@@ -1294,6 +1386,8 @@ SwabluEggMoves:
 	dw HAZE
 	dw PURSUIT
 	dw RAGE
+	dw TAILWIND
+	dw DEFOG
 	dw -1 ; end
 
 ZangooseEggMoves:

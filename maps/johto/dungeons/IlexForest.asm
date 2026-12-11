@@ -406,7 +406,7 @@ IlexForestLuminousMoss:
 	itemball LUMINOUS_MOSS
 
 IlexForestEther:
-	itemball ETHER
+	itemball TM_STICKY_WEB
 
 IlexForestHiddenEther:
 	hiddenitem ETHER, EVENT_ILEX_FOREST_HIDDEN_ETHER

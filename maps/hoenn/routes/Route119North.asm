@@ -172,7 +172,7 @@ Route119AbsorbBulb:
 	itemball ABSORB_BULB
 
 Route119PpUp:
-	itemball PP_UP
+	itemball TM_DEFOG
 
 Route119TmRainDance:
 	itemball TM_RAIN_DANCE

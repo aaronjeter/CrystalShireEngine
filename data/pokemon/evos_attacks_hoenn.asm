@@ -148,6 +148,7 @@ TreeckoLearnset:
 	dbw 7, MEGA_DRAIN
 	dbw 10, DETECT
 	dbw 13, FURY_CUTTER
+	dbw 15, QUICK_GUARD
 	dbw 16, LEECH_SEED
 	dbw 19, RAZOR_LEAF
 	dbw 22, FAINT_ATTACK
@@ -267,6 +268,7 @@ PoochyenaLearnset:
 	dbw 1, LEER
 	dbw 1, BITE
 	dbw 4, SAND_ATTACK
+	dbw 4, HOWL
 	dbw 7, FOCUS_ENERGY
 	dbw 10, PURSUIT
 	dbw 13, SNARL
@@ -353,6 +355,7 @@ BeautiflyEvosAttacks:
 	dbw 14, POISONPOWDER
 	dbw 16, SILVER_WIND
 	dbw 19, SLEEP_POWDER
+	dbw 20, STRUGGLE_BUG
 	dbw 22, MEGA_DRAIN
 	dbw 25, AIR_CUTTER
 	dbw 28, DRAININGKISS
@@ -382,6 +385,7 @@ DustoxEvosAttacks:
 	dbw 14, STUN_SPORE
 	dbw 16, CONFUSE_RAY
 	dbw 19, SILVER_WIND
+	dbw 20, STRUGGLE_BUG
 	dbw 22, PSYBEAM
 	dbw 25, VENOSHOCK
 	dbw 28, LIGHT_SCREEN
@@ -404,6 +408,7 @@ LotadLearnset:
 	dbw 1, ASTONISH
 	dbw 1, GROWL
 	dbw 1, ABSORB
+	dbw 1, FAKE_OUT
 	dbw 4, WATER_GUN
 	dbw 7, MIST
 	dbw 10, MEGA_DRAIN
@@ -443,6 +448,7 @@ SeedotLearnset:
 	dbw 1, TACKLE
 	dbw 1, ABSORB
 	dbw 1, HARDEN
+	dbw 1, FAKE_OUT
 	dbw 4, ASTONISH
 	dbw 7, GROWTH
 	dbw 10, BULLET_SEED
@@ -491,6 +497,7 @@ TaillowLearnset:
 	dbw 19, WING_ATTACK
 	dbw 22, FACADE
 	dbw 25, AGILITY
+	dbw 25, QUICK_GUARD
 	dbw 28, FOCUS_ENERGY
 	dbw 31, FLAIL
 	dbw 34, SLASH
@@ -515,6 +522,7 @@ WingullLearnset:
 	dbw 1, PECK
 	dbw 1, WATER_GUN
 	dbw 1, GROWL
+	dbw 1, TAILWIND
 	dbw 4, SUPERSONIC
 	dbw 7, QUICK_ATTACK
 	dbw 10, MIST
@@ -548,16 +556,20 @@ RaltsLearnset:
 	dbw 1, GROWL
 	dbw 1, PIXIE_DUST
 	dbw 1, CONFUSION
+	dbw 1, MISTY_TERRAIN
 	dbw 4, TELEPORT
 	dbw 7, FAE_VOICE
 	dbw 10, CHARM
 	dbw 13, CONFUSE_RAY
+	dbw 14, LUCKY_CHANT
 	dbw 16, DRAININGKISS
 	dbw 19, HYPNOSIS
+	dbw 21, LIFE_DEW
 	dbw 22, PSYBEAM
 	dbw 25, SAFEGUARD
 	dbw 28, LIGHT_SCREEN
 	dbw 31, REFLECT
+	dbw 33, HEAL_PULSE
 	dbw 34, MYSTICAL_FIRE
 	dbw 37, CALM_MIND
 	dbw 40, PSYCHIC_M
@@ -595,12 +607,14 @@ SurskitLearnset:
 	dbw 13, SCARY_FACE
 	dbw 16, WATER_PULSE
 	dbw 19, SILVER_WIND
+	dbw 20, STRUGGLE_BUG
 	dbw 22, AIR_CUTTER
 	dbw 25, HAZE
 	dbw 28, AGILITY
 	dbw 31, BUBBLEBEAM
 	dbw 34, BATON_PASS
 	dbw 37, SIGNAL_BEAM
+	dbw 38, STICKY_WEB
 	dbw 40, RAIN_DANCE
 	dbw 43, MEDITATE
 	dbw 46, GIGA_DRAIN
@@ -628,6 +642,7 @@ ShroomishLearnset:
 	dbw 13, MEGA_DRAIN
 	dbw 16, HEADBUTT
 	dbw 19, MACH_PUNCH
+	dbw 19, FEINT
 	dbw 22, FORCE_PALM
 	dbw 25, GROWTH
 	dbw 28, COUNTER
@@ -743,6 +758,7 @@ PopplioLearnset:
 	dbw 19, BUBBLEBEAM
 	dbw 22, AQUA_RING
 	dbw 25, DRAININGKISS
+	dbw 27, MISTY_TERRAIN
 	dbw 28, HYPER_VOICE
 	dbw 31, RAIN_DANCE
 	dbw 34, CALM_MIND
@@ -778,6 +794,7 @@ MakuhitaLearnset:
 	dbw 4, ARM_THRUST
 	dbw 7, LOW_KICK
 	dbw 10, WHIRLWIND
+	dbw 10, FAKE_OUT
 	dbw 13, FORCE_PALM
 	dbw 16, MACH_PUNCH
 	dbw 19, KNOCK_OFF
@@ -814,6 +831,7 @@ NosepassLearnset:
 	dbw 1, TACKLE
 	dbw 1, HARDEN
 	dbw 1, ROCK_THROW
+	dbw 1, WIDE_GUARD
 	dbw 4, THUNDERSHOCK
 	dbw 7, THUNDER_WAVE
 	dbw 10, ROLLOUT
@@ -846,6 +864,7 @@ SkittyLearnset:
 	dbw 1, TACKLE
 	dbw 1, GROWL
 	dbw 1, TAIL_WHIP
+	dbw 1, FAKE_OUT
 	dbw 4, FORESIGHT
 	dbw 7, FAE_VOICE
 	dbw 10, SING
@@ -880,6 +899,7 @@ SableyeEvosAttacks:
 	dbw 4, NIGHT_SHADE
 	dbw 7, FURY_SWIPES
 	dbw 10, DISABLE
+	dbw 12, FAKE_OUT
 	dbw 13, DETECT
 	dbw 16, FAINT_ATTACK
 	dbw 19, CONFUSE_RAY
@@ -977,6 +997,7 @@ MedititeLearnset:
 	dbw 7, DETECT
 	dbw 10, MACH_PUNCH
 	dbw 13, FORCE_PALM
+	dbw 15, FEINT
 	dbw 16, PSYBEAM
 	dbw 19, BULLET_PUNCH
 	dbw 22, FIRE_PUNCH
@@ -1009,6 +1030,7 @@ ElectrikeLearnset:
 	dbw 1, THUNDERSHOCK
 	dbw 4, THUNDER_WAVE
 	dbw 7, QUICK_ATTACK
+	dbw 8, HOWL
 	dbw 10, BITE
 	dbw 13, SPARK
 	dbw 16, ROAR
@@ -1026,6 +1048,7 @@ ElectrikeLearnset:
 	dbw 52, KNOCK_OFF
 	dbw 55, DOUBLE_EDGE
 	dbw 60, SHOCKSLAM
+	dbw 60, ELECTRIC_TERRAIN
 	dbw 65, THUNDER
 	db 0 ; no more level-up moves
 
@@ -1039,6 +1062,7 @@ PlusleEvosAttacks:
 	dbw 1, THUNDERSHOCK
 	dbw 1, QUICK_ATTACK
 	dbw 4, THUNDER_WAVE
+	dbw 4, HELPING_HAND
 	dbw 7, CHARM
 	dbw 10, SPARK
 	dbw 13, ENCORE
@@ -1063,6 +1087,7 @@ MinunEvosAttacks:
 	dbw 1, THUNDERSHOCK
 	dbw 1, QUICK_ATTACK
 	dbw 4, THUNDER_WAVE
+	dbw 4, HELPING_HAND
 	dbw 7, CHARM
 	dbw 10, SPARK
 	dbw 13, ENCORE
@@ -1091,12 +1116,14 @@ VolbeatEvosAttacks:
 	dbw 7, CONFUSE_RAY
 	dbw 10, TWINEEDLE
 	dbw 13, MOONLIGHT
+	dbw 15, STRUGGLE_BUG
 	dbw 16, FURY_CUTTER
 	dbw 19, TAUNT
 	dbw 22, BATON_PASS
 	dbw 25, U_TURN
 	dbw 28, SWORDS_DANCE
 	dbw 31, ACROBATICS
+	dbw 33, HELPING_HAND
 	dbw 34, ZEN_HEADBUTT
 	dbw 37, KNOCK_OFF
 	dbw 40, PLAY_ROUGH
@@ -1116,6 +1143,7 @@ IllumiseEvosAttacks:
 	dbw 7, QUICK_ATTACK
 	dbw 10, SWEET_KISS
 	dbw 13, MOONLIGHT
+	dbw 15, STRUGGLE_BUG
 	dbw 16, SILVER_WIND
 	dbw 19, ENCORE
 	dbw 22, FAE_VOICE
@@ -1123,6 +1151,7 @@ IllumiseEvosAttacks:
 	dbw 28, BATON_PASS
 	dbw 31, SIGNAL_BEAM
 	dbw 34, LIGHT_SCREEN
+	dbw 36, HELPING_HAND
 	dbw 37, CALM_MIND
 	dbw 40, MOONBLAST
 	dbw 43, HEAL_BELL
@@ -1138,12 +1167,15 @@ RoseliaLearnset:
 	dbw 1, ABSORB
 	dbw 1, GROWTH
 	dbw 1, POISON_STING
+	dbw 1, AROMATIC_MIST
+	dbw 1, GRASSY_TERRAIN
 	dbw 4, STUN_SPORE
 	dbw 7, MEGA_DRAIN
 	dbw 10, LEECH_SEED
 	dbw 13, POISONPOWDER
 	dbw 16, MAGICAL_LEAF
 	dbw 19, SLEEP_POWDER
+	dbw 20, TOXIC_SPIKES
 	dbw 22, ACID_SPRAY
 	dbw 25, INGRAIN
 	dbw 28, VENOSHOCK
@@ -1200,6 +1232,7 @@ CarvanhaLearnset:
 	dbw 1, BITE
 	dbw 1, LEER
 	dbw 1, WATER_GUN
+	dbw 1, FEINT
 	dbw 4, FOCUS_ENERGY
 	dbw 7, AQUA_JET
 	dbw 10, SCARY_FACE
@@ -1382,9 +1415,11 @@ TrapinchLearnset:
 	dbw 9, MUD_SHOT
 	dbw 13, FAINT_ATTACK
 	dbw 17, BULLDOZE
+	dbw 20, STRUGGLE_BUG
 	dbw 21, ROCK_TOMB
 	dbw 25, DRAGONBREATH
 	dbw 29, DIG
+	dbw 29, FEINT
 	dbw 33, SCREECH
 	dbw 36, DRAGON_CLAW
 	dbw 40, CRUNCH
@@ -1475,6 +1510,8 @@ ZangooseEvosAttacks:
 	db 0 ; no more evolutions
 	dbw 1, SCRATCH
 	dbw 1, LEER
+	dbw 1, FEINT
+	dbw 1, QUICK_GUARD
 	dbw 4, QUICK_ATTACK
 	dbw 7, FURY_SWIPES
 	dbw 10, FURY_CUTTER
@@ -1503,6 +1540,7 @@ SeviperEvosAttacks:
 	dbw 1, POISON_STING
 	dbw 5, BITE
 	dbw 9, SCREECH
+	dbw 11, FEINT
 	dbw 13, GLARE
 	dbw 17, POISON_FANG
 	dbw 21, POISON_TAIL
@@ -1707,6 +1745,7 @@ AnorithLearnset:
 	dbw 13, METAL_CLAW
 	dbw 16, ANCIENTPOWER
 	dbw 19, RAPID_SPIN
+	dbw 20, STRUGGLE_BUG
 	dbw 22, TWINEEDLE
 	dbw 25, AQUA_JET
 	dbw 28, ROCK_TOMB
@@ -1745,6 +1784,7 @@ MiloticEvosAttacks:
 	dbw 1, FAE_VOICE
 	dbw 1, WATER_PULSE
 	dbw 20, DRAININGKISS
+	dbw 20, LIFE_DEW
 	dbw 22, BUBBLEBEAM
 	dbw 24, AQUA_RING
 	dbw 26, ATTRACT
@@ -1775,6 +1815,7 @@ KecleonEvosAttacks:
 	dbw 4, BIND
 	dbw 7, SHADOWSNEAK
 	dbw 10, FURY_SWIPES
+	dbw 10, FEINT
 	dbw 14, FAINT_ATTACK
 	dbw 18, PSYBEAM
 	dbw 21, ANCIENTPOWER
@@ -1864,6 +1905,7 @@ TropiusLearnset:
 	dbw 1, LEER
 	dbw 1, GUST
 	dbw 1, LEECH_SEED
+	dbw 1, JUNGLE_HEALING
 	dbw 6, GROWTH
 	dbw 10, STOMP
 	dbw 14, RAZOR_LEAF
@@ -1872,6 +1914,7 @@ TropiusLearnset:
 	dbw 24, MAGICAL_LEAF
 	dbw 27, SUNNY_DAY
 	dbw 30, AERIAL_ACE
+	dbw 30, WIDE_GUARD
 	dbw 33, AIR_CUTTER
 	dbw 36, SYNTHESIS
 	dbw 39, BODY_SLAM
@@ -1891,6 +1934,7 @@ ChimechoLearnset:
 	dbw 1, WRAP
 	dbw 1, GROWL
 	dbw 1, ASTONISH
+	dbw 1, AROMATIC_MIST
 	dbw 5, CONFUSION
 	dbw 9, YAWN
 	dbw 13, UPROAR
@@ -1904,6 +1948,7 @@ ChimechoLearnset:
 	dbw 41, PSYCHIC_M
 	dbw 44, RECOVER
 	dbw 47, FLASHCANNON
+	dbw 47, HEAL_PULSE
 	dbw 50, HYPER_VOICE
 	dbw 54, SHADOW_BALL
 	dbw 60, FUTURE_SIGHT
@@ -1915,6 +1960,8 @@ AbsolEvosAttacks:
 AbsolLearnset:
 	dbw 1, SCRATCH
 	dbw 1, LEER
+	dbw 1, FEINT
+	dbw 1, PARTING_SHOT
 	dbw 4, QUICK_ATTACK
 	dbw 8, BITE
 	dbw 11, FURY_CUTTER
@@ -2107,6 +2154,7 @@ LuvdiscEvosAttacks:
 	dbw 4, WATER_GUN
 	dbw 8, SWEET_KISS
 	dbw 12, AQUA_JET
+	dbw 13, LUCKY_CHANT
 	dbw 16, AGILITY
 	dbw 20, WATER_PULSE
 	dbw 24, DRAININGKISS
@@ -2236,6 +2284,7 @@ RegiceEvosAttacks:
 	dbw 48, MIST
 	dbw 51, BLIZZARD
 	dbw 54, EXPLOSION
+	dbw 55, AURORA_VEIL
 	dbw 57, SUPERPOWER
 	dbw 60, LOCK_ON
 	dbw 66, ZAP_CANNON
@@ -2270,15 +2319,18 @@ LatiasEvosAttacks:
 	dbw 1, CONFUSION
 	dbw 1, TWISTER
 	dbw 5, CHARM
+	dbw 5, HELPING_HAND
 	dbw 10, RECOVER
 	dbw 15, SAFEGUARD
 	dbw 20, PSYBEAM
+	dbw 20, TAILWIND
 	dbw 25, LIGHT_SCREEN
 	dbw 30, REFLECT
 	dbw 35, MIST_BALL
 	dbw 40, DRAGONBREATH
 	dbw 45, CALM_MIND
 	dbw 50, PSYCHIC_M
+	dbw 50, HEAL_PULSE
 	dbw 55, HEAL_BELL
 	dbw 60, FUTURE_SIGHT
 	dbw 65, OUTRAGE
@@ -2289,19 +2341,23 @@ LatiosEvosAttacks:
 	dbw 1, CONFUSION
 	dbw 1, TWISTER
 	dbw 1, DRAGON_DANCE
+	dbw 5, HELPING_HAND
 	dbw 10, RECOVER
 	dbw 15, SAFEGUARD
 	dbw 20, PSYBEAM
+	dbw 20, TAILWIND
 	dbw 25, RAZOR_WIND
 	dbw 30, ZEN_HEADBUTT
 	dbw 35, AGILITY
 	dbw 40, DRAGONBREATH
 	dbw 45, CALM_MIND
 	dbw 50, PSYCHIC_M
+	dbw 50, HEAL_PULSE
 	dbw 55, SHADOW_BALL
 	dbw 60, FUTURE_SIGHT
 	dbw 65, OUTRAGE
 	dbw 70, LUSTER_PURGE
+	dbw 70, MEMENTO
 	db 0 ; no more level-up moves
 
 KyogreEvosAttacks:
@@ -2370,10 +2426,13 @@ JirachiEvosAttacks:
 	dbw 1, METAL_CLAW
 	dbw 5, SWIFT
 	dbw 10, REST
+	dbw 14, HELPING_HAND
 	dbw 15, HEADBUTT
 	dbw 20, PSYBEAM
+	dbw 21, LIFE_DEW
 	dbw 25, ANCIENTPOWER
 	dbw 30, COSMIC_POWER
+	dbw 30, LUCKY_CHANT
 	dbw 35, ZEN_HEADBUTT
 	dbw 40, CALM_MIND
 	dbw 42, PSYCHIC_M

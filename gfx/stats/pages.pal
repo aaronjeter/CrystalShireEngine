@@ -1,7 +1,9 @@
 ; page indicator squares: white, the page color, a darker shade, black
+; (the squares use only the darker shade; the pink palette's second colour is the
+; orange page's darker shade, for its square's copied tiles: StatsScreen_PageIndicators)
 ; pink: rose gold
 	RGB 31, 31, 31
-	RGB 28, 21, 20
+	RGB 21, 18, 09
 	RGB 21, 15, 15
 	RGB 00, 00, 00
 ; green: jade silver
@@ -14,7 +16,7 @@
 	RGB 21, 23, 27
 	RGB 15, 17, 20
 	RGB 00, 00, 00
-; orange: gold
+; orange: gold (palette 6 shows the held item's picture: StatsScreen_PlaceTopItem)
 	RGB 31, 31, 31
 	RGB 29, 24, 12
 	RGB 21, 18, 09

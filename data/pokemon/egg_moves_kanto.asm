@@ -158,6 +158,7 @@ BulbasaurEggMoves:
 	dw LIGHT_SCREEN
 	dw CHARM
 	dw RAZOR_WIND
+	dw GRASSY_TERRAIN
 	dw -1 ; end
 
 CharmanderEggMoves:
@@ -175,12 +176,15 @@ SquirtleEggMoves:
 	dw FLAIL
 	dw AQUA_JET
 	dw MUDDY_WATER
+	dw FAKE_OUT
+	dw LIFE_DEW
 	dw -1 ; end
 
 PidgeyEggMoves:
 	dw PURSUIT
 	dw FAINT_ATTACK
 	dw AIR_CUTTER
+	dw DEFOG
 	dw -1 ; end
 
 RattataEggMoves:
@@ -246,6 +250,8 @@ VulpixEggMoves:
 	dw SPITE
 	dw FLAME_CHARGE
 	dw PSYCH_UP
+	dw HOWL
+	dw MEMENTO
 	dw -1 ; end
 
 ZubatEggMoves:
@@ -254,6 +260,7 @@ ZubatEggMoves:
 	dw FAINT_ATTACK
 	dw HYPNOSIS
 	dw ZEN_HEADBUTT
+	dw DEFOG
 	dw -1 ; end
 
 OddishEggMoves:
@@ -273,6 +280,8 @@ ParasEggMoves:
 	dw LIGHT_SCREEN
 	dw PURSUIT
 	dw METAL_CLAW
+	dw WIDE_GUARD
+	dw GRASSY_TERRAIN
 	dw -1 ; end
 
 VenonatEggMoves:
@@ -280,6 +289,8 @@ VenonatEggMoves:
 	dw SCREECH
 	dw AGILITY
 	dw MORNING_SUN
+	dw RAGE_POWDER
+	dw TOXIC_SPIKES
 	dw -1 ; end
 
 DiglettEggMoves:
@@ -289,6 +300,7 @@ DiglettEggMoves:
 	dw REVERSAL
 	dw UPROAR
 	dw HEADBUTT
+	dw MEMENTO
 	dw -1 ; end
 
 MeowthEggMoves:
@@ -336,6 +348,7 @@ AbraEggMoves:
 	dw BARRIER
 	dw KNOCK_OFF
 	dw MIRROR_COAT
+	dw PSYCHIC_TERRAIN
 	dw -1 ; end
 
 MachopEggMoves:
@@ -343,6 +356,7 @@ MachopEggMoves:
 	dw ROLLING_KICK
 	dw ENCORE
 	dw DETECT
+	dw QUICK_GUARD
 	dw -1 ; end
 
 BellsproutEggMoves:
@@ -365,6 +379,7 @@ GeodudeEggMoves:
 	dw FLAIL
 	dw COUNTER
 	dw SCREECH
+	dw WIDE_GUARD
 	dw -1 ; end
 
 PonytaEggMoves:
@@ -403,6 +418,7 @@ SeelEggMoves:
 	dw SLAM
 	dw HORN_DRILL
 	dw IRON_TAIL
+	dw FAKE_OUT
 	dw -1 ; end
 
 GrimerEggMoves:
@@ -421,6 +437,7 @@ ShellderEggMoves:
 	dw MUD_SHOT
 	dw TWINEEDLE
 	dw WATER_PULSE
+	dw LIFE_DEW
 	dw -1 ; end
 
 GastlyEggMoves:
@@ -437,6 +454,7 @@ OnixEggMoves:
 	dw DEFENSE_CURL
 	dw ROCK_BLAST
 	dw EXPLOSION
+	dw WIDE_GUARD
 	dw -1 ; end
 
 DrowzeeEggMoves:
@@ -445,6 +463,7 @@ DrowzeeEggMoves:
 	dw PSYCHO_CUT
 	dw BULLET_PUNCH
 	dw CONFUSE_RAY
+	dw PSYCHIC_TERRAIN
 	dw -1 ; end
 
 KrabbyEggMoves:
@@ -462,6 +481,8 @@ ExeggcuteEggMoves:
 	dw ANCIENTPOWER
 	dw NATURE_POWER
 	dw UPROAR
+	dw GRASSY_TERRAIN
+	dw LUCKY_CHANT
 	dw -1 ; end
 
 CuboneEggMoves:
@@ -487,6 +508,7 @@ KoffingEggMoves:
 	dw PSYBEAM
 	dw SPITE
 	dw TAUNT
+	dw TOXIC_SPIKES
 	dw -1 ; end
 
 RhyhornEggMoves:
@@ -509,6 +531,7 @@ TangelaEggMoves:
 	dw FLAIL
 	dw CONFUSION
 	dw REFLECT
+	dw RAGE_POWDER
 	dw -1 ; end
 
 KangaskhanEggMoves:
@@ -543,6 +566,8 @@ MrMimeEggMoves:
 	dw HYPNOSIS
 	dw MIMIC
 	dw CONFUSE_RAY
+	dw FAKE_OUT
+	dw PSYCHIC_TERRAIN
 	dw -1 ; end
 
 ScytherEggMoves:
@@ -551,12 +576,15 @@ ScytherEggMoves:
 	dw RAZOR_WIND
 	dw LIGHT_SCREEN
 	dw SILVER_WIND
+	dw QUICK_GUARD
+	dw DEFOG
 	dw -1 ; end
 
 PinsirEggMoves:
 	dw FLAIL
 	dw FAINT_ATTACK
 	dw QUICK_ATTACK
+	dw FEINT
 	dw -1 ; end
 
 LaprasEggMoves:
@@ -583,6 +611,7 @@ OmanyteEggMoves:
 	dw HAZE
 	dw KNOCK_OFF
 	dw ROCK_SLIDE
+	dw TOXIC_SPIKES
 	dw -1 ; end
 
 KabutoEggMoves:
@@ -599,6 +628,8 @@ KabutoEggMoves:
 AerodactylEggMoves:
 	dw WHIRLWIND
 	dw FORESIGHT
+	dw WIDE_GUARD
+	dw TAILWIND
 	dw -1 ; end
 
 DratiniEggMoves:

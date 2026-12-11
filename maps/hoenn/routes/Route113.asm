@@ -232,7 +232,7 @@ Route113FruitTree2:
 	fruittree FRUITTREE_ROUTE_113_2
 
 Route113ExpCandyM:
-	itemball EXP_CANDY_M
+	itemball HEAVY_BOOTS
 
 
 Route113_MapEvents:

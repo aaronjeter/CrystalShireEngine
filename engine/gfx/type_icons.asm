@@ -266,8 +266,8 @@ PlaceMoveIconsAtX::
 
 PlaceStatsMoveIcons::
 ; The stats screen's moves page: each move of wTempMonMoves gets its category
-; icon at x 24 and its type icon at x 60 of its PP row (rows 11, 13, 15 and
-; 17), with 4 pixels between the icons and before "PP" (column 12). Type icons use slots and OBJ palettes 0-3; category icons use
+; icon at x 48 and its type icon at x 84 of its PP row (rows 11, 13, 15 and
+; 17), with 4 pixels between the icons and before the PP (column 15). Type icons use slots and OBJ palettes 0-3; category icons use
 ; slots 4-7 and share OBJ palettes 4-6 (one per category).
 	push af
 	push bc
@@ -283,7 +283,7 @@ PlaceStatsMoveIcons::
 	push hl
 	push af
 	call GetMoveTypeIcon
-	ld c, 60 ; x in pixels: 4 pixels before "PP" (column 12)
+	ld c, 84 ; x in pixels: 4 pixels before the PP (column 15)
 	ld e, d
 	call PlaceTypeIconAtX
 	pop af
@@ -296,7 +296,7 @@ PlaceStatsMoveIcons::
 	add 4
 	ld d, a ; slot 4 + move number
 	ld a, c
-	ld c, 24 ; x in pixels: 4 pixels before the type icon
+	ld c, 48 ; x in pixels: 4 pixels before the type icon
 	call PlaceTypeIconAtX
 	pop de
 	pop hl

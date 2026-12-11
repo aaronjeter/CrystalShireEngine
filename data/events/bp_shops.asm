@@ -36,6 +36,7 @@ BPShopTier2: ; utility
 	bp_item WIDE_LENS, 4
 	bp_item BIG_ROOT, 4
 	bp_item BINDING_BAND, 4
+	bp_item HEAVY_BOOTS, 4
 	bp_item BERRY_JUICE, 1
 	bp_item EXP_CANDY_XL, 2
 	bp_item MACHO_BRACE, 1

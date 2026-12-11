@@ -81,7 +81,7 @@ def shop2(g):
             break
         g.press('A', after=40)
     g.frames(30)
-    for _ in range(12):  # Ability Patch, the last Tier 2 item (slow presses: none lost on a scroll)
+    for _ in range(13):  # Ability Patch, the last Tier 2 item (slow presses: none lost on a scroll)
         g.press('D', hold=8, after=40)
     g.press('A', after=150)
     g.press('A', after=150)

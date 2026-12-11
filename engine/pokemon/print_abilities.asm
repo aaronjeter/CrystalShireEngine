@@ -2,12 +2,13 @@ INCLUDE "data/abilities/names.asm"
 INCLUDE "data/abilities/descriptions.asm"
 
 PrintAbility:
-; Print the name (row 9) and description (rows 11-12) of ability [wTempAbility].
+; Print the name (row 9, left of the ball's picture) and description (rows 11-12) of
+; ability [wTempAbility].
 	ld a, [wTempAbility]
 	push af
 	ld hl, AbilityNames
 	call .GetPointer
-	hlcoord 3, 9
+	hlcoord 2, 9
 	call PlaceString
 	pop af
 	ld hl, AbilityDescriptions
