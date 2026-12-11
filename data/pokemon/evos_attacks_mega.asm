@@ -375,16 +375,19 @@ MercuryEvosAttacks:
 	dbw 9, PIXIE_DUST
 	dbw 13, WATER_PULSE
 	dbw 17, FROSTBITE
+	dbw 20, LIFE_DEW
 	dbw 21, AQUA_RING
 	dbw 24, BUBBLEBEAM
 	dbw 27, AURORA_BEAM
 	dbw 30, DRAININGKISS
 	dbw 33, RAIN_DANCE
+	dbw 34, MISTY_TERRAIN
 	dbw 36, RECOVER
 	dbw 39, CALM_MIND
 	dbw 42, SCALD
 	dbw 45, MIST_BALL
 	dbw 48, ICE_BEAM
+	dbw 50, AURORA_VEIL
 	dbw 51, HEAL_BELL
 	dbw 54, SAFEGUARD
 	dbw 57, FAERIEGLEAM
@@ -397,6 +400,7 @@ VenusEvosAttacks:
 	db 0 ; no more evolutions
 	dbw 1, SAND_ATTACK
 	dbw 1, LEECH_SEED
+	dbw 1, JUNGLE_HEALING
 	dbw 5, VINE_WHIP
 	dbw 9, ROCK_THROW
 	dbw 13, MUD_SLAP
@@ -404,8 +408,10 @@ VenusEvosAttacks:
 	dbw 21, BULLDOZE
 	dbw 24, NEEDLE_ARM
 	dbw 27, ROCK_TOMB
+	dbw 28, STEALTH_ROCK
 	dbw 30, SPIKES
 	dbw 33, SANDSTORM
+	dbw 34, GRASSY_TERRAIN
 	dbw 36, RECOVER
 	dbw 39, BULK_UP
 	dbw 42, SWORDS_DANCE
@@ -423,6 +429,7 @@ MarsEvosAttacks:
 	db 0 ; no more evolutions
 	dbw 1, EMBER
 	dbw 1, TWISTER
+	dbw 1, HOWL
 	dbw 5, GROWL
 	dbw 9, SMOKESCREEN
 	dbw 13, DRAGON_RAGE
@@ -456,6 +463,7 @@ JupiterEvosAttacks:
 	dbw 24, PSYBEAM
 	dbw 27, CHARGE_BEAM
 	dbw 30, LIGHT_SCREEN
+	dbw 30, TAILWIND
 	dbw 33, RAIN_DANCE
 	dbw 36, RECOVER
 	dbw 39, CALM_MIND

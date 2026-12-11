@@ -783,6 +783,7 @@ Exeggcute2Learnset:
 	dbw 1, VINE_WHIP
 	dbw 1, LEECH_SEED
 	dbw 1, BITE
+	dbw 1, LUCKY_CHANT
 	dbw 5, TWISTER
 	dbw 9, RAZOR_LEAF
 	dbw 13, STUN_SPORE
@@ -829,12 +830,14 @@ Yanma2EvosAttacks:
 	dbw 13, WING_ATTACK
 	dbw 16, MUD_SHOT
 	dbw 19, DETECT
+	dbw 20, STRUGGLE_BUG
 	dbw 22, BREAKING_SWIPE
 	dbw 25, AERIAL_ACE
 	dbw 28, ANCIENTPOWER
 	dbw 31, U_TURN
 	dbw 34, SCREECH
 	dbw 37, DRAGON_CLAW
+	dbw 38, FEINT
 	dbw 40, STEEL_WING
 	dbw 43, DRAGON_DANCE
 	dbw 46, EARTHQUAKE
@@ -855,12 +858,14 @@ Scizor2EvosAttacks:
 	dbw 1, BULLET_PUNCH
 	dbw 1, LEER
 	dbw 1, STRING_SHOT
+	dbw 1, FEINT
 	dbw 4, FOCUS_ENERGY
 	dbw 7, FALSE_SWIPE
 	dbw 10, FURY_CUTTER
 	dbw 13, METAL_CLAW
 	dbw 16, BITE
 	dbw 19, AERIAL_ACE
+	dbw 20, STRUGGLE_BUG
 	dbw 22, SLASH
 	dbw 25, PROTECT
 	dbw 28, COSMIC_POWER
@@ -887,10 +892,12 @@ Tentacool2Learnset:
 	dbw 5, WRAP
 	dbw 9, ACID
 	dbw 13, ROCK_TOMB
+	dbw 13, TOXIC_SPIKES
 	dbw 17, ANCIENTPOWER
 	dbw 21, VENOSHOCK
 	dbw 25, SPIKES
 	dbw 28, SANDSTORM
+	dbw 28, STEALTH_ROCK
 	dbw 31, TOXIC
 	dbw 34, COSMIC_POWER
 	dbw 37, POWER_GEM
@@ -952,6 +959,8 @@ Vulpix2Learnset:
 	dbw 1, BUBBLE
 	dbw 1, EMBER
 	dbw 1, TAIL_WHIP
+	dbw 1, HOWL
+	dbw 1, MEMENTO
 	dbw 4, QUICK_ATTACK
 	dbw 7, DISABLE
 	dbw 10, ACID
@@ -989,6 +998,7 @@ Abra2EvosAttacks:
 Abra2Learnset:
 	dbw 1, TELEPORT
 	dbw 1, CONFUSION
+	dbw 1, PARTING_SHOT
 	dbw 5, HYPNOSIS
 	dbw 9, SNARL
 	dbw 11, ENERVATE
@@ -1015,6 +1025,7 @@ HanamoleEvosAttacks:
 	db 0 ; no more evolutions
 	dbw 1, ABSORB
 	dbw 1, TAIL_WHIP
+	dbw 1, AROMATIC_MIST
 	dbw 5, MUD_SLAP
 	dbw 9, TWISTER
 	dbw 13, LEECH_SEED
@@ -1042,6 +1053,7 @@ HonobeaLearnset:
 	dbw 1, SCRATCH
 	dbw 1, GROWL
 	dbw 4, EMBER
+	dbw 4, HOWL
 	dbw 7, FURY_SWIPES
 	dbw 10, METAL_CLAW
 	dbw 13, ROCK_SMASH
@@ -1085,6 +1097,7 @@ KurusuLearnset:
 	dbw 7, WATER_GUN
 	dbw 10, BITE
 	dbw 13, ICY_WIND
+	dbw 15, LIFE_DEW
 	dbw 16, WATER_PULSE
 	dbw 18, AQUA_RING
 	dbw 21, BUBBLEBEAM
@@ -1119,6 +1132,8 @@ HaneeiEvosAttacks:
 	db 0 ; no more evolutions
 	dbw 1, ASTONISH
 	dbw 1, BUBBLE
+	dbw 1, MEMENTO
+	dbw 1, TAILWIND
 	dbw 5, WATER_GUN
 	dbw 9, CONFUSE_RAY
 	dbw 13, NIGHT_SHADE
@@ -1147,16 +1162,20 @@ Chikorita2EvosAttacks:
 Chikorita2Learnset:
 	dbw 1, TACKLE
 	dbw 1, GROWL
+	dbw 1, HEAL_PULSE
+	dbw 1, JUNGLE_HEALING
 	dbw 4, BUBBLE
 	dbw 7, ABSORB
 	dbw 10, LEECH_SEED
 	dbw 13, MAGICAL_LEAF
 	dbw 16, BUBBLEBEAM
 	dbw 19, AQUA_RING
+	dbw 20, LIFE_DEW
 	dbw 22, RAZOR_LEAF
 	dbw 25, SYNTHESIS
 	dbw 28, RAIN_DANCE
 	dbw 31, SUNNY_DAY
+	dbw 32, GRASSY_TERRAIN
 	dbw 34, AURORA_BEAM
 	dbw 37, SAFEGUARD
 	dbw 40, GIGA_DRAIN
@@ -1179,6 +1198,8 @@ KotoraLearnset:
 	dbw 1, THUNDERSHOCK
 	dbw 1, GROWL
 	dbw 1, BITE
+	dbw 1, FAKE_OUT
+	dbw 4, HOWL
 	dbw 5, QUICK_ATTACK
 	dbw 9, THUNDER_WAVE
 	dbw 13, SPARK
@@ -1209,6 +1230,8 @@ AshibombEvosAttacks:
 	db 0 ; no more evolutions
 	dbw 1, WATER_GUN
 	dbw 1, GROWL
+	dbw 1, FAKE_OUT
+	dbw 1, HELPING_HAND
 	dbw 4, EMBER
 	dbw 7, TAIL_WHIP
 	dbw 10, AQUA_JET
@@ -1237,6 +1260,7 @@ SunbouEvosAttacks:
 SunbouLearnset:
 	dbw 1, CLAMP
 	dbw 1, WATER_GUN
+	dbw 1, WIDE_GUARD
 	dbw 5, BITE
 	dbw 9, METAL_CLAW
 	dbw 13, AQUA_JET
@@ -1341,9 +1365,11 @@ GorochuEvosAttacks:
 	dbw 1, GROWL
 	dbw 1, TAIL_WHIP
 	dbw 1, QUICK_ATTACK
+	dbw 1, FAKE_OUT
 	dbw 5, THUNDER_WAVE
 	dbw 9, TWISTER
 	dbw 13, SPARK
+	dbw 16, FEINT
 	dbw 17, CHARGE_BEAM
 	dbw 21, BREAKING_SWIPE
 	dbw 25, ELECTRO_BALL
@@ -1408,6 +1434,8 @@ Cyndaquil2EvosAttacks:
 Cyndaquil2Learnset:
 	dbw 1, TACKLE
 	dbw 1, LEER
+	dbw 1, HOWL
+	dbw 1, PARTING_SHOT
 	dbw 4, EMBER
 	dbw 7, BITE
 	dbw 10, SMOKESCREEN
