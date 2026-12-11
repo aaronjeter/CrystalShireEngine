@@ -287,6 +287,7 @@ HoothootLearnset:
 	dbw 19, REFLECT
 	dbw 22, PSYBEAM
 	dbw 25, AIR_CUTTER
+	dbw 25, TAILWIND
 	dbw 28, HEX
 	dbw 31, WILLOWISP
 	dbw 34, CONFUSE_RAY
@@ -443,6 +444,7 @@ TogepiLearnset:
 	dbw 1, GROWL
 	dbw 1, CHARM
 	dbw 1, POUND
+	dbw 1, TAILWIND
 	dbw 4, PIXIE_DUST
 	dbw 7, SWEET_KISS
 	dbw 8, LIFE_DEW
@@ -688,6 +690,7 @@ HoppipLearnset:
 	dbw 25, ACROBATICS
 	dbw 28, COTTON_SPORE
 	dbw 30, REFLECT
+	dbw 30, TAILWIND
 	dbw 31, RAGE_POWDER
 	dbw 32, LIGHT_SCREEN
 	dbw 34, U_TURN
@@ -1521,6 +1524,7 @@ DelibirdEvosAttacks:
 	dbw 25, HAZE
 	dbw 28, WING_ATTACK
 	dbw 30, RAZOR_WIND
+	dbw 30, TAILWIND
 	dbw 32, REFLECT
 	dbw 34, LIGHT_SCREEN
 	dbw 36, ENCORE

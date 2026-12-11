@@ -380,13 +380,13 @@ PidgeyLearnset:
 	dbw 19, WING_ATTACK
 	dbw 22, AERIAL_ACE
 	dbw 25, RAZOR_WIND
+	dbw 25, TAILWIND
 	dbw 28, AGILITY
 	dbw 30, TAUNT
 	dbw 32, STEEL_WING
 	dbw 34, HYPER_VOICE
 	dbw 37, MIRROR_MOVE
 	dbw 40, ACROBATICS
-	dbw 41, TAILWIND
 	dbw 43, DRAGONBREATH
 	dbw 46, EXTREMESPEED
 	dbw 49, U_TURN
@@ -454,6 +454,7 @@ SpearowLearnset:
 	dbw 18, AERIAL_ACE
 	dbw 21, PURSUIT
 	dbw 24, WING_ATTACK
+	dbw 25, TAILWIND
 	dbw 27, AGILITY
 	dbw 30, FAINT_ATTACK
 	dbw 33, SLASH
@@ -1445,6 +1446,7 @@ FarfetchDLearnset:
 	dbw 22, WING_ATTACK
 	dbw 25, SLASH
 	dbw 28, JUMP_KICK
+	dbw 30, TAILWIND
 	dbw 31, PSYCHO_CUT
 	dbw 34, BRICK_BREAK
 	dbw 35, DEFOG
@@ -1475,6 +1477,7 @@ DoduoLearnset:
 	dbw 19, FACADE
 	dbw 22, AGILITY
 	dbw 25, ACROBATICS
+	dbw 25, TAILWIND
 	dbw 28, JUMP_KICK
 	dbw 31, TRI_ATTACK
 	dbw 34, KNOCK_OFF
@@ -2734,6 +2737,7 @@ ZapdosEvosAttacks:
 	dbw 20, SHOCK_WAVE
 	dbw 24, AGILITY
 	dbw 28, CHARGE
+	dbw 30, TAILWIND
 	dbw 32, JUMP_KICK
 	dbw 36, ELECTRO_BALL
 	dbw 40, DETECT
@@ -2758,6 +2762,7 @@ MoltresEvosAttacks:
 	dbw 20, WILLOWISP
 	dbw 24, AGILITY
 	dbw 28, FLAME_CHARGE
+	dbw 30, TAILWIND
 	dbw 32, MYSTICAL_FIRE
 	dbw 36, PURSUIT
 	dbw 40, FLAMETHROWER

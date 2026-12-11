@@ -359,6 +359,7 @@ BeautiflyEvosAttacks:
 	dbw 22, MEGA_DRAIN
 	dbw 25, AIR_CUTTER
 	dbw 28, DRAININGKISS
+	dbw 30, TAILWIND
 	dbw 31, MEDITATE
 	dbw 34, SIGNAL_BEAM
 	dbw 37, MORNING_SUN
@@ -498,6 +499,7 @@ TaillowLearnset:
 	dbw 22, FACADE
 	dbw 25, AGILITY
 	dbw 25, QUICK_GUARD
+	dbw 25, TAILWIND
 	dbw 28, FOCUS_ENERGY
 	dbw 31, FLAIL
 	dbw 34, SLASH
@@ -522,7 +524,6 @@ WingullLearnset:
 	dbw 1, PECK
 	dbw 1, WATER_GUN
 	dbw 1, GROWL
-	dbw 1, TAILWIND
 	dbw 4, SUPERSONIC
 	dbw 7, QUICK_ATTACK
 	dbw 10, MIST
@@ -531,6 +532,7 @@ WingullLearnset:
 	dbw 19, AIR_CUTTER
 	dbw 22, AGILITY
 	dbw 25, BUBBLEBEAM
+	dbw 25, TAILWIND
 	dbw 28, RAIN_DANCE
 	dbw 31, RECOVER
 	dbw 34, RAZOR_WIND
@@ -611,6 +613,7 @@ SurskitLearnset:
 	dbw 22, AIR_CUTTER
 	dbw 25, HAZE
 	dbw 28, AGILITY
+	dbw 30, TAILWIND
 	dbw 31, BUBBLEBEAM
 	dbw 34, BATON_PASS
 	dbw 37, SIGNAL_BEAM
@@ -1915,6 +1918,7 @@ TropiusLearnset:
 	dbw 27, SUNNY_DAY
 	dbw 30, AERIAL_ACE
 	dbw 30, WIDE_GUARD
+	dbw 30, TAILWIND
 	dbw 33, AIR_CUTTER
 	dbw 36, SYNTHESIS
 	dbw 39, BODY_SLAM
