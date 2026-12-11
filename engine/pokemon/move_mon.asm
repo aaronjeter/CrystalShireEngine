@@ -285,7 +285,7 @@ endr
 	; Status
 	ld [de], a
 	inc de
-	; Unused
+	; Charm: none
 	ld [de], a
 	inc de
 
@@ -367,10 +367,11 @@ endr
 	ld a, [hli]
 	ld [de], a
 	inc de
-	; Copy EnemyMonUnused
-	ld a, [hli]
+	; Charm: none (a new party Pokémon has none)
+	xor a
 	ld [de], a
 	inc de
+	inc hl
 	; Copy wEnemyMonHP
 	ld a, [hli]
 	ld [de], a
@@ -478,6 +479,9 @@ AddTempmonToParty:
 	ld d, h
 	ld hl, wTempMonSpecies
 	rst CopyBytes
+	ld hl, MON_CHARM - PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld [hl], 0 ; a new party Pokémon wears no charm
 
 	ld hl, wPartyMonOTs
 	ld a, [wPartyCount]
@@ -658,6 +662,9 @@ RetrieveBreedmon:
 	dec a
 	ld [wCurPartyMon], a
 	call HealPartyMon
+	ld a, MON_CHARM
+	call GetPartyParamLocation
+	ld [hl], 0 ; a new party Pokémon wears no charm
 	ld d, MAX_LEVEL
 	farcall CalcExpAtLevel
 	pop bc

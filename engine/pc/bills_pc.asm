@@ -1094,9 +1094,10 @@ SetTempPartyMonData:
 	ld [wCurPartyLevel], a
 	predef CalcMonStats
 
-	; Reset status condition
+	; Reset status condition; no charm (it's party-only)
 	xor a
 	ld [wBufferMonStatus], a
+	ld [wBufferMon + MON_CHARM], a
 
 	; Set HP to full
 	ld hl, wBufferMonMaxHP

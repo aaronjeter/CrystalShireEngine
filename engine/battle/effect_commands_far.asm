@@ -775,28 +775,15 @@ MoveBlocked:
 	and a
 	jr nz, .yes
 .not_taunted
-	ld hl, wBattleMonItem
-	ld a, e
-	and a
-	jr z, .got_item
-	ld hl, wEnemyMonItem
-.got_item
-	ld a, [hl]
-	and a
-	jr z, .no
-	push bc
-	ld b, a
 	ld a, HELD_ASSAULT_VEST
-	farcall ItemHasHeldEffect
+	call SideHasHeldEffect
 	jr nz, .not_vest
-	pop bc
 	ld a, b
 	and a
 	jr nz, .yes
 	jr .no
 .not_vest
-	farcall ItemHasChoiceEffect
-	pop bc
+	call SideHasChoiceEffect
 	jr nz, .no
 	call ChoiceLockAddresses
 	ld a, [bc]

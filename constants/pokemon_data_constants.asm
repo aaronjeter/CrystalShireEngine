@@ -101,7 +101,7 @@ DEF MON_CAUGHTGENDER       EQU MON_CAUGHTLEVEL
 DEF MON_LEVEL              rb
 DEF BOXMON_STRUCT_LENGTH EQU _RS
 DEF MON_STATUS             rb
-                           rb_skip
+DEF MON_CHARM              rb ; party only: the charm it wears (CHARM_*; 0: none). Not stored in boxes
 DEF MON_HP                 rw
 DEF MON_MAXHP              rw
 DEF MON_STATS              rw NUM_BATTLE_STATS

@@ -424,7 +424,7 @@ _LoadEnemyMon:
 	ld hl, wEnemyMonStatus
 	ld [hli], a
 
-; Unused byte
+; No charm (wild Pokémon wear none)
 	xor a
 	ld [hli], a
 
@@ -471,10 +471,12 @@ _LoadEnemyMon:
 	ld a, [wCurPartyMon]
 	ld [wCurOTMon], a
 
-; Get status from the party struct
+; Get status and charm from the party struct
 	dec hl
-	ld a, [hl] ; OTPartyMonStatus
+	ld a, [hli] ; OTPartyMonStatus
 	ld [wEnemyMonStatus], a
+	ld a, [hl] ; OTPartyMonCharm
+	ld [wEnemyMonCharm], a
 
 .Moves:
 	ld hl, wBaseType1
@@ -745,6 +747,32 @@ GiveExperiencePoints:
 	pop de
 	set 1, e
 .no_macho_brace
+	; its charm (an effect the item has too still counts once)
+	ld hl, MON_CHARM
+	add hl, bc
+	bit 1, e
+	jr nz, .charm_power_item
+	push bc
+	ld a, HELD_MACHO_BRACE
+	call MonCharmHasHeldEffect
+	pop bc
+	jr nz, .charm_power_item
+	set 1, e
+.charm_power_item
+	ld a, d
+	and a
+	jr nz, .got_ev_items
+	push bc
+	ld a, HELD_POWER_ITEM
+	call MonCharmHasHeldEffect
+	ld a, c
+	pop bc
+	jr nz, .got_ev_items
+	ld l, a
+	ld a, NUM_STATS
+	sub l
+	ld d, a
+.got_ev_items
 	ld hl, MON_EVS
 	add hl, bc
 	push bc

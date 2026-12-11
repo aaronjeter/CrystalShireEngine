@@ -243,6 +243,9 @@ CopyEnemyMonToOTParty:
 	ld hl, MON_CAUGHTTIME
 	add hl, bc
 	ld [hl], 0
+	ld hl, MON_CHARM
+	add hl, bc
+	ld [hl], 0 ; wild Pokémon wear none
 	ld hl, MON_WILD_RULE
 	add hl, bc
 	ld a, [wNuzlockeEncounter]

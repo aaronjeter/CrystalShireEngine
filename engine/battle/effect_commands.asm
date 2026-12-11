@@ -7051,34 +7051,35 @@ CheckHiddenOpponent:
 	ret
 
 UserHasHeldEffect:
-; z if hBattleTurn's battler holds an item with effect a; then c = its parameter and hl =
-; its item ID. For passive effects (the forks' charms count here too); a used-up item
-; (berries, herbs, Focus Sash, Air Balloon...) is the held item itself: GetUserItem.
-; Preserves a and de.
+; z if hBattleTurn's battler has passive effect a from its held item or its charm; then c =
+; its parameter and hl = its item ID (for a charm: its wBattleMonCharmEffect + 1). For
+; passive effects only; a used-up item (berries, herbs, Focus Sash, Air Balloon...) is the
+; held item itself: GetUserItem. Preserves a and de.
 	push af
 	call GetUserItem
-	jr _HasHeldEffect
+	ldh a, [hBattleTurn]
+	jmp BattlerHasHeldEffect
 
 OppHasHeldEffect:
 ; UserHasHeldEffect for the battler opposite hBattleTurn's. Preserves a and de.
 	push af
 	call GetOpponentItem
-_HasHeldEffect:
-	pop af
-	cp b
-	ret
+	ldh a, [hBattleTurn]
+	xor 1
+	jmp BattlerHasHeldEffect
 
 PlayerHasHeldEffect:
-; UserHasHeldEffect for the player's battler (wBattleMonItem). Preserves a and de.
+; UserHasHeldEffect for the player's battler. Preserves a and de.
 	push af
 	ld hl, wBattleMonItem
 	ld b, [hl]
 	call GetItemHeldEffect
-	jr _HasHeldEffect
+	xor a
+	jmp BattlerHasHeldEffect
 
 ItemHasHeldEffect:
 ; z if item b has effect a (c = its parameter): for an item that isn't a battler's (a
-; Pokémon in a slot or in the party; the forks add its charm). Preserves a, b, de and hl.
+; party Pokémon's: its charm is MonCharmHasHeldEffect). Preserves a, b, de and hl.
 	push hl
 	push af
 	ld h, b
@@ -7120,7 +7121,7 @@ GetUserItem:
 	ld hl, wEnemyMonItem
 .go
 	ld b, [hl]
-	jr GetItemHeldEffect
+	jmp GetItemHeldEffect
 
 GetOpponentItem:
 ; Return the effect of the opponent's item in bc, and its id at hl.
@@ -7131,36 +7132,7 @@ GetOpponentItem:
 	ld hl, wBattleMonItem
 .go
 	ld b, [hl]
-; fallthrough
-GetItemHeldEffect:
-; Return the effect of item b in bc.
-	ld a, b
-	and a
-	ret z
-
-	push hl
-	call GetItemIndexFromID
-	ld b, h
-	ld c, l
-	ld a, BANK(ItemAttributes)
-	ld hl, ItemAttributes
-	call LoadIndirectPointer
-
-	ld bc, ITEMATTR_EFFECT
-	add hl, bc
-
-	ld a, BANK(ItemAttributes)
-	call GetFarByte
-
-	ld b, a
-
-	inc hl
-	ld a, BANK(ItemAttributes)
-	call GetFarByte
-
-	ld c, a
-	pop hl
-	ret
+	jmp GetItemHeldEffect
 
 AnimateCurrentMoveEitherSide:
 	push hl

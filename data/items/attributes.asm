@@ -5,7 +5,7 @@ MACRO item_attribute
 	dn \6, \7
 ENDM
 
-ItemAttributes:
+ItemAttributes::
 ; entries correspond to item ids (see constants/item_constants.asm)
 	indirect_table ITEMATTR_STRUCT_LENGTH, 1
 	indirect_entries NUM_ITEM_POCKET, ItemAttributes1

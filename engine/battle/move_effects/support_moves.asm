@@ -162,15 +162,16 @@ FollowMeRedirect::
 	ld a, [hl]
 	cp GRASS
 	jr z, .keep
-	ld a, [wBattleMonItem]
-	bit BATTLER_SLOT_ENEMY_F, b
-	jr z, .got_item
-	ld a, [wEnemyMonItem]
-.got_item
 	push bc
-	ld b, a
+	push de
+	ld e, 0
+	bit BATTLER_SLOT_ENEMY_F, b
+	jr z, .got_side
+	inc e
+.got_side
 	ld a, HELD_SAFETY_GOGGLES
-	farcall ItemHasHeldEffect
+	call SideHasHeldEffect
+	pop de
 	pop bc
 	jr z, .keep
 .redirect

@@ -1394,22 +1394,40 @@ SlotAbility:
 	pop hl
 	ret
 
+SlotCharmAbility:
+; a = the ability of the charm of the battler in slot c, or NO_ABILITY (also if the slot is
+; empty). Preserves bc, de and hl.
+	call SlotEmpty
+	ld a, NO_ABILITY
+	ret nz
+	push hl
+	ld hl, BSLOT_MON + BATTLEMON_CHARM
+	call ReadBattlerVar
+	pop hl
+	jmp CharmAbility
+
 SlotHasAbility::
-; z if the battler in slot c (loaded or stored) has ability a; nz if the slot is empty.
-; Preserves a, bc, de and hl.
+; z if the battler in slot c (loaded or stored) has ability a, its own or its charm's; nz if
+; the slot is empty. Preserves a, bc, de and hl.
 	push bc
 	ld b, a
 	call SlotAbility
+	cp b
+	call nz, SlotCharmAbility
 	cp b
 	ld a, b
 	pop bc
 	ret
 
 ForEachSlotAbility:
-; Call hl with a = each ability of the battler in slot c (NO_ABILITY if it's empty) until it
-; returns carry, and return that (no carry if none did). bc and de go to hl as they are.
+; Call hl with a = each ability of the battler in slot c (NO_ABILITY if it's empty; its
+; own, then its charm's) until it returns carry, and return that (no carry if none did). bc
+; and de go to hl as they are.
 	push hl
-	jr SlotAbility ; and "return" to hl
+	call SlotCharmAbility
+	push af
+	call SlotAbility
+	jmp ForEachAbilityThenCharm
 
 TargetAllyHasAbility::
 ; z if the ally of the battler opposite hBattleTurn's (the move's target) has ability a: nz

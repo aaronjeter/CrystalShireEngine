@@ -28,8 +28,7 @@ HealPartyMon:
 	ld hl, MON_STATUS
 	add hl, de
 	xor a
-	ld [hli], a
-	ld [hl], a
+	ld [hl], a ; (MON_CHARM, after it, stays)
 
 	ld hl, MON_MAXHP
 	add hl, de

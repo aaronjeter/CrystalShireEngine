@@ -1202,7 +1202,7 @@ AIPlayerTypeImmunity:
 	push bc
 	ld a, [wBattleMonItem]
 	ld b, a
-	farcall GetItemHeldEffect
+	call GetItemHeldEffect
 	ld a, b
 	pop bc
 	pop hl

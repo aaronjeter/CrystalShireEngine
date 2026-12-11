@@ -17,7 +17,7 @@ ConsumeHeldItem:
 	push af
 	ld a, [de]
 	ld b, a
-	farcall GetItemHeldEffect
+	call GetItemHeldEffect
 	ld hl, ConsumableEffects
 .loop
 	ld a, [hli]

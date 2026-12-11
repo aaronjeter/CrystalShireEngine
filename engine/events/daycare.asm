@@ -467,6 +467,11 @@ DayCare_GiveEgg:
 	ld hl, wEggMon
 	ld bc, BOXMON_STRUCT_LENGTH
 	rst CopyBytes
+	assert MON_STATUS == BOXMON_STRUCT_LENGTH && MON_CHARM == MON_STATUS + 1
+	xor a
+	ld [de], a ; no status
+	inc de
+	ld [de], a ; no charm
 
 	call GetBaseData
 	ld a, [wPartyCount]

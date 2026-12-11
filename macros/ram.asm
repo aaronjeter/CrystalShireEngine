@@ -86,7 +86,7 @@ ENDM
 MACRO party_struct
 	box_struct \1
 \1Status::         db
-\1Unused::         db
+\1Charm::          db ; party only (MON_CHARM)
 \1HP::             dw
 \1MaxHP::          dw
 \1Stats:: ; big endian
@@ -138,7 +138,8 @@ MACRO battle_struct
 \1PP::        ds NUM_MOVES
 \1Happiness:: db
 \1Level::     db
-\1Status::    ds 2
+\1Status::    db
+\1Charm::     db ; the party struct's MON_CHARM (charms in battle: engine/battle/charms.asm)
 \1HP::        dw
 \1MaxHP::     dw
 \1Stats:: ; big endian
