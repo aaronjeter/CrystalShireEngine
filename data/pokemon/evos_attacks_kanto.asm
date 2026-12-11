@@ -1386,6 +1386,7 @@ SlowpokeLearnset:
 	dbw 43, DRAIN_PUNCH
 	dbw 45, HEAL_PULSE
 	dbw 46, SAFEGUARD
+	dbw 47, TRICK_ROOM
 	dbw 50, RAIN_DANCE
 	dbw 55, HYDRO_PUMP
 	dbw 60, FUTURE_SIGHT
@@ -1687,6 +1688,7 @@ DrowzeeLearnset:
 	dbw 37, DRAIN_PUNCH
 	dbw 40, ENERVATE
 	dbw 43, PSYCHIC_M
+	dbw 45, TRICK_ROOM
 	dbw 46, SUCKER_PUNCH
 	dbw 50, SHADOW_BALL
 	dbw 55, DREAM_EATER
@@ -1790,6 +1792,7 @@ ExeggcuteLearnset:
 	dbw 37, EXTRASENSORY
 	dbw 40, PSYCHIC_M
 	dbw 43, INGRAIN
+	dbw 45, TRICK_ROOM
 	dbw 46, EGG_BOMB
 	dbw 50, CALM_MIND
 	dbw 55, EXPLOSION
@@ -2198,6 +2201,7 @@ MrMimeEvosAttacks:
 	dbw 37, ICY_WIND
 	dbw 40, PSYCHIC_M
 	dbw 43, MYSTICAL_FIRE
+	dbw 45, TRICK_ROOM
 	dbw 46, MOONBLAST
 	dbw 50, CALM_MIND
 	dbw 55, BATON_PASS
@@ -2258,6 +2262,7 @@ JynxLearnset:
 	dbw 37, MEDITATE
 	dbw 40, PSYCHIC_M
 	dbw 43, ICE_BEAM
+	dbw 45, TRICK_ROOM
 	dbw 46, CALM_MIND
 	dbw 50, HYPER_VOICE
 	dbw 52, AURORA_VEIL

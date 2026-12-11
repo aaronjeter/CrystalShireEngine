@@ -576,6 +576,7 @@ RaltsLearnset:
 	dbw 37, CALM_MIND
 	dbw 40, PSYCHIC_M
 	dbw 43, HYPER_VOICE
+	dbw 45, TRICK_ROOM
 	dbw 46, MOONBLAST
 	dbw 49, DREAM_EATER
 	dbw 52, RECOVER
@@ -1011,6 +1012,7 @@ MedititeLearnset:
 	dbw 37, ZEN_HEADBUTT
 	dbw 40, JUMP_KICK
 	dbw 43, BULK_UP
+	dbw 45, TRICK_ROOM
 	dbw 46, DRAIN_PUNCH
 	dbw 49, AURA_SPHERE
 	dbw 52, PSYCHIC_M
@@ -1376,6 +1378,7 @@ SpoinkLearnset:
 	dbw 37, LIGHT_SCREEN
 	dbw 40, POWER_GEM
 	dbw 43, PSYCHIC_M
+	dbw 45, TRICK_ROOM
 	dbw 46, CALM_MIND
 	dbw 49, SHADOW_BALL
 	dbw 52, FAERIEGLEAM
@@ -1402,6 +1405,7 @@ SpindaEvosAttacks:
 	dbw 38, BATON_PASS
 	dbw 41, FLAIL
 	dbw 44, BELLY_DRUM
+	dbw 46, TRICK_ROOM
 	dbw 48, EXTREMESPEED
 	dbw 52, DOUBLE_EDGE
 	dbw 60, THRASH
@@ -1579,6 +1583,7 @@ LunatoneEvosAttacks:
 	dbw 37, COSMIC_POWER
 	dbw 40, PSYCHIC_M
 	dbw 43, POWER_GEM
+	dbw 45, TRICK_ROOM
 	dbw 46, ROCK_SLIDE
 	dbw 49, MOONBLAST
 	dbw 52, ICE_BEAM
@@ -1604,6 +1609,7 @@ SolrockEvosAttacks:
 	dbw 37, COSMIC_POWER
 	dbw 40, ZEN_HEADBUTT
 	dbw 43, ROCK_SLIDE
+	dbw 45, TRICK_ROOM
 	dbw 46, FLAME_WHEEL
 	dbw 49, WILLOWISP
 	dbw 52, PSYCHO_CUT
@@ -1693,6 +1699,7 @@ BaltoyLearnset:
 	dbw 37, EXTRASENSORY
 	dbw 40, EARTHPOWER
 	dbw 43, COSMIC_POWER
+	dbw 45, TRICK_ROOM
 	dbw 46, POWER_GEM
 	dbw 49, PSYCHIC_M
 	dbw 52, EXPLOSION
@@ -1830,6 +1837,7 @@ KecleonEvosAttacks:
 	dbw 38, SCREECH
 	dbw 41, SLASH
 	dbw 44, SUBSTITUTE
+	dbw 46, TRICK_ROOM
 	dbw 47, SUCKER_PUNCH
 	dbw 50, BULK_UP
 	dbw 53, RECOVER
@@ -1858,6 +1866,7 @@ ShuppetLearnset:
 	dbw 39, SWORDS_DANCE
 	dbw 42, NIGHT_SLASH
 	dbw 45, DESTINY_BOND
+	dbw 46, TRICK_ROOM
 	dbw 48, SHADOW_BALL
 	dbw 51, MEAN_LOOK
 	dbw 54, PAIN_SPLIT
@@ -1889,6 +1898,7 @@ DuskullLearnset:
 	dbw 39, MEAN_LOOK
 	dbw 42, FIRE_PUNCH
 	dbw 45, ICE_PUNCH
+	dbw 46, TRICK_ROOM
 	dbw 48, THUNDERPUNCH
 	dbw 51, SHADOW_BALL
 	dbw 54, FUTURE_SIGHT
@@ -1951,6 +1961,7 @@ ChimechoLearnset:
 	dbw 38, EXTRASENSORY
 	dbw 41, PSYCHIC_M
 	dbw 44, RECOVER
+	dbw 46, TRICK_ROOM
 	dbw 47, FLASHCANNON
 	dbw 47, HEAL_PULSE
 	dbw 50, HYPER_VOICE

@@ -501,6 +501,7 @@ NatuLearnset:
 	dbw 37, HEX
 	dbw 40, PSYCHIC_M
 	dbw 43, CALM_MIND
+	dbw 45, TRICK_ROOM
 	dbw 46, HAZE
 	dbw 49, DARK_PULSE
 	dbw 52, ENERVATE
@@ -951,6 +952,7 @@ SlowkingEvosAttacks:
 	dbw 43, GRASS_KNOT
 	dbw 45, HEAL_PULSE
 	dbw 46, HEAL_BELL
+	dbw 47, TRICK_ROOM
 	dbw 50, RAIN_DANCE
 	dbw 60, HYDRO_PUMP
 	dbw 70, FUTURE_SIGHT
@@ -1048,6 +1050,7 @@ GirafarigLearnset:
 	dbw 37, ZEN_HEADBUTT
 	dbw 40, PSYCHIC_M
 	dbw 43, CALM_MIND
+	dbw 45, TRICK_ROOM
 	dbw 46, HYPER_VOICE
 	dbw 49, BODY_SLAM
 	dbw 52, RECOVER
@@ -1697,6 +1700,7 @@ StantlerLearnset:
 	dbw 37, ZEN_HEADBUTT
 	dbw 40, TAKE_DOWN
 	dbw 43, PSYCHIC_M
+	dbw 45, TRICK_ROOM
 	dbw 46, MEDITATE
 	dbw 49, DREAM_EATER
 	dbw 52, SWORDS_DANCE

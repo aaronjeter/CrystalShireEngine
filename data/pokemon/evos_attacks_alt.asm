@@ -220,6 +220,7 @@ GalladeEvosAttacks:
 	dbw 37, SWORDS_DANCE
 	dbw 40, LEAF_BLADE
 	dbw 43, ZEN_HEADBUTT
+	dbw 45, TRICK_ROOM
 	dbw 46, CROSS_CHOP
 	dbw 49, RECOVER
 	dbw 49, HEAL_PULSE
@@ -1335,6 +1336,7 @@ MrRimeEvosAttacks:
 	dbw 37, ICY_WIND
 	dbw 40, PSYCHIC_M
 	dbw 43, FREEZE_DRY
+	dbw 45, TRICK_ROOM
 	dbw 46, ICE_BEAM
 	dbw 50, MOONBLAST
 	dbw 55, CALM_MIND
