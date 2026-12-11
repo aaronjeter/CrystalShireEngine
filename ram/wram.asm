@@ -3519,6 +3519,8 @@ SECTION "Follower Palette", WRAMX, BANK[5]
 wFollowerColors:: ds 2 * PAL_COLOR_SIZE ; light, dark (from FollowerPalettes)
 wFollowerOBPal:: ds 1 palettes ; built by BuildFollowerOBPal for CopySpritePal
 wMonOBPalColors:: ds 2 * PAL_COLOR_SIZE ; light, dark for BuildMonOBPal
+	assert HIGH(wFollowerColors) != HIGH(wLYOverridesBackup) && HIGH(wMonOBPalColors + 2 * PAL_COLOR_SIZE - 1) != HIGH(wLYOverridesBackup), \
+		"battle animations clear the page of wLYOverridesBackup"
 
 
 SECTION "Wild Spawn Emotes", WRAM0
@@ -3879,3 +3881,5 @@ wWildDoublePartner:: db ; the second wild Pokémon of the next wild battle (0: a
 wWildDoublePartnerLevel:: db
 wWildDoublePartnerObject:: db ; the partner's map object, if it's a spawn (0: none)
 wSpawnPartners:: ds NUM_OBJECTS ; each spawn's partner map object (0: none)
+	assert HIGH(wWildDoublePartner) != HIGH(wLYOverridesBackup) && HIGH(wSpawnPartners + NUM_OBJECTS - 1) != HIGH(wLYOverridesBackup), \
+		"battle animations clear the page of wLYOverridesBackup"

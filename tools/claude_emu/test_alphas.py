@@ -60,7 +60,7 @@ def rom_addr(g, label):
     return a if b == 0 else b * 0x4000 + a - 0x4000
 
 
-SPOT_X, SPOT_Y = 12, 10
+SPOT_X, SPOT_Y = 15, 10  # (5 tiles from the warp point: on screen, out of an Aggressive spawn's sight)
 
 
 def spot_bytes(g, mapc=None, x=SPOT_X, y=SPOT_Y, species=0, level=0, chance=100, flag=None, rule=0, gone=None):
@@ -431,9 +431,18 @@ def case_level():
 
 
 def battle_alpha(g, party, items=()):
-    a = alphas_of(g)[0]
+    # the party first, indoors, then a fresh arrival: set_party takes long enough for a
+    # spawn, the alpha too, to walk into the player and start its own battle
     if party:
+        g.run_script('TestScript:\n\twarp CHERRYGROVE_POKECENTER_1F, 3, 5\n\tend\n')
+        g.frames(300)
         g.set_party(party, items=items)
+        warp(g)
+    a = alphas_of(g)[0]
+    # the map's other spawns go: one walking into the player would start its own battle
+    for s in spawns(g):
+        if s['obj'] != a['obj']:
+            callasm(g, f'\tld a, {s["obj"]}\n' + far(g, 'RemoveWildSpawn'))
     g.wr('hLastTalked', [a['obj']])
     b, ad = g.sym['WildSpawnScript']
     g.wr('wOptions', [0x01 | SCENE_OFF])
@@ -490,7 +499,7 @@ def case_catch():
 def beat(g, alpha):
     g.wr('wLevelCap', [100])
     if alpha:
-        battle_alpha(g, [('MEWTWO', 80, None, ['PSYCHIC_M'])])
+        g.fought_alpha = battle_alpha(g, [('MEWTWO', 80, None, ['PSYCHIC_M'])])
     exp0 = int.from_bytes(bytes(g.rd('wPartyMon1Exp', 3)), 'big')
     r = Battle(g, [('move', 0)] * 3).run(end_presses=0)
     log = r[-1]['log']
@@ -501,8 +510,8 @@ def beat(g, alpha):
 def case_beat():
     g = nest_game()
     g.clear_bag()
-    a = alphas_of(g)[0]
     gained, log = beat(g, True)
+    a = g.fought_alpha  # (battle_alpha places it again: its species and level may differ from the first)
     text = ''
     for _ in range(80):
         g.frames(10)

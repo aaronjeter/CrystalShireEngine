@@ -348,6 +348,8 @@ WRAMX 5
 	"GBC Video"
 	org $d300
 	"Battle Animations"
+	"Wild Double RAM"
+	"Follower Palette"
 	org $d500
 	"Pokedex Listings"
 WRAMX 6

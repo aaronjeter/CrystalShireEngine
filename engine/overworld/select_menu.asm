@@ -77,14 +77,26 @@ UseRegisteredItem:
 
 .Overworld:
 	call ReanchorMap
-	ld a, 1
+	xor a
+	ld [wUsingHMItem], a
+	inc a
 	ld [wUsingItemWithSelect], a
 	call DoItemEffect
 	xor a
 	ld [wUsingItemWithSelect], a
 	ld a, [wItemEffectSucceeded]
 	cp 1
-	jr nz, ._cantuse
+	jr z, .used
+	; field items like the Bird Whistle set wUsingHMItem and print their own
+	; message, or none when the player backs out of the fly map
+	ld a, [wUsingHMItem]
+	and a
+	jr z, ._cantuse
+	call CloseText
+	and a
+	ret
+
+.used
 	scf
 	ld a, HMENURETURN_SCRIPT
 	ldh [hMenuReturn], a

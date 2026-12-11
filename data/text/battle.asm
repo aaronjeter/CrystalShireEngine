@@ -322,9 +322,8 @@ BattleText_GotAwaySafely:
 	prompt
 
 BattleText_UserFledUsingAStringBuffer1:
-	text "<USER>"
-	line "fled using a"
-	cont "@"
+	text "<USER> escaped"
+	line "with @"
 	text_ram wStringBuffer1
 	text "!"
 	prompt

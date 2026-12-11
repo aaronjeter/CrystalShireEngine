@@ -245,11 +245,10 @@ def spawns(g):
     """{object: {...}} of the map's spawns"""
     out = {}
     size = 16
-    base = g.sym['wMapObjects'][1]
     spr1 = g.const('SPRITE_MON_1')
     words = g.rd('wMonSpriteSpecies', 32)
     for obj in range(1, 19):
-        o = g.rd(base + obj * size, size)
+        o = g.rd(f'wMapObjects+{obj * size}', size)  # (by label: WRAM bank 1)
         if o[8] != g.const('OBJECTTYPE_WILDSPAWN') or o[1] < spr1:
             continue
         slot = o[1] - spr1
