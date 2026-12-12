@@ -1,7 +1,7 @@
-	frame 0, 16
-	frame 1, 16
-	frame 2, 16
-	frame 3, 16
-	frame 4, 16
-	frame 0, 16
+	frame 3, 08
+	frame 1, 10
+	frame 0, 06
+	frame 2, 10
+	frame 4, 14
+	frame 2, 08
 	endanim
