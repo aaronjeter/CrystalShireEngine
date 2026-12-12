@@ -327,11 +327,11 @@ BattleAnimFrameData:
 	battleoamend
 
 .Frameset_PokeBall5:
-	battleoamframe BATTLE_ANIM_OAMSET_0A,  7
-	battleoamframe BATTLE_ANIM_OAMSET_0B,  7
-	battleoamframe BATTLE_ANIM_OAMSET_0A,  7
-	battleoamframe BATTLE_ANIM_OAMSET_0B,  7, OAM_X_FLIP
-	battleoamframe BATTLE_ANIM_OAMSET_0A,  7
+	battleoamframe BATTLE_ANIM_OAMSET_0A,  5
+	battleoamframe BATTLE_ANIM_OAMSET_0B,  5
+	battleoamframe BATTLE_ANIM_OAMSET_0A,  5
+	battleoamframe BATTLE_ANIM_OAMSET_0B,  5, OAM_X_FLIP
+	battleoamframe BATTLE_ANIM_OAMSET_0A,  5
 	battleoamend
 
 .Frameset_DragonRage:

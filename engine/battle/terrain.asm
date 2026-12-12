@@ -50,6 +50,8 @@ StartTerrain::
 	ld a, TERRAIN_TURNS
 	ld [wTerrainCount], a
 	call SetFieldTint
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
 	ld hl, TerrainStartTexts
 	; fallthrough
 
@@ -74,7 +76,8 @@ TerrainStartTexts:
 
 SetFieldTintForLayout::
 ; LoadSGBLayout, a = SCGB_*: the terrain's tint goes on with the battle screen's palettes and
-; off with any other screen's. Preserves all registers.
+; off with any other screen's, from the palette update that shows the layout. Preserves all
+; registers.
 	push af
 	push bc
 	push de
@@ -123,7 +126,7 @@ SetFieldTint:
 	; fallthrough
 
 WriteFieldTint:
-; wFieldTint = de, and a palette update.
+; wFieldTint = de, shown from the next palette update.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wFieldTint)
@@ -136,8 +139,6 @@ WriteFieldTint:
 	ld [hl], d
 	pop af
 	ldh [rSVBK], a
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
 	ret
 
 TerrainTints:

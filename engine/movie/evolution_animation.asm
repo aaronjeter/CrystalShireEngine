@@ -88,7 +88,7 @@ EvolutionAnimation:
 	ld de, MUSIC_EVOLUTION
 	call PlayMusic
 
-	ld c, 80
+	ld c, 30
 	call DelayFrames
 
 	ld c, TRUE
@@ -173,7 +173,7 @@ EvolutionAnimation:
 
 .AnimationSequence:
 	call ClearJoypad
-	lb bc, 1, 2 * 7 ; flash b times, wait c frames in between
+	lb bc, 3, 2 * 5 ; flash b times, wait c frames in between
 .loop
 	push bc
 	call .WaitFrames_CheckPressedB
@@ -223,9 +223,13 @@ EvolutionAnimation:
 	add hl, de
 	dec b
 	jr nz, .loop1
-	ld a, $1
+; the picture is in the top two thirds of the screen: update those
+	xor a
+	ldh [hBGMapThird], a
+	inc a
 	ldh [hBGMapMode], a
-	call WaitBGMap
+	ld c, 2
+	call DelayFrames
 	pop bc
 	ret
 

@@ -1895,7 +1895,9 @@ DoublesEnemySendIn:
 
 DoublesEntrances:
 ; Spikes, then the entrance ability, for each battler in wDoublesNewMons, in Speed order.
+; The screen is redrawn after a battler's turn only when it changed (text, an animation).
 	call DoublesComputeSpeedOrder
+	call DrawLoadedBattlers
 	ld c, 0
 .loop
 	push bc
@@ -1914,14 +1916,25 @@ DoublesEntrances:
 	call DoublesSwapIn
 	call DoublesLoadFoeFor
 	push bc
-	call DrawLoadedBattlers
+	farcall DoublesScreenSum
 	pop bc
+	push de
 	call DoublesSetTurn
 	call SpikesDamage
 	call HasUserFainted
-	jr z, .next
+	jr z, .redraw_if_changed
 	farcall Check_Entrance_Ability
-	call DrawLoadedBattlers ; (its animation draws where singles has the pics)
+.redraw_if_changed
+	farcall DoublesScreenSum
+	pop hl
+	ld a, h
+	cp d
+	jr nz, .redraw
+	ld a, l
+	cp e
+	jr z, .next
+.redraw
+	call DrawLoadedBattlers ; (an animation draws where singles has the pics)
 .next
 	pop bc
 	inc c

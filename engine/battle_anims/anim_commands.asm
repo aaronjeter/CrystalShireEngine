@@ -33,7 +33,7 @@ endc
 
 _PlayBattleAnim:
 	call DoublesInitAnimMap
-	ld c, 6
+	ld c, 3
 	call DelayFrames
 
 	call BattleAnimAssignPals
@@ -60,9 +60,16 @@ _PlayBattleAnim:
 	ld a, 1
 	ldh [hBGMapMode], a
 
-	ld c, 3
-	call DelayFrames
-	jmp WaitSFX
+	call DelayFrame
+; wait for the sound effect to end, at most BATTLE_ANIM_SFX_WAIT frames
+	ld c, BATTLE_ANIM_SFX_WAIT
+.wait_sfx
+	call IsSFXPlaying
+	ret c
+	call DelayFrame
+	dec c
+	jr nz, .wait_sfx
+	ret
 
 BattleAnimRunScript:
 	ld a, [wFXAnimID + 1]

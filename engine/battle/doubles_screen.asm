@@ -985,16 +985,20 @@ DoublesRevealAreaPic:
 	ld a, [DSCR_ANIMSLOT]
 	call DoublesPlacePic
 	call CopyTilemapAtOnce
-	ld c, 2
-	call DelayFrames
+	call DelayFrame
 	ld a, [DSCR_ANIMSLOT]
 	call DoublesGetGeometry
 	ld bc, DSG_PIC_SIZE
 	add hl, bc
 	ld a, [DSCR_STEP]
 	cp [hl]
-	inc a
+	jr nc, .risen
+	add 2 ; two rows a step
+	cp [hl]
 	jr c, .step
+	ld a, [hl] ; the last step shows it whole
+	jr .step
+.risen
 	ld a, [DSCR_AREA]
 	and a
 	jr nz, .enemy
@@ -1059,7 +1063,7 @@ DoublesEnemyEntranceAnim:
 	set DOUBLES_PIC_ANIM_BANK1_F, a ; it ends on the copy of its pic in VRAM bank 1
 	ldh [hDoublesScreen], a
 .animate
-	lb de, $0, ANIM_MON_SLOW
+	lb de, $0, ANIM_MON_NORMAL
 	predef AnimateFrontpic
 	ldh a, [hDoublesScreen]
 	res DOUBLES_PIC_ANIM_BANK1_F, a

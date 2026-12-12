@@ -208,7 +208,7 @@ BattleAnimFunc_PokeBall:
 	ld hl, BATTLEANIMSTRUCT_VAR2
 	add hl, bc
 	ld a, [hl]
-	sub $4
+	sub $8
 	ld [hl], a
 	ret nz
 	ld a, BATTLE_ANIM_FRAMESET_POKE_BALL_4

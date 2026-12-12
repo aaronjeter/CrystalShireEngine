@@ -116,12 +116,10 @@ BattleAnim_ThrowPokeBall:
 	anim_wait 32
 	anim_sound 0, 1, SFX_BALL_BOUNCE
 	anim_wait 32
-	anim_wait 32
-	anim_wait 32
 	anim_wait 8
 	anim_setvar $0
 .Loop:
-	anim_wait 48
+	anim_wait 36
 	anim_checkpokeball
 	anim_if_var_equal $1, .Click
 	anim_if_var_equal $2, .BreakFree
@@ -347,13 +345,13 @@ BattleAnim_EnemyDamage:
 	anim_wait 5
 	anim_bgeffect BATTLE_BG_EFFECT_SHOW_MON, $0, BG_EFFECT_TARGET, $0
 	anim_wait 5
-	anim_loop 3, .loop
+	anim_loop 2, .loop
 	anim_ret
 
 BattleAnim_EnemyStatDown:
 	anim_call BattleAnim_UserObj_1Row
 	anim_bgeffect BATTLE_BG_EFFECT_VIBRATE_MON, $0, BG_EFFECT_TARGET, $0
-	anim_wait 40
+	anim_wait 24
 	anim_call BattleAnim_ShowMon_1
 	anim_wait 1
 	anim_ret
@@ -361,14 +359,14 @@ BattleAnim_EnemyStatDown:
 BattleAnim_PlayerStatDown:
 	anim_call BattleAnim_UserObj_1Row
 	anim_bgeffect BATTLE_BG_EFFECT_WOBBLE_PLAYER, $0, $0, $0
-	anim_wait 40
+	anim_wait 24
 	anim_call BattleAnim_ShowMon_1
 	anim_wait 1
 	anim_ret
 
 BattleAnim_PlayerDamage:
-	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_Y, $20, $2, $20
-	anim_wait 40
+	anim_bgeffect BATTLE_BG_EFFECT_SHAKE_SCREEN_Y, $14, $2, $20
+	anim_wait 22
 	anim_ret
 
 BattleAnim_Wobble:

@@ -124,28 +124,28 @@ PokecenterNurseScript:
 	iffalse .done
 
 	farwritetext NurseTakePokemonText
-	pause 20
+	pause 8
 	turnobject LAST_TALKED, LEFT
-	pause 10
+	pause 5
 	special HealParty
 	playmusic MUSIC_NONE
 	setval HEALMACHINE_POKECENTER
 	special HealMachineAnim
-	pause 30
+	pause 15 ; the rest of MUSIC_HEAL after the machine's flashes
 	special RestartMapMusic
 	turnobject LAST_TALKED, DOWN
-	pause 10
+	pause 5
 
 	farwritetext NurseReturnPokemonText
-	pause 20
+	pause 8
 
 .done
 	farwritetext NurseGoodbyeText
 
 	turnobject LAST_TALKED, UP
-	pause 10
+	pause 5
 	turnobject LAST_TALKED, DOWN
-	pause 10
+	pause 5
 
 	waitbutton
 	closedialog

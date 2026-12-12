@@ -2482,7 +2482,7 @@ EnemyMonFaint:
 
 	ld a, $1
 	ldh [hBGMapMode], a
-	ld c, 60
+	ld c, 30
 	call DelayFrames
 
 	ld a, [wBattleMode]
@@ -4291,8 +4291,15 @@ SendOutPlayerMon:
 	jr c, .statused
 	ld a, $f0
 	ld [wCryTracks], a
+	ldh a, [hDoublesScreen]
+	rra ; DOUBLES_SCREEN_F
 	ld a, [wCurPartySpecies]
-	call PlayStereoCry	
+	jr c, .cry_no_wait ; double battles: the next send-out starts while it plays
+	call PlayStereoCry
+	jr .cried
+.cry_no_wait
+	call PlayStereoCry2
+.cried
 	ld a, [wDoublesDeferEntrance]
 	and a
 	jr nz, .statused ; double battles: DoublesEntrances runs it later

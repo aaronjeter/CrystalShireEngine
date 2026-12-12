@@ -553,7 +553,6 @@ Text_BattleEffectActivate::
 	text_end
 
 _BattleStatWentWayUpText::
-	text_pause
 	text "<SCROLL>went way up!"
 	prompt
 
@@ -568,7 +567,6 @@ Text_BattleFoeEffectActivate::
 	text_end
 
 _BattleStatSharplyFellText::
-	text_pause
 	text "<SCROLL>sharply fell!"
 	prompt
 

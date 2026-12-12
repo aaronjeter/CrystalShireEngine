@@ -861,6 +861,9 @@ DEF BG_EFFECT_STRUCT_PARAM       rb
 DEF BG_EFFECT_STRUCT_LENGTH EQU _RS
 DEF NUM_BG_EFFECTS EQU 5 ; see wActiveBGEffects
 
+; frames _PlayBattleAnim waits at most for an animation's last sound effect
+DEF BATTLE_ANIM_SFX_WAIT EQU 8
+
 ; anim_bgeffect battle turn values for some effects
 	const_def
 	const BG_EFFECT_TARGET ; 0

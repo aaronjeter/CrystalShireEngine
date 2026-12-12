@@ -4,10 +4,8 @@ AnimateHPBar:
 	jmp ApplyTilemapInVBlank
 
 _AnimateHPBar:
-; Code in here treat the HP bar for update frequency as
-; if it had 96 pixels. This makes the HP bar animate
-; in 30fps (60fps makes it too fast), while numbers update
-; at 60fps frequency.
+; Code in here treats the HP bar as if it had 96 pixels
+; and moves 2 of them per frame.
 	ld a, [wWhichHPBar]
 	cp 2
 	jr nz, .not_party
@@ -122,7 +120,8 @@ HPBarAnim_UpdateVariables:
 	and a
 	jr nz, .inc
 	ld a, [hli]
-	dec a
+	sub 2
+	jr c, .animdone
 	cp [hl]
 	jr c, .animdone
 	jr z, .animdone
@@ -130,7 +129,7 @@ HPBarAnim_UpdateVariables:
 
 .inc
 	ld a, [hli]
-	inc a
+	add 2
 	cp [hl]
 	jr nc, .animdone
 .incdecdone
