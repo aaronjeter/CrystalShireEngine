@@ -2138,7 +2138,7 @@ CheckWildSpawnTouch::
 	jmp CallScript
 
 WildSpawnSpottedScript:
-	showemote EMOTE_SHOCK, LAST_TALKED, 15
+	showemote EMOTE_SHOCK, LAST_TALKED, 7
 	end
 
 WildSpawnMoveScript:
@@ -2324,7 +2324,7 @@ WildSpawnLoadBattle:
 	ld [wWildSpawnBattle], a
 	call .Partner
 	ld a, [wTempWildMonSpecies]
-	jmp PlayMonCry
+	jmp PlayMonCry2 ; (the battle transition starts while it plays)
 
 .Partner:
 ; a linked partner joins: a wild double battle

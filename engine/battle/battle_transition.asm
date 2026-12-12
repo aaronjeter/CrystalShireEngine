@@ -272,7 +272,15 @@ StartTrainerBattle_SetUpBGMap:
 StartTrainerBattle_Flash:
 	call .DoFlashAnimation
 	ret nc
-	jr StartTrainerBattle_NextScene
+	ld a, [wOtherTrainerClass]
+	and a
+	jr nz, StartTrainerBattle_NextScene
+; a wild battle flashes once: on to the scene after the three flashes
+	ld hl, wJumptableIndex
+	ld a, [hl]
+	add 3
+	ld [hl], a
+	ret
 
 .DoFlashAnimation:
 	ld a, [wTimeOfDayPalset]
@@ -398,8 +406,18 @@ endr
 	call .load
 	ld a, 1
 	ldh [hBGMapMode], a
+	ld a, [wOtherTrainerClass]
+	and a
+	jr nz, .two_frames
+; a wild battle spins twice as fast: steps of 1 and 2 frames in turn
+	ld a, [wBattleTransitionCounter]
+	and 1
+	call nz, DelayFrame
+	jr .next_step
+.two_frames
 	call DelayFrame
 	call DelayFrame
+.next_step
 	ld hl, wBattleTransitionCounter
 	inc [hl]
 	ret
