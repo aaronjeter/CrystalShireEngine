@@ -2216,5 +2216,35 @@
 	const EVENT_BATTLE_RESORT_FALKNER ; set = hidden (set on every map load)
 	const EVENT_BATTLE_RESORT_REPORTER ; set = hidden (set on every map load)
 	const EVENT_BATTLE_RESORT_TOWER_FAN ; set = hidden (set on every map load)
+; the gone flags of the alpha spots (data/wild/alpha_spots.asm), cleared on a Johto League win
+DEF EVENT_ALPHA_JOHTO_FIRST EQU const_value
+	const EVENT_ALPHA_ROUTE_32
+	const EVENT_ALPHA_ILEX_FOREST
+	const EVENT_ALPHA_ROUTE_37
+	const EVENT_ALPHA_BURNED_TOWER_B1F
+	const EVENT_ALPHA_MOUNT_MORTAR_1F_OUTSIDE
+	const EVENT_ALPHA_ROUTE_44
+	const EVENT_ALPHA_ROUTE_45
+DEF EVENT_ALPHA_JOHTO_END EQU const_value
+; the gone flags of the alpha spots (data/wild/alpha_spots.asm), cleared on a Kanto League win
+DEF EVENT_ALPHA_KANTO_FIRST EQU const_value
+	const EVENT_ALPHA_VIRIDIAN_FOREST
+	const EVENT_ALPHA_MT_MOON_1F
+	const EVENT_ALPHA_ROCK_TUNNEL_B1F
+	const EVENT_ALPHA_ROUTE_10
+	const EVENT_ALPHA_ROUTE_17
+	const EVENT_ALPHA_DIGLETTS_CAVE
+	const EVENT_ALPHA_CINNABAR_VOLCANO
+DEF EVENT_ALPHA_KANTO_END EQU const_value
+; the gone flags of the alpha spots (data/wild/alpha_spots.asm), cleared on a Hoenn League win
+DEF EVENT_ALPHA_HOENN_FIRST EQU const_value
+	const EVENT_ALPHA_ROUTE_102
+	const EVENT_ALPHA_PETALBURG_WOODS
+	const EVENT_ALPHA_GRANITE_CAVE_B3F
+	const EVENT_ALPHA_ROUTE_113
+	const EVENT_ALPHA_LAVARIDGE_DESERT
+	const EVENT_ALPHA_ROUTE_120
+	const EVENT_ALPHA_MT_PYRE
+DEF EVENT_ALPHA_HOENN_END EQU const_value
 	const_next 2560
 DEF NUM_EVENTS EQU const_value ; a00

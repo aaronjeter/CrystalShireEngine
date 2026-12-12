@@ -70,6 +70,7 @@ SilverLeagueLancesRoomLanceScript:
 	clearevent EVENT_GOT_ENTEI
 	clearevent EVENT_FOUGHT_HO_OH
 	clearevent EVENT_FOUGHT_LUGIA
+	callasm ResetJohtoAlphaSpots
 	checkevent EVENT_RELEASED_THE_BEASTS
 	iffalse .BeastsNotReleased
 	special RespawnRaikou

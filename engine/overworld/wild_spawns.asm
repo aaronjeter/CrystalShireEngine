@@ -465,7 +465,10 @@ AddAlphaSpotSpawn::
 .fixed_species
 	ld a, [wAlphaSpotEntry + ALPHA_SPOT_LEVEL]
 	and a
-	jr nz, .got_level
+	jr z, .map_level
+	bit 7, a ; ALPHA_PLUS
+	jr z, .got_level
+.map_level
 	farcall ChooseWildSpawnMon ; (for the map's spawn level)
 	jp nz, .fail
 .got_level
@@ -481,7 +484,13 @@ AddAlphaSpotSpawn::
 	ld a, [wAlphaSpotEntry + ALPHA_SPOT_LEVEL]
 	and a
 	jr z, .spawn_level
+	bit 7, a ; ALPHA_PLUS
+	jr nz, .plus_level
 	ld [wCurPartyLevel], a
+	jr .level_done
+.plus_level
+	and ~ALPHA_PLUS
+	farcall AlphaSpawnLevelBy
 	jr .level_done
 .spawn_level
 	farcall AlphaSpawnLevel

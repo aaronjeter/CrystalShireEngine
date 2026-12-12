@@ -429,6 +429,7 @@ DEF WILD_ALPHA_CAUGHT_F EQU 2 ; the alpha was caught
 DEF MAX_ALPHA_SPOTS EQU 4 ; on the map at once
 DEF ALPHA_SPOT_MIN_DISTANCE EQU 2 ; steps from the player on arrival (else it's skipped)
 DEF ALPHA_RANDOM EQU 0 ; alpha_spot species: from the map's spawn table
+DEF ALPHA_PLUS EQU $80 ; alpha_spot level ALPHA_PLUS + n: the map's spawn level + n (not past the level cap)
 DEF ALPHA_NO_FLAG EQU -1 ; alpha_spot condition or gone flag: none
 	const_def
 	const ALPHA_IF_SET   ; the condition flag must be set
@@ -440,7 +441,7 @@ DEF ALPHA_SPOT_MAP       rb
 DEF ALPHA_SPOT_X         rb ; map object coordinates (+ 4)
 DEF ALPHA_SPOT_Y         rb
 DEF ALPHA_SPOT_SPECIES   rw ; index, or ALPHA_RANDOM
-DEF ALPHA_SPOT_LEVEL     rb ; or 0: the map's spawn level + ALPHA_LEVEL_BONUS
+DEF ALPHA_SPOT_LEVEL     rb ; or 0: the map's spawn level + ALPHA_LEVEL_BONUS; or ALPHA_PLUS + n
 DEF ALPHA_SPOT_CHANCE    rb ; percent, rolled on each arrival
 DEF ALPHA_SPOT_FLAG      rw ; or ALPHA_NO_FLAG
 DEF ALPHA_SPOT_RULE      rb ; ALPHA_IF_SET or ALPHA_IF_CLEAR

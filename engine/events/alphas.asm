@@ -30,12 +30,16 @@ RollWildAlpha::
 AlphaSpawnLevel::
 ; wCurPartyLevel += ALPHA_LEVEL_BONUS for an alpha being placed, but not past
 ; wLevelCap (a spawn already past it keeps its level).
+	ld a, ALPHA_LEVEL_BONUS
+AlphaSpawnLevelBy::
+; The same with a levels to add.
+	ld c, a
 	ld a, [wWildAlpha]
 	bit WILD_ALPHA_F, a
 	ret z
 	ld a, [wCurPartyLevel]
 	ld b, a
-	add ALPHA_LEVEL_BONUS
+	add c
 	ld c, a
 	ld a, [wLevelCap]
 	cp c
@@ -67,6 +71,36 @@ AlphaSpawnBehavior::
 	and ~(OW_NOCTURNAL | OW_DIURNAL | OW_TIMID | OW_SLUGGISH)
 	or OW_BOLD
 	ld [hl], a
+	ret
+
+ResetJohtoAlphaSpots::
+; The gone flags of Johto's alpha spots are cleared (on a Johto League win).
+	ld de, EVENT_ALPHA_JOHTO_FIRST
+	ld c, EVENT_ALPHA_JOHTO_END - EVENT_ALPHA_JOHTO_FIRST
+	jr ResetAlphaSpotFlags
+
+ResetKantoAlphaSpots::
+; The same for Kanto's (on a Kanto League win).
+	ld de, EVENT_ALPHA_KANTO_FIRST
+	ld c, EVENT_ALPHA_KANTO_END - EVENT_ALPHA_KANTO_FIRST
+	jr ResetAlphaSpotFlags
+
+ResetHoennAlphaSpots::
+; The same for Hoenn's (on a Hoenn League win).
+	ld de, EVENT_ALPHA_HOENN_FIRST
+	ld c, EVENT_ALPHA_HOENN_END - EVENT_ALPHA_HOENN_FIRST
+ResetAlphaSpotFlags:
+; Clears c event flags from de on.
+.loop
+	push bc
+	push de
+	ld b, RESET_FLAG
+	call EventFlagAction
+	pop de
+	inc de
+	pop bc
+	dec c
+	jr nz, .loop
 	ret
 
 InitAlphaSpots::
