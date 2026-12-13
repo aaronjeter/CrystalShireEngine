@@ -2296,7 +2296,7 @@ WildSpawnScript::
 	callasm WildSpawnAlphaDrop
 	iffalse .done
 	opentext
-	getitemname STRING_BUFFER_3, ITEM_FROM_MEM
+	getitemname STRING_BUFFER_3, USE_SCRIPT_VAR
 	giveitem ITEM_FROM_MEM
 	iffalse .bag_full
 	showitempicture

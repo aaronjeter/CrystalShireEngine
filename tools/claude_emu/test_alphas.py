@@ -19,6 +19,7 @@ Cases:
   drops   - WildSpawnAlphaDrop many times: the tiers' rates and its type item
   hard    - Hard mode: full EVs (level x 4 / 256 scaled)
 """
+import re
 import sys
 from collections import Counter
 
@@ -549,6 +550,10 @@ def case_beat():
         g.press('A', hold=2, after=6)
     check('beat: "The alpha dropped" a thing', 'The alpha dropped' in text, text[-300:])
     check('beat: put in the bag', 'put the' in text or 'Pocket' in text or 'pocket' in text, text[-300:])
+    flat = ' '.join(text.split())
+    m = re.search(r'alpha dropped (.+?)!', flat)
+    check('beat: the drop text names the item put in the bag', bool(m) and f'put the {m.group(1)} in' in flat,
+          flat[-300:])
     # Exp: the same species and level from a normal battle, x1.5
     g2 = nest_game(nest=False)
     sp_index = a['word'] & 0x3fff
