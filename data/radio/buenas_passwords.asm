@@ -9,7 +9,7 @@ BuenasPasswordTable:
 	dw .JohtoTowns
 	dw .Types
 	dw .Moves
-	dw .XItems
+	dw .ExpCandies
 	dw .RadioStations
 	assert_table_length NUM_PASSWORD_CATEGORIES
 
@@ -30,6 +30,6 @@ BuenasPasswordTable:
 .Types:         db BUENA_STRING,  6, "Flying@", "Bug@", "Grass@"
 .Moves:         db BUENA_MOVE,   12
                 dw TACKLE, GROWL, MUD_SLAP
-.XItems:        db BUENA_ITEM,   12
-                dw X_ATTACK, X_DEFEND, X_SPEED
+.ExpCandies:    db BUENA_ITEM,   12
+                dw EXP_CANDY_S, EXP_CANDY_M, EXP_CANDY_L
 .RadioStations: db BUENA_STRING, 13, "#mon Talk@", "#mon Music@", "Lucky Channel@"
