@@ -325,12 +325,19 @@ def item_indexes(constants_path):
     """{item constant: 16-bit index} from constants/item_constants.asm."""
     v = 0
     out = {}
+    in_macro = False
     for line in open(constants_path, encoding='utf-8', errors='replace'):
         line = line.split(';')[0].strip()
         if not line:
             continue
         t = line.split()
-        if t[0] == 'const_def':
+        if t[0] == 'MACRO':
+            in_macro = True
+        elif t[0] == 'ENDM':
+            in_macro = False
+        elif in_macro:
+            continue
+        elif t[0] == 'const_def':
             v = int(t[1], 0) if len(t) > 1 and not t[1].startswith(',') else 0
         elif t[0] == 'const_align':
             n = 1 << int(t[1])
