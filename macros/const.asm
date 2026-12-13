@@ -65,6 +65,13 @@ MACRO no_engine_flag
 	DEF scratch_event_value += 1
 ENDM
 
+; engine_flag_name NAME: fails the build when the game defines no engine flag NAME.
+MACRO engine_flag_name
+	if !DEF(\1)
+		fail "\1 is used by engine code: define it in game/engine_flags.asm with a row in game/engine_flags_table.asm"
+	endc
+ENDM
+
 ; engine_event NAME: fails the build when the game defines no event flag NAME.
 MACRO engine_event
 	if !DEF(\1)

@@ -1,4 +1,4 @@
-; EngineFlags indexes (see data/events/engine_flags.asm)
+; EngineFlags indexes (see game/engine_flags_table.asm)
 	const_def
 ; wPokegearFlags
 	const ENGINE_RADIO_CARD

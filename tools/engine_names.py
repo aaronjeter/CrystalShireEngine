@@ -4,6 +4,8 @@
 constants/engine_event_flags.asm: every EVENT_* name in the engine's code.
 Each game defines these in game/event_flags.asm, or gives an unused one a
 scratch bit with no_engine_flag.
+constants/engine_flag_names.asm: every ENGINE_* name in the engine's code.
+Each game defines these in game/engine_flags.asm and game/engine_flags_table.asm.
 
 Usage: tools/engine_names.py [ROOT] [--check]
 --check prints the differences and exits 1 instead of writing.
@@ -21,6 +23,10 @@ LISTS = [
      '; Event flag names that engine code uses (written by tools/engine_names.py).\n'
      '; Each game defines them in game/event_flags.asm, or gives an unused one a\n'
      '; scratch bit with no_engine_flag.\n'),
+    ('constants/engine_flag_names.asm', r'\bENGINE_[A-Z0-9_]*[A-Z0-9]\b', 'engine_flag_name',
+     '; Engine flag names that engine code uses (written by tools/engine_names.py).\n'
+     '; Each game defines them in game/engine_flags.asm, with a row in\n'
+     '; game/engine_flags_table.asm (a spare saved bit for a feature it lacks).\n'),
 ]
 
 

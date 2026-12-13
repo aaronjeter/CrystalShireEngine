@@ -80,4 +80,4 @@ EngineFlagAction::
 	ld [de], a
 	ret
 
-INCLUDE "data/events/engine_flags.asm"
+INCLUDE "game/engine_flags_table.asm"

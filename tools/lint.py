@@ -21,7 +21,7 @@ Rules
   gifts     a held item given without `iffalse` after it (the Held pocket can
             fill up: it has fewer slots than there are held items)
   engine    the generated lists of names engine code uses
-            (constants/engine_event_flags.asm) are out of date: run
+            (constants/engine_event_flags.asm, engine_flag_names.asm) are out of date: run
             tools/engine_names.py
 """
 import collections
