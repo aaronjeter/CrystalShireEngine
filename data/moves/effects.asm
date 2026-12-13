@@ -1753,11 +1753,14 @@ RapidSpin:
 	stab
 	damagevariation
 	checkhit
+	effectchance
 	moveanim
 	failuretext
 	applydamage
 	criticaltext
 	supereffectivetext
+	speedup
+	statupmessage
 	clearhazards
 	checkfaint
 	buildopponentrage

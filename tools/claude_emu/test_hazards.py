@@ -88,7 +88,7 @@ def check_none(who, *words):
 def check_spin(recs, v):
     p = []
     t = texts(recs, v, True)
-    has(p, 'turn 2', t[1], 'blew away the hazards!')
+    has(p, 'turn 2', t[1], 'Speed went up!', 'blew away the hazards!')
     has(p, 'turn 3', t[2], 'Blissey' + SPIKES)
     hp_part(p, 'Blissey on the one new layer', v, recs[3], 1, 8)
     return p

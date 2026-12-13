@@ -1469,8 +1469,8 @@ PursuitDescription:
 	next "switching #mon.@"
 
 RapidSpinDescription:
-	desc "A high-speed"
-	next "spinning attack.@"
+	desc "Spins off hazards"
+	next "and raises Speed.@"
 
 SweetScentDescription:
 	desc "Reduces the foe's"
