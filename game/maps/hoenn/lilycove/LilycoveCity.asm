@@ -336,7 +336,7 @@ LilycoveCity_MapEvents:
 	db 0, 0 ; filler
 
 	def_warp_events	
-	warp_event 23, 15, LILYCOVE_POKECENTER, 2
+	warp_event 23, 15, LILYCOVE_POKECENTER, 1
 	warp_event 53, 17, LILYCOVE_TRADE_HOUSE, 2
 	warp_event 55, 05, LILYCOVE_PAINT_HOUSE, 2
 	warp_event 13, 33, LILYCOVE_HARBOR, 2

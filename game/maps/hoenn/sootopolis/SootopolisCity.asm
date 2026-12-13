@@ -167,7 +167,7 @@ SootopolisCity_MapEvents:
 	db 0, 0 ; filler
 
 	def_warp_events	
-	warp_event 45, 21, SOOTOPOLIS_POKECENTER, 2
+	warp_event 45, 21, SOOTOPOLIS_POKECENTER, 1
 	warp_event 13, 21, SOOTOPOLIS_MART, 2
 	warp_event 30, 29, SOOTOPOLIS_GYM, 2
 	warp_event 07, 19, SOOTOPOLIS_FISHER_HOUSE, 2

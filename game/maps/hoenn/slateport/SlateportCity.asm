@@ -138,7 +138,7 @@ SlateportCity_MapEvents:
 	db 0, 0 ; filler
 
 	def_warp_events	
-	warp_event  19, 21, SLATEPORT_POKECENTER, 2
+	warp_event  19, 21, SLATEPORT_POKECENTER, 1
 	warp_event  15, 27, SLATEPORT_MART, 2
 	warp_event 30, 13, SLATEPORT_HARBOR, 2
 	warp_event  05, 21, SLATEPORT_TRADE_HOUSE, 2

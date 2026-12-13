@@ -188,7 +188,7 @@ EvergrandeCity_MapEvents:
 	db 0, 0 ; filler
 
 	def_warp_events	
-	warp_event 29, 43, EVERGRANDE_POKECENTER, 2
+	warp_event 29, 43, EVERGRANDE_POKECENTER, 1
 	warp_event 16, 05, HOENN_POKELEAGUE, 2
 	warp_event 17, 35, EVERGRANDE_DUNGEON, 1
 	warp_event 15, 19, EVERGRANDE_DUNGEON, 2

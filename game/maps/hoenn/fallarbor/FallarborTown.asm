@@ -64,7 +64,7 @@ FallarborTown_MapEvents:
 	db 0, 0 ; filler
 
 	def_warp_events	
-	warp_event 13,  09, FALLARBOR_POKECENTER, 2
+	warp_event 13,  09, FALLARBOR_POKECENTER, 1
 	warp_event 15,  17, FALLARBOR_MART, 2
 	warp_event  5, 15, FALLARBOR_REMINDER_HOUSE, 2
 	warp_event  5,  9, FALLARBOR_COZMOS_HOUSE, 1

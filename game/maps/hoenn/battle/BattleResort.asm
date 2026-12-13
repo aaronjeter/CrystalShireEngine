@@ -307,7 +307,7 @@ BattleResort_MapEvents:
 	db 0, 0 ; filler
 
 	def_warp_events	
-	warp_event   19, 37, BATTLE_RESORT_POKECENTER, 2
+	warp_event   19, 37, BATTLE_RESORT_POKECENTER, 1
 	warp_event   29, 37, BATTLE_RESORT_MART, 2
 	warp_event   44, 28, TREETOP_TRIAL, 1
 	warp_event   45, 28, TREETOP_TRIAL, 2

@@ -106,7 +106,7 @@ MossdeepCity_MapEvents:
 	db 0, 0 ; filler
 
 	def_warp_events	
-	warp_event 31, 15, MOSSDEEP_POKECENTER, 2
+	warp_event 31, 15, MOSSDEEP_POKECENTER, 1
 	warp_event 39, 17, MOSSDEEP_MART, 2
 	warp_event 40, 09, MOSSDEEP_GYM, 2
 	warp_event 23,  9, MOSSDEEP_SAILOR_HOUSE, 1

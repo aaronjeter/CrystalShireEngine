@@ -334,7 +334,7 @@ DewfordTown_MapEvents:
 
 	def_warp_events	
 	warp_event  14, 33, DEWFORD_GYM, 1
-	warp_event  07, 31, DEWFORD_POKECENTER, 2
+	warp_event  07, 31, DEWFORD_POKECENTER, 1
 	warp_event  05, 13, GRANITE_CAVE_B1F, 1
 	warp_event  17, 23, DEWFORD_BRINEY_HOUSE, 2
 	warp_event  9, 25, DEWFORD_HALL, 1

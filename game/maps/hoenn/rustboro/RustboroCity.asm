@@ -207,7 +207,7 @@ RustboroCity_MapEvents:
 
 	def_warp_events	
 	warp_event  26, 15, RUSTBORO_GYM, 1
-	warp_event  13, 35, RUSTBORO_POKECENTER, 2
+	warp_event  13, 35, RUSTBORO_POKECENTER, 1
 	warp_event  13, 43, RUSTBORO_MART, 2
 	warp_event  07, 35, RUSTBORO_CUTTER_HOUSE, 2
 	warp_event  29, 49, RUSTBORO_TRADE_HOUSE, 2

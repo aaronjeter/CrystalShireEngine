@@ -183,7 +183,7 @@ PetalburgCity_MapEvents:
 
 	def_warp_events	
 	warp_event  14,  9, PETALBURG_GYM,  1
-	warp_event  19, 17, PETALBURG_POKECENTER,  2
+	warp_event  19, 17, PETALBURG_POKECENTER,  1
 	warp_event 25, 15, PETALBURG_MART,  2
 	warp_event  9, 17, PETALBURG_HOUSE1,  2
 	warp_event  19, 23, PETALBURG_HOUSE2,  2

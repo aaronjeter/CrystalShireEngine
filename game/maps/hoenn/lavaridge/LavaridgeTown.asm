@@ -149,7 +149,7 @@ LavaridgeTown_MapEvents:
 	db 0, 0 ; filler
 
 	def_warp_events	
-	warp_event 11,  7, LAVARIDGE_POKECENTER, 2
+	warp_event 11,  7, LAVARIDGE_POKECENTER, 1
 	warp_event 17,  7, LAVARIDGE_MART, 2
 	warp_event  6, 13, LAVARIDGE_GYM, 2
 	warp_event 17, 13, LAVARIDGE_EGG_HOUSE, 1
