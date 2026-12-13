@@ -1,4 +1,4 @@
-; Landmarks indexes (see data/maps/landmarks.asm)
+; Landmarks indexes (see game/data/maps/landmarks.asm)
 	const_def
 	const LANDMARK_SPECIAL           ; 00
 ; Johto landmarks

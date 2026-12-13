@@ -43,7 +43,7 @@ class Model:
         self.s = pc.Scripts(self.w)
         self.ids = {}
         group = num = 0
-        for line in pc.logical_lines(os.path.join(repo, 'constants/map_constants.asm')):
+        for line in pc.logical_lines(os.path.join(repo, 'game/constants/map_constants.asm')):
             st = line.strip()
             if st.startswith('newgroup'):
                 group += 1

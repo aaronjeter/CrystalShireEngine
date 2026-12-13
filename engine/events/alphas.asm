@@ -1,5 +1,5 @@
 ; Alphas: rare overworld spawns (1 in ALPHA_SPAWN_ODDS of those with a sprite
-; slot of their own, and alpha spots: data/wild/alpha_spots.asm) that are stronger than the
+; slot of their own, and alpha spots: game/data/wild/alpha_spots.asm) that are stronger than the
 ; rest: ALPHA_LEVEL_BONUS more levels (not past the level cap), the top wild build
 ; quality tier (DVs, moves, EVs x2, item, hidden ability; full EVs in Hard mode),
 ; the bosses' AI, Aggressive and Bold, half the catch rate and their own colors
@@ -482,4 +482,4 @@ AlphaVeryRareDrops:
 	dw EXP_CANDY_XL
 	assert NUM_ALPHA_VERY_RARE_DROPS == (@ - AlphaVeryRareDrops) / 2
 
-INCLUDE "data/wild/alpha_spots.asm"
+INCLUDE "game/data/wild/alpha_spots.asm"

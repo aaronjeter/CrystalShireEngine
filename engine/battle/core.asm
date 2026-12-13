@@ -960,7 +960,7 @@ TryEnemyFlee:
 	scf
 	ret
 
-INCLUDE "data/wild/flee_mons.asm"
+INCLUDE "game/data/wild/flee_mons.asm"
 
 CompareMovePriority:
 ; Compare the priority of the player and enemy's moves.

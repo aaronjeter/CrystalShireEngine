@@ -70,7 +70,7 @@ EngineFlags:
 	engine_flag wHoennBadges, MINDBADGE
 	engine_flag wHoennBadges, RAINBADGE
 
-	; unown sets (see data/wild/unlocked_unowns.asm)
+	; unown sets (see game/data/wild/unlocked_unowns.asm)
 	engine_flag wUnlockedUnowns, UNLOCKED_UNOWNS_A_TO_K_F
 	engine_flag wUnlockedUnowns, UNLOCKED_UNOWNS_L_TO_R_F
 	engine_flag wUnlockedUnowns, UNLOCKED_UNOWNS_S_TO_W_F

@@ -13,7 +13,7 @@
 	const OW_WEATHER_SMOG      ; 7 ; dull yellow-brown tint, dark specks (big cities, daytime)
 DEF NUM_OW_WEATHERS EQU const_value - 1
 
-; Random weather zones (see data/maps/ow_weather.asm).
+; Random weather zones (see game/data/maps/ow_weather.asm).
 ; Every map in a zone shares one roll, re-rolled every in-game hour.
 	const_def
 	const WEATHER_ZONE_JOHTO_SOUTH

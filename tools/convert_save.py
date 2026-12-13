@@ -10,7 +10,7 @@ the build that will load OUT.sav. Saved variables are copied by label name
 changes that can't be copied by name are in TRANSFORMS. Only the main copy
 is written: the backup copy is marked invalid, and the game rebuilds it from
 the main copy when the save is loaded. With the item constants given, the
-map_constants.asm beside each is read too, and saved map IDs are renumbered.
+map_constants.asm (beside each, or in game/constants/ of the same repo) is read too, and saved map IDs are renumbered.
 """
 
 import os
@@ -483,6 +483,14 @@ def s_items(old, new, osr, nsr, notes):
 SRAM_TRANSFORMS = [s_caught_data, s_items]
 
 
+def map_constants_beside(items_path):
+    """constants/map_constants.asm beside the item constants, or game/constants/ of
+    the same repo (where it moved in Phase 0)."""
+    d = os.path.dirname(items_path)
+    p = os.path.join(d, 'map_constants.asm')
+    return p if os.path.exists(p) else os.path.join(d, '..', 'game', 'constants', 'map_constants.asm')
+
+
 def map_ids(constants_path):
     """Map name -> (group, number) from constants/map_constants.asm."""
     ids, group, number = {}, 0, 0
@@ -536,8 +544,8 @@ def main(old_sav, old_sym, old_map, new_sym, new_map, out_sav, old_items=None, n
         old.ball_high = o['MASTER_BALL'] >> 8
         old.key_high = o['BICYCLE'] >> 8
         global MAPS
-        om = map_ids(os.path.join(os.path.dirname(old_items), 'map_constants.asm'))
-        nm = map_ids(os.path.join(os.path.dirname(new_items), 'map_constants.asm'))
+        om = map_ids(map_constants_beside(old_items))
+        nm = map_ids(map_constants_beside(new_items))
         MAPS = {om[k]: nm[k] for k in om if k in nm}
     raw = open(old_sav, 'rb').read()
     osr = Sram(raw[:4 * BANK_SIZE])

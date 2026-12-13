@@ -630,7 +630,7 @@ CheckSleepingTreeMon:
 	and a
 	ret
 
-INCLUDE "data/wild/treemons_asleep.asm"
+INCLUDE "game/data/wild/treemons_asleep.asm"
 
 CheckUnownLetter:
 ; Return carry if the Unown letter hasn't been unlocked yet
@@ -679,7 +679,7 @@ CheckUnownLetter:
 	and a
 	ret
 
-INCLUDE "data/wild/unlocked_unowns.asm"
+INCLUDE "game/data/wild/unlocked_unowns.asm"
 
 GiveExperiencePoints:
 ; Give experience to the party mons in bitfield a (bit n: party mon n).

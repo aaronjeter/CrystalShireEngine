@@ -2456,7 +2456,7 @@ HasVisitedSpawn:
 	ld a, c
 	ret
 
-INCLUDE "data/maps/flypoints.asm"
+INCLUDE "game/data/maps/flypoints.asm"
 
 FlyMap:
 	call FlyMap_RegionHasFlypoint ; FlyFunction already checked there is one

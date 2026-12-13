@@ -101,4 +101,4 @@ LockedDoorText:
 	line "locked."
 	done
 
-INCLUDE "data/maps/conditional_warps.asm"
+INCLUDE "game/data/maps/conditional_warps.asm"

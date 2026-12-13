@@ -1301,7 +1301,7 @@ TryWildEncounter_BugContest:
 	and a
 	ret
 
-INCLUDE "data/wild/bug_contest_mons.asm"
+INCLUDE "game/data/wild/bug_contest_mons.asm"
 
 DoBikeStep::
 	; If the bike shop owner doesn't have our number, or

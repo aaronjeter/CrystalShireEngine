@@ -17,4 +17,4 @@ LoadMapGroupRoof::
 	ld hl, vTiles2 tile $0a
 	jmp Get2bpp
 
-INCLUDE "data/maps/roofs.asm"
+INCLUDE "game/data/maps/roofs.asm"

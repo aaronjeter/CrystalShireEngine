@@ -1,7 +1,7 @@
 MACRO map_id
 ;\1: map id
 	assert DEF(GROUP_\1) && DEF(MAP_\1), \
-		"Missing 'map_const \1' in constants/map_constants.asm"
+		"Missing 'map_const \1' in game/constants/map_constants.asm"
 	db GROUP_\1, MAP_\1
 ENDM
 
@@ -55,7 +55,7 @@ ENDM
 MACRO warp_event
 ;\1: x: left to right, starts at 0
 ;\2: y: top to bottom, starts at 0
-;\3: map id: from constants/map_constants.asm
+;\3: map id: from game/constants/map_constants.asm
 ;\4: warp destination: starts at 1
 	db \2, \1, \4
 	map_id \3
@@ -65,7 +65,7 @@ ENDM
 MACRO cond_warp_event
 ;\1: x: left to right, starts at 0
 ;\2: y: top to bottom, starts at 0
-;\3: conditional warp table (data/maps/conditional_warps.asm)
+;\3: conditional warp table (game/data/maps/conditional_warps.asm)
 	db \2, \1, COND_WARP
 	dw \3
 	DEF {_NUM_WARP_EVENTS} += 1

@@ -15,7 +15,7 @@ Rules
   flags     item ball / hidden item flags and fruit tree ids used twice, a beaten
             flag shared by different trainers, a trainer line whose third
             argument isn't an EVENT_BEAT_* flag or whose ID isn't in its class
-  scenes    scene scripts on a map with no scene variable (data/maps/scenes.asm)
+  scenes    scene scripts on a map with no scene variable (game/data/maps/scenes.asm)
   items     item scripts nothing points at; items with no source at all
   lists     `db count` lists whose count doesn't match their `dw` lines
   gifts     a held item given without `iffalse` after it (the Held pocket can
@@ -91,11 +91,11 @@ def first_cmd(s, label):
 
 # ---- maps
 size = {m.group(1): (int(m.group(2)) * 2, int(m.group(3)) * 2)
-        for m in re.finditer(r'^\s*map_const\s+(\w+)\s*,\s*(\d+)\s*,\s*(\d+)', rd('constants/map_constants.asm'), flags=re.M)}
-label2const = dict(re.findall(r'^\s*map_attributes\s+(\w+)\s*,\s*(\w+)', rd('data/maps/attributes.asm'), flags=re.M))
+        for m in re.finditer(r'^\s*map_const\s+(\w+)\s*,\s*(\d+)\s*,\s*(\d+)', rd('game/constants/map_constants.asm'), flags=re.M)}
+label2const = dict(re.findall(r'^\s*map_attributes\s+(\w+)\s*,\s*(\w+)', rd('game/data/maps/attributes.asm'), flags=re.M))
 M = {}
 map_files = {}
-for f in sorted(glob.glob(os.path.join(R, 'maps/**/*.asm'), recursive=True)):
+for f in sorted(glob.glob(os.path.join(R, 'game/maps/**/*.asm'), recursive=True)):
     s = open(f, encoding='latin-1').read()
     path = os.path.relpath(f, R)
     map_files[path] = s
@@ -192,7 +192,7 @@ for f, v in beaten.items():
         report('beaten flag shared by different trainers', f'{f}: ' + ', '.join(sorted({f"{a} {b} ({p})" for a, b, p in v})))
 
 # ---- scenes
-scene_vars = set(re.findall(r'scene_var\s+(\w+)', rd('data/maps/scenes.asm')))
+scene_vars = set(re.findall(r'scene_var\s+(\w+)', rd('game/data/maps/scenes.asm')))
 for c, i in M.items():
     m = re.search(r'def_scene_scripts(.*?)def_callbacks', i['s'], flags=re.S)
     n = len(re.findall(r'^\s*scene_script', m.group(1), flags=re.M)) if m else 0
@@ -239,7 +239,7 @@ for path, s in script_files.items():
             if m.group(1) == 'verbosegiveitem' and m.group(2) in held and not nxt.startswith(('iffalse', 'iftrue')):
                 report('held item given without iffalse', f'{path}:{i + 1} {m.group(2)}')
 other = ''
-for f in glob.glob(os.path.join(R, 'data/**/*.asm'), recursive=True) + glob.glob(os.path.join(R, 'engine/**/*.asm'), recursive=True):
+for f in glob.glob(os.path.join(R, 'data/**/*.asm'), recursive=True) + glob.glob(os.path.join(R, 'game/data/**/*.asm'), recursive=True) + glob.glob(os.path.join(R, 'engine/**/*.asm'), recursive=True):
     rel = os.path.relpath(f, R).replace(os.sep, '/')
     if rel.startswith(('data/items/names', 'data/items/descriptions', 'data/items/attributes', 'data/moves/tmhm',
                        'data/pokemon/base_stats')) or 'item_effects' in rel:
@@ -251,7 +251,7 @@ for it in items:
         report('item with no source', it)
 
 # ---- counted lists
-for f in glob.glob(os.path.join(R, 'engine/**/*.asm'), recursive=True) + glob.glob(os.path.join(R, 'data/**/*.asm'), recursive=True):
+for f in glob.glob(os.path.join(R, 'engine/**/*.asm'), recursive=True) + glob.glob(os.path.join(R, 'data/**/*.asm'), recursive=True) + glob.glob(os.path.join(R, 'game/data/**/*.asm'), recursive=True):
     L = open(f, encoding='latin-1').read().splitlines()
     for i, l in enumerate(L):
         m = re.match(r'\s*db (\d+)\s*(;.*)?$', l)

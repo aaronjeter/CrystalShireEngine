@@ -266,10 +266,10 @@ DEF GRASS_WILDDATA_LENGTH EQU 2 + (1 + NUM_GRASSMON * 3) * 3
 DEF WATER_WILDDATA_LENGTH EQU 2 + (1 + NUM_WATERMON * 3) * 1
 DEF FISHGROUP_DATA_LENGTH EQU 1 + 2 * 3
 
-DEF NUM_ROAMMON_MAPS EQU 16 ; RoamMaps table size (see data/wild/roammon_maps.asm)
+DEF NUM_ROAMMON_MAPS EQU 16 ; RoamMaps table size (see game/data/wild/roammon_maps.asm)
 
 ; treemon sets
-; TreeMons indexes (see data/wild/treemons.asm)
+; TreeMons indexes (see game/data/wild/treemons.asm)
 	const_def
 	const TREEMON_SET_CITY
 	const TREEMON_SET_CANYON
@@ -410,7 +410,7 @@ DEF MON_COLOR_INVERT_F EQU 7         ; its light and dark colors change places
 ; a wild shiny gets a random blessing with a 1 in WILD_BLESSING_ODDS chance
 DEF WILD_BLESSING_ODDS EQU 32
 
-; wild build quality tiers (engine/pokemon/wild_quality.asm, data/wild/build_quality_maps.asm)
+; wild build quality tiers (engine/pokemon/wild_quality.asm, game/data/wild/build_quality_maps.asm)
 	const_def
 	const WILDQUALITY_NONE     ; 0: as in the original game
 	const WILDQUALITY_SEASONED ; 1: caves and forests unless listed
@@ -425,7 +425,7 @@ DEF ALPHA_LEVEL_BONUS EQU 2 ; above the spawn's level, but not past the level ca
 DEF WILD_ALPHA_F EQU 0 ; placing an alpha spawn, or battling one
 DEF WILD_ALPHA_BEATEN_F EQU 1 ; the alpha fainted (not caught): Exp x1.5 and a drop
 DEF WILD_ALPHA_CAUGHT_F EQU 2 ; the alpha was caught
-; alpha spots (data/wild/alpha_spots.asm)
+; alpha spots (game/data/wild/alpha_spots.asm)
 DEF MAX_ALPHA_SPOTS EQU 4 ; on the map at once
 DEF ALPHA_SPOT_MIN_DISTANCE EQU 2 ; steps from the player on arrival (else it's skipped)
 DEF ALPHA_RANDOM EQU 0 ; alpha_spot species: from the map's spawn table

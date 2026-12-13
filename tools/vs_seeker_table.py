@@ -35,7 +35,7 @@ def read(path):
 
 def generate(repo):
     trainers = {}  # flag -> set of classes
-    for path in sorted(glob.glob(os.path.join(repo, 'maps', '**', '*.asm'), recursive=True)):
+    for path in sorted(glob.glob(os.path.join(repo, 'game', 'maps', '**', '*.asm'), recursive=True)):
         for m in TRAINER_RE.finditer(read(path)):
             trainers.setdefault(m.group(3), set()).add(m.group(1))
 

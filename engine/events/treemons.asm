@@ -85,7 +85,7 @@ GetTreeMonSet:
 	scf
 	ret
 
-INCLUDE "data/wild/treemon_maps.asm"
+INCLUDE "game/data/wild/treemon_maps.asm"
 
 GetTreeMons:
 ; Return the address of TreeMon table a in hl.
@@ -114,7 +114,7 @@ GetTreeMons:
 	xor a
 	ret
 
-INCLUDE "data/wild/treemons.asm"
+INCLUDE "game/data/wild/treemons.asm"
 
 GetTreeMon:
 	push hl

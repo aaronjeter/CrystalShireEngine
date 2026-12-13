@@ -5,7 +5,7 @@ MACRO landmark
 ENDM
 
 Landmarks:
-; entries correspond to constants/landmark_constants.asm
+; entries correspond to game/constants/landmark_constants.asm
 	table_width 4
 	landmark  -8, -16, SpecialMapName
 	landmark 140, 100, NewBarkTownName

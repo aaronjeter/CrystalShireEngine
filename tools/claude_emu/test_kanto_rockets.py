@@ -313,15 +313,15 @@ def officer_pos(g):
 def case_texts():
     def text(path):
         return open(os.path.join(CSE, path), encoding='utf-8').read()
-    r24 = text('maps/kanto/routes/Route24.asm')
+    r24 = text('game/maps/kanto/routes/Route24.asm')
     check('Route 24 grunt: no Johto reference, names Petra', 'Johto' not in r24 and 'Petra' in r24)
-    gate = text('maps/kanto/saffron/SaffronEastGate.asm')
+    gate = text('game/maps/kanto/saffron/SaffronEastGate.asm')
     check('Green\'s gate text: "Fuchsia", "at Silph Co."', 'Fuscia' not in gate and 'Fuchsia' in gate
           and 'at Silph Co.' in gate)
-    secret = text('maps/kanto/safari/SafariHouseSecret.asm')
+    secret = text('game/maps/kanto/safari/SafariHouseSecret.asm')
     check('Warden names Petra', 'That Petra woman' in secret)
-    for p in ('maps/kanto/dungeons/MtMoonB2F.asm', 'maps/kanto/safari/SafariZoneNorth.asm',
-              'maps/kanto/safari/SafariZoneSouth.asm', 'maps/kanto/safari/SafariZoneEast.asm'):
+    for p in ('game/maps/kanto/dungeons/MtMoonB2F.asm', 'game/maps/kanto/safari/SafariZoneNorth.asm',
+              'game/maps/kanto/safari/SafariZoneSouth.asm', 'game/maps/kanto/safari/SafariZoneEast.asm'):
         # (Safari Zone West's grunts don't name her: the user reworded them on purpose.)
         check(f'{os.path.basename(p)} mentions Petra', 'Petra' in text(p))
     parties = text('data/trainers/parties.asm')

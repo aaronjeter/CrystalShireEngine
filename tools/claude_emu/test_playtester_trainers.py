@@ -28,12 +28,12 @@ class VRWin(Win):
 
 
 MAPS = {
-    'VictoryRoad': ('VICTORY_ROAD', 'maps/kanto/dungeons/VictoryRoad.asm'),
-    'SilverPass': ('SILVER_PASS', 'maps/johto/silvertown/SilverPass.asm'),
-    'Route47': ('ROUTE_47', 'maps/johto/silvertown/Route47.asm'),
-    'Route48': ('ROUTE_48', 'maps/johto/silvertown/Route48.asm'),
-    'EvergrandeDungeon': ('EVERGRANDE_DUNGEON', 'maps/hoenn/evergrande/EvergrandeDungeon.asm'),
-    'EvergrandeDungeonB1F': ('EVERGRANDE_DUNGEON_B1F', 'maps/hoenn/evergrande/EvergrandeDungeonB1F.asm'),
+    'VictoryRoad': ('VICTORY_ROAD', 'game/maps/kanto/dungeons/VictoryRoad.asm'),
+    'SilverPass': ('SILVER_PASS', 'game/maps/johto/silvertown/SilverPass.asm'),
+    'Route47': ('ROUTE_47', 'game/maps/johto/silvertown/Route47.asm'),
+    'Route48': ('ROUTE_48', 'game/maps/johto/silvertown/Route48.asm'),
+    'EvergrandeDungeon': ('EVERGRANDE_DUNGEON', 'game/maps/hoenn/evergrande/EvergrandeDungeon.asm'),
+    'EvergrandeDungeonB1F': ('EVERGRANDE_DUNGEON_B1F', 'game/maps/hoenn/evergrande/EvergrandeDungeonB1F.asm'),
 }
 STEP = {'UP': (0, -1), 'DOWN': (0, 1), 'LEFT': (-1, 0), 'RIGHT': (1, 0)}
 BACK = {'UP': 'D', 'DOWN': 'U', 'LEFT': 'R', 'RIGHT': 'L'}

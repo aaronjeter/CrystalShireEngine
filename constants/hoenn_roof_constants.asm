@@ -1,4 +1,4 @@
-; Hoenn roof palettes (see gfx/tilesets/hoenn_roofs.pal and data/maps/hoenn_roofs.asm)
+; Hoenn roof palettes (see gfx/tilesets/hoenn_roofs.pal and game/data/maps/hoenn_roofs.asm)
 	const_def
 	const HOENN_ROOF_ROUTE         ;  0 routes and other Hoenn maps (default)
 	const HOENN_ROOF_LITTLEROOT    ;  1 Littleroot

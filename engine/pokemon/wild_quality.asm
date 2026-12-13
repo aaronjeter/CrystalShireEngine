@@ -661,4 +661,4 @@ WildQualityMoves::
 	dw ZAP_CANNON
 	dw 0
 
-INCLUDE "data/wild/build_quality_maps.asm"
+INCLUDE "game/data/wild/build_quality_maps.asm"

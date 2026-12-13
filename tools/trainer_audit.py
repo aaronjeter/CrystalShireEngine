@@ -256,10 +256,12 @@ class Data:
     def _uses(self):
         """party ID -> [(map file, line)] from `trainer`/`loadtrainer` in maps and engine"""
         self.uses = collections.defaultdict(list)
-        files = glob.glob(self.p('maps', '**', '*.asm'), recursive=True)
+        files = glob.glob(self.p('game', 'maps', '**', '*.asm'), recursive=True)
         files += glob.glob(self.p('engine', '**', '*.asm'), recursive=True)
         for f in files:
-            rel = os.path.relpath(f, self.repo)
+            rel = os.path.relpath(f, self.repo).replace(os.sep, '/')
+            if rel.startswith('game/maps/'):
+                rel = rel[len('game/'):]  # band rules and reports name maps as maps/...
             for n, code, _ in code_lines(f):
                 m = re.match(r'(trainer|loadtrainer)\s+(\w+),\s*(\w+)', code)
                 if m and m.group(3) in self.parties:

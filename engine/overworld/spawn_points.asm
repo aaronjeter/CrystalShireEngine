@@ -1,4 +1,4 @@
-INCLUDE "data/maps/spawn_points.asm"
+INCLUDE "game/data/maps/spawn_points.asm"
 
 EnterMapSpawnPoint:
 	; loads the spawn point in wDefaultSpawnpoint

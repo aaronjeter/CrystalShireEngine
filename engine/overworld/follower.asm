@@ -626,7 +626,7 @@ CheckFollowerAllowed:
 	ret
 
 NoFollowerMaps:
-INCLUDE "data/maps/no_follower_maps.asm"
+INCLUDE "game/data/maps/no_follower_maps.asm"
 
 FollowerOnPlayerStep::
 ; Called by CountStep after each of the player's steps.

@@ -44,11 +44,11 @@ def case_gate():
 
 
 def case_flag_clears():
-    src = open(os.path.join(os.environ.get('CSE', '.'), 'maps/johto/silvertown/SilverLeagueLancesRoom.asm')).read()
+    src = open(os.path.join(os.environ.get('CSE', '.'), 'game/maps/johto/silvertown/SilverLeagueLancesRoom.asm')).read()
     won = src[src.index('.Won:'):]
     won = won[:won.index('halloffame')]
     check("Lance's win (the Johto League) clears EVENT_GOT_ENTEI", 'clearevent EVENT_GOT_ENTEI' in won)
-    src = open(os.path.join(os.environ.get('CSE', '.'), 'maps/johto/ecruteak/BurnedTowerB1F.asm')).read()
+    src = open(os.path.join(os.environ.get('CSE', '.'), 'game/maps/johto/ecruteak/BurnedTowerB1F.asm')).read()
     check('releasing the beasts clears EVENT_GOT_ENTEI',
           'setevent EVENT_RELEASED_THE_BEASTS\n\tclearevent EVENT_GOT_ENTEI' in src)
 

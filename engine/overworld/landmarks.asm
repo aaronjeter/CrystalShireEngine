@@ -40,7 +40,7 @@ GetLandmarkName::
 
 	jmp PopBCDEHL
 
-INCLUDE "data/maps/landmarks.asm"
+INCLUDE "game/data/maps/landmarks.asm"
 
 RegionCheck:
 ; Checks if the player is in Kanto or Johto.

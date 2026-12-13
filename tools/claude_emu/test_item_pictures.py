@@ -870,7 +870,7 @@ def case_popup_scripts(rows):
     """Gifts with their own text: the box comes up in each script and is gone at its end."""
     import glob
     count = sum(open(f, encoding='latin-1').read().count('\tshowitempicture\n')
-                for f in glob.glob(os.path.join(CSE, 'maps', '**', '*.asm'), recursive=True))
+                for f in glob.glob(os.path.join(CSE, 'game', 'maps', '**', '*.asm'), recursive=True))
     check(f'{GIFT_LINES} showitempicture lines in the map scripts', count == GIFT_LINES, count)
     for label, setup, item in GIFT_SCRIPTS:
         g = new()

@@ -183,7 +183,7 @@ class World:
 
     # -- constants ---------------------------------------------------------
     def load_constants(self):
-        self.landmarks = const_list(self.p('constants/landmark_constants.asm'))
+        self.landmarks = const_list(self.p('game/constants/landmark_constants.asm'))
         self.tileset_ids = const_list(self.p('constants/tileset_constants.asm'), 'TILESET_')
         self.engine_flags = const_list(self.p('game/engine_flags.asm'), 'ENGINE_')
         self.events = const_list(self.p('game/event_flags.asm'), 'EVENT_')
@@ -292,12 +292,12 @@ class World:
         self.name_to_const = {}
         # map constants in group order to pair with maps.asm entries
         order = []
-        for line in logical_lines(self.p('constants/map_constants.asm')):
+        for line in logical_lines(self.p('game/constants/map_constants.asm')):
             m = re.match(r'\s*map_const\s+(\w+)\s*,\s*(\d+)\s*,\s*(\d+)', line)
             if m:
                 order.append((m.group(1), int(m.group(2)), int(m.group(3))))
         entries = []
-        for line in logical_lines(self.p('data/maps/maps.asm')):
+        for line in logical_lines(self.p('game/data/maps/maps.asm')):
             m = re.match(r'\s*map\s+(\w+)\s*,\s*(.+)$', line)
             if m:
                 a = split_args(m.group(2))
@@ -314,7 +314,7 @@ class World:
 
     def load_attributes(self):
         cur = None
-        for line in logical_lines(self.p('data/maps/attributes.asm')):
+        for line in logical_lines(self.p('game/data/maps/attributes.asm')):
             s = line.strip()
             m = re.match(r'map_attributes\s+(.+)$', s)
             if m:
@@ -338,7 +338,7 @@ class World:
     def load_blocks(self):
         label_file = {}
         pending = []
-        for line in logical_lines(self.p('data/maps/blocks.asm')):
+        for line in logical_lines(self.p('game/data/maps/blocks.asm')):
             s = line.strip()
             m = re.match(r'(\w+)_Blocks::?$', s)
             if m:
@@ -360,7 +360,7 @@ class World:
     def load_map_files(self):
         """Find each map's script/event file and parse its events."""
         files = {}
-        for root, _, names in os.walk(self.p('maps')):
+        for root, _, names in os.walk(self.p('game/maps')):
             for n in names:
                 if n.endswith('.asm'):
                     files.setdefault(n[:-4], os.path.join(root, n))
@@ -380,10 +380,10 @@ class World:
             self.parse_map_file(mp, f)
 
     def load_cond_warps(self):
-        """Conditional warp tables (data/maps/conditional_warps.asm): name -> list of
+        """Conditional warp tables (game/data/maps/conditional_warps.asm): name -> list of
         (flag or None for always, wanted value, map or None for locked, warp)."""
         self.cond_warps = {}
-        path = self.p('data/maps/conditional_warps.asm')
+        path = self.p('game/data/maps/conditional_warps.asm')
         if not os.path.exists(path):
             return
         cur = None
@@ -464,11 +464,11 @@ class World:
                 mp['scene_ids'][sc] = i
 
     def load_spawns(self):
-        spawn_consts = const_list(self.p('constants/map_data_constants.asm'), 'SPAWN_') \
-            if os.path.exists(self.p('constants/map_data_constants.asm')) else {}
+        spawn_consts = const_list(self.p('game/constants/map_data_constants.asm'), 'SPAWN_') \
+            if os.path.exists(self.p('game/constants/map_data_constants.asm')) else {}
         self.spawns = {}
         idx = 0
-        for line in logical_lines(self.p('data/maps/spawn_points.asm')):
+        for line in logical_lines(self.p('game/data/maps/spawn_points.asm')):
             m = re.match(r'\s*spawn\s+(\w+)\s*,\s*(\d+)\s*,\s*(\d+)', line)
             if m:
                 self.spawns[idx] = (m.group(1), int(m.group(2)), int(m.group(3)))
@@ -545,7 +545,7 @@ class Scripts:
         self.commands = set()
         self.aliases = {}
         self.load_commands()
-        dirs = ['maps', 'engine/events', 'engine/overworld', 'engine/phone', 'data/events',
+        dirs = ['game/maps', 'engine/events', 'engine/overworld', 'engine/phone', 'data/events',
                 'data/phone', 'engine/items', 'engine/pokemon', 'engine/menus']
         for d in dirs:
             for root, _, names in os.walk(world.p(d)):
@@ -628,7 +628,7 @@ class Scripts:
 
     def index(self, path):
         lines = logical_lines(path)
-        if path.startswith(self.w.p('maps')) and any(l.strip().startswith('MACRO') for l in lines):
+        if path.startswith(self.w.p('game/maps')) and any(l.strip().startswith('MACRO') for l in lines):
             lines = self.expand_macros(lines)
         self.files[path] = lines
         scope = None

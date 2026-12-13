@@ -782,7 +782,7 @@ def case_sign_icons():
     tool = os.path.join(os.environ.get('CSE', '.'), 'tools', 'nuzlocke_area_table.py')
     r = subprocess.run([sys.executable, tool, os.environ.get('CSE', '.'), '--check'], capture_output=True, text=True)
     check('sign icons: the encounter landmark table is up to date', r.returncode == 0, r.stdout.strip())
-    names = open(os.path.join(os.environ.get('CSE', '.'), 'constants', 'landmark_constants.asm'), encoding='utf-8').read()
+    names = open(os.path.join(os.environ.get('CSE', '.'), 'game', 'constants', 'landmark_constants.asm'), encoding='utf-8').read()
     import re
     landmarks = re.findall(r'const (LANDMARK_\w+)', names)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate data/wild/nuzlocke_encounter_landmarks.asm: one bit per landmark,
+"""Generate game/data/wild/nuzlocke_encounter_landmarks.asm: one bit per landmark,
 set when some map of that landmark has a wild Pokémon whose catch uses the
 Nuzlocke area (the place-name sign shows the area's ball icon only for those).
 
@@ -14,7 +14,7 @@ listed: they're reported. --check exits with 1 if the file is out of date.
 """
 import os, re, sys
 
-OUT = 'data/wild/nuzlocke_encounter_landmarks.asm'
+OUT = 'game/data/wild/nuzlocke_encounter_landmarks.asm'
 
 
 def read(repo, path):
@@ -28,7 +28,7 @@ def read(repo, path):
 
 def landmarks(repo):
     names = []
-    for line in read(repo, 'constants/landmark_constants.asm').splitlines():
+    for line in read(repo, 'game/constants/landmark_constants.asm').splitlines():
         m = re.match(r'\s*const\s+(LANDMARK_\w+)', line)
         if m:
             names.append(m.group(1))
@@ -38,17 +38,17 @@ def landmarks(repo):
 
 
 def map_labels(repo):
-    """map constant -> scripts label (CamelCase), from data/maps/attributes.asm"""
+    """map constant -> scripts label (CamelCase), from game/data/maps/attributes.asm"""
     out = {}
-    for m in re.finditer(r'^\s*map_attributes\s+(\w+),\s*(\w+)', read(repo, 'data/maps/attributes.asm'), re.M):
+    for m in re.finditer(r'^\s*map_attributes\s+(\w+),\s*(\w+)', read(repo, 'game/data/maps/attributes.asm'), re.M):
         out[m.group(2)] = m.group(1)
     return out
 
 
 def map_info(repo):
-    """CamelCase label -> (landmark, fish group), from data/maps/maps.asm"""
+    """CamelCase label -> (landmark, fish group), from game/data/maps/maps.asm"""
     out = {}
-    for m in re.finditer(r'^\s*map\s+(\w+),\s*\w+,\s*\w+,\s*(\w+),.*?,\s*(FISHGROUP_\w+)\s*$', read(repo, 'data/maps/maps.asm'), re.M):
+    for m in re.finditer(r'^\s*map\s+(\w+),\s*\w+,\s*\w+,\s*(\w+),.*?,\s*(FISHGROUP_\w+)\s*$', read(repo, 'game/data/maps/maps.asm'), re.M):
         out[m.group(1)] = (m.group(2), m.group(3))
     return out
 
@@ -61,10 +61,10 @@ def legendaries(repo):
 
 def wild_table_maps(repo):
     maps = set()
-    for name in sorted(os.listdir(os.path.join(repo, 'data/wild'))):
+    for name in sorted(os.listdir(os.path.join(repo, 'game/data/wild'))):
         if not name.endswith('.asm') or name == os.path.basename(OUT):
             continue
-        text = read(repo, 'data/wild/' + name)
+        text = read(repo, 'game/data/wild/' + name)
         if name.startswith(('johto_', 'kanto_', 'hoenn_')):
             maps |= set(re.findall(r'^\s*def_(?:grass|water)_wildmons\s+(\w+)', text, re.M))
         elif name.startswith('swarm_'):
@@ -79,7 +79,7 @@ def wild_table_maps(repo):
 def script_maps(repo, legends):
     """CamelCase labels of maps whose scripts have a counted loadwildmon"""
     found = {}
-    for root, _, files in os.walk(os.path.join(repo, 'maps')):
+    for root, _, files in os.walk(os.path.join(repo, 'game', 'maps')):
         for name in files:
             if not name.endswith('.asm'):
                 continue

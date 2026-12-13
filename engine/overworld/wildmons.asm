@@ -918,7 +918,7 @@ _BackUpMapIndices:
 	ld [wRoamMons_CurMapGroup], a
 	ret
 
-INCLUDE "data/wild/roammon_maps.asm"
+INCLUDE "game/data/wild/roammon_maps.asm"
 
 ValidateTempWildMonSpecies:
 	ld a, h
@@ -938,11 +938,11 @@ ValidateTempWildMonSpecies:
 	ccf
 	ret
 
-INCLUDE "data/wild/johto_grass.asm"
-INCLUDE "data/wild/johto_water.asm"
-INCLUDE "data/wild/kanto_grass.asm"
-INCLUDE "data/wild/kanto_water.asm"
-INCLUDE "data/wild/swarm_grass.asm"
-INCLUDE "data/wild/swarm_water.asm"
-INCLUDE "data/wild/hoenn_grass.asm"
-INCLUDE "data/wild/hoenn_water.asm"
+INCLUDE "game/data/wild/johto_grass.asm"
+INCLUDE "game/data/wild/johto_water.asm"
+INCLUDE "game/data/wild/kanto_grass.asm"
+INCLUDE "game/data/wild/kanto_water.asm"
+INCLUDE "game/data/wild/swarm_grass.asm"
+INCLUDE "game/data/wild/swarm_water.asm"
+INCLUDE "game/data/wild/hoenn_grass.asm"
+INCLUDE "game/data/wild/hoenn_water.asm"

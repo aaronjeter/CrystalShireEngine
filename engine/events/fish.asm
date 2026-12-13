@@ -117,4 +117,4 @@ GetFishGroupIndex:
 	ld d, FISHGROUP_REMORAID_SWARM
 	jr .done
 
-INCLUDE "data/wild/fish.asm"
+INCLUDE "game/data/wild/fish.asm"

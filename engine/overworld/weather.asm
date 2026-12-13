@@ -1466,4 +1466,4 @@ SetWeatherFadePalette::
 	pop hl
 	ret
 
-INCLUDE "data/maps/ow_weather.asm"
+INCLUDE "game/data/maps/ow_weather.asm"

@@ -1,4 +1,4 @@
-"""The alpha spots of data/wild/alpha_spots.asm: each one is there on arrival
+"""The alpha spots of game/data/wild/alpha_spots.asm: each one is there on arrival
 (its species, within 2 tiles of its place, level >= the base wild level + its
 bonus), gone while its gone flag is set (recurring spots have none), and each
 League's reset clears that region's gone flags only.

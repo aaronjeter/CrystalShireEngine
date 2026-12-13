@@ -727,7 +727,7 @@ GetRoofPalettes:
 	add hl, de
 	ret
 
-INCLUDE "data/maps/hoenn_roofs.asm"
+INCLUDE "game/data/maps/hoenn_roofs.asm"
 
 HoennRoofPals:
 	table_width PAL_COLOR_SIZE * 3 * 2

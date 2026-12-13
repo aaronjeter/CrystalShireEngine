@@ -133,7 +133,7 @@ NuzlockeSignIcon::
 	ld a, NAME_SIGN_NO_ICON
 	ret
 
-INCLUDE "data/wild/nuzlocke_encounter_landmarks.asm"
+INCLUDE "game/data/wild/nuzlocke_encounter_landmarks.asm"
 
 NuzlockeAreaFlagAction::
 ; Area a's "used" flag: b = RESET_FLAG, SET_FLAG or CHECK_FLAG (c = result).

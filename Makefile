@@ -9,7 +9,7 @@ rom_obj := \
 	main.o \
 	ram.o \
 	data/text/common.o \
-	data/maps/map_data.o \
+	game/data/maps/map_data.o \
 	data/pokemon/dex_entries.o \
 	data/pokemon/egg_moves.o \
 	data/pokemon/evos_attacks.o \

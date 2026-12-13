@@ -251,7 +251,7 @@ INCLUDE "data/collision/collision_permissions.asm"
 INCLUDE "engine/menus/empty_sram.asm"
 INCLUDE "engine/menus/savemenu_copytilemapatonce.asm"
 INCLUDE "engine/events/checksave.asm"
-INCLUDE "data/maps/scenes.asm"
+INCLUDE "game/data/maps/scenes.asm"
 INCLUDE "engine/phone/phonering_copytilemapatonce.asm"
 
 
