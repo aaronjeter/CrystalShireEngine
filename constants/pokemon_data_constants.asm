@@ -420,7 +420,8 @@ DEF NUM_WILDQUALITY_TIERS EQU const_value
 
 ; alphas (engine/events/alphas.asm)
 DEF ALPHA_SPAWN_ODDS EQU 64 ; 1 in this many spawns with a sprite slot of their own
-DEF ALPHA_LEVEL_BONUS EQU 2 ; above the spawn's level, but not past the level cap
+DEF ALPHA_LEVEL_BONUS EQU 2 ; at least this many above the spawn's level (AlphaSpawnLevel)
+DEF ALPHA_CAP_GAP EQU 3 ; a random alpha's level: this many under the level cap
 ; wWildAlpha bits
 DEF WILD_ALPHA_F EQU 0 ; placing an alpha spawn, or battling one
 DEF WILD_ALPHA_BEATEN_F EQU 1 ; the alpha fainted (not caught): Exp x1.5 and a drop

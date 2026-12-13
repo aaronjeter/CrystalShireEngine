@@ -220,12 +220,22 @@ def case_spots():
     a = alphas_of(g)
     check('spots: a fixed species', a and a[0]['word'] & 0x3fff == g.const16('TYRANITAR'), a and hex(a[0]['word']))
     check('spots: a fixed level', a and a[0]['level'] == 60, a and a[0]['level'])
-    # a level of 0: the map's spawn level + 2 (Route 29's spawns are about the others' levels)
+    # a level of 0: like a random alpha, 3 under the level cap (GetWorldLevelCap), or the map's
+    # spawn level + 2 if higher (Route 29's spawns are about the others' levels)
     g = nest_game(species='TYRANITAR', level=0)
     a = alphas_of(g)
     lv = [s['level'] for s in spawns(g) if s not in a]
-    check('spots: level 0 is the map\'s spawn level + 2', a and lv and min(lv) <= a[0]['level'] <= max(lv) + 2,
-          (a and a[0]['level'], lv))
+    callasm(g, far(g, 'GetWorldLevelCap') + f'\tld [{ram(g, "wScriptVar")}], a\n')
+    want = g.rd('wScriptVar') - 3
+    check('spots: level 0 is 3 under the cap, or the spawn level + 2 if higher',
+          a and lv and (a[0]['level'] == want or (min(lv) + 2 <= a[0]['level'] <= max(lv) + 2 and a[0]['level'] > want)),
+          (a and a[0]['level'], want, lv))
+    # ALPHA_PLUS + n: the level cap, or the spawn level + n if higher
+    g = nest_game(species='TYRANITAR', level=0x80 + 5)
+    a = alphas_of(g)
+    callasm(g, far(g, 'GetWorldLevelCap') + f'\tld [{ram(g, "wScriptVar")}], a\n')
+    want = g.rd('wScriptVar')
+    check('spots: ALPHA_PLUS + 5 is at the cap', a and a[0]['level'] == want, (a and a[0]['level'], want))
     # the chance (rolled straight through TryAlphaSpot: the harness's RNG comes
     # out of each warp the same way)
     g = nest_game(nest=False)
@@ -441,23 +451,41 @@ def case_odds():
 
 def case_level():
     g = nest_game(nest=False)
-    def lvl(level, cap):
+
+    def lvl(level, cap, fn='AlphaSpawnLevel', add=None):
         callasm(g, f'''	ld a, 1 << WILD_ALPHA_F
 	ld [{ram(g, "wWildAlpha")}], a
 	ld a, {level}
 	ld [{ram(g, "wCurPartyLevel")}], a
 	ld a, {cap}
 	ld [{ram(g, "wLevelCap")}], a
-''' + far(g, 'AlphaSpawnLevel') + f'''	xor a
+''' + (f'\tld a, {add}\n' if add is not None else '') + far(g, fn) + f'''	xor a
 	ld [{ram(g, "wWildAlpha")}], a
 ''')
         return g.rd('wCurPartyLevel')
+
+    def spot(level, cap):  # ALPHA_PLUS + 5
+        return lvl(level, cap, 'AlphaSpawnLevelBy', 5)
     cap0 = g.rd('wLevelCap')
-    check('level: +2 under the cap', lvl(10, 20) == 12)
-    check('level: stops at the cap', lvl(19, 20) == 20)
-    check('level: one already past the cap keeps its level', lvl(25, 20) == 25)
-    check('level: caps off (100): +2', lvl(50, 100) == 52)
-    check('level: never past 100', lvl(99, 100) == 100)
+    g.run_script('TestScript:\n\tsetevent EVENT_LEVELCAPS_ENABLED\n\tend\n')
+    g.frames(30)
+    gap, bonus = g.const('ALPHA_CAP_GAP'), g.const('ALPHA_LEVEL_BONUS')
+    check('level: ALPHA_CAP_GAP 3, ALPHA_LEVEL_BONUS 2', (gap, bonus) == (3, 2), (gap, bonus))
+    check('level: random: 3 under the cap', lvl(10, 20) == 17, lvl(10, 20))
+    check('level: random: the spawn + 2 when higher', lvl(19, 20) == 21, lvl(19, 20))
+    check('level: random: one past the cap: + 2', lvl(25, 20) == 27, lvl(25, 20))
+    check('level: random: never past 100', lvl(99, 100) == 100, lvl(99, 100))
+    check('level: spot: at the cap', spot(10, 20) == 20, spot(10, 20))
+    check('level: spot: the spawn + 5 when higher', spot(18, 20) == 23, spot(18, 20))
+    check('level: spot: never past 100', spot(97, 100) == 100, spot(97, 100))
+    # caps off (wLevelCap 100): the cap they would set (GetWorldLevelCap)
+    g.run_script(f'TestScript:\n\tclearevent EVENT_LEVELCAPS_ENABLED\n\tend\n')
+    g.frames(30)
+    callasm(g, far(g, 'GetWorldLevelCap') + f'\tld [{ram(g, "wScriptVar")}], a\n')
+    world = g.rd('wScriptVar')
+    check('level: caps off: the world cap is below 100', world < 100, world)
+    check('level: caps off: random 3 under the world cap', lvl(10, 100) == world - 3, (lvl(10, 100), world))
+    check('level: caps off: spot at the world cap', spot(10, 100) == world, (spot(10, 100), world))
     g.wr('wLevelCap', [cap0])
 
 

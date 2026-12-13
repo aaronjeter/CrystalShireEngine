@@ -1,6 +1,7 @@
 ; Alphas: rare overworld spawns (1 in ALPHA_SPAWN_ODDS of those with a sprite
 ; slot of their own, and alpha spots: game/data/wild/alpha_spots.asm) that are stronger than the
-; rest: ALPHA_LEVEL_BONUS more levels (not past the level cap), the top wild build
+; rest: ALPHA_CAP_GAP levels under the level cap (or ALPHA_LEVEL_BONUS more than
+; the spawn's level, if that's higher; AlphaSpawnLevel), the top wild build
 ; quality tier (DVs, moves, EVs x2, item, hidden ability; full EVs in Hard mode),
 ; the bosses' AI, Aggressive and Bold, half the catch rate and their own colors
 ; (MONCOLOR_ALPHA), kept if caught (with MON_ALPHA_F). Beating one gives Exp x1.5
@@ -28,29 +29,36 @@ RollWildAlpha::
 	ret
 
 AlphaSpawnLevel::
-; wCurPartyLevel += ALPHA_LEVEL_BONUS for an alpha being placed, but not past
-; wLevelCap (a spawn already past it keeps its level).
+; For an alpha being placed: wCurPartyLevel = ALPHA_CAP_GAP under the level cap
+; (GetWorldLevelCap), or wCurPartyLevel + ALPHA_LEVEL_BONUS if that's higher.
 	ld a, ALPHA_LEVEL_BONUS
+	ld e, ALPHA_CAP_GAP
+	jr AlphaSpawnLevelUnderCap
+
 AlphaSpawnLevelBy::
-; The same with a levels to add.
-	ld c, a
+; The same for an alpha spot (ALPHA_PLUS + a): the level cap, or
+; wCurPartyLevel + a if that's higher.
+	ld e, 0
+AlphaSpawnLevelUnderCap:
+; a = levels to add, e = levels under the cap
+	ld d, a
 	ld a, [wWildAlpha]
 	bit WILD_ALPHA_F, a
 	ret z
+	push de
+	farcall GetWorldLevelCap
+	pop de
+	sub e
+	jr nc, .got_cap_level
+	xor a
+.got_cap_level
+	ld c, a
 	ld a, [wCurPartyLevel]
-	ld b, a
-	add c
-	ld c, a
-	ld a, [wLevelCap]
+	add d
 	cp c
-	jr nc, .got_level ; the bonus fits
-	cp b
-	jr nc, .at_cap
-	ld a, b ; already past the cap
-.at_cap
-	ld c, a
-.got_level
+	jr nc, .got_level ; the spawn's level + the bonus is higher
 	ld a, c
+.got_level
 	cp MAX_LEVEL + 1
 	jr c, .ok
 	ld a, MAX_LEVEL

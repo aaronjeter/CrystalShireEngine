@@ -1,8 +1,9 @@
 MACRO alpha_spot
 ; map, x, y, species, level, chance[, flag, rule[, gone flag]]
 ;  species: a species, or ALPHA_RANDOM (from the map's spawn table)
-;  level: a level, or 0 (the map's spawn level + 2, not past the level cap), or
-;   ALPHA_PLUS + n (the map's spawn level + n, not past the level cap)
+;  level: a level, or 0 (like a random alpha: ALPHA_CAP_GAP under the level
+;   cap, or the map's spawn level + ALPHA_LEVEL_BONUS if higher), or ALPHA_PLUS + n
+;   (the level cap, or the map's spawn level + n if higher)
 ;  chance: 1-100 percent, rolled each time the player arrives on the map
 ;  flag, rule: it only has its chance if the event flag is set (ALPHA_IF_SET)
 ;   or not set (ALPHA_IF_CLEAR)
