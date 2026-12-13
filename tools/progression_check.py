@@ -186,7 +186,7 @@ class World:
         self.landmarks = const_list(self.p('constants/landmark_constants.asm'))
         self.tileset_ids = const_list(self.p('constants/tileset_constants.asm'), 'TILESET_')
         self.engine_flags = const_list(self.p('constants/engine_flags.asm'), 'ENGINE_')
-        self.events = const_list(self.p('constants/event_flags.asm'), 'EVENT_')
+        self.events = const_list(self.p('game/event_flags.asm'), 'EVENT_')
 
     def landmark_region(self, lm):
         v = self.landmarks.get(lm)

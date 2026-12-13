@@ -2246,5 +2246,12 @@ DEF EVENT_ALPHA_HOENN_FIRST EQU const_value
 	const EVENT_ALPHA_ROUTE_120
 	const EVENT_ALPHA_MT_PYRE
 DEF EVENT_ALPHA_HOENN_END EQU const_value
+
+; Scratch bits for engine flag names this game doesn't use (no_engine_flag
+; after this line). Nothing sets them in LBC.
+DEF EVENT_SCRATCH_FIRST EQU 2544
+DEF EVENT_SCRATCH_END EQU 2560
+	assert const_value <= EVENT_SCRATCH_FIRST, "event flags run into the scratch range"
+
 	const_next 2560
 DEF NUM_EVENTS EQU const_value ; a00

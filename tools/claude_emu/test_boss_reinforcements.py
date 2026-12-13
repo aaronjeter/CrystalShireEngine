@@ -52,12 +52,12 @@ def start(g, boss, level=30):
             break
 
 
-def game(items=None):
+def game(items=None, party=PARTY):
     g = Game(ROM, SYM, STATE)
     g.rom_path = ROM
     g.seed()
     g.clear_bag()
-    g.set_party(PARTY, items) if items else g.set_party(PARTY)
+    g.set_party(party, items) if items else g.set_party(party)
     g.wr('wHardMode', [1])  # normal: Articuno has 1 extra bar
     g.wr('wWildLevel', [10])  # the boss: level 40; the ally: level 15
     return g
@@ -119,18 +119,22 @@ def case_fight():
 
 
 def case_ball():
-    g = game(items=[('MASTER_BALL', 5)])
+    # Machamp only splashes and Arcanine's Heat Wave hits both foes: the hit that breaks the boss's bar
+    # can't KO it, and the next ball goes before any move.
+    g = game(items=[('MASTER_BALL', 5)],
+             party=[('MACHAMP', 100, None, ['SPLASH']), ('ARCANINE', 100, None, ['HEAT_WAVE'])])
     boss = patch_boss(g)
     start(g, boss)
     # a ball with the boss's bar left: it bounces; then break the bar; then catch it
-    b = WildBattle(g, [('throw', 'MASTER_BALL', 1), ('move', 0, 0), ('move', 0, 0),
-                       ('throw', 'MASTER_BALL', 1)] + [('move', 0, 0), ('move', 0, 1)] * 6)
+    b = WildBattle(g, [('throw', 'MASTER_BALL', 1)]
+                   + [('move', 0, 0), ('move', 0, 0), ('throw', 'MASTER_BALL', 1)] * 4)
     recs = b.run()
     log = logs(recs)
+    print(log) if '-v' in ARGS else None
     check('ball: it bounces while the boss has a bar left', any('bounce' in m.lower() for m in log),
           [m for m in log if 'ball' in m.lower()][:4])
     got = [m for m in log if 'Gotcha' in m]
-    check('ball: aimed at the boss even with the ally picked: caught', got and 'Articuno' in got[0], got)
+    check('ball: aimed at the boss even with the ally picked: caught', bool(got) and 'Articuno' in got[0], got)
     check('ball: the battle ends at the catch', len(got) == 1 and not any('fainted' in m and 'Articuno' in m
                                                                          for m in log))
     n = g.rd('wPartyCount')

@@ -20,6 +20,9 @@ Rules
   lists     `db count` lists whose count doesn't match their `dw` lines
   gifts     a held item given without `iffalse` after it (the Held pocket can
             fill up: it has fewer slots than there are held items)
+  engine    the generated lists of names engine code uses
+            (constants/engine_event_flags.asm) are out of date: run
+            tools/engine_names.py
 """
 import collections
 import glob
@@ -267,6 +270,12 @@ for f in glob.glob(os.path.join(R, 'engine/**/*.asm'), recursive=True) + glob.gl
             j += 1
         if len(kinds) == 1 and 'other' not in kinds and k != int(m.group(1)):
             report('count does not match the list', f'{os.path.relpath(f, R)}:{i + 1} {L[i - 1].strip()} says {m.group(1)}, has {k}')
+
+import subprocess
+r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'engine_names.py'), R, '--check'],
+                   capture_output=True, text=True)
+for x in r.stdout.splitlines():
+    report('engine name list out of date (run tools/engine_names.py)', x)
 
 total = sum(len(v) for v in found.values())
 for rule, v in found.items():

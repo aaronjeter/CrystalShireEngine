@@ -60,7 +60,7 @@ def rom_addr(g, label):
     return a if b == 0 else b * 0x4000 + a - 0x4000
 
 
-SPOT_X, SPOT_Y = 15, 10  # (5 tiles from the warp point: on screen, out of an Aggressive spawn's sight)
+SPOT_X, SPOT_Y = 14, 10  # (4 tiles from the warp point: on screen; spawns are frozen after warps)
 
 
 def spot_bytes(g, mapc=None, x=SPOT_X, y=SPOT_Y, species=0, level=0, chance=100, flag=None, rule=0, gone=None):
@@ -115,9 +115,37 @@ def land(g, x, y):
     return coll != 0xff and not (warp_lo <= coll <= warp_hi) and perm == 0
 
 
+FREEZE = {}
+
+
+def freeze_spawns(g):
+    """the FROZEN flag on the object structs of the map's wild spawns (they don't wander; walking
+    into one still starts its battle)"""
+    if not FREEZE:
+        FREEZE.update(size=g.sym['wMapObject2'][1] - g.sym['wMapObject1'][1] if 'wMapObject2' in g.sym.d else 16,
+                      olen=g.const('OBJECT_LENGTH'), flags2=g.const('OBJECT_FLAGS2'),
+                      frozen=1 << g.const('FROZEN_F'), wild=g.const('OBJECTTYPE_WILDSPAWN'))
+    f = FREEZE
+    mb, ma = g.sym['wMapObjects']
+    sb, sa = g.sym['wObjectStructs']
+    wram = g.wram_full()
+
+    def at(bank, addr):  # (WRAM banks 1-7 at $d000)
+        return bank * 0x1000 + (addr - 0xd000) if addr >= 0xd000 else addr - 0xc000
+    for obj in range(1, 19):
+        o = at(mb, ma + obj * f['size'])
+        sid = wram[o]
+        if wram[o + 8] != f['wild'] or sid in (0, 0xff):
+            continue
+        x = at(sb, sa + sid * f['olen'] + f['flags2'])
+        wram[x] |= f['frozen']
+
+
 def warp(g, mapc=None):
     g.run_script(f'TestScript:\n\twarp {mapc or MAP}, 10, 10\n\tend\n')
-    g.frames(300)
+    for _ in range(300):
+        g.frames(1)
+        freeze_spawns(g)
 
 
 def flag(g, name, on):
@@ -165,12 +193,14 @@ def case_spawn():
     check('alpha: tier 3 DVs', a['dvs'][0] == 0xff and a['dvs'][1] in (0xfe, 0xff), a['dvs'])
     check('alpha: Aggressive', a['state'] & 0xf == g.const('OW_AGGRESSIVE'), a['state'])
     check('alpha: Bold, not Timid', a['mods'] & g.const('OW_BOLD') and not a['mods'] & g.const('OW_TIMID'), a['mods'])
-    # the OBJ palette with the alpha colors (MONCOLOR_ALPHA's light one, 24,6,6)
-    pals = g.rd('wOBPals1', 64)
-    words = [pals[i] | pals[i + 1] << 8 for i in range(0, 64, 2)]
-    light = 24 | 6 << 5 | 6 << 10
-    check('alpha: its OBJ palette has the alpha colors', light in words,
-          [hex(w) for w in words])
+    # its OBJ palette has the alpha colors (MONCOLOR_ALPHA: 24,6,6 and 12,1,3, red; the overworld's
+    # time of day and weather tint them, so: red, well above green and blue)
+    sid = g.rd(f"wMapObjects+{a['obj'] * 16}")  # (by label: WRAM bank 1)
+    pal = g.rd(f"wObjectStructs+{sid * g.const('OBJECT_LENGTH') + g.const('OBJECT_PALETTE')}") & 7
+    p = g.rd(f'wOBPals1+{pal * 8}', 8)
+    rgb = [((w & 31), (w >> 5 & 31), (w >> 10 & 31)) for w in (p[i] | p[i + 1] << 8 for i in range(0, 8, 2))]
+    (lr, lg, lb), (dr, dg, db) = rgb[1], rgb[2]
+    check('alpha: its OBJ palette has the alpha colors', lr >= 2 * max(lg, lb) and dr > max(dg, db), (pal, rgb))
     # leaving and coming back: a new alpha
     warp(g, 'ROUTE_30')
     check('spot: none on another map', len(alphas_of(g)) == 0)

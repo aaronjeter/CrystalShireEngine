@@ -52,3 +52,22 @@ MACRO rb_skip
 		rsset _RS + 1
 	endc
 ENDM
+
+; no_engine_flag NAME: gives an event flag name that engine code uses, but this
+; game doesn't, its own bit in the game's scratch range
+; (EVENT_SCRATCH_FIRST to EVENT_SCRATCH_END - 1).
+MACRO no_engine_flag
+	if !DEF(scratch_event_value)
+		DEF scratch_event_value = EVENT_SCRATCH_FIRST
+	endc
+	assert scratch_event_value < EVENT_SCRATCH_END, "no_engine_flag \1: the scratch range is full"
+	DEF \1 EQU scratch_event_value
+	DEF scratch_event_value += 1
+ENDM
+
+; engine_event NAME: fails the build when the game defines no event flag NAME.
+MACRO engine_event
+	if !DEF(\1)
+		fail "\1 is used by engine code: define it in game/event_flags.asm or no_engine_flag it"
+	endc
+ENDM
