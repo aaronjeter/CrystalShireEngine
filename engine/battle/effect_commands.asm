@@ -1252,11 +1252,10 @@ BattleCommand_Critical:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	call GetMoveIndexFromID
-	ld de, 2
-	ld hl, CriticalHitMoves
 	push bc
 	ld b, h
 	ld c, l
+	ld hl, CriticalHitMoves
 	call IsInWordArray
 	pop bc
 	jr nc, .ScopeLens
@@ -3316,7 +3315,6 @@ BattleCommand_DamageCalc:
 
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
-	and TYPE_MASK
 
 ; Selfdestruct and Explosion halve defense.
 	cp EFFECT_SELFDESTRUCT
