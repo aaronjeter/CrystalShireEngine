@@ -45,7 +45,7 @@ DoBattle:
 	call SendOutSecondEnemyLead
 
 .wild
-	ld c, 40
+	ld c, 20
 	call DelayFrames
 
 .player_2
@@ -3793,7 +3793,7 @@ ShowSetEnemyMonAndSendOutAnimation:
 
 .singles_frontpic
 	hlcoord 12, 0
-	lb de, $0, ANIM_MON_SLOW
+	lb de, $0, ANIM_MON_NORMAL
 	predef AnimateFrontpic
 	jr .skip_cry
 
@@ -4291,15 +4291,8 @@ SendOutPlayerMon:
 	jr c, .statused
 	ld a, $f0
 	ld [wCryTracks], a
-	ldh a, [hDoublesScreen]
-	rra ; DOUBLES_SCREEN_F
 	ld a, [wCurPartySpecies]
-	jr c, .cry_no_wait ; double battles: the next send-out starts while it plays
-	call PlayStereoCry
-	jr .cried
-.cry_no_wait
-	call PlayStereoCry2
-.cried
+	call PlayStereoCry2 ; (the battle goes on while it plays)
 	ld a, [wDoublesDeferEntrance]
 	and a
 	jr nz, .statused ; double battles: DoublesEntrances runs it later
