@@ -331,6 +331,9 @@ HfStart:
 ; "<CTXT>" at de: Huffman-compressed text follows (engine/text/huffman.asm).
 ; Each character is decoded into hHfBuf, followed by "<HFCONT>", and printed
 ; through PlaceNextChar like any other; "<HFCONT>" decodes the next one.
+; Compressed text is only in ROM: a "<CTXT>" byte in RAM is placed as a tile.
+	bit 7, d
+	jr nz, PlaceLiteralChar
 	inc de
 	ld a, e
 	ldh [hHfSrcLo], a
@@ -347,6 +350,18 @@ HfStart:
 
 HfContinue:
 ; de = hHfBuf + 1: print the next character (or several) of the stream.
+; A "<HFCONT>" byte anywhere else is placed as a tile.
+	ld a, e
+	cp LOW(hHfBuf + 1)
+	jr nz, .tile
+	ld a, d
+	cp HIGH(hHfBuf + 1)
+	jr z, .stream
+.tile
+	ld a, '<HFCONT>'
+	jr PlaceLiteralChar
+
+.stream
 	push hl
 	ldh a, [hROMBank]
 	ldh [hHfBank], a
