@@ -3,13 +3,13 @@
 ; 96 of 605 trainer flags.
 
 VsSeekerExcludedFlags:
-	dw EVENT_BEAT_ASH_ROUND1                ; clearevent in maps/hoenn/battle/AshenGauntlet.asm
-	dw EVENT_BEAT_ASH_ROUND2                ; clearevent in maps/hoenn/battle/AshenGauntlet.asm
-	dw EVENT_BEAT_ASH_ROUND3                ; clearevent in maps/hoenn/battle/AshenGauntlet.asm
-	dw EVENT_BEAT_ASH_ROUND4                ; clearevent in maps/hoenn/battle/AshenGauntlet.asm
-	dw EVENT_BEAT_ASH_ROUND5                ; clearevent in maps/hoenn/battle/AshenGauntlet.asm
-	dw EVENT_BEAT_ASH_ROUND6                ; clearevent in maps/hoenn/battle/AshenGauntlet.asm
-	dw EVENT_BEAT_ASH_ROUND7                ; clearevent in maps/hoenn/battle/AshenGauntlet.asm
+	dw EVENT_BEAT_ASH_ROUND1                ; clearevent in game/maps/hoenn/battle/AshenGauntlet.asm
+	dw EVENT_BEAT_ASH_ROUND2                ; clearevent in game/maps/hoenn/battle/AshenGauntlet.asm
+	dw EVENT_BEAT_ASH_ROUND3                ; clearevent in game/maps/hoenn/battle/AshenGauntlet.asm
+	dw EVENT_BEAT_ASH_ROUND4                ; clearevent in game/maps/hoenn/battle/AshenGauntlet.asm
+	dw EVENT_BEAT_ASH_ROUND5                ; clearevent in game/maps/hoenn/battle/AshenGauntlet.asm
+	dw EVENT_BEAT_ASH_ROUND6                ; clearevent in game/maps/hoenn/battle/AshenGauntlet.asm
+	dw EVENT_BEAT_ASH_ROUND7                ; clearevent in game/maps/hoenn/battle/AshenGauntlet.asm
 	dw EVENT_BEAT_BEAUTY_CASSIE             ; clearevent in engine/events/region_travel.asm
 	dw EVENT_BEAT_BLACKBELT_WAI             ; clearevent in engine/events/region_travel.asm
 	dw EVENT_BEAT_BUG_CATCHER_KEN           ; clearevent in engine/events/region_travel.asm
@@ -31,11 +31,11 @@ VsSeekerExcludedFlags:
 	dw EVENT_BEAT_GRUNTS_SLOWPOKE_WELL      ; class GRUNTS
 	dw EVENT_BEAT_GRUNTS_WAREHOUSE          ; class GRUNTS
 	dw EVENT_BEAT_GUITARIST_CLYDE           ; clearevent in engine/events/region_travel.asm
-	dw EVENT_BEAT_KIMONO_GIRL_KUNI          ; checkevent in maps/johto/ecruteak/DanceTheater.asm
-	dw EVENT_BEAT_KIMONO_GIRL_MIKI          ; checkevent in maps/johto/ecruteak/DanceTheater.asm
-	dw EVENT_BEAT_KIMONO_GIRL_NAOKO         ; checkevent in maps/johto/ecruteak/DanceTheater.asm
-	dw EVENT_BEAT_KIMONO_GIRL_SAYO          ; checkevent in maps/johto/ecruteak/DanceTheater.asm
-	dw EVENT_BEAT_KIMONO_GIRL_ZUKI          ; checkevent in maps/johto/ecruteak/DanceTheater.asm
+	dw EVENT_BEAT_KIMONO_GIRL_KUNI          ; checkevent in game/maps/johto/ecruteak/DanceTheater.asm
+	dw EVENT_BEAT_KIMONO_GIRL_MIKI          ; checkevent in game/maps/johto/ecruteak/DanceTheater.asm
+	dw EVENT_BEAT_KIMONO_GIRL_NAOKO         ; checkevent in game/maps/johto/ecruteak/DanceTheater.asm
+	dw EVENT_BEAT_KIMONO_GIRL_SAYO          ; checkevent in game/maps/johto/ecruteak/DanceTheater.asm
+	dw EVENT_BEAT_KIMONO_GIRL_ZUKI          ; checkevent in game/maps/johto/ecruteak/DanceTheater.asm
 	dw EVENT_BEAT_MAUVILLE_ROCKET1          ; class GRUNTM
 	dw EVENT_BEAT_MAUVILLE_ROCKET3          ; class GRUNTM
 	dw EVENT_BEAT_MAUVILLE_ROCKET4          ; class GRUNTM
@@ -92,11 +92,11 @@ VsSeekerExcludedFlags:
 	dw EVENT_BEAT_SCHOOLBOY_RICKY           ; clearevent in engine/events/region_travel.asm
 	dw EVENT_BEAT_SUPER_NERD_SHAWN          ; clearevent in engine/events/region_travel.asm
 	dw EVENT_BEAT_TEACHER_SHIRLEY           ; clearevent in engine/events/region_travel.asm
-	dw EVENT_BEAT_TREETOP_ROUND1            ; clearevent in maps/hoenn/battle/TreetopTrial.asm
-	dw EVENT_BEAT_TREETOP_ROUND2            ; clearevent in maps/hoenn/battle/TreetopTrial.asm
-	dw EVENT_BEAT_TREETOP_ROUND3            ; clearevent in maps/hoenn/battle/TreetopTrial.asm
-	dw EVENT_BEAT_TREETOP_ROUND4            ; clearevent in maps/hoenn/battle/TreetopTrial.asm
-	dw EVENT_BEAT_TREETOP_ROUND5            ; clearevent in maps/hoenn/battle/TreetopTrial.asm
-	dw EVENT_BEAT_TREETOP_ROUND6            ; clearevent in maps/hoenn/battle/TreetopTrial.asm
-	dw EVENT_BEAT_TREETOP_ROUND7            ; clearevent in maps/hoenn/battle/TreetopTrial.asm
+	dw EVENT_BEAT_TREETOP_ROUND1            ; clearevent in game/maps/hoenn/battle/TreetopTrial.asm
+	dw EVENT_BEAT_TREETOP_ROUND2            ; clearevent in game/maps/hoenn/battle/TreetopTrial.asm
+	dw EVENT_BEAT_TREETOP_ROUND3            ; clearevent in game/maps/hoenn/battle/TreetopTrial.asm
+	dw EVENT_BEAT_TREETOP_ROUND4            ; clearevent in game/maps/hoenn/battle/TreetopTrial.asm
+	dw EVENT_BEAT_TREETOP_ROUND5            ; clearevent in game/maps/hoenn/battle/TreetopTrial.asm
+	dw EVENT_BEAT_TREETOP_ROUND6            ; clearevent in game/maps/hoenn/battle/TreetopTrial.asm
+	dw EVENT_BEAT_TREETOP_ROUND7            ; clearevent in game/maps/hoenn/battle/TreetopTrial.asm
 	dw -1

@@ -48,7 +48,8 @@ def generate(repo):
     out_path = os.path.normpath(os.path.join(repo, OUT))
     for path in sorted(glob.glob(os.path.join(repo, '**', '*.asm'), recursive=True)):
         rel = os.path.relpath(path, repo).replace(os.sep, '/')
-        if rel.startswith('constants/') or os.path.normpath(path) == out_path:
+        if rel.startswith(('constants/', 'game/constants/')) or rel == 'game/event_flags.asm' \
+                or os.path.normpath(path) == out_path:
             continue
         for line in read(path).splitlines():
             code = line.split(';', 1)[0].strip()
