@@ -42,7 +42,9 @@ DEF WILD_SPAWN_PLACE_MAX_GAP EQU 32 ; frames from the search's end to the step t
 ; wSpawnSearching values
 DEF SPAWN_SEARCH_NONE EQU 0
 DEF SPAWN_SEARCH_RUNNING EQU 1
-DEF SPAWN_SEARCH_DONE EQU 2
+DEF SPAWN_SEARCH_DONE EQU 2 ; (RUNNING + 1)
+DEF SPAWN_SEARCH_ARRIVAL EQU 3 ; running, for the spawns of a map entered by a connection
+DEF SPAWN_SEARCH_ARRIVAL_DONE EQU 4 ; (ARRIVAL + 1)
 DEF WILD_SPAWN_FILLED_F EQU 7 ; wWildSpawnSteps: the map has had its cap since the player came in
 assert WILD_SPAWN_RESPAWN_STEPS < 1 << WILD_SPAWN_FILLED_F
 DEF WILD_SPAWN_RADIUS EQU $22 ; wander radius: 2 steps each way
@@ -89,6 +91,19 @@ SpawnWildMons::
 	ret c
 	ld a, WILD_SPAWN_MIN_DISTANCE
 	ld [wWildSpawnMinDistance], a
+if WILD_SPAWN_RESPAWN_STEPS
+; After a connection, the spot search runs in the next frames' spare time
+; (WildSpawnSearchSlice), and the spawns come in outside the screen one per
+; step after it ends (WildSpawnStep), so the map loads sooner.
+	ldh a, [hMapEntryMethod]
+	cp MAPSETUP_CONNECTION
+	jr nz, .search_now
+	farcall PlaceAlphaSpots
+	ld a, SPAWN_SEARCH_ARRIVAL
+	jp StartWildSpawnSearch.got_state
+
+.search_now
+endc
 	call BuildSpawnArea
 	farcall PlaceAlphaSpots
 .loop
@@ -857,8 +872,12 @@ if WILD_SPAWN_RESPAWN_STEPS
 	ld a, [wSpawnSearching]
 	cp SPAWN_SEARCH_RUNNING
 	ret z
+	cp SPAWN_SEARCH_ARRIVAL
+	ret z
 	cp SPAWN_SEARCH_DONE
 	jr z, .place
+	cp SPAWN_SEARCH_ARRIVAL_DONE
+	jr z, .arrival
 	ld hl, wWildSpawnSteps
 	inc [hl]
 	ld a, [hl]
@@ -895,13 +914,43 @@ if WILD_SPAWN_RESPAWN_STEPS
 .search
 	jp StartWildSpawnSearch
 
-.place
+.arrival
+; the spawns of a map entered by a connection (SpawnWildMons): one per step
+; until the map is full
+	call .CheckGap
+	ld a, SPAWN_SEARCH_ARRIVAL
+	jp nc, StartWildSpawnSearch.got_state
+	ldh a, [hVBlankCounter]
+	ld [wSpawnSearchTime], a
+	call CheckWildSpawnsAllowed
+	jr c, .arrival_end
+	call CheckWildSpawnRoom
+	jr c, .arrival_filled
+	ld a, WILD_SPAWN_OFFSCREEN_DISTANCE
+	ld [wWildSpawnMinDistance], a
+	call AddWildSpawn
+	ret nc
+	jr .arrival_end
+
+.arrival_filled
+	ld hl, wWildSpawnSteps
+	set WILD_SPAWN_FILLED_F, [hl]
+.arrival_end
+	xor a ; SPAWN_SEARCH_NONE
+	ld [wSpawnSearching], a
+	ret
+
+.CheckGap:
 ; The search's buffers in WRAM bank 6 are shared with menus, battles and
-; other screens: after a longer gap, search again from here.
+; other screens: no carry after a longer gap, to search again from here.
 	ldh a, [hVBlankCounter]
 	ld hl, wSpawnSearchTime
 	sub [hl]
 	cp WILD_SPAWN_PLACE_MAX_GAP
+	ret
+
+.place
+	call .CheckGap
 	jp nc, StartWildSpawnSearch
 	xor a ; SPAWN_SEARCH_NONE
 	ld [wSpawnSearching], a
@@ -921,6 +970,7 @@ endc
 
 StartWildSpawnSearch:
 	ld a, SPAWN_SEARCH_RUNNING
+.got_state
 	ld [wSpawnSearching], a
 	ldh a, [hVBlankCounter]
 	ld [wSpawnSearchTime], a
@@ -935,11 +985,17 @@ WildSpawnSearchStepSlice::
 WildSpawnSearchSlice::
 ; CheckWildSpawnTouch: visit a few cells of a running spot search while the
 ; frame has time left (rLY above WILD_SPAWN_SEARCH_LAST_LINE, no VBlank yet).
+; An arrival search (SPAWN_SEARCH_ARRIVAL) visits as many as there's time for.
 	ld d, WILD_SPAWN_SEARCH_LAST_LINE
 .got_last_line
 	ld a, [wSpawnSearching]
+	ld e, WILD_SPAWN_SEARCH_CELLS
 	cp SPAWN_SEARCH_RUNNING
+	jr z, .running
+	ld e, 0 ; (256)
+	cp SPAWN_SEARCH_ARRIVAL
 	ret nz
+.running
 	ldh a, [hVBlankCounter]
 	ld c, a
 	ld hl, wSpawnSearchTime
@@ -954,7 +1010,7 @@ WildSpawnSearchSlice::
 	ldh a, [hVBlankCounter]
 	ld c, a
 .go
-	ld b, WILD_SPAWN_SEARCH_CELLS
+	ld b, e
 .loop
 	ldh a, [hVBlankCounter]
 	cp c
@@ -973,8 +1029,8 @@ WildSpawnSearchSlice::
 	ret
 
 .done
-	ld a, SPAWN_SEARCH_DONE
-	ld [wSpawnSearching], a
+	ld hl, wSpawnSearching
+	inc [hl] ; SPAWN_SEARCH_DONE or SPAWN_SEARCH_ARRIVAL_DONE
 	ldh a, [hVBlankCounter]
 	ld [wSpawnSearchTime], a
 	ret
@@ -1053,7 +1109,18 @@ BuildSpawnArea:
 	ld a, SPAWN_AREA_SIZE / 2
 	ld [wSpawnAreaQueue], a
 	ld [wSpawnAreaQueue + 1], a
-	ld a, TRUE
+	spawn_vars_wram
+	ld a, [wXCoord]
+	add 4
+	ld d, a
+	ld a, [wYCoord]
+	add 4
+	ld e, a
+	call GetCoordTileCollisionRaw
+	inc a
+	ld b, a
+	spawn_area_wram
+	ld a, b
 	ld [wSpawnAreaMarks + SPAWN_AREA_SIZE / 2 * SPAWN_AREA_SIZE + SPAWN_AREA_SIZE / 2], a
 	spawn_vars_wram
 	ret
@@ -1086,17 +1153,14 @@ BuildSpawnArea:
 	ld [wSpawnQueueHead], a
 	ld a, h
 	ld [wSpawnQueueHead + 1], a
-; the collision of this cell, for its side walls
-	push de
-	ld a, [wSpawnAreaLeft]
-	add d
-	ld d, a
-	ld a, [wSpawnAreaTop]
-	add e
-	ld e, a
-	call GetCoordTileCollisionRaw
+; the collision of this cell, for its side walls: its mark - 1 (.Visit)
+	call .MarkAddress
+	spawn_area_wram
+	ld b, [hl]
+	spawn_vars_wram
+	ld a, b
+	dec a
 	ld [wSpawnAreaCellColl], a
-	pop de
 	ld a, SPAWN_STEP_LEFT
 	ld [wSpawnAreaDir], a
 	dec d
@@ -1201,6 +1265,7 @@ BuildSpawnArea:
 
 .walkable
 	pop af
+	push af
 	push de
 	push bc
 	push bc
@@ -1209,6 +1274,14 @@ BuildSpawnArea:
 	call z, .AddSpot
 	pop bc
 	pop de
+; its mark = its collision + 1, for .Cell
+	call .MarkAddress
+	pop af
+	inc a
+	ld b, a
+	spawn_area_wram
+	ld [hl], b
+	spawn_vars_wram
 ; queue the cell
 	ld hl, wSpawnQueueTail
 	ld a, [hli]

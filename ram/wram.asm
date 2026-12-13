@@ -3552,7 +3552,7 @@ SECTION "Map Blocks Buffer", WRAMX, BANK[2]
 wMapBlocksBuffer:: ds MAP_BLOCKS_BUFFER_SIZE ; a map's LZ-compressed blocks, unpacked (see ChangeMap)
 
 
-SECTION "Follower GFX Buffer", WRAMX, BANK[2]
+SECTION "Follower GFX Buffer", WRAMX, BANK[2], ALIGN[4] ; (GDMA copies need 16-byte aligned sources)
 
 wFollowerGFXBuffer:: ds FOLLOWER_GFX_BUFFER_TILES tiles ; a decompressed follower sprite (see DecompressFollowerGFX), + 4 tiles of scratch
 
@@ -3772,7 +3772,7 @@ wDexEvoList:: ds 7 * 16 ; species index, stage, EVOLVE_* (0 for the first), para
 
 NEXTU
 ; BuildSpawnArea (engine/overworld/wild_spawns.asm)
-wSpawnAreaMarks:: ds 32 * 32 ; SPAWN_AREA_SIZE squared: TRUE once a cell is seen
+wSpawnAreaMarks:: ds 32 * 32 ; SPAWN_AREA_SIZE squared: nonzero once a cell is seen; a queued cell's collision + 1
 wSpawnAreaQueue:: ds 2 * 32 * 32 ; cells (x, y) to visit
 wSpawnAreaSpots:: ds 2 * 512 ; MAX_SPAWN_SPOTS spawn ground spots (x, y)
 ENDU

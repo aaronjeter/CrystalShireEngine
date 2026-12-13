@@ -133,7 +133,7 @@ PlaceFollowerObject:
 	ld [hli], a ; MAPOBJECT_Y_COORD
 	ld a, b
 	ld [hli], a ; MAPOBJECT_X_COORD
-	ld [hl], SPRITEMOVEDATA_STANDING_DOWN ; MAPOBJECT_MOVEMENT
+	ld [hl], d ; MAPOBJECT_MOVEMENT
 	inc hl
 	ld [hl], 0 ; MAPOBJECT_RADIUS
 	inc hl
@@ -192,16 +192,18 @@ RemoveFollowerSlotStructs:
 	ret
 
 GetFollowerStartCoords:
-; Output: b = x, c = y (map object coordinates).
+; Output: b = x, c = y (map object coordinates), d = SPRITEMOVEDATA_* (the facing).
 ; After walking across a map connection, the follower starts one tile behind
-; the player, so it keeps following without a gap. After a warp it starts on
-; the player's tile, and steps out from behind them on their first step.
+; the player, facing the way they walk, so it keeps following without a gap.
+; After a warp it starts on the player's tile facing down, and steps out from
+; behind them on their first step.
 	ld a, [wXCoord]
 	add 4
 	ld b, a
 	ld a, [wYCoord]
 	add 4
 	ld c, a
+	ld d, SPRITEMOVEDATA_STANDING_DOWN
 	ldh a, [hMapEntryMethod]
 	cp MAPSETUP_CONNECTION
 	ret nz
@@ -218,12 +220,15 @@ GetFollowerStartCoords:
 	ret
 .facing_up
 	inc c
+	ld d, SPRITEMOVEDATA_STANDING_UP
 	ret
 .facing_left
 	inc b
+	ld d, SPRITEMOVEDATA_STANDING_LEFT
 	ret
 .facing_right
 	dec b
+	ld d, SPRITEMOVEDATA_STANDING_RIGHT
 	ret
 
 LoadFollowerColors:
