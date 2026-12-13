@@ -6,10 +6,14 @@ Each game defines these in game/event_flags.asm, or gives an unused one a
 scratch bit with no_engine_flag.
 constants/engine_flag_names.asm: every ENGINE_* name in the engine's code.
 Each game defines these in game/engine_flags.asm and game/engine_flags_table.asm.
+ram/engine_saved_ram.asm: every saved RAM label (a label defined in
+game/save_*.asm) that engine code uses. Labels made by macros or loops
+(wPartyMon1...) aren't listed: a missing one is a link error.
 
 Usage: tools/engine_names.py [ROOT] [--check]
 --check prints the differences and exits 1 instead of writing.
 """
+import glob
 import os
 import re
 import sys
@@ -27,6 +31,11 @@ LISTS = [
      '; Engine flag names that engine code uses (written by tools/engine_names.py).\n'
      '; Each game defines them in game/engine_flags.asm, with a row in\n'
      '; game/engine_flags_table.asm (a spare saved bit for a feature it lacks).\n'),
+    ('ram/engine_saved_ram.asm', r'\b[ws][A-Z]\w*', 'engine_ram',
+     '; Saved RAM labels that engine code uses (written by tools/engine_names.py).\n'
+     '; Each game defines them in game/save_wram.asm, game/save_wram_2.asm or\n'
+     '; game/save_sram.asm. Included at the end of ram.asm.\n',
+     'game/save_*.asm'),
 ]
 
 
@@ -72,8 +81,15 @@ def main():
     root = args[0] if args else '.'
     check = '--check' in sys.argv
     bad = False
-    for path, pattern, macro, header in LISTS:
-        text = render(header, macro, collect(root, pattern))
+    for path, pattern, macro, header, *defined_in in LISTS:
+        names = collect(root, pattern)
+        if defined_in:
+            labels = set()
+            for g in glob.glob(os.path.join(root, defined_in[0])):
+                with open(g, encoding='latin-1') as f:
+                    labels.update(re.findall(r'^([A-Za-z_]\w*)::', f.read(), re.M))
+            names = [n for n in names if n in labels]
+        text = render(header, macro, names)
         full = os.path.join(root, path)
         old = open(full, encoding='latin-1').read() if os.path.exists(full) else ''
         if check:

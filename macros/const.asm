@@ -72,6 +72,13 @@ MACRO engine_flag_name
 	endc
 ENDM
 
+; engine_ram LABEL: fails the build when the game's saved RAM has no LABEL.
+MACRO engine_ram
+	if !DEF(\1)
+		fail "\1 is used by engine code: define it in the game's saved RAM (game/save_wram.asm, save_wram_2.asm or save_sram.asm)"
+	endc
+ENDM
+
 ; engine_event NAME: fails the build when the game defines no event flag NAME.
 MACRO engine_event
 	if !DEF(\1)
