@@ -201,9 +201,19 @@ y = turn2(S1, 2, 3, player_ab='ABILITY_SNIPER', extra=soft, patch=force_crit)[1]
 # a crit's damage is 2q + 2 (q: the damage before the crit and the +2), Sniper's 3q + 2.
 # (A crit ignores the lowered Defense written by soft(), so it's compared with Sniper only.)
 check(x > 2 and abs((y - 2) - 3 * (x - 2) // 2) <= 2, f'Sniper crit: crit {x}, Sniper crit {y}')
+def crit_roll_zero(g):
+    """BattleCommand_Critical's roll is 0: a level crits exactly when its CriticalHitChances entry
+    isn't 0 (no 1 in 256 miss)"""
+    start = rom_addr('BattleCommand_Critical')
+    rom = open(ROM, 'rb').read()
+    b, a = sym['BattleRandom']
+    call = bytes([0xCD, a & 0xFF, a >> 8])
+    at = rom.index(call, start, start + 0x100)
+    g.poke_rom(at, [0xAF, 0x00, 0x00])  # xor a / nop / nop
 def crit_table(g):  # level 0 never crits, level 1 always
     g.poke_rom(rom_addr('CriticalHitChances'), [0, 255])
     g.poke_rom(rom_addr('BattleCommand_DamageVariation'), [0xC9])
+    crit_roll_zero(g)
 r0 = [turn2(S1, 2, 3, extra=soft, patch=crit_table, wait=60 + 5 * i)[1] for i in range(2)]
 r1 = [turn2(S1, 2, 3, player_ab='ABILITY_SNIPER', extra=soft, patch=crit_table, wait=60 + 5 * i)[1] for i in range(2)]
 check(all('critical' not in t['log'] for t in r0) and all('critical' in t['log'] for t in r1),
@@ -392,7 +402,7 @@ g, r = turn2(S2, 2, 3, player_ab='ABILITY_SHEER_FORCE', extra=acc)
 check(r['est'] == 0 and r['dmg'] > 0, f'Sheer Force: no paralysis from Zap Cannon: {r["est"]:#x}')
 
 # 23. Battle Armor: no crits (CriticalHitChances patched so level 0 always crits)
-always = lambda g: g.poke_rom(rom_addr('CriticalHitChances'), [255])
+always = lambda g: (g.poke_rom(rom_addr('CriticalHitChances'), [255]), crit_roll_zero(g))
 r0 = turn2(S1, 2, 3, patch=always)[1]
 r1 = turn2(S1, 2, 3, enemy_ab='ABILITY_BATTLE_ARMOR', patch=always)[1]
 check('critical' in r0['log'] and 'critical' not in r1['log'], f'Battle Armor blocks crits')
