@@ -16,7 +16,8 @@ from battle_test import Game
 
 ROM, SYM, STATE = sys.argv[1:4]
 results = []
-REPO = '/root/cse_pc' if len(sys.argv) < 5 else sys.argv[4]
+import os
+REPO = os.environ.get('CSE', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 
 
 def check(name, ok, info=''):
