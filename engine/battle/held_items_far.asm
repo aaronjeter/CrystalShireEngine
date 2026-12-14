@@ -1322,28 +1322,40 @@ WeatherDamageBlocked:
 ; ---- Shiny Charm
 
 HasShinyCharm:
-; Carry if the Shiny Charm is in the Key Items pocket. Preserves bc, de.
+; d = the Shiny Charm re-rolls: SHINY_CHARM_REROLLS for the key item in the Key Items
+; pocket and as many again for the equipped boon; carry if there are any. Preserves bc, e.
+	ld d, 0
 	ld hl, wKeyItems
 .loop
 	ld a, [hli]
 	cp LOW(SHINY_CHARM)
-	jr z, .yes
+	jr z, .key_item
 	inc a ; -1: the end
 	jr nz, .loop
+	jr .boon
+.key_item
+	ld d, SHINY_CHARM_REROLLS
+.boon
+	ld a, BOON_SHINY_CHARM
+	call CheckBoon
+	jr z, .done
+	ld a, d
+	add SHINY_CHARM_REROLLS
+	ld d, a
+.done
+	ld a, d
 	and a
-	ret
-.yes
+	ret z ; nc
 	scf
 	ret
 
 ShinyCharmBattleDVs:
 ; _LoadEnemyMon: c = a wild mon's Speed/Special DV byte; a shiny one is SHINY_SPDSPC_DV.
-; With the Shiny Charm, a byte that isn't gets SHINY_CHARM_REROLLS more tries. Preserves
+; With the Shiny Charm, a byte that isn't gets more tries (HasShinyCharm). Preserves
 ; b, de, hl.
 	push hl
 	push de
 	ld a, c
-	ld d, SHINY_CHARM_REROLLS
 	call HasShinyCharm
 	jr nc, .done
 .loop
@@ -1366,7 +1378,6 @@ ShinyCharmSpawnDV:
 	push de
 	push bc
 	ld c, a
-	ld d, SHINY_CHARM_REROLLS
 	call HasShinyCharm
 	jr nc, .done
 .loop

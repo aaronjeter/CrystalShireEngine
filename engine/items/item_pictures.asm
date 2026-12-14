@@ -198,6 +198,7 @@ StatsScreenItemPicture::
 	push hl
 	push bc
 	call GetItemPictureEntry
+.got_entry
 	push hl
 	call DecompressItemPicture
 	pop hl
@@ -825,6 +826,39 @@ IsItemPicturePopupShown:
 	cp VRAM_BANK_1 | PAL_BG_TEXT
 	ret
 
+BoonPictureAt::
+; The Boons screen: the picture of boon a (BOON_*) as StatsScreenItemPicture shows an item's.
+	push hl
+	push bc
+	call GetBoonPictureEntry
+	jmp StatsScreenItemPicture.got_entry
+
+ShowPackBoonPicture::
+; The boon list shows the picture of boon a, or none on Cancel (-1).
+	cp -1
+	jr z, .none
+	call GetBoonPictureEntry
+	jmp ShowPackPicture
+
+.none
+	call NoItemPicture
+	jmp ShowPackPicture
+
+GetBoonPictureEntry:
+; The picture of boon a in a, and hl pointing to its two colours.
+	ld l, a
+	ld h, 0
+	ld d, h
+	ld e, l
+	add hl, hl
+	add hl, hl
+	add hl, de ; * ITEM_PICTURE_ENTRY_LENGTH
+	assert ITEM_PICTURE_ENTRY_LENGTH == 5
+	ld de, BoonPictures
+	add hl, de
+	ld a, [hli]
+	ret
+
 PackItemPictureAttrs::
 ; The attributes of the Pack's picture box: VRAM bank 1 tiles, the picture in its own palette.
 	hlcoord PACK_PICTURE_X - 1, PACK_PICTURE_Y, wAttrmap
@@ -857,6 +891,8 @@ INCBIN "gfx/pack/item_picture_frame.2bpp"
 INCLUDE "data/items/picture_files.asm"
 
 INCLUDE "data/items/pictures.asm"
+
+INCLUDE "data/items/boon_pictures.asm"
 
 	assert SELECT_BOX_PICTURE_TILE == PACK_PICTURE_TILE && SELECT_BOX_PICTURE_TILES == ITEM_PICTURE_TILES
 

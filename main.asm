@@ -791,6 +791,10 @@ SECTION "Journal", ROMX
 
 INCLUDE "engine/menus/journal.asm"
 
+SECTION "Boons", ROMX
+
+INCLUDE "engine/menus/boons.asm"
+
 SECTION "Exp Candy", ROMX
 
 INCLUDE "engine/items/exp_candy.asm"

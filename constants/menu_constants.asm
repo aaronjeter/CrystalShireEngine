@@ -150,4 +150,5 @@ DEF NUM_NAME_TYPES EQU const_value
 	const SMSLOT_POKEDEX
 	const SMSLOT_POKEGEAR
 	const SMSLOT_OPTION
+	const SMSLOT_BOONS ; added after the saved orders of 9 slots: their 10th nibble (0) decodes to it
 DEF NUM_START_MENU_SLOTS EQU const_value

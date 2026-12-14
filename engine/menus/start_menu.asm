@@ -18,6 +18,7 @@ DEF START_MENU_CONTEST_ROWS EQU 7 ; the contest box starts lower
 	const STARTMENUITEM_QUIT     ; 8
 	const STARTMENUITEM_PASSPORT ; 9
 	const STARTMENUITEM_JOURNAL  ; 10
+	const STARTMENUITEM_BOONS    ; 11
 
 StartMenu::
 	farcall ClearWeatherSprites ; don't draw frozen particles over the menu
@@ -479,6 +480,7 @@ StartMenu::
 	dw StartMenu_Quit,     .QuitString,     .QuitDesc
 	dw StartMenu_Passport, .PassportString, .PassportDesc
 	dw StartMenu_Journal,  .JournalString,  .JournalDesc
+	dw StartMenu_Boons,    .BoonsString,    .BoonsDesc
 
 .PokedexString:  db "#dex@"
 .PartyString:    db "#mon@"
@@ -491,6 +493,7 @@ StartMenu::
 .QuitString:     db "Quit@"
 .PassportString: db "Passport@"
 .JournalString:  db "Journal@"
+.BoonsString:    db "Boons@"
 
 .PokedexDesc:
 	db   "#mon"
@@ -531,6 +534,10 @@ StartMenu::
 .JournalDesc:
 	db   "Missions"
 	next "and goals@"
+
+.BoonsDesc:
+	db   "Perks you"
+	next "carry@"
 
 .PassportDesc:
 	db   "Leagues &"
@@ -666,6 +673,7 @@ endr
 	dw .SlotPokedex
 	dw .SlotPokegear
 	dw .SlotOption
+	dw .SlotBoons
 	assert @ - .SlotEntries == NUM_START_MENU_SLOTS * 2
 
 .SlotPokemon:
@@ -728,6 +736,12 @@ endr
 
 .SlotOption:
 	ld a, STARTMENUITEM_OPTION
+	ret
+
+.SlotBoons:
+	farcall AnyBoonOwned
+	jr z, .locked
+	ld a, STARTMENUITEM_BOONS
 	ret
 
 .locked
@@ -974,6 +988,13 @@ StartMenu_Passport:
 StartMenu_Journal:
 	call FadeToMenu
 	farcall Journal
+	call CloseSubmenu
+	xor a
+	ret
+
+StartMenu_Boons:
+	call FadeToMenu
+	farcall BoonsMenu
 	call CloseSubmenu
 	xor a
 	ret

@@ -888,7 +888,14 @@ GiveExperiencePoints:
 	ld a, [hl]
 	call GetItemIndexFromID
 	cphl16 LUCKY_EGG
-	call z, BoostExp
+	jr z, .lucky_egg
+	ld a, BOON_EXP_CHARM
+	call CheckBoon
+	call nz, BoostExpQuarter
+	jr .no_exp_boost
+.lucky_egg
+	call BoostExp
+.no_exp_boost
 	ldh a, [hQuotient + 3]
 	ld [wStringBuffer2 + 1], a
 	ldh a, [hQuotient + 2]
@@ -1327,6 +1334,25 @@ BoostExp:
 	srl b
 	rr c
 ; add it back to the whole exp value
+	add c
+	ldh [hProduct + 3], a
+	ldh a, [hProduct + 2]
+	adc b
+	ldh [hProduct + 2], a
+	pop bc
+	ret
+
+BoostExpQuarter:
+; Multiply experience by 1.25x (the Exp. Charm boon)
+	push bc
+	ldh a, [hProduct + 2]
+	ld b, a
+	ldh a, [hProduct + 3]
+	ld c, a
+	srl b
+	rr c
+	srl b
+	rr c
 	add c
 	ldh [hProduct + 3], a
 	ldh a, [hProduct + 2]

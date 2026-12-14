@@ -1,0 +1,511 @@
+"""Boons (engine/menus/boons.asm, home/boons.asm): each boon's hook, the slot count,
+the slots screen and the boon list, and saving.
+
+Hooks are checked by calling the routine they sit in (a stub placed in free ROM, run with
+callasm) or by playing the case: a wild battle for Exp. and the catch rate, a wild battle's
+DVs for the Shiny Charm, the follower's pickup roll with its chances patched.
+
+usage: test_boons.py ROM SYM STATE
+"""
+import os, re, sys
+from battle_test import Game, Battle, free_space, assemble_block
+from test_facility import check, RESULTS
+
+ROM, SYM, STATE = sys.argv[1:4]
+MAP = SYM[:-4] + '.map'
+STARTMENUITEM_BOONS = 11
+RES = 'wUsingLevelCap'  # an unused saved byte: the stubs' result
+CURSOR = next(int(m.group(1), 16) for m in [re.match(r'\s*charmap "▶",\s*\$(\w\w)', l)
+              for l in open(os.environ.get('CSE', '/root/cse') + '/constants/charmap.asm', encoding='utf-8')] if m)
+
+
+def boon(g, name):
+    return 1 << g.const(f'BOON_{name}')
+
+
+def equip(g, *names):
+    """Put the named boons (BOON_* without the prefix) in slots 1, 2, 3."""
+    vals = [g.const(f'BOON_{n}') + 1 for n in names] + [0] * 3
+    g.wr('wBoonSlots', vals[:3])
+
+
+def slots(g):
+    """The slots' boons: a BOON_* number or None for each."""
+    return [v - 1 if v else None for v in g.rd('wBoonSlots', 3)]
+
+
+def new(owned=0, equipped=(), badges=(0, 0, 0)):
+    g = Game(ROM, SYM, STATE)
+    g.seed()
+    g.wr('wBoonsOwned', [owned & 0xff, owned >> 8 & 0xff, 0, 0])
+    equip(g, *equipped)
+    g.wr('wJohtoBadges', list(badges))
+    return g
+
+
+def far(g, name):
+    b, a = g.sym[name]
+    return f'\trst $08\n\tdb ${b:02x}\n\tdw ${a:04x}\n'
+
+
+def stub(g, body, frames=20):
+    """Run asm `body` (then ret) through callasm; the routine's result goes to RES."""
+    bank = 0x78
+    org = free_space(MAP, bank, 0x80)
+    code = assemble_block('TestStub:\n' + body + '\tret\n', bank, org)
+    g.poke_rom(bank * 0x4000 + org - 0x4000, code)
+    g.run_script(f'\tdb callasm_command\n\tdb ${bank:02x}\n\tdw ${org:04x}\n\tend')
+    g.frames(frames)
+    return g.rd(RES)
+
+
+def res(g):
+    return f'\tld [${g.sym[RES][1]:04x}], a\n'
+
+
+# ---------------------------------------------------------------- hooks
+def case_check_boon():
+    g = new()
+    for name, others in (('AMULET_COIN', ('LURE', 'PICKUP', 'EXP_CHARM')), ('PICKUP', ('AMULET_COIN', 'LURE', 'INCUBATOR'))):
+        n = g.const(f'BOON_{name}')
+        for eq, want in (((), 0), ((name,), 1), (others, 0), ((others[0], name), 1), ((others[0], others[1], name), 1)):
+            equip(g, *eq)
+            r = stub(g, f'\tld a, {n}\n\tcall ${g.sym["CheckBoon"][1]:04x}\n\tld a, 0\n\tjr z, .z\n\tinc a\n.z\n' + res(g))
+            check(f'CheckBoon {name} with {list(eq)} equipped: {want}', r == want, r)
+
+
+def case_encounter():
+    lure, cleanse = 'LURE', 'CLEANSE'
+    for name, act, tag, rate, want in [
+            ('no boon', [], False, 100, 100), ('Lure', [lure], False, 100, 200),
+            ('Cleanse', [cleanse], False, 100, 50), ('Lure at 200: capped', [lure], False, 200, 255),
+            ('Cleanse Tag held', [], True, 100, 50), ('Cleanse Tag held + Cleanse: no stacking', [cleanse], True, 100, 50),
+            ('Lure + Cleanse Tag held', [lure], True, 100, 100)]:
+        g = new()
+        equip(g, *act)
+        if tag:
+            g.set_party([('SNORLAX', 50, 'CLEANSE_TAG', ['TACKLE'])])
+        r = stub(g, f'\tld b, {rate}\n' + far(g, 'ApplyCleanseTagEffectOnEncounterRate') + '\tld a, b\n' + res(g))
+        check(f'encounter rate: {name} ({rate} -> {want})', r == want, r)
+
+
+def case_eggs():
+    for name, inc, h, hatch, left in [('no boon, 2 cycles', False, 2, False, 1), ('Incubator, 2 cycles', True, 2, True, 0),
+                                      ('Incubator, 3 cycles', True, 3, False, 1), ('Incubator, 1 cycle', True, 1, True, 0),
+                                      ('no boon, 1 cycle', False, 1, True, 0)]:
+        g = new()
+        if inc:
+            equip(g, 'INCUBATOR')
+        g.wr('wPartySpecies', [g.const('EGG') & 0xff, 0xff])
+        g.wr('wPartyMon1Happiness', h)
+        r = stub(g, far(g, 'DoEggStep') + '\tld a, 0\n\tjr z, .z\n\tinc a\n.z\n' + res(g))
+        check(f'egg step: {name}: hatch {hatch}, {left} left', r == hatch and g.rd('wPartyMon1Happiness') == left,
+              f'hatch {r}, left {g.rd("wPartyMon1Happiness")}')
+    g = new()
+    equip(g, 'INCUBATOR')
+    h = g.rd('wPartyMon1Happiness')
+    stub(g, far(g, 'DoEggStep'))
+    check('egg step: Incubator leaves a hatched Pokémon\'s happiness alone', g.rd('wPartyMon1Happiness') == h)
+
+
+def case_amulet_coin():
+    # (the held coin is checked on the battle Pokémon, so only the boon is checked here)
+    for name, act, item, want in [('nothing', False, False, 0), ('boon', True, False, 1)]:
+        g = new()
+        if act:
+            equip(g, 'AMULET_COIN')
+        if item:
+            g.set_party([('SNORLAX', 50, 'AMULET_COIN', ['TACKLE'])])
+        g.wr('wAmuletCoin', 0)
+        stub(g, far(g, 'CheckAmuletCoin'))
+        check(f'Amulet Coin: {name} -> wAmuletCoin {want}', g.rd('wAmuletCoin') == want, g.rd('wAmuletCoin'))
+
+
+def case_shiny_charm():
+    import test_shiny_charm as SC
+    for name, act, want in [('no boon', False, False), ('boon', True, True)]:
+        g = Game(ROM, SYM, STATE)
+        ok = SC.patched(g)
+        if act:
+            equip(g, 'SHINY_CHARM')
+        g.start_wild('PIDGEY', 10)
+        for _ in range(60):
+            g.frames(10)
+            if g.rd('wBattleMode'):
+                break
+        shiny = bool(g.rd('wEnemyAbilitySlot') & 0x80)
+        check(f'Shiny Charm boon: {name}: wild re-roll {"made" if want else "not made"}', ok and shiny == want, shiny)
+    for name, key, eq, want in [('nothing', False, False, 0), ('key item', True, False, 3),
+                                ('boon', False, True, 3), ('both: they stack', True, True, 6)]:
+        g = new(equipped=('SHINY_CHARM',) if eq else ())
+        if key:
+            g.run_script('TestScript:\n\tgiveitem SHINY_CHARM\n\tend\n')
+            g.frames(30)
+        r = stub(g, far(g, 'HasShinyCharm') + '\tld a, d\n\tjr nc, .nc\n\tor $80\n.nc\n' + res(g))
+        check(f'Shiny Charm re-rolls, {name}: {want}', r == (want | (0x80 if want else 0)), r)
+
+
+def wild_battle(g, species, level, party_item=None, actions=(('move', 0),), hp1=True):
+    g.clear_bag()
+    g.set_party([('SNORLAX', 50, party_item, ['TACKLE'])], items=[('POKE_BALL', 5), ('GREAT_BALL', 5)])
+    g.start_wild(species, level)
+    for _ in range(400):
+        t = g.screen_text()
+        if 'Fight' in t and 'Run' in t:
+            break
+        g.press('B', hold=2, after=6)
+    g.frames(30)
+    if hp1:
+        g.wr('wEnemyMonHP', [0, 1])
+    return Battle(g, list(actions))
+
+
+def exp_of(g):
+    e = g.rd('wPartyMon1Exp', 3)
+    return e[0] << 16 | e[1] << 8 | e[2]
+
+
+def case_exp():
+    got = {}
+    for name, act, egg in [('none', False, False), ('boon', True, False), ('Lucky Egg', False, True), ('both', True, True)]:
+        g = Game(ROM, SYM, STATE)
+        g.seed()
+        equip(g, *(['EXP_CHARM'] if act else []))
+        b = wild_battle(g, 'RATTATA', 20, 'LUCKY_EGG' if egg else None)
+        e0 = exp_of(g)
+        b.run()
+        got[name] = exp_of(g) - e0
+    base = got['none']
+    check('Exp.: a wild win gives Exp. without a boon', base > 0, got)
+    check('Exp. Charm: x1.25', base and got['boon'] == base + base // 4, got)
+    check('the Lucky Egg: x1.5', got['Lucky Egg'] == base + base // 2, got)
+    check('Exp. Charm + Lucky Egg: the egg\'s x1.5 only', got['both'] == got['Lucky Egg'], got)
+
+
+def case_catch():
+    got = {}
+    for name, act, ball in [('Poke Ball', False, 'POKE_BALL'), ('Poke Ball + boon', True, 'POKE_BALL'),
+                            ('Great Ball', False, 'GREAT_BALL'), ('Great Ball + boon', True, 'GREAT_BALL')]:
+        g = Game(ROM, SYM, STATE)
+        g.seed()
+        equip(g, *(['CATCH_CHARM'] if act else []))
+        b = wild_battle(g, 'BULBASAUR', 10, hp1=False, actions=[('item', ball, None)])
+        g.wr('wFinalCatchRate', 0)
+        b.at_menu()
+        for _ in range(60):
+            g.frames(10)
+            if g.rd('wFinalCatchRate'):
+                break
+        got[name] = g.rd('wFinalCatchRate')
+    print('  final catch rates (Bulbasaur, catch rate 45, full HP):', got)
+    p, pb, gr, gb = got['Poke Ball'], got['Poke Ball + boon'], got['Great Ball'], got['Great Ball + boon']
+    check('Catch Charm: Poké Ball final rate x1.25 (within rounding)', p and pb > p and abs(pb - p * 1.25) <= 2, got)
+    check('Catch Charm stacks with the Great Ball', gr and gb > gr and abs(gb - gr * 1.25) <= 2, got)
+
+
+def case_pickup():
+    import test_follower_pickup as FP
+    for name, act, first, second, want in [
+            ('first window always (10% -> 100%)', False, 0xff, 0x00, True),
+            ('second window only, no boon', False, 0x00, 0xff, False),
+            ('second window only, boon', True, 0x00, 0xff, True),
+            ('neither window, boon', True, 0x00, 0x00, False)]:
+        g = FP.new(chance=first)
+        a = FP.chance_addr(g)
+        r = g.rom()
+        check(f'pickup: the boon\'s compare follows the first (jr c; cp)', r[a + 1] == 0x38 and r[a + 3] == 0xfe, list(r[a:a + 5]))
+        g.poke_rom(a + 4, [second])
+        equip(g, *(['PICKUP'] if act else []))
+        FP.roll(g)
+        check(f'pickup: {name}', (FP.held(g) != 0) == want, hex(FP.held(g)))
+    g = Game(ROM, SYM, STATE)
+    r = g.rom()
+    a = FP.chance_addr(g)
+    check('pickup: the boon window is twice the base chance', r[a + 4] == 2 * r[a], (r[a], r[a + 4]))
+
+
+def case_slots():
+    for j, k, h, want in [(0, 0, 0, 1), (0x7f, 0, 0, 1), (0xff, 0, 0, 2), (0x7f, 0xff, 0x01, 2),
+                          (0xff, 0xff, 0, 3), (0xff, 0xff, 0xff, 3), (0x00, 0xff, 0xff, 2)]:
+        g = new(badges=(j, k, h))
+        r = stub(g, far(g, 'GetBoonSlotCount') + res(g))
+        check(f'slots with badges {j:08b} {k:08b} {h:08b}: {want}', r == want, r)
+
+
+def money(g):
+    m = g.rd('wMoney', 3)
+    return m[0] << 16 | m[1] << 8 | m[2]
+
+
+def case_prize_money():
+    got = {}
+    for name, act, item in [('none', False, None), ('boon', True, None), ('held coin', False, 'AMULET_COIN'),
+                            ('both', True, 'AMULET_COIN')]:
+        g = Game(ROM, SYM, STATE)
+        g.seed()
+        equip(g, *(['AMULET_COIN'] if act else []))
+        g.clear_bag()
+        g.set_party([('SNORLAX', 50, item, ['TACKLE'])])
+        g.set_trainer('YOUNGSTER', 'Joey', [(5, 'RATTATA', None, ['TACKLE'])])
+        m0 = money(g)
+        g.start_battle('YOUNGSTER')
+        for _ in range(200):
+            t = g.screen_text()
+            if 'Fight' in t and 'Run' in t:
+                break
+            g.press('B', hold=2, after=6)
+        g.wr('wEnemyMonHP', [0, 1])
+        Battle(g, [('move', 0)]).run()
+        got[name] = money(g) - m0
+    base = got['none']
+    check('prize money: a trainer win pays', base > 0, got)
+    check('Amulet Coin boon: prize money x2', got['boon'] == 2 * base, got)
+    check('Amulet Coin boon equals the held coin', got['boon'] == got['held coin'], got)
+    check('boon + held coin: no stacking', got['both'] == got['held coin'], got)
+
+
+# ---------------------------------------------------------------- the screens
+NAMES = ['Amulet Coin', 'Lure', 'Cleanse', 'Incubator', 'Shiny Charm', 'Exp. Charm', 'Catch Charm', 'Pickup']
+
+
+def start_entries(g):
+    """The start menu's entries, scrolling through all of them."""
+    g.press('START', hold=4, after=40)
+    seen = []
+    for _ in range(14):
+        for l in g.screen_text().split('\n'):
+            w = l[11:20].strip()
+            if w and w not in seen:
+                seen.append(w)
+        g.press('D', hold=2, after=12)
+    return seen
+
+
+def open_boons(g):
+    """Start menu > Boons: True on the slots screen."""
+    g.press('START', hold=4, after=40)
+    for _ in range(14):
+        if g.rd('wMenuSelection') == STARTMENUITEM_BOONS:
+            break
+        g.press('D', hold=2, after=12)
+    else:
+        return False
+    g.press('A', hold=2, after=80)
+    g.frames(30)
+    return on_slots(g)
+
+
+def text(g):
+    return g.screen_text().split('\n')
+
+
+def on_slots(g):
+    return 'Equipped boons' in text(g)[1]
+
+
+def on_list(g):
+    return g.rd(g.sym['wTilemap'][1]) == 0x60  # the Boons label's first tile
+
+
+def slot_names(g):
+    t = text(g)
+    return [t[3 + 3 * i][6:].strip() for i in range(3)]
+
+
+def slot_cursor(g):
+    base = g.sym['wTilemap'][1]
+    return [i for i in range(3) if g.rd(base + (3 + 3 * i) * 20 + 1) == CURSOR]
+
+
+def desc(g):
+    t = text(g)
+    return (t[14].strip() + ' ' + t[16].strip()).strip()
+
+
+def list_names(g):
+    """The boon list's visible names (rows 2, 4, ...), and the "Slot N" marks under them."""
+    t = text(g)
+    return [t[2 + 2 * i][8:].strip() for i in range(5)], [t[3 + 2 * i][13:].strip() for i in range(5)]
+
+
+def press(g, keys, after=20):
+    for k in keys:
+        g.press(k, hold=2, after=after)
+    g.frames(20)
+
+
+def to_list(g, slot):
+    """From the slots screen: the cursor to `slot`, then A."""
+    while slot_cursor(g) and slot_cursor(g)[0] < slot:
+        press(g, 'D')
+    while slot_cursor(g) and slot_cursor(g)[0] > slot:
+        press(g, 'U')
+    press(g, 'A', after=90)
+    return on_list(g)
+
+
+def pick(g, idx, option=0):
+    """In the list: entry idx (from the top), A, then the submenu's option (0 = Equip/Remove,
+    1 = Cancel). Waits for the slots screen (or the list, after Cancel)."""
+    for _ in range(idx):
+        press(g, 'D', after=12)
+    press(g, 'A', after=30)
+    sub = text(g)[8][12:].strip(), text(g)[10][12:].strip()
+    if option:
+        press(g, 'D', after=12)
+    press(g, 'A', after=120)
+    return sub
+
+
+def pal_colors(g, pal, live=True):
+    """BG palette pal's colours 1 and 2 as RGB triples (5-bit)."""
+    d = g.rd('wBGPals2' if live else 'wBGPals1', 64)[pal * 8 + 2: pal * 8 + 6]
+    out = []
+    for i in (0, 2):
+        v = d[i] | d[i + 1] << 8
+        out.append((v & 31, v >> 5 & 31, v >> 10 & 31))
+    return out
+
+
+def table_colors(g, boon_name):
+    """The colours of a boon in BoonPictures."""
+    n = g.const(f'BOON_{boon_name}')
+    a = g.rom_addr('BoonPictures') + 5 * n
+    r = g.rom()
+    out = []
+    for i in (1, 3):
+        v = r[a + i] | r[a + i + 1] << 8
+        out.append((v & 31, v >> 5 & 31, v >> 10 & 31))
+    return out
+
+
+def case_screens():
+    g = new()
+    check('start menu: no Boons entry without a boon', 'Boons' not in start_entries(g))
+
+    # one boon, one slot
+    g = new(owned=boon(Game(ROM, SYM, STATE), 'EXP_CHARM'))
+    check('start menu: the Boons entry opens the slots screen', open_boons(g))
+    check('slots screen: Empty, Locked, Locked; cursor on slot 1', slot_names(g) == ['Empty', 'Locked', 'Locked'] and slot_cursor(g) == [0],
+          (slot_names(g), slot_cursor(g)))
+    check('slots screen: an empty slot\'s text', desc(g) == 'A: equip a boon in this slot.', desc(g))
+    press(g, 'D')
+    check('locked slot 2: the Johto badges text', slot_cursor(g) == [1] and desc(g) == 'Win all 8 Johto badges to unlock.', desc(g))
+    press(g, 'D')
+    check('locked slot 3: the 16 badges text', slot_cursor(g) == [2] and desc(g) == 'Win 16 badges to unlock.', desc(g))
+    press(g, 'D')
+    check('the cursor stops at slot 3', slot_cursor(g) == [2])
+    press(g, 'A', after=60)
+    check('A on a locked slot: stays on the slots screen', on_slots(g) and not on_list(g))
+    press(g, 'UUU')
+    check('the cursor stops at slot 1', slot_cursor(g) == [0])
+    check('A on slot 1: the boon list', to_list(g, 0))
+    names, marks = list_names(g)
+    check('the list: the one owned boon, then Cancel', names[0] == 'Exp. Charm' and names[1] == 'Cancel' and not marks[0], (names, marks))
+    check('the list: its description', desc(g) == 'Pok mon earn 1.25x Exp. from battles.', desc(g))
+    check('the list: its picture in the Pack\'s palette', pal_colors(g, 6) == table_colors(g, 'EXP_CHARM'), (pal_colors(g, 6), table_colors(g, 'EXP_CHARM')))
+    sub = pick(g, 0, option=1)
+    check('the submenu offers Equip and Cancel', sub == ('Equip', 'Cancel'), sub)
+    check('Cancel: still on the list, nothing equipped', on_list(g) and slots(g) == [None] * 3, slots(g))
+    press(g, 'B', after=90)
+    check('B: back to the slots screen, nothing equipped', on_slots(g) and slots(g) == [None] * 3)
+    to_list(g, 0)
+    pick(g, 0)
+    ex = g.const('BOON_EXP_CHARM')
+    check('Equip: the boon in slot 1, back on the slots screen', slots(g) == [ex, None, None] and on_slots(g), slots(g))
+    check('the slots screen shows it', slot_names(g)[0] == 'Exp. Charm' and desc(g) == 'Pok mon earn 1.25x Exp. from battles.', (slot_names(g), desc(g)))
+    check('its picture: slot 1\'s palette has its colours', pal_colors(g, 1) == table_colors(g, 'EXP_CHARM'), (pal_colors(g, 1), table_colors(g, 'EXP_CHARM')))
+    attrs = g.rd(g.sym['wAttrmap'][1] + 2 * 20 + 2, 3)
+    check('its picture: the attributes use palette 1', attrs == [1, 1, 1], attrs)
+    to_list(g, 0)
+    names, marks = list_names(g)
+    check('the list marks it "Slot 1"', marks[0] == 'Slot 1', marks)
+    sub = pick(g, 0)
+    check('the boon in this slot: the submenu offers Remove', sub == ('Remove', 'Cancel'), sub)
+    check('Remove: the slot is empty', slots(g) == [None] * 3 and slot_names(g)[0] == 'Empty', (slots(g), slot_names(g)))
+    press(g, 'B', after=60)
+    check('B leaves the slots screen for the start menu', g.rd('wMenuSelection') == STARTMENUITEM_BOONS and 'Option' in g.screen_text())
+    press(g, 'A', after=80)
+    g.press('START', hold=2, after=60)
+    g.frames(20)
+    check('START leaves too', 'Option' in g.screen_text())
+
+    # every boon, 3 slots
+    g = new(owned=0xff, badges=(0xff, 0xff, 0))
+    open_boons(g)
+    check('16 badges: three open slots', slot_names(g) == ['Empty'] * 3, slot_names(g))
+    to_list(g, 0)
+    names, _ = list_names(g)
+    check('the list: the first 5 boons in order', names == NAMES[:5], names)
+    for _ in range(12):
+        press(g, 'D', after=10)
+    names, _ = list_names(g)
+    check('the list scrolls to the rest, then Cancel', names[-4:] == NAMES[5:] + ['Cancel'], names)
+    press(g, 'B', after=90)
+    lure, cl, amu, sh = (g.const(f'BOON_{n}') for n in ('LURE', 'CLEANSE', 'AMULET_COIN', 'SHINY_CHARM'))
+    to_list(g, 0); pick(g, 1)       # Lure in slot 1
+    to_list(g, 1); pick(g, 4)       # Shiny Charm in slot 2
+    to_list(g, 2); pick(g, 0)       # Amulet Coin in slot 3
+    check('three boons in three slots', slots(g) == [lure, sh, amu], slots(g))
+    check('the slots screen names them', slot_names(g) == ['Lure', 'Shiny Charm', 'Amulet Coin'], slot_names(g))
+    check('each slot\'s picture in its own colours',
+          [pal_colors(g, 1 + i) for i in range(3)] == [table_colors(g, n) for n in ('LURE', 'SHINY_CHARM', 'AMULET_COIN')])
+    to_list(g, 1); pick(g, 0)       # Amulet Coin into slot 2: leaves slot 3
+    check('equipping a boon from another slot moves it', slots(g) == [lure, amu, None], slots(g))
+    to_list(g, 2); pick(g, 2)       # Cleanse into slot 3: Lure leaves slot 1
+    check('Cleanse takes Lure out (they exclude each other)', slots(g) == [None, amu, cl], slots(g))
+    to_list(g, 2); pick(g, 1)       # Lure into Cleanse's own slot
+    check('Lure into Cleanse\'s slot replaces it', slots(g) == [None, amu, lure], slots(g))
+    to_list(g, 1); pick(g, 4)       # Shiny Charm into slot 2 (holding Amulet Coin)
+    check('equipping into a full slot replaces its boon', slots(g) == [None, sh, lure], slots(g))
+    names, marks = (lambda r: r)(([], []))
+    to_list(g, 0)
+    names, marks = list_names(g)
+    check('the list marks each equipped boon\'s slot', marks[1] == 'Slot 3' and marks[4] == 'Slot 2' and not marks[0], marks)
+    press(g, 'B', after=90)
+
+
+def case_save():
+    import test_facility as T
+    g = T.G(ROM, None, SYM)
+    g.load(STATE)
+    g.frames(60)
+    g.wr('wBoonsOwned', [0xa5, 0x01, 0, 0])
+    g.wr('wBoonSlots', [3, 0, 6])
+    g.script(g.call('SaveGameData'), 240)
+    g.wr('wBoonsOwned', [0] * 4)
+    g.wr('wBoonSlots', [0] * 3)
+    g.script(g.call('LoadSaveExtension'), 60)
+    check('save and load keep the boons and slots', g.rd('wBoonsOwned', 4) == [0xa5, 1, 0, 0] and g.rd('wBoonSlots', 3) == [3, 0, 6],
+          (g.rd('wBoonsOwned', 4), g.rd('wBoonSlots', 3)))
+
+
+def case_testroom():
+    g = new()
+    g.run_script('\twarp TESTROOM, 18, 17\n\tend')
+    g.frames(240)
+    g.press('U', hold=2, after=20)
+    g.press('A', hold=2, after=60)
+    g.press('A', hold=2, after=60)
+    for _ in range(4):
+        g.press('A', hold=2, after=30)
+    check('test room ball: every boon', g.rd('wBoonsOwned', 4) == [(1 << g.const('NUM_BOONS')) - 1, 0, 0, 0], g.rd('wBoonsOwned', 4))
+
+
+def main():
+    for case in (case_check_boon, case_encounter, case_eggs, case_amulet_coin, case_slots, case_pickup,
+                 case_shiny_charm, case_exp, case_catch, case_prize_money, case_screens, case_save, case_testroom):
+        print('--', case.__name__, flush=True)
+        try:
+            case()
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            check(case.__name__ + ' ran', False, repr(e))
+    n = sum(ok for _, ok in RESULTS)
+    print(f'{n}/{len(RESULTS)} passed')
+    sys.exit(0 if n == len(RESULTS) else 1)
+
+
+if __name__ == '__main__':
+    main()

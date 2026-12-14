@@ -975,6 +975,13 @@ wJournalStepsShown:: db ; flags: the steps the mission page names
 wJournalEvalMission:: db ; scratch for the mission checks
 
 NEXTU
+; boons screens
+wBoonsSlotCursor:: db ; the highlighted slot
+wBoonsTargetSlot:: db ; the slot the boon list equips into
+wBoonsListCount:: db ; the owned boons listed (a scrolling menu list: wBoonsList follows)
+wBoonsList:: ds NUM_BOONS + 1 ; the owned boons, -1 after them
+
+NEXTU
 ; new game setup pages
 wSetupRow:: db ; the highlighted row
 wSetupStarters:: db ; SETUP_STARTERS_* (the EVENT_ORIGIN_* to set)

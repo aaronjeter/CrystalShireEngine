@@ -5528,7 +5528,11 @@ BattleMenu_Run:
 CheckAmuletCoin:
 	ld a, HELD_AMULET_COIN
 	farcall PlayerHasHeldEffect
-	ret nz
+	jr z, .amulet_coin
+	ld a, BOON_AMULET_COIN
+	call CheckBoon
+	ret z
+.amulet_coin
 	ld a, 1
 	ld [wAmuletCoin], a
 	ret

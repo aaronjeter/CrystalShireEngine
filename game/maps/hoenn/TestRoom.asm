@@ -139,6 +139,27 @@ Testroom_Guy:
 	closetext
 	end
 
+Testroom_Boons:
+	opentext
+	writetext TestroomBoonsText
+	yesorno
+	iffalse .Done
+	special GiveAllBoons
+	writetext TestroomBoonsGotText
+	waitbutton
+.Done
+	closetext
+	end
+
+TestroomBoonsText:
+	text "Take every boon?"
+	done
+
+TestroomBoonsGotText:
+	text "<PLAYER> got every"
+	line "boon!"
+	done
+
 TestroomRareCandyText:
 	text "Do you want"
 	line "the Rare Candy"
@@ -339,3 +360,4 @@ TestRoom_MapEvents:
 	object_event 19, 09, SPRITE_MON_1, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_Spheal, -1
 	object_event 17, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_AbilityItems, -1
 	object_event 15, 18, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Facility, -1
+	object_event 18, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Boons, -1

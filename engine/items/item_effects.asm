@@ -420,6 +420,9 @@ PokeBallEffect:
 	ld h, a
 	call _hl_
 .skip_or_return_from_ball_fn
+	ld a, BOON_CATCH_CHARM
+	call CheckBoon
+	call nz, CatchCharmMultiplier
 	ld a, [wCurItem]
 	call GetItemIndexFromID
 	cphl16 LEVEL_BALL
@@ -894,6 +897,17 @@ GreatBallMultiplier:
 ParkBallMultiplier:
 ; multiply catch rate by 1.5
 	ld a, b
+	srl a
+	add b
+	ld b, a
+	ret nc
+	ld b, $ff
+	ret
+
+CatchCharmMultiplier:
+; multiply catch rate by 1.25 (the Catch Charm boon)
+	ld a, b
+	srl a
 	srl a
 	add b
 	ld b, a

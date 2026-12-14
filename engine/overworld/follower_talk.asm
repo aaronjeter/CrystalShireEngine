@@ -558,7 +558,14 @@ FollowerPickupRoll::
 	ret nz
 	call Random
 	cp FOLLOWER_PICKUP_CHANCE
+	jr c, .picked_up
+	; the Pickup boon doubles the chance
+	cp FOLLOWER_PICKUP_CHANCE * 2
 	ret nc
+	ld a, BOON_PICKUP
+	call CheckBoon
+	ret z
+.picked_up
 
 	; the table: rare, or the one for the player's badges
 	call Random

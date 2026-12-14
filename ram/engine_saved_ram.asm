@@ -61,6 +61,8 @@
 	engine_ram wBikeFlags
 	engine_ram wBikeStep
 	engine_ram wBlueCardBalance
+	engine_ram wBoonSlots
+	engine_ram wBoonsOwned
 	engine_ram wBreedMon1
 	engine_ram wBreedMon1Nickname
 	engine_ram wBreedMon2

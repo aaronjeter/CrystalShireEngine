@@ -182,3 +182,6 @@ SpecialsPointers::
 	add_special JournalCount
 	add_special JournalOfferDeclined
 	add_special TestroomPickMon
+	add_special GiveBoon
+	add_special CheckBoonOwnedScript
+	add_special GiveAllBoons

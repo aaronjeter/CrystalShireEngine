@@ -319,7 +319,14 @@ ApplyMusicEffectOnEncounterRate::
 	ret
 
 ApplyCleanseTagEffectOnEncounterRate::
-; Cleanse Tag halves encounter rate.
+; The Lure boon doubles encounter rate; Cleanse Tag or the Cleanse boon halves it.
+	ld a, BOON_LURE
+	call CheckBoon
+	jr z, .no_lure
+	sla b
+	jr nc, .no_lure
+	ld b, $ff
+.no_lure
 	ld hl, wPartyMon1Item
 	ld de, PARTYMON_STRUCT_LENGTH
 	ld a, [wPartyCount]
@@ -334,7 +341,9 @@ ApplyCleanseTagEffectOnEncounterRate::
 	add hl, de
 	dec c
 	jr nz, .loop
-	ret
+	ld a, BOON_CLEANSE
+	call CheckBoon
+	ret z
 
 .cleansetag
 	srl b

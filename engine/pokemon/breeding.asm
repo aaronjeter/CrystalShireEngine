@@ -193,7 +193,13 @@ DoEggStep::
 	cp EGG
 	jr nz, .next
 	dec [hl]
+	jr z, .hatch
+	ld a, BOON_INCUBATOR
+	call CheckBoon
+	jr z, .next
+	dec [hl]
 	jr nz, .next
+.hatch
 	ld a, 1
 	and a
 	ret

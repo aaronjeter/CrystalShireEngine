@@ -36,6 +36,9 @@ wJournalStatus:: ds JOURNAL_STATUS_MISSIONS / 4 ; per mission, 2 bits: JSTATUS_*
 	assert NUM_MISSIONS <= JOURNAL_STATUS_MISSIONS
 wJournalPinned:: db ; the pinned mission + 1 (0: none)
 wJournalCounters:: ds NUM_JOURNAL_COUNTERS ; JournalCounters' counts (up to 255)
+wBoonsOwned:: ds BOON_BYTES ; per BOON_*, a bit: the player has the boon
+wBoonSlots:: ds MAX_BOON_SLOTS ; per slot: the BOON_* equipped there + 1, or 0 (empty)
+	ds BOON_BYTES - MAX_BOON_SLOTS
 wSaveExtensionUsed::
 	ds SAVE_EXTENSION_LENGTH - (wSaveExtensionUsed - wSaveExtension)
 wSaveExtensionEnd::
