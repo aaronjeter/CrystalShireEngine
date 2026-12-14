@@ -181,3 +181,4 @@ SpecialsPointers::
 	add_special JournalCollectReward
 	add_special JournalCount
 	add_special JournalOfferDeclined
+	add_special TestroomPickMon

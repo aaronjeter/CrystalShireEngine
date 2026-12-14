@@ -889,3 +889,8 @@ INCLUDE "engine/battle/move_effects/support_moves_3.asm"
 SECTION "Doubles Screen Sum", ROMX
 
 INCLUDE "engine/battle/doubles_screen_sum.asm"
+
+
+SECTION "Testroom Party", ROMX
+
+INCLUDE "engine/events/testroom_party.asm"

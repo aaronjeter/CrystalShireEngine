@@ -443,3 +443,15 @@ DEF MONPAL_WASH        EQU $02             ; back to its species' normal colors:
 	const_skip
 DEF MONPAL_OPTION_LENGTH EQU const_value
 DEF MAX_MONPAL_OPTIONS EQU 4
+
+; TestroomMonLists indexes (engine/events/testroom_party.asm)
+	const_def
+	const TESTROOM_STARTERS     ; 0
+	const TESTROOM_BABIES       ; 1
+	const TESTROOM_KANTO        ; 2
+	const TESTROOM_JOHTO        ; 3
+	const TESTROOM_HOENN        ; 4
+	const TESTROOM_SINGLE_STAGE ; 5
+	const TESTROOM_ALT_FORMS    ; 6
+DEF NUM_TESTROOM_MON_LISTS EQU const_value
+DEF TESTROOM_PICK_TRIES EQU 16
