@@ -411,7 +411,7 @@ LavaridgeGym_MapEvents:
 	def_bg_events	
 
 	def_object_events
-	object_event  17, 11, SPRITE_LASS, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, LavaridgeGymFlanneryScript, -1
+	object_event  17, 11, SPRITE_FLANNERY, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, LavaridgeGymFlanneryScript, -1
 	object_event  10, 12, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_TRAINER, 3, LavaridgeGymJeffScript, -1
 	object_event  06, 12, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_TRAINER, 3, LavaridgeGymJaceScript, -1
 	object_event  00, 16, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_TRAINER, 3, LavaridgeGymEliScript, -1

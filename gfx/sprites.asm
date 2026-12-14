@@ -119,3 +119,27 @@ GreenSpriteGFX::               INCBIN "gfx/sprites/green.2bpp"
 GreenBikeSpriteGFX::           INCBIN "gfx/sprites/green_bike.2bpp.lz"
 WesSpriteGFX::                 INCBIN "gfx/sprites/wes.2bpp"
 WesBikeSpriteGFX::             INCBIN "gfx/sprites/wes_bike.2bpp.lz"
+
+
+SECTION "Sprites 4", ROMX
+
+; Hoenn characters (Rosie)
+RoxanneSpriteGFX::             INCBIN "gfx/sprites/roxanne.2bpp.lz"
+BrawlySpriteGFX::              INCBIN "gfx/sprites/brawly.2bpp.lz"
+WattsonSpriteGFX::             INCBIN "gfx/sprites/wattson.2bpp.lz"
+FlannerySpriteGFX::            INCBIN "gfx/sprites/flannery.2bpp.lz"
+NormanSpriteGFX::              INCBIN "gfx/sprites/norman.2bpp.lz"
+WinonaSpriteGFX::              INCBIN "gfx/sprites/winona.2bpp.lz"
+TateSpriteGFX::                INCBIN "gfx/sprites/tate.2bpp.lz"
+LizaSpriteGFX::                INCBIN "gfx/sprites/liza.2bpp.lz"
+WallaceSpriteGFX::             INCBIN "gfx/sprites/wallace.2bpp.lz"
+WallySpriteGFX::               INCBIN "gfx/sprites/wally.2bpp.lz"
+BirchSpriteGFX::               INCBIN "gfx/sprites/birch.2bpp.lz"
+ArchieSpriteGFX::              INCBIN "gfx/sprites/archie.2bpp.lz"
+AquaGruntMSpriteGFX::          INCBIN "gfx/sprites/aqua_grunt_m.2bpp.lz"
+AquaGruntFSpriteGFX::          INCBIN "gfx/sprites/aqua_grunt_f.2bpp.lz"
+MaxieSpriteGFX::               INCBIN "gfx/sprites/maxie.2bpp.lz"
+MagmaGruntMSpriteGFX::         INCBIN "gfx/sprites/magma_grunt_m.2bpp.lz"
+MagmaGruntFSpriteGFX::         INCBIN "gfx/sprites/magma_grunt_f.2bpp.lz"
+JuanSpriteGFX::                INCBIN "gfx/sprites/juan.2bpp.lz"
+SpikyHairManSpriteGFX::        INCBIN "gfx/sprites/spiky_hair_man.2bpp.lz"

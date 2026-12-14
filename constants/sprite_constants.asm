@@ -112,6 +112,26 @@
 	const SPRITE_GREEN_BIKE ; 6c
 	const SPRITE_WES ; 6d
 	const SPRITE_WES_BIKE ; 6e
+; Hoenn characters (Rosie)
+	const SPRITE_ROXANNE ; 6f
+	const SPRITE_BRAWLY ; 70
+	const SPRITE_WATTSON ; 71
+	const SPRITE_FLANNERY ; 72
+	const SPRITE_NORMAN ; 73
+	const SPRITE_WINONA ; 74
+	const SPRITE_TATE ; 75
+	const SPRITE_LIZA ; 76
+	const SPRITE_WALLACE ; 77
+	const SPRITE_WALLY ; 78
+	const SPRITE_BIRCH ; 79
+	const SPRITE_ARCHIE ; 7a
+	const SPRITE_AQUA_GRUNT_M ; 7b
+	const SPRITE_AQUA_GRUNT_F ; 7c
+	const SPRITE_MAXIE ; 7d
+	const SPRITE_MAGMA_GRUNT_M ; 7e
+	const SPRITE_MAGMA_GRUNT_F ; 7f
+	const SPRITE_JUAN ; 80
+	const SPRITE_SPIKY_HAIR_MAN ; 81
 DEF NUM_OVERWORLD_SPRITES EQU const_value - 1
 
 ; SpriteMons indexes (see data/sprites/sprite_mons.asm)
@@ -215,27 +235,8 @@ DEF SPRITE_POKEMON EQU const_value
 	const SPRITE_RALTS ; 280
 	const SPRITE_SURSKIT ; 283
 	const SPRITE_SHROOMISH ; 285
-	const SPRITE_SABLEYE ; 302
-	const SPRITE_ARON ; 304
-	const SPRITE_ROSELIA ; 315
-	const SPRITE_TORKOAL ; 324
-	const SPRITE_CACTURNE ; 332
-	const SPRITE_LUNATONE ; 337
-	const SPRITE_SOLROCK ; 338
-	const SPRITE_GLALIE ; 362
-	const SPRITE_BAGON ; 371
-	const SPRITE_REGIROCK ; 377
-	const SPRITE_REGICE ; 378
-	const SPRITE_REGISTEEL ; 379
 	const SPRITE_LATIOS ; 381
-	const SPRITE_KYOGRE ; 382
-	const SPRITE_GROUDON ; 383
-	const SPRITE_RAYQUAZA ; 384
-	const SPRITE_JIRACHI ; 385
-	const SPRITE_MERCURY ; 385
 	const SPRITE_VENUS ; 385
-	const SPRITE_MARS ; 385
-	const SPRITE_JUPITER ; 385
 DEF NUM_POKEMON_SPRITES EQU const_value - SPRITE_POKEMON
 
 ; Pokémon sprite slots: each map picks their species with setmonsprite

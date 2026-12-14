@@ -69,14 +69,14 @@ BTTrainerClassSprites:
 	db SPRITE_ROCKET_GIRL
 	db SPRITE_KRIS
 	db SPRITE_SUPER_NERD ;mysticalman
-	db SPRITE_KRIS	;roxanne
-	db SPRITE_FALKNER	;brawly
-	db SPRITE_FALKNER	;wattson
-	db SPRITE_KRIS	;flannery
-	db SPRITE_FALKNER	;norman
-	db SPRITE_KRIS	;winona
-	db SPRITE_FALKNER	;tateliza
-	db SPRITE_FALKNER	;wallace
+	db SPRITE_ROXANNE	;roxanne
+	db SPRITE_BRAWLY	;brawly
+	db SPRITE_WATTSON	;wattson
+	db SPRITE_FLANNERY	;flannery
+	db SPRITE_NORMAN	;norman
+	db SPRITE_WINONA	;winona
+	db SPRITE_TATE	;tateliza
+	db SPRITE_WALLACE	;wallace
 	db SPRITE_FALKNER	;sidney
 	db SPRITE_KRIS	;phoebe
 	db SPRITE_KRIS	;glacia
@@ -94,7 +94,7 @@ BTTrainerClassSprites:
 	db SPRITE_KIMONO_GIRL ; Lily
 	db SPRITE_GENTLEMAN ; Guy
 	db SPRITE_GENTLEMAN ; Giovanni placeholder
-	db SPRITE_YOUNGSTER ; Wally Placeholder
+	db SPRITE_WALLY ; wally
 	db SPRITE_DAISY     ; Green Placeholder
 	db SPRITE_ELM
 	db SPRITE_ELM

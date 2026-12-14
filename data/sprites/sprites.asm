@@ -128,4 +128,23 @@ OverworldSprites:
 	overworld_sprite_lz GreenBikeSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
 	overworld_sprite WesSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
 	overworld_sprite_lz WesBikeSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
+	overworld_sprite_lz RoxanneSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
+	overworld_sprite_lz BrawlySpriteGFX, 12, WALKING_SPRITE, PAL_OW_BLUE
+	overworld_sprite_lz WattsonSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BROWN
+	overworld_sprite_lz FlannerySpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
+	overworld_sprite_lz NormanSpriteGFX, 12, WALKING_SPRITE, PAL_OW_GRAY
+	overworld_sprite_lz WinonaSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BLUE
+	overworld_sprite_lz TateSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BLUE
+	overworld_sprite_lz LizaSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BLUE
+	overworld_sprite_lz WallaceSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BLUE
+	overworld_sprite_lz WallySpriteGFX, 12, WALKING_SPRITE, PAL_OW_GREEN
+	overworld_sprite_lz BirchSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BROWN
+	overworld_sprite_lz ArchieSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BLUE
+	overworld_sprite_lz AquaGruntMSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BLUE
+	overworld_sprite_lz AquaGruntFSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BLUE
+	overworld_sprite_lz MaxieSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
+	overworld_sprite_lz MagmaGruntMSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
+	overworld_sprite_lz MagmaGruntFSpriteGFX, 12, WALKING_SPRITE, PAL_OW_RED
+	overworld_sprite_lz JuanSpriteGFX, 12, WALKING_SPRITE, PAL_OW_BLUE
+	overworld_sprite_lz SpikyHairManSpriteGFX, 12, WALKING_SPRITE, PAL_OW_GREEN
 	assert_table_length NUM_OVERWORLD_SPRITES
