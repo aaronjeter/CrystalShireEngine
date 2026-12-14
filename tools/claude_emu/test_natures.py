@@ -196,9 +196,9 @@ def main():
         g.run_script('\tloadwildmon RATTATA, 30\n\tstartbattle\n\treloadmapafterbattle\n\tend')
         for _ in range(300):
             g.frames(10)
-            g.press('A', after=10)
             if g.rd('wBattleMode') and 'Fight' in g.screen_text():
-                break
+                break  # (before an A, which would pick Fight)
+            g.press('A', after=10)
         wild = g.rd('wWildMonMarks') >> 3
         enemy = g.rd('wEnemyMonMaxHP', 12)
         enemy = [enemy[i] << 8 | enemy[i + 1] for i in range(0, 12, 2)]

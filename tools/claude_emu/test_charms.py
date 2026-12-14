@@ -72,7 +72,7 @@ def setup2(name, moves, wild='TAUROS', player='MACHAMP', lead_charm=None):
     g.wr('wPartyCount', 0); g.wr('wPartySpecies', 0xFF)
     g.run_script(party_script(player, 55, moves, PARTY1))
     for i in range(30): g.frames(20); g.press('B', after=10)
-    if lead_charm: g.wr(PARTY1 + MON_CHARM, CHARMS[lead_charm])
+    if lead_charm: g.wr(f'wPartyMon1+{MON_CHARM}', CHARMS[lead_charm])
     g.run_script(battle_script(wild, 50))
     to_menu(g)
     g.save(name)
@@ -142,10 +142,10 @@ if want('macho'):
         for k in range(80):
             g.frames(10); g.press('B', hold=3, after=3)
             if not g.in_battle(): break
-        return sum(g.rd(PARTY1 + MON_EVS, 6))
-    g0 = H(ROM, None, SYM); g0.load(S1); ev0 = sum(g0.rd(PARTY1 + MON_EVS, 6))
-    pc = lambda g: (g.wr(PARTY1 + MON_CHARM, CHARMS['MACHO_BRACE']), g.wr('wBattleMonCharm', CHARMS['MACHO_BRACE']))
-    pi = lambda g: (g.wr('wBattleMonItem', IDS['MACHO_BRACE']), g.wr(PARTY1 + 1, IDS['MACHO_BRACE']))
+        return sum(g.rd(f'wPartyMon1+{MON_EVS}', 6))
+    g0 = H(ROM, None, SYM); g0.load(S1); ev0 = sum(g0.rd(f'wPartyMon1+{MON_EVS}', 6))
+    pc = lambda g: (g.wr(f'wPartyMon1+{MON_CHARM}', CHARMS['MACHO_BRACE']), g.wr('wBattleMonCharm', CHARMS['MACHO_BRACE']))
+    pi = lambda g: (g.wr('wBattleMonItem', IDS['MACHO_BRACE']), g.wr(f'wPartyMon1+{1}', IDS['MACHO_BRACE']))
     plain = ko_evs(None) - ev0
     ch = ko_evs(pc) - ev0
     chi = ko_evs(both(pc, pi)) - ev0
@@ -161,10 +161,10 @@ if want('power'):
         for k in range(80):
             g.frames(10); g.press('B', hold=3, after=3)
             if not g.in_battle(): break
-        return g.rd(PARTY1 + MON_EVS, 6)
-    g0 = H(ROM, None, SYM); g0.load(S1); ev0 = g0.rd(PARTY1 + MON_EVS, 6)
+        return g.rd(f'wPartyMon1+{MON_EVS}', 6)
+    g0 = H(ROM, None, SYM); g0.load(S1); ev0 = g0.rd(f'wPartyMon1+{MON_EVS}', 6)
     plain = [a - b for a, b in zip(ko_vec(None), ev0)]
-    pc = lambda g: (g.wr(PARTY1 + MON_CHARM, CHARMS['POWER_BRACER']), g.wr('wBattleMonCharm', CHARMS['POWER_BRACER']))
+    pc = lambda g: (g.wr(f'wPartyMon1+{MON_CHARM}', CHARMS['POWER_BRACER']), g.wr('wBattleMonCharm', CHARMS['POWER_BRACER']))
     got = [a - b for a, b in zip(ko_vec(pc), ev0)]
     want_ = [v + (8 if i == 1 else 0) for i, v in enumerate(plain)]
     check(got == want_, f'Power Bracer charm: +8 Attack EVs ({got}, want {want_})')
@@ -206,8 +206,8 @@ if want('doubles'):
     g.rom_path = ROM
     g.seed(); g.clear_bag()
     g.set_party([('MACHAMP', 100, None, ['EARTHQUAKE']), ('SLOWBRO', 100, None, ['SPLASH'])])
-    g.wr(PARTY1 + MON_CHARM, CHARMS['INTIMIDATE'])
-    g.wr(PARTY1 + PSIZE + MON_CHARM, CHARMS['LEVITATE'])
+    g.wr(f'wPartyMon1+{MON_CHARM}', CHARMS['INTIMIDATE'])
+    g.wr(f'wPartyMon1+{PSIZE + MON_CHARM}', CHARMS['LEVITATE'])
     g.seed()
     g.set_trainer('COOLTRAINERM', 'Charms', [(95, 'SNORLAX', None, ['SPLASH']), (95, 'SNORLAX', None, ['SPLASH'])], doubles=True)
     g.seed()
@@ -252,7 +252,7 @@ if want('goggles'):
     c = dict(td.CASES['rage_powder_goggles'])
     c['party'] = [('MACHAMP', 50, None, ['KARATE_CHOP', 'SPLASH'])] + c['party'][1:]
     def goggles(g):
-        g.wr('wBattleMonCharm', CHARMS['SAFETY_GOGGLES']); g.wr(PARTY1 + MON_CHARM, CHARMS['SAFETY_GOGGLES'])
+        g.wr('wBattleMonCharm', CHARMS['SAFETY_GOGGLES']); g.wr(f'wPartyMon1+{MON_CHARM}', CHARMS['SAFETY_GOGGLES'])
     c['setup'] = goggles
     td.CASES['rage_powder_goggles_charm'] = c
     tsm.STOPPING[0] = True
@@ -269,7 +269,7 @@ if want('ai'):
         g.rom_path = ROM
         g.seed(); g.clear_bag()
         g.set_party([('MACHAMP', 60, None, ['SPLASH'])])
-        if ch: g.wr(PARTY1 + MON_CHARM, CHARMS[ch])
+        if ch: g.wr(f'wPartyMon1+{MON_CHARM}', CHARMS[ch])
         g.seed()
         g.set_trainer('COOLTRAINERM', 'Charm AI', [(50, 'DUGTRIO', None, ['EARTHQUAKE', 'SCRATCH'])])
         g.seed()
@@ -284,16 +284,16 @@ if want('join'):
     g = new()
     # a givepoke into a party slot that held a charm before
     g.wr('wPartyCount', 1); g.wr('wPartySpecies+1', 0xFF)
-    g.wr(PARTY1 + PSIZE + MON_CHARM, 5)
+    g.wr(f'wPartyMon1+{PSIZE + MON_CHARM}', 5)
     g.run_script("\tgivepoke PIDGEY, 5\n\tend")
     for i in range(8): g.frames(20); g.press('B', after=10)
-    check(g.rd('wPartyCount') == 2 and g.rd(PARTY1 + PSIZE + MON_CHARM) == 0, f"givepoke: no charm ({g.rd(PARTY1 + PSIZE + MON_CHARM)})")
+    check(g.rd('wPartyCount') == 2 and g.rd(f'wPartyMon1+{PSIZE + MON_CHARM}') == 0, f"givepoke: no charm ({g.rd(f'wPartyMon1+{PSIZE + MON_CHARM}')})")
     # a Pokémon Center heal keeps a charm
-    g.wr(PARTY1 + MON_CHARM, CHARMS['LEFTOVERS'])
+    g.wr(f'wPartyMon1+{MON_CHARM}', CHARMS['LEFTOVERS'])
     bk, ad = sym['HealParty']
     g.run_script(f"TestScript:\n\tdb callasm_command\n\tdb ${bk:02x}\n\tdw ${ad:04x}\n\tend\n")
     g.frames(60)
-    check(g.rd(PARTY1 + MON_CHARM) == CHARMS['LEFTOVERS'], f"HealParty keeps the charm ({g.rd(PARTY1 + MON_CHARM)})")
+    check(g.rd(f'wPartyMon1+{MON_CHARM}') == CHARMS['LEFTOVERS'], f"HealParty keeps the charm ({g.rd(f'wPartyMon1+{MON_CHARM}')})")
     # PC withdraw: a box Pokémon's party fields are made in wBufferMon
     g.wr(f"wBufferMon+{MON_CHARM}", 5)
     g.wr('wBufferMonSpecies', g.rd('wPartyMon1Species')); g.wr('wBufferMonLevel', 10)
@@ -305,13 +305,13 @@ if want('join'):
     g = bt.Game(ROM, SYM, STATE)
     g.seed(); g.clear_bag()
     g.set_party([('MACHAMP', 60, None, ['SPLASH'])], items=[('MASTER_BALL', 5)])
-    g.wr(PARTY1 + PSIZE + MON_CHARM, 5)
+    g.wr(f'wPartyMon1+{PSIZE + MON_CHARM}', 5)
     g.start_wild('PIDGEY', 5, 0x01 | bt.SCENE_OFF)
     class C(bt.Battle):
         def at_menu(self):
             self.g.wr('wEnemyMonCharm', 3)
             super().at_menu()
     C(g, [('item', 'MASTER_BALL', None)] + [('move', 0)] * 2).run()
-    check(g.rd('wPartyCount') == 2 and g.rd(PARTY1 + PSIZE + MON_CHARM) == 0, f"a caught Pokémon: no charm ({g.rd('wPartyCount')}, {g.rd(PARTY1 + PSIZE + MON_CHARM)})")
+    check(g.rd('wPartyCount') == 2 and g.rd(f'wPartyMon1+{PSIZE + MON_CHARM}') == 0, f"a caught Pokémon: no charm ({g.rd('wPartyCount')}, {g.rd(f'wPartyMon1+{PSIZE + MON_CHARM}')})")
 
 print(f'{len(fails)} failures' if fails else 'all passed')
