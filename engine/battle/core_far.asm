@@ -759,6 +759,14 @@ GiveExperiencePoints:
 	jr nz, .charm_power_item
 	set 1, e
 .charm_power_item
+	; the Macho Charm boon doubles as the Macho Brace does (once with both)
+	bit 1, e
+	jr nz, .got_macho
+	ld a, BOON_MACHO_CHARM
+	call CheckBoon
+	jr z, .got_macho
+	set 1, e
+.got_macho
 	ld a, d
 	and a
 	jr nz, .got_ev_items

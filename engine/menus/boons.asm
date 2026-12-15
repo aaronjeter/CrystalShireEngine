@@ -653,6 +653,129 @@ EquipBoon:
 	ld c, 0
 	jr SetSlotBoon
 
+; ---------------------------------------------------------------- effects
+
+BoonsAfterBattle::
+; After a battle: the equipped status cures clear their statuses from the party.
+	ld hl, BoonStatusCures
+	ld c, 0 ; the statuses cured
+.cure
+	ld a, [hli]
+	cp -1
+	jr z, .got_cures
+	call CheckBoon
+	ld a, [hli]
+	jr z, .cure
+	or c
+	ld c, a
+	jr .cure
+
+.got_cures
+	ld a, c
+	and a
+	ret z
+	cpl
+	ld b, a
+	ld a, [wPartyCount]
+	and a
+	ret z
+	ld e, a
+	ld hl, wPartyMon1Status
+.mon
+	ld a, [hl]
+	and b
+	ld [hl], a
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	pop bc
+	dec e
+	jr nz, .mon
+	ret
+
+BoonStatusCures:
+; the boon, the statuses it cures
+	db BOON_POISON_CURE,  1 << PSN
+	db BOON_BURN_CURE,    1 << BRN
+	db BOON_FREEZE_CURE,  1 << FRZ
+	db BOON_PARLYZ_CURE,  1 << PAR
+	db BOON_SLEEP_CURE,   SLP_MASK
+	db BOON_MIRACLE_CURE, ALL_STATUS
+	db -1
+
+HealerCharmStep::
+; Every HEALER_CHARM_STEPS steps with the Healer Charm boon: each party Pokemon that
+; isn't fainted or an Egg heals 1/16 of its max HP (at least 1).
+	ld a, BOON_HEALER_CHARM
+	call CheckBoon
+	ret z
+	ld a, [wPartyCount]
+	and a
+	ret z
+	ld hl, wPartyMon1HP
+	ld de, wPartySpecies
+.mon
+	push af
+	ld a, [de]
+	inc de
+	cp EGG
+	jr z, .next
+	push de
+	push hl
+	ld a, [hli]
+	ld b, a
+	ld c, [hl] ; bc = HP
+	or c
+	jr z, .done ; fainted
+	inc hl
+	ld a, [hli]
+	ld d, a
+	ld e, [hl] ; de = max HP
+	push de
+	ld h, d
+	ld l, e
+	srl h
+	rr l
+	srl h
+	rr l
+	srl h
+	rr l
+	srl h
+	rr l
+	ld a, h
+	or l
+	jr nz, .got_heal
+	inc l
+.got_heal
+	add hl, bc
+	pop de
+	; at most max HP
+	ld a, e
+	sub l
+	ld a, d
+	sbc h
+	jr nc, .not_over
+	ld h, d
+	ld l, e
+.not_over
+	ld b, h
+	ld c, l
+	pop hl
+	push hl
+	ld [hl], b
+	inc hl
+	ld [hl], c
+.done
+	pop hl
+	pop de
+.next
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	pop af
+	dec a
+	jr nz, .mon
+	ret
+
 ; ---------------------------------------------------------------- owning
 
 CheckBoonOwned::
@@ -762,6 +885,17 @@ BoonNames:
 	li "Speed Charm"
 	li "Sp.Atk Charm"
 	li "Sp.Def Charm"
+	li "Macho Charm"
+	li "Smoke Charm"
+	li "Ever Charm"
+	li "Poison Cure"
+	li "Burn Cure"
+	li "Freeze Cure"
+	li "Paralyz Cure"
+	li "Sleep Cure"
+	li "Miracle Cure"
+	li "Healer Charm"
+	li "Green Thumb"
 	assert_list_length NUM_BOONS
 
 BoonDescriptions:
@@ -795,6 +929,28 @@ BoonDescriptions:
 	db   "4 more Sp.Def EVs"
 	next "per foe defeated.@"
 	assert TRAINING_CHARM_EVS == 4 ; the descriptions' number
+	db   "Doubles the EVs"
+	next "#mon gain.@"
+	db   "Always get away"
+	next "from wild #mon.@"
+	db   "Stops #mon from"
+	next "evolving.@"
+	db   "Cures poison after"
+	next "each battle.@"
+	db   "Cures burns after"
+	next "each battle.@"
+	db   "Cures freezing"
+	next "after each battle.@"
+	db   "Cures paralysis"
+	next "after each battle.@"
+	db   "Cures sleep after"
+	next "each battle.@"
+	db   "Cures all status"
+	next "after each battle.@"
+	db   "Heals #mon a"
+	next "bit as you walk.@"
+	db   "Trees give twice"
+	next "as much fruit.@"
 
 BoonConflicts:
 ; BOON_* order: the boon unequipped when this one is equipped (-1: none)
@@ -812,6 +968,17 @@ BoonConflicts:
 	db -1           ; BOON_SPD_CHARM
 	db -1           ; BOON_SAT_CHARM
 	db -1           ; BOON_SDF_CHARM
+	db -1           ; BOON_MACHO_CHARM
+	db -1           ; BOON_SMOKE_CHARM
+	db -1           ; BOON_EVER_CHARM
+	db -1           ; BOON_POISON_CURE
+	db -1           ; BOON_BURN_CURE
+	db -1           ; BOON_FREEZE_CURE
+	db -1           ; BOON_PARLYZ_CURE
+	db -1           ; BOON_SLEEP_CURE
+	db -1           ; BOON_MIRACLE_CURE
+	db -1           ; BOON_HEALER_CHARM
+	db -1           ; BOON_GREEN_THUMB
 	assert @ - BoonConflicts == NUM_BOONS
 
 BoonsLabelGFX:

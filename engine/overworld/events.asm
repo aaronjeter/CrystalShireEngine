@@ -928,6 +928,13 @@ CountStep:
 	; Increase the EXP of (both) DayCare Pokemon by 1.
 	farcall DayCareStep
 
+	; every HEALER_CHARM_STEPS steps, the Healer Charm boon heals the party a little
+	ld a, [wStepCount]
+	and HEALER_CHARM_STEPS - 1
+	jr nz, .skip_healer_charm
+	farcall HealerCharmStep
+.skip_healer_charm
+
 	; Every 4 steps, deal damage to all poisoned Pokemon.
 	ld hl, wPoisonStepCount
 	ld a, [hl]

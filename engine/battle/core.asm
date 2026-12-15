@@ -3945,8 +3945,13 @@ TryToRunAwayFromBattle:
 	ld [wNamedObjectIndex], a
 	pop de
 	pop hl
-	jr nz, .no_flee_item
+	jr z, .flee_item
+	ld a, BOON_SMOKE_CHARM
+	call CheckBoon
+	jr z, .no_flee_item
+	jmp .can_escape
 
+.flee_item
 	call SetPlayerTurn
 	call GetItemName
 	ld hl, BattleText_UserFledUsingAStringBuffer1
@@ -7156,6 +7161,7 @@ ExitBattle:
 	farjp DisplayLinkBattleResult
 
 .not_linked
+	farcall BoonsAfterBattle
 	farcall NuzlockeEndOfBattle
 	ld a, [wBattleResult]
 	and $f

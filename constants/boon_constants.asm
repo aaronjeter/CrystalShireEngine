@@ -10,11 +10,22 @@
 	const BOON_CATCH_CHARM ; catch rate x1.25
 	const BOON_PICKUP      ; the follower picks up items twice as often
 	const BOON_HP_CHARM    ; training charms: +TRAINING_CHARM_EVS EVs in their stat per
-	const BOON_ATK_CHARM   ; Pokémon knocked out, as a Power item adds its 8 (in the stats'
+	const BOON_ATK_CHARM   ; PokÃ©mon knocked out, as a Power item adds its 8 (in the stats'
 	const BOON_DEF_CHARM   ; order of the EV yield: HP, Attack, Defense, Speed, Sp. Atk,
 	const BOON_SPD_CHARM   ; Sp. Def)
 	const BOON_SAT_CHARM
 	const BOON_SDF_CHARM
+	const BOON_MACHO_CHARM ; EVs gained x2, as a held Macho Brace (not stacking with it)
+	const BOON_SMOKE_CHARM ; always run from wild battles, as a held Smoke Ball
+	const BOON_EVER_CHARM  ; no evolution by level, happiness or stats, as a held Everstone
+	const BOON_POISON_CURE ; the status cures: after each battle, the party's status is
+	const BOON_BURN_CURE   ; cured (BoonStatusCures)
+	const BOON_FREEZE_CURE
+	const BOON_PARLYZ_CURE
+	const BOON_SLEEP_CURE
+	const BOON_MIRACLE_CURE ; every status
+	const BOON_HEALER_CHARM ; every HEALER_CHARM_STEPS steps, the party heals 1/16 of max HP
+	const BOON_GREEN_THUMB  ; fruit trees give two
 DEF NUM_BOONS EQU const_value
 
 DEF BOON_BYTES EQU 4 ; wBoonsOwned (a bit per boon) and the wBoonSlots block are this many bytes
@@ -23,6 +34,8 @@ DEF BOON_BYTES EQU 4 ; wBoonsOwned (a bit per boon) and the wBoonSlots block are
 DEF NUM_TRAINING_CHARMS EQU BOON_SDF_CHARM - BOON_HP_CHARM + 1
 	assert NUM_TRAINING_CHARMS == NUM_STATS
 DEF TRAINING_CHARM_EVS EQU 4
+
+DEF HEALER_CHARM_STEPS EQU 64 ; a power of 2
 
 DEF MAX_BOON_SLOTS EQU 3 ; 1, +1 with all Johto badges, +1 with 16 badges
 DEF BOON_SLOT3_BADGES EQU 16

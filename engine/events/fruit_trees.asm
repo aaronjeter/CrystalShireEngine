@@ -17,6 +17,7 @@ FruitTreeScript::
 	readmem wCurFruit
 	giveitem ITEM_FROM_MEM
 	iffalse .packisfull
+	callasm GreenThumbExtraFruit
 	promptbutton
 	callasm ShowItemPicturePopup
 	writetext ObtainedFruitText
@@ -33,6 +34,18 @@ FruitTreeScript::
 .end
 	closetext
 	end
+
+GreenThumbExtraFruit:
+; The Green Thumb boon: one more of the fruit, if it fits.
+	ld a, BOON_GREEN_THUMB
+	call CheckBoon
+	ret z
+	ld a, [wCurFruit]
+	ld [wCurItem], a
+	ld a, 1
+	ld [wItemQuantityChange], a
+	ld hl, wNumItems
+	jmp ReceiveItem
 
 GetCurTreeFruit:
 	ld a, [wCurFruitTree]

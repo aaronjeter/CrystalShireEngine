@@ -48,10 +48,24 @@ def far(g, name):
     return f'\trst $08\n\tdb ${b:02x}\n\tdw ${a:04x}\n'
 
 
+_STUB = []
+
+
+def stub_space():
+    """A ROMX bank with 128 free bytes for the stubs (the highest one)."""
+    if not _STUB:
+        for bank in range(0x7f, 0, -1):
+            try:
+                _STUB.append((bank, free_space(MAP, bank, 0x80)))
+                break
+            except RuntimeError:
+                pass
+    return _STUB[0]
+
+
 def stub(g, body, frames=20):
     """Run asm `body` (then ret) through callasm; the routine's result goes to RES."""
-    bank = 0x78
-    org = free_space(MAP, bank, 0x80)
+    bank, org = stub_space()
     code = assemble_block('TestStub:\n' + body + '\tret\n', bank, org)
     g.poke_rom(bank * 0x4000 + org - 0x4000, code)
     g.run_script(f'\tdb callasm_command\n\tdb ${bank:02x}\n\tdw ${org:04x}\n\tend')
@@ -190,7 +204,11 @@ def case_training_charms():
                            ('Atk. + Sp.Def Charms', ('ATK_CHARM', 'SDF_CHARM'), None),
                            ('Speed Charm + Macho Brace', ('SPD_CHARM',), 'MACHO_BRACE'),
                            ('Speed Charm + Power Anklet', ('SPD_CHARM',), 'POWER_ANKLET'),
-                           ('Def. + Sp.Atk Charms', ('DEF_CHARM', 'SAT_CHARM'), None)]:
+                           ('Def. + Sp.Atk Charms', ('DEF_CHARM', 'SAT_CHARM'), None),
+                           ('Macho Charm', ('MACHO_CHARM',), None),
+                           ('Macho Charm + Speed Charm', ('MACHO_CHARM', 'SPD_CHARM'), None),
+                           ('Macho Charm + Macho Brace: once', ('MACHO_CHARM',), 'MACHO_BRACE'),
+                           ('Macho Charm + Speed Charm + Power Anklet', ('MACHO_CHARM', 'SPD_CHARM'), 'POWER_ANKLET')]:
         g = Game(ROM, SYM, STATE)
         g.seed()
         equip(g, *eq)
@@ -201,7 +219,10 @@ def case_training_charms():
     print('  EVs gained (HP, Atk, Def, Spd, SpA, SpD):', got)
     want = {'none': [0, 0, 0, 1, 0, 0], 'HP Charm': [4, 0, 0, 1, 0, 0], 'Speed Charm': [0, 0, 0, 5, 0, 0],
             'Atk. + Sp.Def Charms': [0, 4, 0, 1, 0, 4], 'Speed Charm + Macho Brace': [0, 0, 0, 10, 0, 0],
-            'Speed Charm + Power Anklet': [0, 0, 0, 13, 0, 0], 'Def. + Sp.Atk Charms': [0, 0, 4, 1, 4, 0]}
+            'Speed Charm + Power Anklet': [0, 0, 0, 13, 0, 0], 'Def. + Sp.Atk Charms': [0, 0, 4, 1, 4, 0],
+            'Macho Charm': [0, 0, 0, 2, 0, 0], 'Macho Charm + Speed Charm': [0, 0, 0, 10, 0, 0],
+            'Macho Charm + Macho Brace: once': [0, 0, 0, 2, 0, 0],
+            'Macho Charm + Speed Charm + Power Anklet': [0, 0, 0, 26, 0, 0]}
     for k, v in want.items():
         check(f'training charms: {k}: {v}', got[k] == v, got[k])
     # the cap
@@ -296,6 +317,126 @@ def case_prize_money():
     check('Amulet Coin boon equals the held coin', got['boon'] == got['held coin'], got)
     check('boon + held coin: no stacking', got['both'] == got['held coin'], got)
 
+
+# ---------------------------------------------------------------- the second batch
+def case_smoke_charm():
+    for name, eq, want in [('no boon', (), False), ('Smoke Charm', ('SMOKE_CHARM',), True)]:
+        g = Game(ROM, SYM, STATE)
+        g.seed()
+        equip(g, *eq)
+        g.clear_bag()
+        g.set_party([('MAGIKARP', 2, None, ['SPLASH'])])
+        g.start_wild('JOLTEON', 60)
+        for _ in range(400):
+            t = g.screen_text()
+            if 'Fight' in t and 'Run' in t:
+                break
+            g.press('B', hold=2, after=6)
+        g.frames(30)
+        g.press('D', hold=2, after=10)
+        g.press('R', hold=2, after=10)
+        g.press('A', hold=2, after=10)
+        seen = ''
+        for _ in range(120):
+            g.frames(5)
+            seen += g.screen_text()
+            if not g.rd('wBattleMode'):
+                break
+        escaped = 'Got away safely' in seen
+        check(f'Smoke Charm: {name}: Magikarp L2 {"escapes" if want else "can\'t escape"} a L60 Jolteon', escaped == want,
+              'escaped' if escaped else ('can\'t' if 'Can\'t escape' in seen else seen[-80:]))
+
+
+def case_ever_charm():
+    for name, eq, want in [('no boon', (), 1), ('Ever Charm', ('EVER_CHARM',), 0)]:
+        g = new(equipped=eq)
+        g.wr('wCurPartyMon', 0)
+        r = stub(g, far(g, 'IsMonHoldingEverstone') + '\tld a, 0\n\tjr z, .z\n\tinc a\n.z\n' + res(g))
+        check(f'Ever Charm: {name}: evolution {"allowed" if want else "blocked"} (no Everstone held)', r == want, r)
+
+
+def case_status_cures():
+    PSN, BRN, FRZ, PAR, SLP = 1 << 3, 1 << 4, 1 << 5, 1 << 6, 3
+    statuses = [PSN, BRN, FRZ, PAR, SLP, PSN]
+    for name, eq, want in [('none', (), statuses), ('Poison Cure', ('POISON_CURE',), [0, BRN, FRZ, PAR, SLP, 0]),
+                           ('Burn Cure', ('BURN_CURE',), [PSN, 0, FRZ, PAR, SLP, PSN]),
+                           ('Freeze Cure', ('FREEZE_CURE',), [PSN, BRN, 0, PAR, SLP, PSN]),
+                           ('Paralyz Cure', ('PARLYZ_CURE',), [PSN, BRN, FRZ, 0, SLP, PSN]),
+                           ('Sleep Cure', ('SLEEP_CURE',), [PSN, BRN, FRZ, PAR, 0, PSN]),
+                           ('Sleep + Burn Cures', ('SLEEP_CURE', 'BURN_CURE'), [PSN, 0, FRZ, PAR, 0, PSN]),
+                           ('Miracle Cure', ('MIRACLE_CURE',), [0] * 6)]:
+        g = new(equipped=eq)
+        n = g.rd('wPartyCount')
+        st = g.sym['wPartyMon1Status'][1]
+        size = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
+        for i in range(n):
+            g.wr(st + i * size, statuses[i])
+        stub(g, far(g, 'BoonsAfterBattle'))
+        got = [g.rd(st + i * size) for i in range(n)]
+        check(f'status cures: {name}', got == want[:n], got)
+    # after a real battle: a burned Pokemon is cured with the Burn Cure only
+    for name, eq, want in [('no boon', (), 1 << 4), ('Burn Cure', ('BURN_CURE',), 0)]:
+        g = Game(ROM, SYM, STATE)
+        g.seed()
+        equip(g, *eq)
+        b = wild_battle(g, 'RATTATA', 20)
+        g.wr('wBattleMonStatus', 1 << 4)
+        b.run()
+        g.frames(60)
+        check(f'status cures: after a won battle, {name}: status {want}', g.rd('wPartyMon1Status') == want, g.rd('wPartyMon1Status'))
+
+
+def hp_of(g, i):
+    size = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
+    a = g.sym['wPartyMon1HP'][1] + i * size
+    h = g.rd(a, 4)
+    return h[0] << 8 | h[1], h[2] << 8 | h[3]
+
+
+def set_hp(g, i, hp):
+    size = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
+    g.wr(g.sym['wPartyMon1HP'][1] + i * size, [hp >> 8, hp & 0xff])
+
+
+def case_healer_charm():
+    for name, eq in [('no boon', ()), ('Healer Charm', ('HEALER_CHARM',))]:
+        g = new(equipped=eq)
+        n = g.rd('wPartyCount')
+        maxes = [hp_of(g, i)[1] for i in range(n)]
+        set_hp(g, 0, 1)                      # low
+        set_hp(g, 1, 0)                      # fainted
+        set_hp(g, 2, maxes[2] - 1)           # near full
+        stub(g, far(g, 'HealerCharmStep'))
+        got = [hp_of(g, i)[0] for i in range(3)]
+        if eq:
+            want = [1 + max(1, maxes[0] // 16), 0, maxes[2]]
+        else:
+            want = [1, 0, maxes[2] - 1]
+        check(f'Healer Charm: {name}: low +1/16, fainted stays, capped at max', got == want, (got, want, maxes[:3]))
+    # the step hook: the 64th step heals
+    import test_follower_pickup as FP
+    g = FP.new(chance=0)
+    equip(g, 'HEALER_CHARM')
+    set_hp(g, 0, 1)
+    g.wr('wStepCount', g.const('HEALER_CHARM_STEPS') - 1)
+    FP.step(g)
+    check('Healer Charm: a step onto a multiple of 64 heals', hp_of(g, 0)[0] > 1, hp_of(g, 0))
+    set_hp(g, 0, 1)
+    FP.step(g)
+    check('Healer Charm: the next step doesn\'t', hp_of(g, 0)[0] == 1, hp_of(g, 0))
+
+
+def case_green_thumb():
+    from battle_test import item_count
+    for name, eq, want in [('no boon', (), 0), ('Green Thumb', ('GREEN_THUMB',), 1)]:
+        g = new(equipped=eq)
+        before = item_count(g, 'ORAN_BERRY')
+        # wCurFruit = Oran Berry's item ID (GetItemIDFromIndex), then the routine
+        idx = g.const16('ORAN_BERRY')
+        stub(g, f'\tld hl, ${idx:04x}\n\tcall ${g.sym["GetItemIDFromIndex"][1]:04x}\n'
+                f'\tld [${g.sym["wCurFruit"][1]:04x}], a\n' + far(g, 'GreenThumbExtraFruit'))
+        check(f'Green Thumb: {name}: {want} extra fruit', item_count(g, 'ORAN_BERRY') - before == want,
+              (before, item_count(g, 'ORAN_BERRY')))
 
 # ---------------------------------------------------------------- the screens
 NAMES = ['Amulet Coin', 'Lure', 'Cleanse', 'Incubator', 'Shiny Charm', 'Exp. Charm', 'Catch Charm', 'Pickup']
@@ -528,7 +669,8 @@ def case_testroom():
 
 def main():
     for case in (case_check_boon, case_encounter, case_eggs, case_amulet_coin, case_slots, case_pickup,
-                 case_shiny_charm, case_exp, case_training_charms, case_catch, case_prize_money, case_screens, case_save, case_testroom):
+                 case_shiny_charm, case_exp, case_training_charms, case_catch, case_prize_money, case_smoke_charm, case_ever_charm,
+                 case_status_cures, case_healer_charm, case_green_thumb, case_screens, case_save, case_testroom):
         print('--', case.__name__, flush=True)
         try:
             case()

@@ -1,7 +1,7 @@
 ; Each boon's picture (data/items/picture_files.asm) and the two colours that replace the
 ; picture's light and dark gray, as in data/items/pictures.asm. Entries correspond to BOON_*
-; constants. Lure, Incubator, Exp. Charm, Catch Charm, Pickup and the training charms use
-; stand-in pictures (the training charms: the Shiny Charm in their stat's Power item colours).
+; constants. The boons without a matching item use stand-in pictures (the training charms:
+; the Shiny Charm in their stat's Power item colours; the status cures: their cure berry).
 
 BoonPictures:
 	table_width ITEM_PICTURE_ENTRY_LENGTH
@@ -19,4 +19,15 @@ BoonPictures:
 	item_picture SHINY_CHARM,  12, 26, 29,  04, 18, 24 ; BOON_SPD_CHARM
 	item_picture SHINY_CHARM,  31, 12, 31,  24, 08, 26 ; BOON_SAT_CHARM
 	item_picture SHINY_CHARM,  29, 28, 12,  24, 20, 03 ; BOON_SDF_CHARM
+	item_picture MACHO_BRACE,  25, 25, 08,  09, 16, 10 ; BOON_MACHO_CHARM
+	item_picture SMOKE_BALL,   24, 18, 26,  18, 12, 20 ; BOON_SMOKE_CHARM
+	item_picture EVERSTONE,    22, 25, 26,  13, 17, 19 ; BOON_EVER_CHARM
+	item_picture PECHA_BERRY,  31, 24, 19,  29, 18, 14 ; BOON_POISON_CURE
+	item_picture RAWST_BERRY,  18, 26, 26,  16, 18, 21 ; BOON_BURN_CURE
+	item_picture ASPEAR_BERRY, 30, 28, 10,  25, 22, 09 ; BOON_FREEZE_CURE
+	item_picture CHERI_BERRY,  29, 12, 10,  15, 23, 09 ; BOON_PARLYZ_CURE
+	item_picture CHESTO_BERRY, 18, 14, 28,  21, 21, 13 ; BOON_SLEEP_CURE
+	item_picture LUM_BERRY,    18, 27, 09,  10, 20, 09 ; BOON_MIRACLE_CURE
+	item_picture POTION,       20, 25, 23,  16, 12, 21 ; BOON_HEALER_CHARM
+	item_picture MIRACLE_SEED, 29, 29, 11,  24, 24, 06 ; BOON_GREEN_THUMB
 	assert_table_length NUM_BOONS

@@ -393,6 +393,15 @@ IsMonHoldingEverstone:
 	call GetItemIndexFromID
 	cphl16 EVERSTONE
 	pop hl
+	ret z
+	; the Ever Charm boon: as if every party Pokemon held one
+	ld a, BOON_EVER_CHARM
+	call CheckBoon
+	jr nz, .ever_charm
+	or 1 ; nz
+	ret
+.ever_charm
+	xor a ; z
 	ret
 
 CongratulationsYourPokemonText:
