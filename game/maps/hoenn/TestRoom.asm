@@ -125,7 +125,7 @@ TestroomMachopWon:
 	done
 
 Testroom_RecruitBulbasaur:
-	recruit BULBASAUR, 5, ORAN_BERRY, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_8, TESTROOM_RECRUIT_BULBASAUR, RECRUIT_ASK, 0, TestroomBulbasaur, TestroomBulbasaurName, TestroomBulbasaurOT
+	recruit BULBASAUR, 5, ORAN_BERRY, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_8, TESTROOM_RECRUIT_BULBASAUR, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, TestroomBulbasaur, TestroomBulbasaurName, TestroomBulbasaurOT
 
 TestroomBulbasaurHint:
 	done

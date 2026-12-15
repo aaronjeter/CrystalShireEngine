@@ -22,6 +22,16 @@ GetGiftLevel::
 	ld a, 2
 	ret
 
+ScriptMonPortrait::
+; special (openmondialog; inline dw species): the Pokemon's portrait (MonPortrait)
+	rst GetScriptByte
+	ld l, a
+	rst GetScriptByte
+	ld h, a
+	call GetPokemonIDFromIndex
+	ld [wCurPartySpecies], a
+	farjp MonPortrait
+
 RecruitPartyHasType::
 ; special: wScriptVar = a type -> TRUE if a party Pokemon (not an egg) has it
 	ld a, [wScriptVar]

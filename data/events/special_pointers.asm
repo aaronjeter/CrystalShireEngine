@@ -192,5 +192,6 @@ SpecialsPointers::
 	add_special RecruitPartyHasLine
 	add_special RecruitCheckRoom
 	add_special RecruitLoadBattle
+	add_special ScriptMonPortrait
 	add_special DialogChoice
 	add_special StandingCommand

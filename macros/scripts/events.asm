@@ -1171,6 +1171,14 @@ MACRO openpokedialog
 	pokepic \1
 ENDM
 
+MACRO openmondialog
+; opentext + the Pokemon's portrait, as opendialog's trainer portrait (for a talking
+; Pokemon); close with closedialog
+	opentext
+	special ScriptMonPortrait
+	dw \1 ; species
+ENDM
+
 MACRO opentrainerdialog
 ; for a map trainer's own scripts: opentext + the portrait of the trainer
 ; whose header is loaded (wTempTrainerClass); close with closedialog
@@ -1336,24 +1344,31 @@ ENDM
 MACRO recruit
 ; A recruit's whole script: species, level (0: GIFT_CAP_GAP under the level cap),
 ; held item, event flag (set when it joins: its object's hide flag), object (it
-; disappears), need (RECRUIT_*), the need's parameter, a label prefix[, nickname,
-; OT name (as givepoke's)]. The texts, in the same bank, by the prefix:
+; disappears), need (RECRUIT_*, or'd with RECRUIT_PORTRAIT for a talking Pokemon's
+; portrait), the need's parameter, a label prefix[, nickname, OT name (as givepoke's)].
+; The texts, in the same bank, by the prefix:
 ;	\8Hint    the need isn't met yet
 ;	\8Ask     it is: before the choices (two lines: the choices show with its last two)
 ;	\8Answers a choices block: the first answer recruits it (or starts the battle)
 ;	\8Leave   any other answer
 ;	\8Won     RECRUIT_BATTLE only: after the battle is won, before it joins
 	assert _NARG == 8 || _NARG == 10, "recruit takes 8 or 10 arguments"
+	DEF _RECRUIT_NEED = (\6) & ~RECRUIT_PORTRAIT
+	assert _RECRUIT_NEED < NUM_RECRUIT_NEEDS, "recruit: unknown need"
 	cry \1
-	opentext
-	if (\6) == RECRUIT_ITEM
+	if (\6) & RECRUIT_PORTRAIT
+		openmondialog \1
+	else
+		opentext
+	endc
+	if _RECRUIT_NEED == RECRUIT_ITEM
 		checkitem \7
 		iffalse .hint\@
-	elif (\6) == RECRUIT_TYPE
+	elif _RECRUIT_NEED == RECRUIT_TYPE
 		setval \7
 		special RecruitPartyHasType
 		iffalse .hint\@
-	elif (\6) == RECRUIT_LINE
+	elif _RECRUIT_NEED == RECRUIT_LINE
 		special RecruitPartyHasLine
 		dw \7
 		iffalse .hint\@
@@ -1363,20 +1378,31 @@ MACRO recruit
 	writetext \8Ask
 	dialogchoice \8Answers
 	ifnotequal 1, .leave\@
-	if (\6) == RECRUIT_BATTLE
-		closetext
+	if _RECRUIT_NEED == RECRUIT_BATTLE
+		if (\6) & RECRUIT_PORTRAIT
+			closedialog
+		else
+			closetext
+		endc
 		special RecruitLoadBattle
 		dw \1
 		db \2
 		startbattle
 		reloadmapafterbattle
 		iftrue .done\@ ; not won
-		opentext
+		if (\6) & RECRUIT_PORTRAIT
+			openmondialog \1
+		else
+			opentext
+		endc
 		writetext \8Won
 		promptbutton
 	endc
-	if (\6) == RECRUIT_ITEM
+	if _RECRUIT_NEED == RECRUIT_ITEM
 		takeitem \7
+	endc
+	if (\6) & RECRUIT_PORTRAIT
+		closepokepic ; the gift card's screen comes next
 	endc
 	if _NARG == 10
 		givepoke \1, \2, \3, \9, \<10>
@@ -1400,7 +1426,11 @@ MACRO recruit
 	writetext \8Leave
 .close\@
 	waitbutton
-	closetext
+	if (\6) & RECRUIT_PORTRAIT
+		closedialog
+	else
+		closetext
+	endc
 .done\@
 	end
 ENDM

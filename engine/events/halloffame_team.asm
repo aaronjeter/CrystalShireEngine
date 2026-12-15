@@ -384,31 +384,8 @@ HOF_ShowTeam:
 
 .count_blank_rows
 	ld hl, sPaddedEnemyFrontPic
-	ld b, 0
-.check_pixel_row
-	ld a, b
-	cp 8
-	ret z
-	push hl
-	ld c, 7 ; columns
-.check_pixel_row_column
-	ld a, [hli]
-	or [hl]
-	jr nz, .found_pixels
-	ld de, 7 tiles - 1 ; same pixel row in the next column
-	add hl, de
-	dec c
-	jr nz, .check_pixel_row_column
-	pop hl
-	inc hl ; next pixel row
-	inc hl
-	inc b
-	jr .check_pixel_row
-
-.found_pixels
-	pop hl
-	ld a, b
-	ret
+	ld b, 8
+	farjp CountBlankPixelRows
 
 .DrawFrame:
 ; Draw a 1-pixel black line into the edge pixels of the 7x6 crop, like the
