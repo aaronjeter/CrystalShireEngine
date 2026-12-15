@@ -2607,8 +2607,12 @@ WildSpawnBrain::
 	ld a, [wPlayerState]
 	cp PLAYER_BIKE
 	jr z, .fast
+	push hl
+	ld hl, wControlOptions
 	ldh a, [hJoyDown]
-	bit B_BUTTON_F, a
+	xor [hl] ; Auto Run: B walks
+	pop hl
+	bit AUTO_RUN, a
 	ld a, WILD_SPAWN_NOTICE_RANGE
 	jr z, .got_range
 .fast

@@ -95,6 +95,9 @@ DEF GBPRINTER_DARKEST  EQU $7f
 DEF SOUND_SPEED_MASK EQU %11 << SOUND_SPEED_F
 DEF DIAGONALS_OFF EQU 7 ; (0 = diagonal steps when a vertical and a horizontal direction are held)
 
+; wControlOptions::
+DEF AUTO_RUN EQU 1 ; (1 = the player runs without B and walks with it; B's bit, to xor with the joypad)
+
 DEF NUM_NUZLOCKE_AREA_BYTES EQU 32 ; wNuzlockeAreaFlags: one bit per landmark
 ; NuzlockeSignIcon results, also the characters the place-name sign draws as icons
 	const_def

@@ -445,8 +445,7 @@ endc
 	call .BikeCheck
 	ld a, DIAG_BIKE
 	jr z, .got_speed
-	ld a, [wCurInput]
-	and B_BUTTON
+	call .RunInput
 	ld a, DIAG_RUN
 	jr nz, .got_speed
 	ld a, DIAG_WALK
@@ -768,8 +767,7 @@ endc
 	ret
 
 .walk
-	ld a, [wCurInput]
-	and B_BUTTON
+	call .RunInput
 	jr nz, .run
 	ld a, STEP_WALK
 	call .DoStep
@@ -795,6 +793,17 @@ endc
 
 .bump
 	xor a
+	ret
+
+.RunInput:
+; nz if the input asks for running: B held, or with Auto Run on, B not held
+	push hl
+	ld hl, wControlOptions
+	ld a, [wCurInput]
+	xor [hl]
+	pop hl
+	and 1 << AUTO_RUN
+	assert AUTO_RUN == B_BUTTON_F
 	ret
 
 .TrySurf:

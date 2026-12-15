@@ -45,12 +45,12 @@ def wait_for(g, cond, n=120):
 
 
 def open_page2(g, ups):
-    """START > Option (the last Start menu entry), then up from page 1's top: Cancel (page 2),
-    then `ups - 1` more."""
+    """START > Option (the last Start menu entry), then up from page 1's top: page 3's
+    Cancel and Auto Run, then Cancel (page 2) and `ups - 1` more."""
     g.frames(30); g.press('START', after=30)
     g.press('U', after=6)
     g.press('A', after=60)
-    for _ in range(ups):
+    for _ in range(ups + 2):
         g.press('U', after=8)
 
 

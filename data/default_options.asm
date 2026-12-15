@@ -12,7 +12,9 @@ DefaultOptions:
 ; wOptions2: menu account on
 	db 1 << MENU_ACCOUNT
 
+; wControlOptions: Auto Run off
 	db $00
+
 	db $00
 .End
 	assert DefaultOptions.End - DefaultOptions == wOptionsEnd - wOptions

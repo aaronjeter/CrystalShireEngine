@@ -17,7 +17,10 @@ DEF OPT_PAGE2 EQU const_value ; first option on page 2
 	const OPT_SOUND_SPEED   ; 13
 	const OPT_DIAGONALS     ; 14
 	const OPT_CANCEL2       ; 15
-DEF NUM_OPTIONS EQU const_value ; 16
+DEF OPT_PAGE3 EQU const_value ; first option on page 3
+	const OPT_AUTO_RUN      ; 16
+	const OPT_CANCEL3       ; 17
+DEF NUM_OPTIONS EQU const_value ; 18
 
 _Option:
 	call ClearJoypad
@@ -51,14 +54,12 @@ _Option:
 	jr .dpad
 
 .moved
-	; redraw if the cursor moved to the other page
+	; redraw if the cursor moved to another page
 	ld a, b
-	cp OPT_PAGE2
-	sbc a
+	call Options_Page
 	ld c, a
 	ld a, [wJumptableIndex]
-	cp OPT_PAGE2
-	sbc a
+	call Options_Page
 	cp c
 	jr z, .same_page
 	xor a
@@ -114,6 +115,24 @@ StringOptionsPage2:
 	db "        :<LF>"
 	db "Cancel@"
 
+StringOptionsPage3:
+	db "Auto Run<LF>"
+	db "        :<LF>"
+	db "Cancel@"
+
+Options_Page:
+; a = the page (0-2) that holds option a
+	cp OPT_PAGE3
+	jr nc, .page3
+	cp OPT_PAGE2
+	ccf
+	sbc a
+	and 1
+	ret
+.page3
+	ld a, 2
+	ret
+
 Options_DrawPage:
 ; Draw the page that holds option [wJumptableIndex], with the current settings.
 	ld a, [wJumptableIndex]
@@ -123,6 +142,8 @@ Options_DrawPage:
 	call Textbox
 	pop af
 	push af
+	cp OPT_PAGE3
+	jr nc, .page3
 	cp OPT_PAGE2
 	jr nc, .page2
 	hlcoord 2, 2
@@ -141,7 +162,18 @@ Options_DrawPage:
 	rst PlaceString
 	hlcoord 18, 1
 	ld [hl], '▲'
+	hlcoord 18, 16
+	ld [hl], '▼'
 	lb bc, OPT_BATTLES, OPT_CANCEL2 - OPT_BATTLES
+	call .PrintSettings
+	jr .done
+.page3
+	hlcoord 2, 2
+	ld de, StringOptionsPage3
+	rst PlaceString
+	hlcoord 18, 1
+	ld [hl], '▲'
+	lb bc, OPT_AUTO_RUN, OPT_CANCEL3 - OPT_AUTO_RUN
 	call .PrintSettings
 .done
 	pop af
@@ -185,6 +217,8 @@ GetOptionPointer:
 	dw Options_Nuzlocke
 	dw Options_SoundSpeed
 	dw Options_Diagonals
+	dw Options_Cancel
+	dw Options_AutoRun
 	dw Options_Cancel
 
 	const_def
@@ -721,6 +755,26 @@ Options_Diagonals:
 	and a
 	ret
 
+Options_AutoRun:
+; AUTO_RUN in wControlOptions: the player runs without B held, and walks with it.
+	ld hl, wControlOptions
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << AUTO_RUN
+	ld [hl], a
+.Display:
+	ld de, Options_Follower.Off
+	bit AUTO_RUN, [hl]
+	jr z, .got_string
+	ld de, Options_Follower.On
+.got_string
+	hlcoord 11, 3
+	rst PlaceString
+	and a
+	ret
+
 Options_Cancel:
 	ldh a, [hJoyPressed]
 	and A_BUTTON
@@ -759,7 +813,7 @@ OptionsControl:
 	ld a, [hl]
 	and a ; OPT_TEXT_SPEED, minimum option index
 	jr nz, .Decrease
-	ld [hl], NUM_OPTIONS ; decrements to the last option on page 2
+	ld [hl], NUM_OPTIONS ; decrements to the last option on the last page
 
 .Decrease:
 	dec [hl]
@@ -778,6 +832,10 @@ Options_UpdateCursorPosition:
 	hlcoord 1, 2
 	ld bc, 2 * SCREEN_WIDTH
 	ld a, [wJumptableIndex]
+	cp OPT_PAGE3
+	jr c, .not_page3
+	sub OPT_PAGE3 - OPT_PAGE2
+.not_page3
 	cp OPT_PAGE2
 	jr c, .got_row
 	sub OPT_PAGE2
