@@ -43,34 +43,27 @@ TestroomOfferMons::
 	cp [hl] ; the whole list drawn?
 	jr nz, .draw
 .drawn
-	; the indexes become 8-bit IDs only now, all together, so none is recycled
-	ld hl, wTestroomDrawn
-	ld de, wPickIDs
-	ld a, [wPickCount]
-	ld c, a
-.convert
-	push bc
-	ld a, [hli]
-	ld b, a
-	ld a, [hli]
-	push hl
-	push de
-	ld h, a
-	ld l, b
-	call GetPokemonIDFromIndex
-	pop de
-	ld [de], a
-	ld hl, MAX_PICK_OPTIONS
-	add hl, de
-	assert wPickParams == wPickIDs + MAX_PICK_OPTIONS
-	ld [hl], TESTROOM_LEVEL
-	inc de
-	pop hl
-	pop bc
-	dec c
-	jr nz, .convert
+	; the indexes become the options' 8-bit IDs, each locked as it is made
 	ld a, PICK_MONS
 	ld [wPickMode], a
+	ld hl, wTestroomDrawn
+	ld c, 0
+.convert
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	push hl
+	ld h, a
+	ld l, e
+	call GetPokemonIDFromIndex
+	ld d, a
+	ld e, TESTROOM_LEVEL
+	farcall Pick_SetOption
+	pop hl
+	inc c
+	ld a, [wPickCount]
+	cp c
+	jr nz, .convert
 	ld a, PICK_NO_CANCEL | PICK_RETURN_ID
 	ld [wPickFlags], a
 	farjp PickOneShow

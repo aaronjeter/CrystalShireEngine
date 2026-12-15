@@ -82,24 +82,7 @@ PickOne::
 	ld e, a
 	pop hl
 	pop bc
-	push hl
-	ld hl, wPickIDs
-	ld a, c
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
-	ld [hl], d
-	ld a, l
-	add MAX_PICK_OPTIONS
-	ld l, a
-	adc h
-	sub l
-	ld h, a
-	assert wPickParams == wPickIDs + MAX_PICK_OPTIONS
-	ld [hl], e
-	pop hl
+	call Pick_SetOption
 	inc c
 	jr .entry
 
@@ -110,7 +93,8 @@ PickOne::
 
 PickOneShow::
 ; Shows the pick-one screen for the options in wPickMode, wPickFlags, wPickCount,
-; wPickIDs (8-bit IDs) and wPickParams (levels).
+; wPickIDs (8-bit IDs) and wPickParams (levels); code sets each option with
+; Pick_SetOption (wPickMode first).
 ; out: wScriptVar = the option chosen (1 to wPickCount), or 0 if cancelled;
 ; with PICK_RETURN_ID, the chosen option's ID instead (still 0 if cancelled)
 	xor a
@@ -134,6 +118,48 @@ PickOneShowAtCursor::
 	ld a, [hl]
 	ld [wScriptVar], a
 	jmp ExitAllMenus
+
+Pick_SetOption::
+; Option c (from 0) = ID d (a species with PICK_MONS in wPickMode, else an item) at
+; level e. The ID is locked: the index table can't recycle it while later options
+; get their IDs or while the screen is open. Preserves bc, de, hl.
+	push hl
+	ld hl, wPickIDs
+	ld a, c
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld [hl], d
+	ld a, l
+	add MAX_PICK_OPTIONS
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	assert wPickParams == wPickIDs + MAX_PICK_OPTIONS
+	ld [hl], e
+	ld a, [wPickMode]
+	and a
+	assert PICK_MONS == 0
+	ld a, c
+	jr nz, .item
+	add LOCKED_MON_ID_PICK_1
+	ld l, a
+	ld a, d
+	call LockPokemonID
+	pop hl
+	ret
+.item
+	add LOCKED_ITEM_ID_PICK_1
+	ld l, a
+	ld a, d
+	call LockItemID
+	pop hl
+	ret
+	assert LOCKED_MON_ID_PICK_6 - LOCKED_MON_ID_PICK_1 + 1 == MAX_PICK_OPTIONS
+	assert LOCKED_ITEM_ID_PICK_6 - LOCKED_ITEM_ID_PICK_1 + 1 == MAX_PICK_OPTIONS
 
 PickOne_Byte:
 ; a = the byte at b:hl, hl + 1

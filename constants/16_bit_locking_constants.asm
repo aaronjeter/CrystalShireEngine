@@ -16,6 +16,12 @@ DEF NUM_MAP_LOCKED_MON_IDS EQU const_value + -LOCKED_MON_ID_MAP_1
 	const LOCKED_MON_ID_BATTLE_TOWER_2
 	const LOCKED_MON_ID_BATTLE_TOWER_3
 	const LOCKED_MON_ID_CURRENT_MENU
+	const LOCKED_MON_ID_PICK_1 ; the pick-one screen's options (Pick_SetOption)
+	const LOCKED_MON_ID_PICK_2
+	const LOCKED_MON_ID_PICK_3
+	const LOCKED_MON_ID_PICK_4
+	const LOCKED_MON_ID_PICK_5
+	const LOCKED_MON_ID_PICK_6
 
 if const_value > MON_TABLE_LOCKED_ENTRIES
 	fail "Too many locked Pokémon IDs"
@@ -54,6 +60,12 @@ DEF NUM_MAP_LOCKED_ITEM_IDS EQU const_value + -LOCKED_ITEM_ID_MAP_1
 	const LOCKED_ITEM_ID_BATTLE_TOWER_1
 	const LOCKED_ITEM_ID_BATTLE_TOWER_2
 	const LOCKED_ITEM_ID_BATTLE_TOWER_3
+	const LOCKED_ITEM_ID_PICK_1 ; the pick-one screen's options (Pick_SetOption)
+	const LOCKED_ITEM_ID_PICK_2
+	const LOCKED_ITEM_ID_PICK_3
+	const LOCKED_ITEM_ID_PICK_4
+	const LOCKED_ITEM_ID_PICK_5
+	const LOCKED_ITEM_ID_PICK_6
 if const_value > ITEM_TABLE_LOCKED_ENTRIES
 	fail "Too many locked item IDs"
 endc

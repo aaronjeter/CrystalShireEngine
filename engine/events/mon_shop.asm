@@ -68,16 +68,15 @@ MonShop_Load:
 	call MonShop_ReadEntry
 	pop bc
 	jr c, .done
+	push de
+	ld a, [wCurPartySpecies]
+	ld d, a
+	ld a, [wCurPartyLevel]
+	ld e, a
+	call Pick_SetOption
+	pop de
 	push hl
 	ld b, 0
-	ld hl, wPickIDs
-	add hl, bc
-	ld a, [wCurPartySpecies]
-	ld [hl], a
-	ld hl, wPickParams
-	add hl, bc
-	ld a, [wCurPartyLevel]
-	ld [hl], a
 	ld hl, wPickPrices
 	add hl, bc
 	add hl, bc
@@ -345,9 +344,8 @@ MonShop_Confirm:
 	ld a, [wPartyCount]
 	cp PARTY_LENGTH
 	jr c, .room
-	farcall NewStorageBoxPointer ; c and z: the PC is full too
+	farcall NewStorageBoxPointer ; c: the PC can't take it either
 	jr nc, .room
-	jr nz, .room
 	ld de, .NoRoom1
 	ld hl, .NoRoom2
 	jr .say

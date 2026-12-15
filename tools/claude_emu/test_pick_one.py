@@ -6,12 +6,15 @@ Testroom_Pick (its ball is hidden; the script runs directly): four picks in a ro
   3. PICK_ITEMS (cards): Leftovers, Amulet Coin, Rare Candy
   4. PICK_ITEMS (a row): Potion, Poke Ball, Fire Stone, Lucky Egg, Shiny Charm, Nugget
 
-usage: test_pick_one.py ROM SYM STATE
+Then the ID locks (Pick_SetOption) against a forced garbage collection.
+
+usage: test_pick_one.py ROM SYM STATE [locks]
 """
 import os
 import re
 import sys
 from harness import H
+from battle_test import assemble_block, SCRIPT_ORG
 from test_facility import check, RESULTS
 
 ROM, SYM, STATE = sys.argv[1:4]
@@ -89,7 +92,64 @@ def choose(g):
     return t
 
 
+def const16(expr):
+    lo, hi = assemble_block(f'\tdw {expr}', 0, SCRIPT_ORG)[:2]
+    return lo | hi << 8
+
+
+def locks():
+    """Pick_SetOption locks each option's 8-bit ID: a garbage collection of the index
+    table keeps it (and frees it once the lock is cleared)."""
+    def entry(g, table, i):
+        b = g.rd(f'{table}Entries+{(i - 1) * 2}', 2)
+        return b[0] | b[1] << 8
+
+    for mode, table, conv, first, names in (
+            (0, 'wPokemonIndexTable', 'GetPokemonIDFromIndex', 'LOCKED_MON_ID_PICK_1', ('SHUCKLE', 'DELIBIRD')),
+            (1, 'wItemIndexTable', 'GetItemIDFromIndex', 'LOCKED_ITEM_ID_PICK_1', ('NUGGET', 'FIRE_STONE'))):
+        kind = 'items' if mode else 'mons'
+        g = H(ROM, None, SYM)
+        g.load(STATE)
+        idx = [const16(n) for n in names]
+        far = f"\trst ${g.sym['FarCall'][1]:02X}\n\tdb {{}}\n\tdw ${{:04X}}\n"
+        code = f"\tld a, {mode}\n\tld [${g.sym['wPickMode'][1]:04X}], a\n"
+        for c, i in enumerate(idx):
+            code += (f"\tld c, {c}\n\tld hl, {i}\n\tcall ${g.sym[conv][1]:04X}\n\tld d, a\n\tld e, 5\n"
+                     + far.format(*g.sym['Pick_SetOption']))
+        callasm(g, code)
+        ids = list(g.rd('wPickIDs', 2))
+        lock = const16(first)
+        check(f'locks ({kind}): the options hold the IDs of their indexes',
+              all(ids) and [entry(g, table, i) for i in ids] == idx, ids)
+        check(f'locks ({kind}): each ID is in its locked entry',
+              list(g.rd(f'{table}LockedEntries+{lock}', 2)) == ids, list(g.rd(f'{table}LockedEntries+{lock}', 2)))
+        # the table also keeps its 8 newest IDs: forget those, so only the locks hold them
+        g.wr(f'{table}LastAllocated', [0] * 8)
+        gc = far.format(*g.sym['ForceGarbageCollection'])
+        callasm(g, gc)
+        check(f'locks ({kind}): a garbage collection keeps them', [entry(g, table, i) for i in ids] == idx,
+              [entry(g, table, i) for i in ids])
+        g.wr(f'{table}LockedEntries+{lock}', [0, 0])
+        callasm(g, gc)
+        check(f'locks ({kind}): with the locks cleared it frees them (the lock was what held them)',
+              [entry(g, table, i) for i in ids] == [0, 0], [entry(g, table, i) for i in ids])
+
+
+def callasm(g, code):
+    g.run_script(f'TestScript:\n\tcallasm .code\n\tend\n.code\n{code}\tret\n')
+    g.frames(8)
+    for _ in range(100):
+        if not g.rd('wScriptRunning'):
+            break
+        g.frames(4)
+
+
 def main():
+    if 'locks' in sys.argv[4:]:
+        locks()
+        n = sum(ok for _, ok in RESULTS)
+        print(f'{n}/{len(RESULTS)} passed')
+        sys.exit(0 if n == len(RESULTS) else 1)
     g = start()
     # 1: three starters, no cancel
     name, lv, cat, prompt = mon_view(g)
@@ -161,6 +221,7 @@ def main():
     r = result(g)
     check('items (row): Yes on the sixth: "Picked Nugget."', r == 'Nugget', r)
     check('back on the map afterwards', g.rd('wMapGroup') and 'Picked' not in g.screen_text())
+    locks()
     n = sum(ok for _, ok in RESULTS)
     print(f'{n}/{len(RESULTS)} passed')
     sys.exit(0 if n == len(RESULTS) else 1)
