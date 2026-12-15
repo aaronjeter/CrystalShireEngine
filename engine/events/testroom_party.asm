@@ -174,7 +174,8 @@ TestroomDrawMon:
 ; beta species is in exactly one list: the starters (with the Alola starters
 ; and Kotora) and babies in theirs, first forms with no evolution or only a
 ; Mega form in SingleStage, the rest by region. Skarmory2, Yanma2 and
-; Scyther2 are left out: the game doesn't treat them as first forms.
+; Scyther2 are left out: the game doesn't treat them as first forms. Iron Bundle
+; is left out too.
 
 TestroomMonLists:
 	table_width 2
@@ -241,8 +242,8 @@ TestroomMonLists:
 	dw AERODACTYL, UNOWN, HERACROSS, TROPIUS, CHIMECHO, ABSOL
 
 .AltForms:
-	db 22
+	db 21
 	dw AGRIMER, ASANDSHREW, AVULPIX, AGEODUDE, HVOLTORB, HGROWLITHE
-	dw GPONYTA, ADIGLETT, IRONBUNDLE, VOLTORB2, EXEGGCUTE2, TENTACOOL2
+	dw GPONYTA, ADIGLETT, VOLTORB2, EXEGGCUTE2, TENTACOOL2
 	dw PONYTA2, VULPIX2, ABRA2, TOTODILE2, CYNDAQUIL2, HANAMOLE
 	dw HANEEI, CHIKORITA2, ASHIBOMB, SUNBOU
