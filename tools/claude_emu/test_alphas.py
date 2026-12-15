@@ -579,7 +579,9 @@ def case_beat():
     check('beat: "The alpha dropped" a thing', 'The alpha dropped' in text, text[-300:])
     check('beat: put in the bag', 'put the' in text or 'Pocket' in text or 'pocket' in text, text[-300:])
     flat = ' '.join(text.split())
-    m = re.search(r'alpha dropped (.+?)!', flat)
+    # the screens are read while the text prints: a match must not run from a half-printed
+    # line across to the next "alpha dropped"
+    m = re.search(r'alpha dropped ((?:(?!alpha dropped).)+?)!', flat)
     check('beat: the drop text names the item put in the bag', bool(m) and f'put the {m.group(1)} in' in flat,
           flat[-300:])
     # Exp: the same species and level from a normal battle, x1.5

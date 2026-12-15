@@ -218,6 +218,75 @@ TestroomPickCancelledText:
 	text "Cancelled."
 	done
 
+Testroom_MonShop:
+; Pokemon shops (monshop) for each currency; each visit adds some to spend
+	faceplayer
+	opentext
+	writetext TestroomMonShopText
+	dialogchoice .Shops
+	ifequal 1, .Money
+	ifequal 2, .Coins
+	ifequal 3, .BP
+	closetext
+	end
+
+.Money:
+	givemoney YOUR_MONEY, 20000
+	monshop .MoneyStock
+	sjump .Done
+
+.Coins:
+	givecoins 2000
+	monshop .CoinStock
+	sjump .Done
+
+.BP:
+	setval 50
+	special GiveBattlePoints
+	monshop .BPStock
+.Done:
+	writetext TestroomMonShopByeText
+	waitbutton
+	closetext
+	end
+
+.Shops:
+	choices 0, "Money", "Coins", "BP", "Never mind."
+
+.MoneyStock:
+	monshop_header MONSHOP_MONEY
+	monshop_mon PIKACHU, 0, 3000
+	monshop_mon EEVEE, 15, 8000, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_2
+	monshop_mon DRATINI, 0, 12000
+	monshop_mon LAPRAS, 25, 25000
+	monshop_end
+
+.CoinStock:
+	monshop_header MONSHOP_COINS
+	monshop_mon ABRA, 0, 180
+	monshop_mon CLEFAIRY, 0, 500
+	monshop_mon NIDORINA, 0, 1200
+	monshop_mon DRATINI, 0, 2800
+	monshop_mon SCYTHER, 0, 5500
+	monshop_mon PORYGON, 0, 9999
+	monshop_end
+
+.BPStock:
+	monshop_header MONSHOP_BP
+	monshop_mon LARVITAR, 0, 40
+	monshop_mon BAGON, 0, 40
+	monshop_mon BELDUM, 0, 40, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_3
+	monshop_end
+
+TestroomMonShopText:
+	text "#mon for sale!"
+	line "Which shop?"
+	done
+
+TestroomMonShopByeText:
+	text "Come again!"
+	done
+
 Testroom_Chat:
 ; dialogue choices and a standing value (STANDING_TESTROOM)
 	faceplayer
@@ -520,6 +589,8 @@ TestRoom_MapEvents:
 	object_event 17, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_AbilityItems, -1
 	object_event 15, 18, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Facility, -1
 	object_event 18, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Boons, -1
+	; the Pokemon shop test (Testroom_MonShop), hidden; test_mon_shop.py runs its script directly
+	; object_event 14, 16, SPRITE_GENTLEMAN, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_MonShop, -1
 	; the dialogue choice test (Testroom_Chat), hidden; test_dialog_choice.py runs its script directly
 	; object_event 14, 16, SPRITE_LASS, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Chat, -1
 	; the pick-one screen test (Testroom_Pick), hidden; test_pick_one.py runs its script directly

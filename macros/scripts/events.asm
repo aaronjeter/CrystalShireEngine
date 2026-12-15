@@ -1295,3 +1295,40 @@ MACRO checkstanding
 	special StandingCommand
 	db STANDINGOP_CHECK, \1, \2
 ENDM
+
+MACRO monshop
+; stock -> a Pokemon shop on the pick-one screen: the player buys until B. Use it
+; with the text box open (opentext): a Pokemon sent to the PC says so there.
+	special MonShop
+	dw \1 ; stock (monshop_header, monshop_mon..., monshop_end), in the same bank
+ENDM
+
+MACRO monshop_header
+; MONSHOP_MONEY, MONSHOP_COINS or MONSHOP_BP
+	db \1
+	DEF _MONSHOP_CURRENCY = \1
+ENDM
+
+MACRO monshop_mon
+; species, level (0: MONSHOP_CAP_GAP under the level cap), price[, one-time event flag
+; (set when bought: the entry shows Sold out once it is set)]
+	if _MONSHOP_CURRENCY == MONSHOP_MONEY
+		assert (\3) >= 1 && (\3) <= MAX_MONEY, "monshop_mon: price \3 out of range"
+	elif _MONSHOP_CURRENCY == MONSHOP_COINS
+		assert (\3) >= 1 && (\3) <= MAX_COINS, "monshop_mon: price \3 out of range"
+	else
+		assert (\3) >= 1 && (\3) <= $ffff, "monshop_mon: price \3 out of range"
+	endc
+	dw \1
+	db \2
+	bigdt \3
+	if _NARG == 4
+		dw \4
+	else
+		dw 0
+	endc
+ENDM
+
+MACRO monshop_end
+	dw -1
+ENDM

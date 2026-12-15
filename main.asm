@@ -798,6 +798,7 @@ INCLUDE "engine/menus/boons.asm"
 SECTION "Pick One", ROMX
 
 INCLUDE "engine/menus/pick_one.asm"
+INCLUDE "engine/events/mon_shop.asm"
 
 
 SECTION "Dialog Choice", ROMX

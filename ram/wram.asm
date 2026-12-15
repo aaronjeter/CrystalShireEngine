@@ -984,11 +984,16 @@ wBoonsList:: ds NUM_BOONS + 1 ; the owned boons, -1 after them
 NEXTU
 ; pick-one screen
 wPickMode:: db ; PICK_MONS or PICK_ITEMS
-wPickFlags:: db ; PICK_NO_CANCEL
+wPickFlags:: db ; PICK_NO_CANCEL, PICK_RETURN_ID, PICK_SHOP
 wPickCount:: db ; the options
 wPickCursor:: db ; the highlighted option
 wPickIDs:: ds MAX_PICK_OPTIONS ; species or item IDs
 wPickParams:: ds MAX_PICK_OPTIONS ; levels (Pokemon)
+; PICK_SHOP (engine/events/mon_shop.asm)
+wPickShopCurrency:: db ; MONSHOP_MONEY, MONSHOP_COINS or MONSHOP_BP
+wPickSoldOut:: db ; a bit per option: sold out
+wPickPrices:: ds 3 * MAX_PICK_OPTIONS ; per option, its price (big-endian)
+wPickBalance:: ds 3 ; the player's money, coins or BP (big-endian)
 
 NEXTU
 ; new game setup pages

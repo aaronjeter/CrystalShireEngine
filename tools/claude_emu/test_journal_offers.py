@@ -289,7 +289,9 @@ def case_pin_banner_region():
     g = R.setup(badges=1)
     m = first_active(g)
     g.wr('wJournalPinned', m + 1)
-    R.warp(g, 'ROUTE_29', 50, 8)  # Johto: the last region seen
+    # Johto: the last region seen. A town: a wandering wild Pokemon on a route can walk
+    # into the player and start a battle, which keeps the next warp from running
+    R.warp(g, 'NEW_BARK_TOWN', 6, 8)
     g.frames(200)
     g.wr('wJournalLastRegion', 1)  # JOHTO_REGION + 1
     R.warp(g, 'PALLET_TOWN', 5, 6)

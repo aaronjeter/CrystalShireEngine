@@ -13,6 +13,7 @@
 ; past that), the highlighted item's name and description below.
 ; A asks to confirm; B cancels unless PICK_NO_CANCEL.
 ; Code can fill the wPick* options itself and farcall PickOneShow.
+; PICK_SHOP makes it a Pokemon shop (engine/events/mon_shop.asm, the monshop macro).
 
 ; BG palettes: 0 text, 1 the big picture (PICK_MONS), then one per option
 DEF PAL_PICK_BIG     EQU 1
@@ -114,6 +115,8 @@ PickOneShow::
 ; with PICK_RETURN_ID, the chosen option's ID instead (still 0 if cancelled)
 	xor a
 	ld [wPickCursor], a
+PickOneShowAtCursor::
+; PickOneShow, starting at option wPickCursor
 	call FadeToMenu
 	call PickOneScreen
 	ld [wScriptVar], a
@@ -387,6 +390,9 @@ Pick_Prompt:
 
 Pick_Confirm:
 ; the highlighted option's name and "Is this OK?"; nc if yes
+	ld a, [wPickFlags]
+	bit PICK_SHOP_F, a
+	jmp nz, MonShop_Confirm
 	hlcoord 0, 12
 	lb bc, 4, SCREEN_WIDTH - 2
 	call Textbox
@@ -552,6 +558,9 @@ PickMons_Update:
 	hlcoord 0, 12
 	lb bc, 4, SCREEN_WIDTH - 2
 	call Textbox
+	ld a, [wPickFlags]
+	bit PICK_SHOP_F, a
+	jmp nz, MonShop_DrawInfo ; the price, the balance and "A: Buy  B: Quit" instead
 	ld a, [wCurPartySpecies]
 	ld b, a
 	farcall GetDexEntryPointer ; b:de = the category
