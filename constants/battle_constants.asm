@@ -102,6 +102,7 @@ DEF SPDSPCDV_SHINY EQU $ff
 	const BATTLETYPE_CELEBI
 	const BATTLETYPE_SUICUNE
 	const BATTLETYPE_CUP
+	const BATTLETYPE_RECRUIT ; a recruit proving itself (the recruit macro): no running, no catching
 
 ; BattleVarPairs indexes (see home/battle_vars.asm)
 	const_def

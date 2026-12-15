@@ -5397,6 +5397,8 @@ BattleCommand_ForceSwitch:
 	jmp z, .fail
 	cp BATTLETYPE_TRAP
 	jmp z, .fail
+	cp BATTLETYPE_RECRUIT
+	jmp z, .fail
 	cp BATTLETYPE_CELEBI
 	jmp z, .fail
 	cp BATTLETYPE_SUICUNE

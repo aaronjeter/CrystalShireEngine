@@ -805,6 +805,11 @@ SECTION "Dialog Choice", ROMX
 
 INCLUDE "engine/events/dialog_choice.asm"
 
+
+SECTION "Recruit", ROMX
+
+INCLUDE "engine/events/recruit.asm"
+
 SECTION "Exp Candy", ROMX
 
 INCLUDE "engine/items/exp_candy.asm"

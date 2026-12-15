@@ -1,0 +1,14 @@
+; Recruits (the recruit macro; engine/events/recruit.asm): Pokemon met in the
+; overworld that join the player once their need is met.
+
+; recruit's need
+	const_def
+	const RECRUIT_ASK    ; nothing: it joins when asked
+	const RECRUIT_ITEM   ; an item, taken when it joins (parameter: the item)
+	const RECRUIT_TYPE   ; a party Pokemon of a type (parameter: the type)
+	const RECRUIT_LINE   ; a party Pokemon of its evolution line (parameter: any species of the line)
+	const RECRUIT_BATTLE ; beaten in a battle first (parameter: unused, 0)
+
+; A gift at level 0 (givepoke, monshop_mon, recruit) comes this many levels under
+; the level cap (GetWorldLevelCap), at least level 2
+DEF GIFT_CAP_GAP EQU 3

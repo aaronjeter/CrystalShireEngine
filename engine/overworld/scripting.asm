@@ -1921,6 +1921,7 @@ Script_givepoke:
 	call LoadScriptPokemonID
 	ld [wCurPartySpecies], a
 	rst GetScriptByte
+	farcall GetGiftLevel ; level 0: scaled to the level cap
 	ld [wCurPartyLevel], a
 	rst GetScriptByte
 	ld l, a

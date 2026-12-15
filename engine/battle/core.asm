@@ -3910,6 +3910,8 @@ TryToRunAwayFromBattle:
 	jmp z, .can_escape
 	cp BATTLETYPE_TRAP
 	jmp z, .cant_escape
+	cp BATTLETYPE_RECRUIT
+	jmp z, .cant_escape
 	cp BATTLETYPE_CELEBI
 	jmp z, .cant_escape
 	cp BATTLETYPE_FORCESHINY

@@ -10,6 +10,13 @@
 	const TESTROOM_DJINN
 	const TESTROOM_SPHEAL
 	const TESTROOM_ABILITY_ITEMS
+	const TESTROOM_FACILITY
+	const TESTROOM_BOONS
+	const TESTROOM_RECRUIT_PICHU
+	const TESTROOM_RECRUIT_GROWLITHE
+	const TESTROOM_RECRUIT_DRATINI
+	const TESTROOM_RECRUIT_MACHOP
+	const TESTROOM_RECRUIT_BULBASAUR
 
 TestRoom_MapScripts:
 	def_scene_scripts
@@ -19,7 +26,127 @@ TestRoom_MapScripts:
 
 TestroomMonSpritesCallback:
 	setmonsprite SPRITE_MON_1, SPHEAL
+	setmonsprite SPRITE_MON_2, PICHU
+	setmonsprite SPRITE_MON_3, GROWLITHE
+	setmonsprite SPRITE_MON_4, DRATINI
+	setmonsprite SPRITE_MON_5, MACHOP
+	setmonsprite SPRITE_MON_6, BULBASAUR
 	endcallback
+
+; Recruits (the recruit macro), one per need. Their flags are temporary: they come
+; back when the room is entered again.
+Testroom_RecruitPichu:
+	recruit PICHU, 10, NO_ITEM, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_4, TESTROOM_RECRUIT_PICHU, RECRUIT_ITEM, ORAN_BERRY, TestroomPichu
+
+TestroomPichuHint:
+	text "Pichu looks"
+	line "hungry…"
+	done
+
+TestroomPichuAsk:
+	text "Pichu is sniffing"
+	line "at your bag."
+	done
+
+TestroomPichuAnswers:
+	choices 0, "Give Oran Berry", "Leave it"
+
+TestroomPichuLeave:
+	text "Pichu looks"
+	line "disappointed."
+	done
+
+Testroom_RecruitGrowlithe:
+	recruit GROWLITHE, 0, NO_ITEM, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_5, TESTROOM_RECRUIT_GROWLITHE, RECRUIT_TYPE, FIRE, TestroomGrowlithe
+
+TestroomGrowlitheHint:
+	text "Growlithe growls."
+	line "It only trusts"
+	cont "fiery #mon."
+	done
+
+TestroomGrowlitheAsk:
+	text "Growlithe wags at"
+	line "your Fire #mon."
+	done
+
+TestroomGrowlitheAnswers:
+	choices 0, "Invite it", "Leave it"
+
+TestroomGrowlitheLeave:
+	text "Growlithe sits"
+	line "back down."
+	done
+
+Testroom_RecruitDratini:
+	recruit DRATINI, 0, NO_ITEM, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_6, TESTROOM_RECRUIT_DRATINI, RECRUIT_LINE, DRATINI, TestroomDratini
+
+TestroomDratiniHint:
+	text "Dratini is shy."
+	line "It's looking for"
+	cont "its own kind."
+	done
+
+TestroomDratiniAsk:
+	text "Dratini perks up"
+	line "at a relative!"
+	done
+
+TestroomDratiniAnswers:
+	choices 0, "Invite it", "Leave it"
+
+TestroomDratiniLeave:
+	text "Dratini curls up"
+	line "again."
+	done
+
+Testroom_RecruitMachop:
+	recruit MACHOP, 0, NO_ITEM, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_7, TESTROOM_RECRUIT_MACHOP, RECRUIT_BATTLE, 0, TestroomMachop
+
+TestroomMachopHint:
+	done
+
+TestroomMachopAsk:
+	text "Machop wants to"
+	line "test its strength!"
+	done
+
+TestroomMachopAnswers:
+	choices 0, "Battle it", "Not now"
+
+TestroomMachopLeave:
+	text "Machop keeps"
+	line "training alone."
+	done
+
+TestroomMachopWon:
+	text "Machop wants to"
+	line "come with you!"
+	done
+
+Testroom_RecruitBulbasaur:
+	recruit BULBASAUR, 5, ORAN_BERRY, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_8, TESTROOM_RECRUIT_BULBASAUR, RECRUIT_ASK, 0, TestroomBulbasaur, TestroomBulbasaurName, TestroomBulbasaurOT
+
+TestroomBulbasaurHint:
+	done
+
+TestroomBulbasaurAsk:
+	text "Hi! I'm Bulby."
+	line "Can I come along?"
+	done
+
+TestroomBulbasaurAnswers:
+	choices 0, "Sure!", "Maybe later"
+
+TestroomBulbasaurLeave:
+	text "Oh, OK…"
+	done
+
+TestroomBulbasaurName:
+	db "Bulby@"
+
+TestroomBulbasaurOT:
+	db "Felix@"
 
 Testroom_Ironbubdle:
 	cry IRONBUNDLE
@@ -589,6 +716,11 @@ TestRoom_MapEvents:
 	object_event 17, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_AbilityItems, -1
 	object_event 15, 18, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Facility, -1
 	object_event 18, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Boons, -1
+	object_event  2,  9, SPRITE_MON_2, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitPichu, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_4
+	object_event  4,  9, SPRITE_MON_3, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitGrowlithe, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_5
+	object_event  6,  9, SPRITE_MON_4, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitDratini, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_6
+	object_event  8,  9, SPRITE_MON_5, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitMachop, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_7
+	object_event 10,  9, SPRITE_MON_6, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitBulbasaur, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_8
 	; the Pokemon shop test (Testroom_MonShop), hidden; test_mon_shop.py runs its script directly
 	; object_event 14, 16, SPRITE_GENTLEMAN, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_MonShop, -1
 	; the dialogue choice test (Testroom_Chat), hidden; test_dialog_choice.py runs its script directly

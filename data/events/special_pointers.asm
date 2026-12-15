@@ -188,5 +188,9 @@ SpecialsPointers::
 	add_special GiveAllBoons
 	add_special PickOne
 	add_special MonShop
+	add_special RecruitPartyHasType
+	add_special RecruitPartyHasLine
+	add_special RecruitCheckRoom
+	add_special RecruitLoadBattle
 	add_special DialogChoice
 	add_special StandingCommand

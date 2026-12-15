@@ -1332,3 +1332,75 @@ ENDM
 MACRO monshop_end
 	dw -1
 ENDM
+
+MACRO recruit
+; A recruit's whole script: species, level (0: GIFT_CAP_GAP under the level cap),
+; held item, event flag (set when it joins: its object's hide flag), object (it
+; disappears), need (RECRUIT_*), the need's parameter, a label prefix[, nickname,
+; OT name (as givepoke's)]. The texts, in the same bank, by the prefix:
+;	\8Hint    the need isn't met yet
+;	\8Ask     it is: before the choices (two lines: the choices show with its last two)
+;	\8Answers a choices block: the first answer recruits it (or starts the battle)
+;	\8Leave   any other answer
+;	\8Won     RECRUIT_BATTLE only: after the battle is won, before it joins
+	assert _NARG == 8 || _NARG == 10, "recruit takes 8 or 10 arguments"
+	cry \1
+	opentext
+	if (\6) == RECRUIT_ITEM
+		checkitem \7
+		iffalse .hint\@
+	elif (\6) == RECRUIT_TYPE
+		setval \7
+		special RecruitPartyHasType
+		iffalse .hint\@
+	elif (\6) == RECRUIT_LINE
+		special RecruitPartyHasLine
+		dw \7
+		iffalse .hint\@
+	endc
+	special RecruitCheckRoom
+	iffalse .full\@
+	writetext \8Ask
+	dialogchoice \8Answers
+	ifnotequal 1, .leave\@
+	if (\6) == RECRUIT_BATTLE
+		closetext
+		special RecruitLoadBattle
+		dw \1
+		db \2
+		startbattle
+		reloadmapafterbattle
+		iftrue .done\@ ; not won
+		opentext
+		writetext \8Won
+		promptbutton
+	endc
+	if (\6) == RECRUIT_ITEM
+		takeitem \7
+	endc
+	if _NARG == 10
+		givepoke \1, \2, \3, \9, \<10>
+	else
+		givepoke \1, \2, \3
+	endc
+	setevent \4
+	closetext
+	disappear \5
+	end
+
+.hint\@
+	writetext \8Hint
+	sjump .close\@
+
+.full\@
+	farwritetext _RecruitNoRoomText
+	sjump .close\@
+
+.leave\@
+	writetext \8Leave
+.close\@
+	waitbutton
+	closetext
+.done\@
+	end
+ENDM

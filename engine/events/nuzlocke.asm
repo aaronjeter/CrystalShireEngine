@@ -22,6 +22,8 @@ NuzlockeWildEncounter::
 	jr z, .contest
 	cp BATTLETYPE_TUTORIAL
 	ret z
+	cp BATTLETYPE_RECRUIT
+	ret z ; a recruit joins after the battle: no catching, the area isn't used
 	ld a, [wNumBalls]
 	and a
 	ret z ; encounters count once the player has a ball

@@ -307,6 +307,15 @@ PokeBallEffect:
 	dec a
 	jmp nz, UseBallInTrainerBattle
 
+	ld a, [wBattleType]
+	cp BATTLETYPE_RECRUIT
+	jr nz, .not_recruit
+	ld hl, RecruitBallRefusedText
+	call PrintText
+	jmp Ball_NotUsed
+
+.not_recruit
+
 	ld a, [wDoubleBattle]
 	and a
 	jr nz, .no_bounce ; a wild double battle: the target's Nuzlocke rule is checked once it's chosen
@@ -2937,6 +2946,10 @@ Ball_NotUsed:
 
 NuzlockeAreaUsedText:
 	text_far _NuzlockeAreaUsedText
+	text_end
+
+RecruitBallRefusedText:
+	text_far _RecruitBallRefusedText
 	text_end
 
 NuzlockeFamilyCaughtText:

@@ -4,6 +4,8 @@ BattleCommand_Teleport:
 	jr z, .failed
 	cp BATTLETYPE_TRAP
 	jr z, .failed
+	cp BATTLETYPE_RECRUIT
+	jr z, .failed
 	cp BATTLETYPE_CELEBI
 	jr z, .failed
 	cp BATTLETYPE_SUICUNE
