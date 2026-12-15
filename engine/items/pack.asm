@@ -491,7 +491,13 @@ BattlePack:
 	ld hl, wOptions
 	set NO_TEXT_SCROLL, [hl]
 	call InitPackBuffers
+	; Medicine, or Balls again if the Pack was last left from there in this battle
+	; (after a ball that didn't catch): its cursor is still on that ball
+	ld a, [wCurPocket]
+	cp BALL_POCKET
+	jr z, .got_pocket
 	ld a, MEDICINE_POCKET
+.got_pocket
 	ld [wCurPocket], a
 .loop
 	call JoyTextDelay

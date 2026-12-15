@@ -35,7 +35,7 @@ POCKET_LISTS = (('wNumItems', 'wItems'), ('wNumMedicine', 'wMedicine'), ('wNumBa
                 ('wNumTrainingItems', 'wTrainingItems'), None, None, ('wNumTreasures', 'wTreasures'))
 BLOCK_POCKET = {0: 0, 1: 1, 2: 3, 3: 4, 4: 5, 5: 8, 7: 2}  # item index high byte -> pocket
 BALL_POCKET = 2
-BATTLE_POCKET = 1  # the battle Pack opens on Medicine
+BATTLE_POCKET = 1  # the battle Pack opens on Medicine (on Balls after a ball that didn't catch)
 
 
 def item_pocket(g, item):
@@ -668,8 +668,9 @@ class Battle:
                 break
             g.press('A', after=4)
             t = self.settle()
-        step = 'R' if pocket > BATTLE_POCKET else 'L'
-        for _ in range(abs(pocket - BATTLE_POCKET)):  # empty pockets are skipped
+        cur = g.rd('wCurPocket')        # Medicine, or Balls after a ball in this battle
+        step = 'R' if pocket > cur else 'L'
+        for _ in range(abs(pocket - cur)):  # empty pockets are skipped
             if g.rd('wCurPocket') == pocket:
                 break
             g.press(step, after=4)
