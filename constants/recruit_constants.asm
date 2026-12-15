@@ -8,6 +8,8 @@
 	const RECRUIT_TYPE   ; a party Pokemon of a type (parameter: the type)
 	const RECRUIT_LINE   ; a party Pokemon of its evolution line (parameter: any species of the line)
 	const RECRUIT_BATTLE ; beaten in a battle first (parameter: unused, 0)
+	const RECRUIT_BADGES ; at least this many badges, from any region (parameter: the count)
+	const RECRUIT_EVENT  ; an event flag set (parameter: the flag)
 DEF NUM_RECRUIT_NEEDS EQU const_value
 DEF RECRUIT_PORTRAIT EQU $80 ; or'd with the need: it talks, with its portrait (openmondialog)
 

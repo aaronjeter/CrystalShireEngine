@@ -5,6 +5,10 @@ five at row 9 (their flags are EVENT_TEMPORARY_UNTIL_MAP_RELOAD_4-8):
   (6, 9)  Dratini, level 0, RECRUIT_LINE Dratini
   (8, 9)  Machop, level 0, RECRUIT_BATTLE
   (10, 9) Bulbasaur, level 5, RECRUIT_ASK, holding an Oran Berry, named "Bulby" (OT "Felix")
+and two with no object (the room has no object slots left), run directly with LAST_TALKED
+set to Pichu's object:
+  Testroom_RecruitEevee  Eevee, level 0, RECRUIT_BADGES 2 (flag 1)
+  Testroom_RecruitAbra   Abra, level 0, RECRUIT_EVENT EVENT_BEAT_FALKNER, with its portrait (flag 2)
 Also givepoke at level 0 (scaled), and the macro's argument check.
 
 usage: test_recruit.py ROM SYM STATE
@@ -81,10 +85,11 @@ def go(g, name):
     g.press('U', hold=2, after=30)
 
 
-def talk(g):
-    """A, then through its text: ('choices', the text seen) once the choices are up, or
+def talk(g, press=True):
+    """A (unless press is False: the script is already running), then through its text: ('choices', the text seen) once the choices are up, or
     ('text', the text seen) when the script ends without them (a hint)."""
-    g.press('A', hold=2, after=60)
+    if press:
+        g.press('A', hold=2, after=60)
     seen = []
     for i in range(80):
         g.frames(10)
@@ -134,6 +139,8 @@ def main():
     case_line()
     case_ask_named()
     case_battle()
+    case_badges()
+    case_event()
     case_to_pc()
     case_reload()
     case_givepoke_scaled()
@@ -188,6 +195,77 @@ def case_type():
     p = party(g)
     check('type: Growlithe joins, level 0 scaled to the cap - 3 (37)', len(p) == 3 and p[2] == g.const16('GROWLITHE')
           and mon(g, 2, 'Level') == 37, (p, mon(g, 2, 'Level')))
+
+
+def start_hidden(g, label):
+    """Start a recruit with no object (its object LAST_TALKED: Pichu's), as if talked to."""
+    g.run_script('\twarp TESTROOM, 6, 12\n\tend')
+    g.frames(240)
+    g.wr('hLastTalked', 14)  # Pichu's map object (as when talking to it)
+    bank, addr = g.sym[label]
+    g.run_script(f'\tdb farscall_command\n\tdb {bank}\n\tdw {addr}\n\tend')
+    g.frames(30)
+
+
+def run_hidden(g, label):
+    """start_hidden, then through its text (talk)."""
+    start_hidden(g, label)
+    return talk(g, press=False)
+
+
+def case_badges():
+    g = start()
+    g.wr('wBadges', [1, 0, 0])  # 1 badge
+    kind, t = run_hidden(g, 'Testroom_RecruitEevee')
+    check('badges: 1 badge of 2: its hint', kind == 'text' and 'badge case' in t, t)
+    finish(g)
+    check('badges: the hint changes nothing', party(g) == [151] and not flag_set(g, 1))
+    g = start()
+    set_cap(g, 30)
+    g.wr('wBadges', [0, 1, 0])  # 1 badge
+    g.wr('wBadges+2', 1)        # and 1 from another region: 2
+    kind, t = run_hidden(g, 'Testroom_RecruitEevee')
+    check('badges: 2 badges, from two regions: the question', kind == 'choices' and 'impressed' in t, t)
+    g.press('A', hold=2, after=60)
+    finish(g)
+    p = party(g)
+    check('badges: Eevee joins, level 0 scaled (27)', len(p) == 2 and p[1] == g.const16('EEVEE')
+          and mon(g, 1, 'Level') == 27, (p, mon(g, 1, 'Level')))
+    check('badges: its flag is set', flag_set(g, 1))
+    check('badges: LAST_TALKED: the object talked to (Pichu) disappears, its flag set', flag_set(g, 4))
+
+
+def set_falkner(g, on):
+    n = g.const16('EVENT_BEAT_FALKNER')
+    b = g.rd(f'wEventFlags+{n // 8}') & ~(1 << (n % 8))
+    g.wr(f'wEventFlags+{n // 8}', b | on << (n % 8))
+
+
+def case_event():
+    g = start()
+    set_falkner(g, 0)  # the save state has beaten Falkner
+    start_hidden(g, 'Testroom_RecruitAbra')
+    shown = wait(g, 'victory')
+    tile = g.rd(f"wTilemap+{8 * 20}")
+    check('event: EVENT_BEAT_FALKNER not set: its hint, with its portrait (RECRUIT_PORTRAIT)',
+          shown and tile >= 0x80, (shown, hex(tile)))
+    finish(g)
+    check('event: the hint changes nothing', party(g) == [151] and not flag_set(g, 2))
+    g = start()
+    set_falkner(g, 1)
+    kind, t = run_hidden(g, 'Testroom_RecruitAbra')
+    check('event: the flag set: the question', kind == 'choices' and 'Falkner' in t, t)
+    g.press('D', hold=2, after=12)
+    g.press('A', hold=2, after=60)
+    left = wait(g, 'wait')
+    finish(g)
+    check('event: "Not now": its text, nothing given', left and len(party(g)) == 1 and not flag_set(g, 2))
+    kind, t = run_hidden(g, 'Testroom_RecruitAbra')
+    g.press('A', hold=2, after=60)
+    finish(g)
+    p = party(g)
+    check('event: "Come along": Abra joins', len(p) == 2 and p[1] == g.const16('ABRA'), p)
+    check('event: its flag is set', flag_set(g, 2))
 
 
 def set_cap(g, cap):

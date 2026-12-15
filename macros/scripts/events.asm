@@ -1344,7 +1344,7 @@ ENDM
 MACRO recruit
 ; A recruit's whole script: species, level (0: GIFT_CAP_GAP under the level cap),
 ; held item, event flag (set when it joins: its object's hide flag), object (it
-; disappears), need (RECRUIT_*, or'd with RECRUIT_PORTRAIT for a talking Pokemon's
+; disappears; or LAST_TALKED), need (RECRUIT_*, or'd with RECRUIT_PORTRAIT for a talking Pokemon's
 ; portrait), the need's parameter, a label prefix[, nickname, OT name (as givepoke's)].
 ; The texts, in the same bank, by the prefix:
 ;	\8Hint    the need isn't met yet
@@ -1371,6 +1371,12 @@ MACRO recruit
 	elif _RECRUIT_NEED == RECRUIT_LINE
 		special RecruitPartyHasLine
 		dw \7
+		iffalse .hint\@
+	elif _RECRUIT_NEED == RECRUIT_BADGES
+		readvar VAR_BADGES
+		ifless \7, .hint\@
+	elif _RECRUIT_NEED == RECRUIT_EVENT
+		checkevent \7
 		iffalse .hint\@
 	endc
 	special RecruitCheckRoom

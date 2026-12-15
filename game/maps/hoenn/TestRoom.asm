@@ -142,6 +142,49 @@ TestroomBulbasaurLeave:
 	text "Oh, OK…"
 	done
 
+; RECRUIT_BADGES and RECRUIT_EVENT. Hidden (no object slots left in the room): their
+; object is LAST_TALKED, the object the player last talked to.
+Testroom_RecruitEevee:
+	recruit EEVEE, 0, NO_ITEM, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1, LAST_TALKED, RECRUIT_BADGES, 2, TestroomEevee
+
+TestroomEeveeHint:
+	text "Eevee is watching"
+	line "your badge case."
+	done
+
+TestroomEeveeAsk:
+	text "Eevee looks at your"
+	line "badges, impressed."
+	para "Take it along?"
+	done
+
+TestroomEeveeAnswers:
+	choices 0, "Take it", "Leave it"
+
+TestroomEeveeLeave:
+	text "Eevee sits down."
+	done
+
+Testroom_RecruitAbra:
+	recruit ABRA, 0, NO_ITEM, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_2, LAST_TALKED, RECRUIT_EVENT | RECRUIT_PORTRAIT, EVENT_BEAT_FALKNER, TestroomAbra
+
+TestroomAbraHint:
+	text "I sense no wings"
+	line "of victory yet."
+	done
+
+TestroomAbraAsk:
+	text "You beat Falkner."
+	line "I will follow you."
+	done
+
+TestroomAbraAnswers:
+	choices 0, "Come along", "Not now"
+
+TestroomAbraLeave:
+	text "Then I will wait."
+	done
+
 TestroomBulbasaurName:
 	db "Bulby@"
 
@@ -721,6 +764,10 @@ TestRoom_MapEvents:
 	object_event  6,  9, SPRITE_MON_4, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitDratini, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_6
 	object_event  8,  9, SPRITE_MON_5, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitMachop, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_7
 	object_event 10,  9, SPRITE_MON_6, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitBulbasaur, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_8
+	; the badge and event recruits (Testroom_RecruitEevee, Testroom_RecruitAbra), hidden: the room has
+	; no object slots left; test_recruit.py runs their scripts directly
+	; object_event 12,  9, SPRITE_MON_7, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitEevee, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1
+	; object_event 14,  9, SPRITE_MON_8, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitAbra, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_2
 	; the Pokemon shop test (Testroom_MonShop), hidden; test_mon_shop.py runs its script directly
 	; object_event 14, 16, SPRITE_GENTLEMAN, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_MonShop, -1
 	; the dialogue choice test (Testroom_Chat), hidden; test_dialog_choice.py runs its script directly
