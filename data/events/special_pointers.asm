@@ -185,3 +185,4 @@ SpecialsPointers::
 	add_special GiveBoon
 	add_special CheckBoonOwnedScript
 	add_special GiveAllBoons
+	add_special PickOne

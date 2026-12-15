@@ -139,6 +139,66 @@ Testroom_Guy:
 	closetext
 	end
 
+Testroom_Pick:
+	pickone .Mons3
+	scall .Result
+	pickone .Mons6
+	scall .Result
+	pickone .Items3
+	scall .Result
+	pickone .Items6
+	scall .Result
+	end
+
+.Result:
+	opentext
+	getnum STRING_BUFFER_3
+	writetext TestroomPickResultText
+	waitbutton
+	closetext
+	end
+
+.Mons3:
+	pick_header PICK_MONS, PICK_NO_CANCEL
+	pick_mon CHARMANDER, 5
+	pick_mon CYNDAQUIL, 5
+	pick_mon TORCHIC, 5
+	pick_end
+
+.Mons6:
+	pick_header PICK_MONS, 0
+	pick_mon BULBASAUR, 10
+	pick_mon SQUIRTLE, 10
+	pick_mon PIKACHU, 15
+	pick_mon EEVEE, 20
+	pick_mon DRATINI, 25
+	pick_mon LARVITAR, 30
+	pick_end
+
+.Items3:
+	pick_header PICK_ITEMS, 0
+	pick_item LEFTOVERS
+	pick_item AMULET_COIN
+	pick_item RARE_CANDY
+	pick_end
+
+.Items6:
+	pick_header PICK_ITEMS, 0
+	pick_item POTION
+	pick_item POKE_BALL
+	pick_item FIRE_STONE
+	pick_item LUCKY_EGG
+	pick_item SHINY_CHARM
+	pick_item NUGGET
+	pick_end
+
+TestroomPickResultText:
+	text "Picked option"
+	line "@"
+	text_ram wStringBuffer3
+	text "."
+	done
+
 Testroom_Boons:
 	opentext
 	writetext TestroomBoonsText
@@ -361,3 +421,4 @@ TestRoom_MapEvents:
 	object_event 17, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_AbilityItems, -1
 	object_event 15, 18, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Facility, -1
 	object_event 18, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Boons, -1
+	object_event 14, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Pick, -1

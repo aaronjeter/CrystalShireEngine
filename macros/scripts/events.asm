@@ -1221,3 +1221,31 @@ MACRO journalcount
 	setval \1
 	special JournalCount
 ENDM
+
+; The pick-one screen (see engine/menus/pick_one.asm)
+MACRO pickone
+; options -> wScriptVar = the option chosen (1 to MAX_PICK_OPTIONS), or 0 if cancelled
+	special PickOne
+	dw \1 ; options, in the same bank as the script
+ENDM
+
+MACRO pick_header
+; PICK_MONS or PICK_ITEMS, flags (PICK_NO_CANCEL or 0)
+	db \1, \2
+ENDM
+
+MACRO pick_mon
+; species, level
+	dw \1
+	db \2
+ENDM
+
+MACRO pick_item
+; item
+	dw \1
+	db 0
+ENDM
+
+MACRO pick_end
+	dw -1
+ENDM

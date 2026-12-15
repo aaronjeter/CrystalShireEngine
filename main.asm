@@ -795,6 +795,10 @@ SECTION "Boons", ROMX
 
 INCLUDE "engine/menus/boons.asm"
 
+SECTION "Pick One", ROMX
+
+INCLUDE "engine/menus/pick_one.asm"
+
 SECTION "Exp Candy", ROMX
 
 INCLUDE "engine/items/exp_candy.asm"

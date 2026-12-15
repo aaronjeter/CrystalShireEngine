@@ -982,6 +982,15 @@ wBoonsListCount:: db ; the owned boons listed (a scrolling menu list: wBoonsList
 wBoonsList:: ds NUM_BOONS + 1 ; the owned boons, -1 after them
 
 NEXTU
+; pick-one screen
+wPickMode:: db ; PICK_MONS or PICK_ITEMS
+wPickFlags:: db ; PICK_NO_CANCEL
+wPickCount:: db ; the options
+wPickCursor:: db ; the highlighted option
+wPickIDs:: ds MAX_PICK_OPTIONS ; species or item IDs
+wPickParams:: ds MAX_PICK_OPTIONS ; levels (Pokemon)
+
+NEXTU
 ; new game setup pages
 wSetupRow:: db ; the highlighted row
 wSetupStarters:: db ; SETUP_STARTERS_* (the EVENT_ORIGIN_* to set)
