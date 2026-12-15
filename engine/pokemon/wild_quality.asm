@@ -220,7 +220,11 @@ WildQualityMoves::
 ; map's tier (tier 1: a third of the time one, tier 2: one, tier 3: two). The
 ; candidates are the species' egg moves (its first stage's) and the TMs it can
 ; learn; the best scores (power, own type, the better attacking stat) win.
-; Needs the species' base data and wCurPartySpecies.
+; Needs the species' base data and wCurPartySpecies. Nothing outside a wild battle
+; (GivePoke loads a gift for the PC with LoadEnemyMon too).
+	ld a, [wBattleMode]
+	cp WILD_BATTLE
+	ret nz
 	call GetWildQualityTier
 	and a
 	ret z

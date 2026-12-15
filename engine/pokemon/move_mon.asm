@@ -1342,6 +1342,12 @@ GivePoke::
 	ld a, [wCurPartySpecies]
 	ld [wTempEnemyMonSpecies], a
 	farcall LoadEnemyMon
+	; outside a battle LoadEnemyMon takes its trainer branch for the DVs: the empty
+	; enemy party's zeros. Random DVs instead, as a gift to the party gets.
+	call Random
+	ld [wEnemyMonDVs], a
+	call Random
+	ld [wEnemyMonDVs + 1], a
 	call SendMonIntoBox
 	jmp nc, .FailedToGiveMon
 	ld a, BOXMON

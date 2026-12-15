@@ -128,6 +128,40 @@ def case_gift_box():
         check('gift with a full party: the script ends', g.rd('wScriptRunning') == 0)
 
 
+def gift_to_box(g, species, level):
+    """givepoke with a full party; the boxed Pokemon's wBufferMon DVs and moves."""
+    g.run_script(f'\tgivepoke {species}, {level}\n\tend\n')
+    g.frames(60)
+    for _ in range(10):
+        g.press('B', after=20)
+    script_done(g)
+    return g.rd('wBufferMonDVs', 2), g.rd('wBufferMonMoves', 4)
+
+
+def case_gift_box_dvs():
+    # Crystal gave a gift sent to the PC the empty enemy party's DVs (0, 0) every time
+    g = new([('SNORLAX', 50, None, ['TACKLE'])] * 6)
+    dvs = []
+    for k in range(5):
+        g.frames(5 + 7 * k)
+        dvs.append(tuple(gift_to_box(g, 'PIDGEY', 10)[0]))
+    check('gifts sent to the PC get random DVs, not 0/0', (0, 0) not in dvs and len(set(dvs)) >= 4, dvs)
+    # and no egg or TM moves from the map's wild build quality (an alpha's tier forced):
+    # the same level-up moves a gift to the party gets
+    g = new([('SNORLAX', 50, None, ['TACKLE'])])
+    g.run_script('\tgivepoke ABRA, 40\n\tend\n')
+    g.frames(60)
+    for _ in range(10):
+        g.press('B', after=20)
+    script_done(g)
+    party_moves = g.rd('wPartyMon2Moves', 4)
+    g = new([('SNORLAX', 50, None, ['TACKLE'])] * 6)
+    g.wr('wWildAlpha', g.rd('wWildAlpha') | 1 << g.const('WILD_ALPHA_F'))
+    box_moves = gift_to_box(g, 'ABRA', 40)[1]
+    check('a gift sent to the PC gets the level-up moves, no build quality moves',
+          box_moves == party_moves, (box_moves, party_moves))
+
+
 def case_gift_ot():
     g = new([('SNORLAX', 50, None, ['TACKLE'])])
     g.run_script('\tgivepoke SPEAROW, 10, NO_ITEM, GiftNick, GiftOT\n\tend\n'
@@ -205,7 +239,7 @@ def case_wonder_trade():
         check('Wonder Trade: the script ends', g.rd('wScriptRunning') == 0)
 
 
-CASES = [case_gift_no, case_gift_yes, case_gift_box, case_gift_ot, case_long_ability, case_gift_nuzlocke, case_hatch, case_wonder_trade]
+CASES = [case_gift_no, case_gift_yes, case_gift_box, case_gift_box_dvs, case_gift_ot, case_long_ability, case_gift_nuzlocke, case_hatch, case_wonder_trade]
 if __name__ == '__main__':
     for c in CASES:
         if not ONLY or c.__name__ in ONLY:
