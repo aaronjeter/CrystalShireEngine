@@ -14,7 +14,7 @@ FindItemInBallScript::
 	callasm ShowItemPicturePopup
 	writetext .FoundItemText
 	playsound SFX_ITEM
-	pause 60
+	pause 10 ; time to read it; the jingle plays on over the next text
 	itemnotify
 	closetext
 	end
