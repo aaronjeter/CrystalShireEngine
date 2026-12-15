@@ -187,3 +187,5 @@ SpecialsPointers::
 	add_special CheckBoonOwnedScript
 	add_special GiveAllBoons
 	add_special PickOne
+	add_special DialogChoice
+	add_special StandingCommand

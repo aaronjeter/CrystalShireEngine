@@ -799,6 +799,11 @@ SECTION "Pick One", ROMX
 
 INCLUDE "engine/menus/pick_one.asm"
 
+
+SECTION "Dialog Choice", ROMX
+
+INCLUDE "engine/events/dialog_choice.asm"
+
 SECTION "Exp Candy", ROMX
 
 INCLUDE "engine/items/exp_candy.asm"

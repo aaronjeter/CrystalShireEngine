@@ -87,6 +87,8 @@ INCLUDE "constants/journal_constants.asm"
 INCLUDE "constants/title_defense_constants.asm"
 INCLUDE "constants/boon_constants.asm"
 INCLUDE "constants/pick_constants.asm"
+INCLUDE "constants/dialog_constants.asm"
+INCLUDE "game/constants/standing_constants.asm"
 INCLUDE "constants/16_bit_translation_constants.asm"
 INCLUDE "constants/16_bit_locking_constants.asm" ; MUST come after the translation constants file!
 

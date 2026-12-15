@@ -1249,3 +1249,49 @@ ENDM
 MACRO pick_end
 	dw -1
 ENDM
+
+MACRO dialogchoice
+; answers -> wScriptVar = the answer picked (1 to their count); B picks the last
+; answer unless the answers' flags have CHOICE_NO_CANCEL
+	special DialogChoice
+	dw \1 ; answers (the choices macro), in the same bank as the script
+ENDM
+
+MACRO choices
+; flags (CHOICE_NO_CANCEL or 0), then 2 to MAX_DIALOG_CHOICES answers
+	assert _NARG >= 3 && _NARG <= MAX_DIALOG_CHOICES + 1, \
+		"choices takes flags and 2 to {d:MAX_DIALOG_CHOICES} answers"
+	db \1
+	db STATICMENU_CURSOR | STATICMENU_NO_TOP_SPACING
+	db _NARG - 1
+	shift
+	rept _NARG
+		assert CHARLEN(\1) <= MAX_CHOICE_LENGTH, "choices: \1 is too long"
+		db \1, "@"
+		shift
+	endr
+ENDM
+
+MACRO addstanding
+; STANDING_*, a change (-128 to 127); the value stays within 0-255
+	special StandingCommand
+	db STANDINGOP_ADD, \1, LOW(\2)
+ENDM
+
+MACRO setstanding
+; STANDING_*, a value (0-255)
+	special StandingCommand
+	db STANDINGOP_SET, \1, \2
+ENDM
+
+MACRO getstanding
+; STANDING_* -> wScriptVar = its value
+	special StandingCommand
+	db STANDINGOP_GET, \1, 0
+ENDM
+
+MACRO checkstanding
+; STANDING_*, a threshold -> wScriptVar = TRUE if the value is at least the threshold
+	special StandingCommand
+	db STANDINGOP_CHECK, \1, \2
+ENDM

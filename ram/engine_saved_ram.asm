@@ -238,6 +238,7 @@
 	engine_ram wSecretID
 	engine_ram wSpawnAfterChampion
 	engine_ram wSpecialPhoneCallID
+	engine_ram wStandings
 	engine_ram wStartDay
 	engine_ram wStartHour
 	engine_ram wStartMenuOrderSaved

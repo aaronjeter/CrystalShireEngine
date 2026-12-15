@@ -218,6 +218,86 @@ TestroomPickCancelledText:
 	text "Cancelled."
 	done
 
+Testroom_Chat:
+; dialogue choices and a standing value (STANDING_TESTROOM)
+	faceplayer
+	opentext
+	getstanding STANDING_TESTROOM
+	getnum STRING_BUFFER_3
+	writetext TestroomChatAskText
+	dialogchoice .Answers
+	ifequal 1, .Love
+	ifequal 2, .Fine
+	ifequal 3, .NotGreat
+	writetext TestroomChatByeText
+	sjump .Done
+
+.Love:
+	addstanding STANDING_TESTROOM, 10
+	writetext TestroomChatLoveText
+	sjump .Friends
+
+.Fine:
+	addstanding STANDING_TESTROOM, 1
+	writetext TestroomChatFineText
+	sjump .Friends
+
+.NotGreat:
+	writetext TestroomChatReallyText
+	dialogchoice .Really
+	ifequal 2, .Fine
+	addstanding STANDING_TESTROOM, -10
+	writetext TestroomChatSadText
+.Friends:
+	waitbutton
+	checkstanding STANDING_TESTROOM, 30
+	iffalse .Done
+	writetext TestroomChatFriendsText
+.Done:
+	waitbutton
+	closetext
+	end
+
+.Answers:
+	choices 0, "Love it!", "It's fine.", "Not great.", "Never mind."
+
+.Really:
+	choices CHOICE_NO_CANCEL, "Yes.", "No, it's OK."
+
+TestroomChatAskText:
+	text "(Standing: @"
+	text_ram wStringBuffer3
+	text ")"
+
+	para "How do you like"
+	line "the test room?"
+	done
+
+TestroomChatLoveText:
+	text "Me too!"
+	done
+
+TestroomChatFineText:
+	text "Fine is good."
+	done
+
+TestroomChatReallyText:
+	text "Really?"
+	done
+
+TestroomChatSadText:
+	text "Oh… OK."
+	done
+
+TestroomChatByeText:
+	text "Take your time."
+	done
+
+TestroomChatFriendsText:
+	text "We're friends"
+	line "now, right?"
+	done
+
 Testroom_Boons:
 	opentext
 	writetext TestroomBoonsText
@@ -440,5 +520,7 @@ TestRoom_MapEvents:
 	object_event 17, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_AbilityItems, -1
 	object_event 15, 18, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Facility, -1
 	object_event 18, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Boons, -1
+	; the dialogue choice test (Testroom_Chat), hidden; test_dialog_choice.py runs its script directly
+	; object_event 14, 16, SPRITE_LASS, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Chat, -1
 	; the pick-one screen test (Testroom_Pick), hidden; test_pick_one.py runs its script directly
 	; object_event 14, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Pick, -1

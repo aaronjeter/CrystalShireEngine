@@ -39,6 +39,7 @@ wJournalCounters:: ds NUM_JOURNAL_COUNTERS ; JournalCounters' counts (up to 255)
 wBoonsOwned:: ds BOON_BYTES ; per BOON_*, a bit: the player has the boon
 wBoonSlots:: ds MAX_BOON_SLOTS ; per slot: the BOON_* equipped there + 1, or 0 (empty)
 	ds BOON_BYTES - MAX_BOON_SLOTS
+wStandings:: ds NUM_STANDINGS ; per STANDING_*: its value, 0-255 (addstanding, checkstanding)
 wSaveExtensionUsed::
 	ds SAVE_EXTENSION_LENGTH - (wSaveExtensionUsed - wSaveExtension)
 wSaveExtensionEnd::
