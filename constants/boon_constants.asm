@@ -9,10 +9,20 @@
 	const BOON_EXP_CHARM   ; battle Exp. x1.25 (a held Lucky Egg's x1.5 takes its place)
 	const BOON_CATCH_CHARM ; catch rate x1.25
 	const BOON_PICKUP      ; the follower picks up items twice as often
+	const BOON_HP_CHARM    ; training charms: +TRAINING_CHARM_EVS EVs in their stat per
+	const BOON_ATK_CHARM   ; Pokémon knocked out, as a Power item adds its 8 (in the stats'
+	const BOON_DEF_CHARM   ; order of the EV yield: HP, Attack, Defense, Speed, Sp. Atk,
+	const BOON_SPD_CHARM   ; Sp. Def)
+	const BOON_SAT_CHARM
+	const BOON_SDF_CHARM
 DEF NUM_BOONS EQU const_value
 
 DEF BOON_BYTES EQU 4 ; wBoonsOwned (a bit per boon) and the wBoonSlots block are this many bytes
 	assert NUM_BOONS <= BOON_BYTES * 8
+
+DEF NUM_TRAINING_CHARMS EQU BOON_SDF_CHARM - BOON_HP_CHARM + 1
+	assert NUM_TRAINING_CHARMS == NUM_STATS
+DEF TRAINING_CHARM_EVS EQU 4
 
 DEF MAX_BOON_SLOTS EQU 3 ; 1, +1 with all Johto badges, +1 with 16 badges
 DEF BOON_SLOT3_BADGES EQU 16

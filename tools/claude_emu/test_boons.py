@@ -182,6 +182,39 @@ def case_exp():
     check('Exp. Charm + Lucky Egg: the egg\'s x1.5 only', got['both'] == got['Lucky Egg'], got)
 
 
+def case_training_charms():
+    """Rattata yields 1 Speed EV. EVs gained by the party's Snorlax for one knockout."""
+    got = {}
+    for name, eq, item in [('none', (), None), ('HP Charm', ('HP_CHARM',), None),
+                           ('Speed Charm', ('SPD_CHARM',), None),
+                           ('Atk. + Sp.Def Charms', ('ATK_CHARM', 'SDF_CHARM'), None),
+                           ('Speed Charm + Macho Brace', ('SPD_CHARM',), 'MACHO_BRACE'),
+                           ('Speed Charm + Power Anklet', ('SPD_CHARM',), 'POWER_ANKLET'),
+                           ('Def. + Sp.Atk Charms', ('DEF_CHARM', 'SAT_CHARM'), None)]:
+        g = Game(ROM, SYM, STATE)
+        g.seed()
+        equip(g, *eq)
+        b = wild_battle(g, 'RATTATA', 20, item)
+        e0 = g.rd('wPartyMon1EVs', 6)
+        b.run()
+        got[name] = [a - b_ for a, b_ in zip(g.rd('wPartyMon1EVs', 6), e0)]
+    print('  EVs gained (HP, Atk, Def, Spd, SpA, SpD):', got)
+    want = {'none': [0, 0, 0, 1, 0, 0], 'HP Charm': [4, 0, 0, 1, 0, 0], 'Speed Charm': [0, 0, 0, 5, 0, 0],
+            'Atk. + Sp.Def Charms': [0, 4, 0, 1, 0, 4], 'Speed Charm + Macho Brace': [0, 0, 0, 10, 0, 0],
+            'Speed Charm + Power Anklet': [0, 0, 0, 13, 0, 0], 'Def. + Sp.Atk Charms': [0, 0, 4, 1, 4, 0]}
+    for k, v in want.items():
+        check(f'training charms: {k}: {v}', got[k] == v, got[k])
+    # the cap
+    g = Game(ROM, SYM, STATE)
+    g.seed()
+    equip(g, 'SPD_CHARM')
+    b = wild_battle(g, 'RATTATA', 20)
+    evs = g.rd('wPartyMon1EVs', 6)
+    g.wr('wPartyMon1EVs', evs[:3] + [250] + evs[4:])
+    b.run()
+    check('training charms: the 252 cap', g.rd('wPartyMon1EVs', 6)[3] == 252, g.rd('wPartyMon1EVs', 6))
+
+
 def case_catch():
     got = {}
     for name, act, ball in [('Poke Ball', False, 'POKE_BALL'), ('Poke Ball + boon', True, 'POKE_BALL'),
@@ -489,12 +522,13 @@ def case_testroom():
     g.press('A', hold=2, after=60)
     for _ in range(4):
         g.press('A', hold=2, after=30)
-    check('test room ball: every boon', g.rd('wBoonsOwned', 4) == [(1 << g.const('NUM_BOONS')) - 1, 0, 0, 0], g.rd('wBoonsOwned', 4))
+    want = (1 << g.const('NUM_BOONS')) - 1
+    check('test room ball: every boon', g.rd('wBoonsOwned', 4) == [want >> (8 * i) & 0xff for i in range(4)], g.rd('wBoonsOwned', 4))
 
 
 def main():
     for case in (case_check_boon, case_encounter, case_eggs, case_amulet_coin, case_slots, case_pickup,
-                 case_shiny_charm, case_exp, case_catch, case_prize_money, case_screens, case_save, case_testroom):
+                 case_shiny_charm, case_exp, case_training_charms, case_catch, case_prize_money, case_screens, case_save, case_testroom):
         print('--', case.__name__, flush=True)
         try:
             case()

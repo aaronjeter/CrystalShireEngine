@@ -800,6 +800,18 @@ GiveExperiencePoints:
 	jr nz, .no_power_item
 	add 8
 .no_power_item
+; an equipped training charm adds TRAINING_CHARM_EVS to its stat's yield
+	push af
+	ld a, NUM_STATS
+	sub c
+	add BOON_HP_CHARM
+	call CheckBoon
+	jr z, .no_training_charm
+	pop af
+	add TRAINING_CHARM_EVS
+	push af
+.no_training_charm
+	pop af
 	bit 1, e
 	jr z, .no_macho_brace_boost
 	add a

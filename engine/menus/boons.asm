@@ -756,6 +756,12 @@ BoonNames:
 	li "Exp. Charm"
 	li "Catch Charm"
 	li "Pickup"
+	li "HP Charm"
+	li "Atk. Charm"
+	li "Def. Charm"
+	li "Speed Charm"
+	li "Sp.Atk Charm"
+	li "Sp.Def Charm"
 	assert_list_length NUM_BOONS
 
 BoonDescriptions:
@@ -776,6 +782,19 @@ BoonDescriptions:
 	next "easier to catch.@"
 	db   "Your partner finds"
 	next "items more often.@"
+	db   "4 more HP EVs"
+	next "per foe defeated.@"
+	db   "4 more Attack EVs"
+	next "per foe defeated.@"
+	db   "4 more Defense EVs"
+	next "per foe defeated.@"
+	db   "4 more Speed EVs"
+	next "per foe defeated.@"
+	db   "4 more Sp.Atk EVs"
+	next "per foe defeated.@"
+	db   "4 more Sp.Def EVs"
+	next "per foe defeated.@"
+	assert TRAINING_CHARM_EVS == 4 ; the descriptions' number
 
 BoonConflicts:
 ; BOON_* order: the boon unequipped when this one is equipped (-1: none)
@@ -787,6 +806,12 @@ BoonConflicts:
 	db -1           ; BOON_EXP_CHARM
 	db -1           ; BOON_CATCH_CHARM
 	db -1           ; BOON_PICKUP
+	db -1           ; BOON_HP_CHARM
+	db -1           ; BOON_ATK_CHARM
+	db -1           ; BOON_DEF_CHARM
+	db -1           ; BOON_SPD_CHARM
+	db -1           ; BOON_SAT_CHARM
+	db -1           ; BOON_SDF_CHARM
 	assert @ - BoonConflicts == NUM_BOONS
 
 BoonsLabelGFX:
