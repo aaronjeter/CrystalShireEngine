@@ -543,11 +543,12 @@ PickMons_Update:
 	ld hl, wBaseType1
 	cp [hl]
 	jr z, .one_type
-	lb bc, PICK_TYPE_Y, PICK_INFO_X + 5
+	; under the first: the confirm box covers the columns to the right
+	lb bc, PICK_TYPE_Y + 1, PICK_INFO_X
 	lb de, 1, PICK_TYPE_OBPAL + 1
 	farcall PlaceTypeIconForType
 .one_type
-	; the text box: "<category> #mon" and the buttons
+	; the text box: the Pokedex category and the buttons
 	hlcoord 0, 12
 	lb bc, 4, SCREEN_WIDTH - 2
 	call Textbox
@@ -560,27 +561,17 @@ PickMons_Update:
 .copy
 	ld a, b
 	call GetFarByte
+	ld [de], a
 	inc hl
-	cp '@'
-	jr z, .copied
-	ld [de], a
-	inc de
-	jr .copy
-.copied
-	ld hl, .MonSuffix
-.suffix
-	ld a, [hli]
-	ld [de], a
 	inc de
 	cp '@'
-	jr nz, .suffix
+	jr nz, .copy
 	hlcoord 1, 14
 	ld de, wStringBuffer1
 	rst PlaceString
 	jmp Pick_Prompt
 
 .LvString: db "Lv.@"
-.MonSuffix: db " #mon@"
 
 Pick_DrawCursor:
 ; "▶" left of the highlighted icon (PICK_MONS), "▲" under the highlighted card or

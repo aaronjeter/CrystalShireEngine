@@ -94,7 +94,7 @@ def main():
     # 1: three starters, no cancel
     name, lv, cat, prompt = mon_view(g)
     check('mons: the first starter shown', name == 'Charmander' and lv == 'Lv.5', (name, lv))
-    check('mons: its Pokedex category', cat == 'Lizard Pok mon', cat)
+    check('mons: its Pokedex category', cat == 'Lizard', cat)
     check('mons: no cancel: only "A: Choose"', prompt == 'A: Choose', prompt)
     cur0 = mon_cursor(g)
     check('mons: the cursor left of the first icon', len(cur0) == 1, cur0)
@@ -130,7 +130,7 @@ def main():
           seen == ['Bulbasaur', 'Squirtle', 'Pikachu', 'Eevee', 'Dratini', 'Larvitar'], seen)
     check('mons (6): the levels follow', mon_view(g)[1] == 'Lv.30', mon_view(g))
     cats = mon_view(g)[2]
-    check('mons (6): Larvitar\'s category', cats == 'Rock Skin Pok mon', cats)
+    check('mons (6): Larvitar\'s category', cats == 'Rock Skin', cats)
     press(g, 'B', 60)
     r = result(g)
     check('mons (6): B cancels: "Cancelled."', r is None, r)
