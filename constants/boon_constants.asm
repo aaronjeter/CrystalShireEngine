@@ -26,6 +26,13 @@
 	const BOON_MIRACLE_CURE ; every status
 	const BOON_HEALER_CHARM ; every HEALER_CHARM_STEPS steps, the party heals 1/16 of max HP
 	const BOON_GREEN_THUMB  ; fruit trees give two
+	const BOON_ALPHA_CHARM  ; random alphas twice as often (1 in ALPHA_SPAWN_ODDS / 2)
+	const BOON_OVAL_CHARM   ; the Day-Care's egg chance x2
+	const BOON_SOOTHE_CHARM ; happiness gains x2
+	const BOON_KEEN_EYE     ; wild Pokemon KEEN_EYE_LEVELS+ levels under the lead: half skipped
+	const BOON_COMPOUND_CHARM ; the chance of a wild Pokemon holding no item x1/2
+	const BOON_PEDIGREE     ; the map's wild build quality one tier higher
+	const BOON_SILENT_STEP  ; spawns notice the player SILENT_STEP_RANGE tiles closer
 DEF NUM_BOONS EQU const_value
 
 DEF BOON_BYTES EQU 4 ; wBoonsOwned (a bit per boon) and the wBoonSlots block are this many bytes
@@ -36,6 +43,9 @@ DEF NUM_TRAINING_CHARMS EQU BOON_SDF_CHARM - BOON_HP_CHARM + 1
 DEF TRAINING_CHARM_EVS EQU 4
 
 DEF HEALER_CHARM_STEPS EQU 64 ; a power of 2
+DEF KEEN_EYE_LEVELS EQU 5
+DEF SILENT_STEP_RANGE EQU 2 ; a notice range never goes below 1
 
-DEF MAX_BOON_SLOTS EQU 3 ; 1, +1 with all Johto badges, +1 with 16 badges
+DEF MAX_BOON_SLOTS EQU 3 ; 1, +1 with 8 badges, +1 with 16 (any region's)
+DEF BOON_SLOT2_BADGES EQU 8
 DEF BOON_SLOT3_BADGES EQU 16

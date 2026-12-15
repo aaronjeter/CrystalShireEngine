@@ -256,11 +256,13 @@ Boons_SlotDescription:
 	db   "A: equip a boon"
 	next "in this slot.@"
 .Locked2Text:
-	db   "Win all 8 Johto"
-	next "badges to unlock.@"
+	db   "Win 8 badges to"
+	next "unlock.@"
+	assert BOON_SLOT2_BADGES == 8 ; the text's number
 .Locked3Text:
 	db   "Win 16 badges to"
 	next "unlock.@"
+	assert BOON_SLOT3_BADGES == 16 ; the text's number
 
 Boons_SlotPalettes:
 ; BG palettes 1-3: white, the picture's two colours (BoonPictureAt), black; and the
@@ -551,26 +553,21 @@ Boons_BuildList:
 ; ---------------------------------------------------------------- slots
 
 GetBoonSlotCount::
-; a = the number of unlocked slots: 1, +1 with every Johto badge, +1 with
-; BOON_SLOT3_BADGES badges in all
-	ld hl, wJohtoBadges
-	ld b, 1
-	call CountSetBits
-	cp NUM_JOHTO_BADGES
-	ld b, 1
-	jr c, .not_johto
-	inc b
-.not_johto
-	push bc
+; a = the number of unlocked slots: 1, +1 with BOON_SLOT2_BADGES badges, +1 with
+; BOON_SLOT3_BADGES badges (Johto, Kanto and Hoenn together)
 	assert wKantoBadges == wJohtoBadges + 1 && wHoennBadges == wKantoBadges + 1
 	ld hl, wJohtoBadges
 	ld b, 3
 	call CountSetBits
+	ld b, 1
+	cp BOON_SLOT2_BADGES
+	jr c, .done
+	inc b
 	cp BOON_SLOT3_BADGES
-	pop bc
+	jr c, .done
+	inc b
+.done
 	ld a, b
-	ret c
-	inc a
 	ret
 
 GetSlotBoonTarget:
@@ -776,6 +773,52 @@ HealerCharmStep::
 	jr nz, .mon
 	ret
 
+KeenEyeSkipsWildMon::
+; Carry if the Keen Eye boon skips the wild Pokemon of level wCurPartyLevel: half the
+; time when it's KEEN_EYE_LEVELS or more levels under the first party Pokemon that isn't
+; fainted. Preserves bc, de, hl.
+	ld a, BOON_KEEN_EYE
+	call CheckBoon
+	ret z ; nc
+	push hl
+	push bc
+	push de
+	ld a, [wPartyCount]
+	ld d, a
+	ld hl, wPartyMon1HP
+	ld bc, PARTYMON_STRUCT_LENGTH
+.lead
+	ld a, d
+	and a
+	jr z, .no
+	ld a, [hli]
+	or [hl]
+	dec hl
+	jr nz, .got_lead
+	add hl, bc
+	dec d
+	jr .lead
+
+.got_lead
+	ld bc, MON_LEVEL - MON_HP
+	add hl, bc
+	ld a, [wCurPartyLevel]
+	add KEEN_EYE_LEVELS - 1
+	jr c, .no
+	cp [hl] ; carry if the wild level is KEEN_EYE_LEVELS or more under the lead's
+	jr nc, .no
+	call Random
+	rrca ; carry half the time
+	jr .done
+
+.no
+	and a
+.done
+	pop de
+	pop bc
+	pop hl
+	ret
+
 ; ---------------------------------------------------------------- owning
 
 CheckBoonOwned::
@@ -896,6 +939,13 @@ BoonNames:
 	li "Miracle Cure"
 	li "Healer Charm"
 	li "Green Thumb"
+	li "Alpha Charm"
+	li "Oval Charm"
+	li "Soothe Charm"
+	li "Keen Eye"
+	li "Compound Ch."
+	li "Pedigree"
+	li "Silent Step"
 	assert_list_length NUM_BOONS
 
 BoonDescriptions:
@@ -951,6 +1001,20 @@ BoonDescriptions:
 	next "bit as you walk.@"
 	db   "Trees give twice"
 	next "as much fruit.@"
+	db   "Alpha #mon"
+	next "appear more often.@"
+	db   "The Day-Care finds"
+	next "Eggs more often.@"
+	db   "#mon grow"
+	next "friendly faster.@"
+	db   "Weak wild #mon"
+	next "appear less often.@"
+	db   "Wild #mon hold"
+	next "items more often.@"
+	db   "Wild #mon are"
+	next "better raised.@"
+	db   "Wild #mon are"
+	next "slower to notice.@"
 
 BoonConflicts:
 ; BOON_* order: the boon unequipped when this one is equipped (-1: none)
@@ -979,6 +1043,13 @@ BoonConflicts:
 	db -1           ; BOON_MIRACLE_CURE
 	db -1           ; BOON_HEALER_CHARM
 	db -1           ; BOON_GREEN_THUMB
+	db -1           ; BOON_ALPHA_CHARM
+	db -1           ; BOON_OVAL_CHARM
+	db -1           ; BOON_SOOTHE_CHARM
+	db -1           ; BOON_KEEN_EYE
+	db -1           ; BOON_COMPOUND_CHARM
+	db -1           ; BOON_PEDIGREE
+	db -1           ; BOON_SILENT_STEP
 	assert @ - BoonConflicts == NUM_BOONS
 
 BoonsLabelGFX:

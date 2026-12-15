@@ -39,6 +39,16 @@ GetWildQualityTier::
 	jr z, .done
 	xor a ; WILDQUALITY_NONE
 .done
+	; the Pedigree boon: one tier higher
+	ld b, a
+	ld a, BOON_PEDIGREE
+	call CheckBoon
+	ld a, b
+	jr z, .no_pedigree
+	cp WILDQUALITY_ELITE
+	jr nc, .no_pedigree
+	inc a
+.no_pedigree
 	pop bc
 	pop hl
 	ret
@@ -120,6 +130,15 @@ WildQualityNoItemChance::
 	ld h, a
 	ld a, [hl]
 	pop hl
+	; the Compound Charm boon halves it
+	push bc
+	ld b, a
+	ld a, BOON_COMPOUND_CHARM
+	call CheckBoon
+	ld a, b
+	pop bc
+	ret z
+	srl a
 	ret
 
 .Chances:

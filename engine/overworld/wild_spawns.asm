@@ -364,8 +364,11 @@ AddWildSpawn:
 	push af
 	farcall ChooseWildSpawnMon
 	jr nz, .none
+	farcall KeenEyeSkipsWildMon ; (a skipped one uses up a try)
+	jr c, .try_again
 	call SpawnSpeciesShown
 	jr nc, .chosen
+.try_again
 	pop af
 	dec a
 	jr nz, .choose
@@ -3046,7 +3049,17 @@ WildSpawnBrain::
 	jr z, .not_timid
 	dec l
 .not_timid
+	; the Silent Step boon: SILENT_STEP_RANGE closer, at least 1
+	ld a, BOON_SILENT_STEP
+	call CheckBoon
 	ld a, l
+	jr z, .range_done
+	sub SILENT_STEP_RANGE
+	jr c, .min_range
+	jr nz, .range_done
+.min_range
+	ld a, 1
+.range_done
 	pop hl
 	ret
 

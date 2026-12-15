@@ -78,7 +78,16 @@ ChangeHappiness:
 
 	ld a, [de]
 	jr nc, .negative
-	add [hl]
+	; the Soothe Charm boon doubles a gain
+	ld b, [hl]
+	push af
+	ld a, BOON_SOOTHE_CHARM
+	call CheckBoon
+	jr z, .no_soothe
+	sla b
+.no_soothe
+	pop af
+	add b
 	jr nc, .done
 	ld a, -1
 	jr .done
@@ -120,15 +129,25 @@ StepHappiness::
 	ret z
 
 	ld c, a
+	; 1 point, 2 with the Soothe Charm boon
+	ld a, BOON_SOOTHE_CHARM
+	call CheckBoon
+	ld b, 1
+	jr z, .got_points
+	inc b
+.got_points
 	ld hl, wPartyMon1Happiness
 .loop
 	inc de
 	ld a, [de]
 	cp EGG
 	jr z, .next
-	inc [hl]
-	jr nz, .next
-	ld [hl], $ff
+	ld a, [hl]
+	add b
+	jr nc, .store
+	ld a, $ff
+.store
+	ld [hl], a
 
 .next
 	push de
@@ -211,6 +230,14 @@ DayCareStep::
 	ld b, 4 percent
 
 .okay
+	; the Oval Charm boon doubles the chance
+	ld a, BOON_OVAL_CHARM
+	call CheckBoon
+	jr z, .no_oval
+	sla b
+	jr nc, .no_oval
+	ld b, $ff
+.no_oval
 	call Random
 	cp b
 	ret nc

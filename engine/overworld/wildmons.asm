@@ -472,6 +472,12 @@ ChooseWildSpawnMon::
 INCLUDE "data/wild/probabilities.asm"
 
 CheckRepelEffect::
+; The Keen Eye boon may skip a weak wild Pokemon.
+	farcall KeenEyeSkipsWildMon
+	jr nc, .not_skipped
+	and a
+	ret
+.not_skipped
 ; If there is no active Repel, there's no need to be here.
 	ld a, [wRepelEffect]
 	and a

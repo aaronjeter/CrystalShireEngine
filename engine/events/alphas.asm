@@ -20,7 +20,12 @@ RollWildAlpha::
 ; wWildAlpha for an alpha (1 in ALPHA_SPAWN_ODDS).
 	xor a
 	ld [wWildAlpha], a
+	ld a, BOON_ALPHA_CHARM
+	call CheckBoon
 	ld a, ALPHA_SPAWN_ODDS
+	jr z, .got_odds
+	ld a, ALPHA_SPAWN_ODDS / 2
+.got_odds
 	call RandomRange
 	and a
 	ret nz

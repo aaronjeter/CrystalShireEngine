@@ -279,8 +279,8 @@ def case_pickup():
 
 
 def case_slots():
-    for j, k, h, want in [(0, 0, 0, 1), (0x7f, 0, 0, 1), (0xff, 0, 0, 2), (0x7f, 0xff, 0x01, 2),
-                          (0xff, 0xff, 0, 3), (0xff, 0xff, 0xff, 3), (0x00, 0xff, 0xff, 2)]:
+    for j, k, h, want in [(0, 0, 0, 1), (0x7f, 0, 0, 1), (0xff, 0, 0, 2), (0x00, 0xff, 0, 2), (0x0f, 0x03, 0x03, 2),
+                          (0x7f, 0xff, 0, 2), (0x7f, 0xff, 0x01, 3), (0xff, 0xff, 0, 3), (0xff, 0xff, 0xff, 3), (0x00, 0xff, 0xff, 3)]:
         g = new(badges=(j, k, h))
         r = stub(g, far(g, 'GetBoonSlotCount') + res(g))
         check(f'slots with badges {j:08b} {k:08b} {h:08b}: {want}', r == want, r)
@@ -438,6 +438,117 @@ def case_green_thumb():
         check(f'Green Thumb: {name}: {want} extra fruit', item_count(g, 'ORAN_BERRY') - before == want,
               (before, item_count(g, 'ORAN_BERRY')))
 
+# ---------------------------------------------------------------- the third batch
+def case_alpha_charm():
+    got = {}
+    for name, eq in [('none', ()), ('Alpha Charm', ('ALPHA_CHARM',))]:
+        g = new(equipped=eq)
+        # 2048 rolls, the alphas counted in de
+        body = (f'\tld de, 0\n\tld bc, 2048\n.loop\n\tpush bc\n\tpush de\n' + far(g, 'RollWildAlpha') +
+                f'\tpop de\n\tld a, [${g.sym["wWildAlpha"][1]:04x}]\n\tand a\n\tjr z, .no\n\tinc de\n.no\n'
+                f'\tpop bc\n\tdec bc\n\tld a, b\n\tor c\n\tjr nz, .loop\n\tld a, e\n' + res(g))
+        got[name] = stub(g, body, frames=600)
+    print('  alphas in 2048 rolls:', got)
+    check('Alpha Charm: about 1 in 64 without (16-48 of 2048)', 16 <= got['none'] <= 48, got)
+    check('Alpha Charm: about 1 in 32 with (44-88 of 2048)', 44 <= got['Alpha Charm'] <= 88 and got['Alpha Charm'] > got['none'], got)
+
+
+def case_oval_charm():
+    for name, eq, want in [('none', (), False), ('Oval Charm', ('OVAL_CHARM',), True)]:
+        g = new(equipped=eq)
+        rom = g.rom()
+        # no compatibility check (wBreedingCompatibility 255: 31%), and the egg roll fixed at 100
+        b, a = g.sym['CheckBreedmonCompatibility']
+        start = g.rom_addr('DayCareStep')
+        for i in range(start, start + 400):
+            if list(rom[i:i + 4]) == [0xCF, b, a & 0xff, a >> 8]:
+                g.poke_rom(i, [0, 0, 0, 0])
+                break
+        else:
+            check('Oval Charm: compatibility farcall found', False)
+        rnd = g.sym['Random'][1]
+        i = g.rom_addr('DayCareStep.no_oval')
+        ok = list(rom[i:i + 3]) == [0xCD, rnd & 0xff, rnd >> 8]
+        g.poke_rom(i, [0x3E, 100, 0x00])
+        g.wr('wBreedingCompatibility', 255)
+        g.wr('wDayCareMan', 1 << 5)  # DAYCAREMAN_MONS_COMPATIBLE_F only
+        g.wr('wStepsToEgg', 1)
+        stub(g, far(g, 'DayCareStep'))
+        egg = g.rd('wDayCareMan') != 1 << 5
+        check(f'Oval Charm: {name}: roll 100 vs 31% ({"egg" if want else "no egg"})', ok and egg == want, (ok, hex(g.rd('wDayCareMan'))))
+
+
+def case_soothe_charm():
+    got = {}
+    for name, eq in [('none', ()), ('Soothe Charm', ('SOOTHE_CHARM',))]:
+        g = new(equipped=eq)
+        size = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
+        hp = g.sym['wPartyMon1Happiness'][1]
+        g.wr('wCurPartyMon', 0)
+        g.wr(hp, 100)
+        stub(g, f'\tld c, {g.const("HAPPINESS_GAINLEVEL")}\n' + far(g, 'ChangeHappiness'))
+        lvl = g.rd(hp) - 100
+        g.wr(hp, 100)
+        g.wr('wHappinessStepCount', 1)
+        stub(g, far(g, 'StepHappiness'))
+        got[name] = (lvl, g.rd(hp) - 100)
+    print('  happiness gains (level up, a step cycle):', got)
+    n, s_ = got['none'], got['Soothe Charm']
+    check('Soothe Charm: a level-up gain doubled', n[0] > 0 and s_[0] == 2 * n[0], got)
+    check('Soothe Charm: walking gains 2 instead of 1', n[1] == 1 and s_[1] == 2, got)
+    g = new(equipped=('SOOTHE_CHARM',))
+    hp = g.sym['wPartyMon1Happiness'][1]
+    g.wr('wCurPartyMon', 0)
+    g.wr(hp, 254)
+    stub(g, f'\tld c, {g.const("HAPPINESS_GAINLEVEL")}\n' + far(g, 'ChangeHappiness'))
+    check('Soothe Charm: capped at 255', g.rd(hp) == 255, g.rd(hp))
+
+
+def case_keen_eye():
+    for name, eq, off, want in [('none, 10 under', (), 10, (0, 0)), ('Keen Eye, 10 under', ('KEEN_EYE',), 10, (20, 44)),
+                                ('Keen Eye, exactly 5 under', ('KEEN_EYE',), 5, (20, 44)),
+                                ('Keen Eye, 4 under', ('KEEN_EYE',), 4, (0, 0)), ('Keen Eye, stronger', ('KEEN_EYE',), -3, (0, 0))]:
+        g = new(equipped=eq)
+        lead = g.rd('wPartyMon1Level')
+        g.wr('wCurPartyLevel', max(1, lead - off))
+        body = (f'\tld e, 0\n\tld c, 64\n.loop\n\tpush bc\n\tpush de\n' + far(g, 'KeenEyeSkipsWildMon') +
+                f'\tpop de\n\tjr nc, .no\n\tinc e\n.no\n\tpop bc\n\tdec c\n\tjr nz, .loop\n\tld a, e\n' + res(g))
+        r = stub(g, body, frames=60)
+        check(f'Keen Eye: {name}: skipped {want[0]}-{want[1]} of 64', want[0] <= r <= want[1], (r, lead))
+
+
+def case_silent_step():
+    for name, eq, pairs in [('none', (), [(3, 3), (5, 5), (1, 1)]), ('Silent Step', ('SILENT_STEP',), [(3, 1), (5, 3), (4, 2), (2, 1), (1, 1)])]:
+        g = new(equipped=eq)
+        zero = g.sym['wStringBuffer1'][1]
+        g.wr(zero, [0] * 32)
+        got = []
+        for r_in, want in pairs:
+            b, a = g.sym['WildSpawnBrain.Range']
+            r = stub(g, f'\tld bc, ${zero:04x}\n\tld a, {r_in}\n\trst $08\n\tdb ${b:02x}\n\tdw ${a:04x}\n' + res(g))
+            got.append((r_in, r))
+        check(f'Silent Step: {name}: notice ranges {pairs}', got == pairs, got)
+
+
+def case_compound_pedigree():
+    for name, eq in [('none', ()), ('Compound Charm', ('COMPOUND_CHARM',))]:
+        g = new(equipped=eq)
+        r = stub(g, far(g, 'WildQualityNoItemChance') + res(g))
+        g._nc = r
+        if not eq:
+            base = r
+    check('Compound Charm: the no-item chance halved', r == base // 2 and base > 0, (base, r))
+    tiers = {}
+    for name, eq in [('none', ()), ('Pedigree', ('PEDIGREE',))]:
+        g = new(equipped=eq)
+        tiers[name] = stub(g, far(g, 'GetWildQualityTier') + res(g))
+        g.wr('wWildAlpha', 1 << g.const('WILD_ALPHA_F'))
+        tiers[name + ' alpha'] = stub(g, far(g, 'GetWildQualityTier') + res(g))
+    elite = g.const('WILDQUALITY_ELITE')
+    check('Pedigree: one tier higher', tiers['Pedigree'] == min(elite, tiers['none'] + 1), tiers)
+    check('Pedigree: alphas stay elite', tiers['Pedigree alpha'] == elite == tiers['none alpha'], tiers)
+
+
 # ---------------------------------------------------------------- the screens
 NAMES = ['Amulet Coin', 'Lure', 'Cleanse', 'Incubator', 'Shiny Charm', 'Exp. Charm', 'Catch Charm', 'Pickup']
 
@@ -564,7 +675,7 @@ def case_screens():
           (slot_names(g), slot_cursor(g)))
     check('slots screen: an empty slot\'s text', desc(g) == 'A: equip a boon in this slot.', desc(g))
     press(g, 'D')
-    check('locked slot 2: the Johto badges text', slot_cursor(g) == [1] and desc(g) == 'Win all 8 Johto badges to unlock.', desc(g))
+    check('locked slot 2: the 8 badges text', slot_cursor(g) == [1] and desc(g) == 'Win 8 badges to unlock.', desc(g))
     press(g, 'D')
     check('locked slot 3: the 16 badges text', slot_cursor(g) == [2] and desc(g) == 'Win 16 badges to unlock.', desc(g))
     press(g, 'D')
@@ -670,7 +781,9 @@ def case_testroom():
 def main():
     for case in (case_check_boon, case_encounter, case_eggs, case_amulet_coin, case_slots, case_pickup,
                  case_shiny_charm, case_exp, case_training_charms, case_catch, case_prize_money, case_smoke_charm, case_ever_charm,
-                 case_status_cures, case_healer_charm, case_green_thumb, case_screens, case_save, case_testroom):
+                 case_status_cures, case_healer_charm, case_green_thumb,
+                 case_alpha_charm, case_oval_charm, case_soothe_charm, case_keen_eye, case_silent_step,
+                 case_compound_pedigree, case_screens, case_save, case_testroom):
         print('--', case.__name__, flush=True)
         try:
             case()

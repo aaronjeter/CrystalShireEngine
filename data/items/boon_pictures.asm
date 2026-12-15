@@ -30,4 +30,11 @@ BoonPictures:
 	item_picture LUM_BERRY,    18, 27, 09,  10, 20, 09 ; BOON_MIRACLE_CURE
 	item_picture POTION,       20, 25, 23,  16, 12, 21 ; BOON_HEALER_CHARM
 	item_picture MIRACLE_SEED, 29, 29, 11,  24, 24, 06 ; BOON_GREEN_THUMB
+	item_picture SHINY_CHARM,  31, 22, 10,  24, 10, 06 ; BOON_ALPHA_CHARM
+	item_picture OVAL_STONE,   30, 29, 24,  24, 22, 18 ; BOON_OVAL_CHARM
+	item_picture CLEAR_BELL,   06, 22, 24,  04, 15, 17 ; BOON_SOOTHE_CHARM
+	item_picture WIDE_LENS,    27, 14, 06,  03, 25, 31 ; BOON_KEEN_EYE
+	item_picture ZOOM_LENS,    26, 09, 09,  24, 23, 07 ; BOON_COMPOUND_CHARM
+	item_picture STAR_PIECE,   30, 20, 20,  27, 14, 14 ; BOON_PEDIGREE
+	item_picture HEAVY_BOOTS,  25, 18, 10,  13, 08, 05 ; BOON_SILENT_STEP
 	assert_table_length NUM_BOONS
