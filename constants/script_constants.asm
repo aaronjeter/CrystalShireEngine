@@ -455,3 +455,5 @@ DEF MAX_MONPAL_OPTIONS EQU 4
 	const TESTROOM_ALT_FORMS    ; 6
 DEF NUM_TESTROOM_MON_LISTS EQU const_value
 DEF TESTROOM_PICK_TRIES EQU 16
+DEF TESTROOM_OFFER      EQU 3 ; species offered from each list on the pick-one screen
+DEF TESTROOM_LEVEL      EQU 5

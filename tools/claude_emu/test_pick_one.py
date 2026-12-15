@@ -1,5 +1,6 @@
-"""The pick-one screen (engine/menus/pick_one.asm), through the test room's ball at (14, 16)
-(Testroom_Pick): four picks in a row, each followed by "Picked option N." (0: cancelled).
+"""The pick-one screen (engine/menus/pick_one.asm), through the test room script
+Testroom_Pick (its ball is hidden; the script runs directly): four picks in a row
+(PICK_RETURN_ID), each followed by "Picked <name>." or "Cancelled."
   1. PICK_MONS, PICK_NO_CANCEL: Charmander, Cyndaquil, Torchic (Lv. 5)
   2. PICK_MONS: Bulbasaur 10, Squirtle 10, Pikachu 15, Eevee 20, Dratini 25, Larvitar 30
   3. PICK_ITEMS (cards): Leftovers, Amulet Coin, Rare Candy
@@ -45,8 +46,10 @@ def start():
     g.load(STATE)
     g.run_script('\twarp TESTROOM, 14, 17\n\tend')
     g.frames(240)
-    press(g, 'U')
-    press(g, 'A', 120)
+    # the ball is hidden in the room: its script runs directly
+    bank, addr = g.sym['Testroom_Pick']
+    g.run_script(f'\tdb farscall_command\n\tdb {bank}\n\tdw {addr}\n\tend')
+    g.frames(120)
     g.frames(60)
     return g
 
@@ -65,16 +68,17 @@ def item_cursor(g):
 
 
 def result(g):
-    """Finish a confirmation (or a cancel) and read "Picked option N."; then close it."""
+    """Finish a confirmation (or a cancel) and read the name picked ("Picked <name>.";
+    None for "Cancelled."); then close it."""
     for _ in range(60):
         g.frames(10)
         t = ' '.join(text(g))
-        m = re.search(r'Picked option\s+(\d+)\.', t)
-        if m:
+        m = re.search(r'Picked\s+(.+?)\.', t)
+        if m or 'Cancelled.' in t:
             press(g, 'A', 120)
             g.frames(60)
-            return int(m.group(1))
-    return None
+            return ' '.join(m.group(1).split()) if m else None
+    return 'no result text'
 
 
 def choose(g):
@@ -111,7 +115,8 @@ def main():
     press(g, 'A', 60)
     check('mons: No: back on the screen', mon_view(g)[0] == 'Cyndaquil' and mon_view(g)[3] == 'A: Choose', mon_view(g))
     choose(g)
-    check('mons: Yes on the second: option 2', result(g) == 2)
+    r = result(g)
+    check('mons: Yes on the second: "Picked Cyndaquil."', r == 'Cyndaquil', r)
     # 2: six Pokemon, cancel allowed
     name, lv, cat, prompt = mon_view(g)
     check('mons (6): the first', name == 'Bulbasaur' and lv == 'Lv.10', (name, lv))
@@ -127,7 +132,8 @@ def main():
     cats = mon_view(g)[2]
     check('mons (6): Larvitar\'s category', cats == 'Rock Skin Pok mon', cats)
     press(g, 'B', 60)
-    check('mons (6): B cancels: option 0', result(g) == 0)
+    r = result(g)
+    check('mons (6): B cancels: "Cancelled."', r is None, r)
     # 3: three items, cards
     t = text(g)
     check('items (cards): the first item\'s name', t[8].strip() == 'Leftovers', t[8])
@@ -138,7 +144,8 @@ def main():
     check('items (cards): right: Amulet Coin', text(g)[8].strip() == 'Amulet Coin' and item_cursor(g) == [(c0[0][0] + 5, 6)], item_cursor(g))
     press(g, 'R')
     choose(g)
-    check('items (cards): Yes on the third: option 3', result(g) == 3)
+    r = result(g)
+    check('items (cards): Yes on the third: "Picked Rare Candy."', r == 'Rare Candy', r)
     # 4: six items, a row
     t = text(g)
     check('items (row): the first', t[8].strip() == 'Potion', t[8])
@@ -151,7 +158,8 @@ def main():
             names.append(text(g)[8].strip())
     check('items (row): all six in order', names == ['Potion', 'Pok  Ball', 'Fire Stone', 'Lucky Egg', 'Shiny Charm', 'Nugget'], names)
     choose(g)
-    check('items (row): Yes on the sixth: option 6', result(g) == 6)
+    r = result(g)
+    check('items (row): Yes on the sixth: "Picked Nugget."', r == 'Nugget', r)
     check('back on the map afterwards', g.rd('wMapGroup') and 'Picked' not in g.screen_text())
     n = sum(ok for _, ok in RESULTS)
     print(f'{n}/{len(RESULTS)} passed')

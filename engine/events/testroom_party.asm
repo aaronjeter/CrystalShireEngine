@@ -1,7 +1,82 @@
+; Drawn species' 16-bit indexes are kept here while TestroomOfferMons draws more
+DEF wTestroomDrawn EQUS "wStringBuffer4"
+	assert TESTROOM_OFFER * 2 <= STRING_BUFFER_LENGTH
+
 TestroomPickMon::
 ; in: wScriptVar = TESTROOM_* list
 ; out: wScriptVar = an 8-bit species ID from that list, not already in the
 ; party (after TESTROOM_PICK_TRIES draws a repeat is accepted)
+	xor a
+	ld [wPickCount], a
+	call TestroomDrawMon
+	call GetPokemonIDFromIndex
+	ld [wScriptVar], a
+	ret
+
+TestroomOfferMons::
+; in: wScriptVar = TESTROOM_* list
+; Draws TESTROOM_OFFER different species from the list (fewer if the list is
+; shorter), none already in the party, and the player picks one on the
+; pick-one screen (no cancel).
+; out: wScriptVar = the chosen 8-bit species ID
+	xor a
+	ld [wPickCount], a
+.draw
+	call TestroomDrawMon
+	ld a, [wPickCount]
+	add a
+	ld e, a
+	ld d, 0
+	ld a, l
+	ld hl, wTestroomDrawn
+	add hl, de
+	ld [hli], a
+	ld [hl], b
+	ld hl, wPickCount
+	inc [hl]
+	ld a, [hl]
+	cp TESTROOM_OFFER
+	jr z, .drawn
+	push af
+	call TestroomListPointer
+	pop af
+	cp [hl] ; the whole list drawn?
+	jr nz, .draw
+.drawn
+	; the indexes become 8-bit IDs only now, all together, so none is recycled
+	ld hl, wTestroomDrawn
+	ld de, wPickIDs
+	ld a, [wPickCount]
+	ld c, a
+.convert
+	push bc
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	push hl
+	push de
+	ld h, a
+	ld l, b
+	call GetPokemonIDFromIndex
+	pop de
+	ld [de], a
+	ld hl, MAX_PICK_OPTIONS
+	add hl, de
+	assert wPickParams == wPickIDs + MAX_PICK_OPTIONS
+	ld [hl], TESTROOM_LEVEL
+	inc de
+	pop hl
+	pop bc
+	dec c
+	jr nz, .convert
+	ld a, PICK_MONS
+	ld [wPickMode], a
+	ld a, PICK_NO_CANCEL | PICK_RETURN_ID
+	ld [wPickFlags], a
+	farjp PickOneShow
+
+TestroomListPointer:
+; hl = the TESTROOM_* list in wScriptVar (db count, then dw species indexes)
 	ld a, [wScriptVar]
 	add a
 	ld e, a
@@ -11,8 +86,15 @@ TestroomPickMon::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	ret
+
+TestroomDrawMon:
+; in: wScriptVar = TESTROOM_* list; wPickCount indexes already in wTestroomDrawn
+; out: hl = a 16-bit species index from the list (b = h too), not in the party
+; or already drawn (after TESTROOM_PICK_TRIES draws a repeat is accepted)
+	call TestroomListPointer
 	ld b, TESTROOM_PICK_TRIES
-.draw
+.try
 	push bc
 	push hl
 	ld a, [hli]
@@ -24,35 +106,70 @@ TestroomPickMon::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	call GetPokemonIDFromIndex
-	ld [wScriptVar], a
-	ld c, a
-	pop hl
+	pop de ; the list
+	pop bc
+	dec b
+	jr z, .done ; the last try is accepted
+	push de
+	push bc
+	call .Taken
+	pop bc
+	jr z, .free
+	pop hl ; the list
+	jr .try
+
+.free
 	pop de
-	dec d
-	ret z
-	ld b, d
-	ld a, [wPartyCount]
-	and a
-	ret z
-	ld e, a
-	push hl
-	ld hl, wPartySpecies
-.check
-	ld a, [hli]
-	cp c
-	jr z, .repeat
-	dec e
-	jr nz, .check
-	pop hl
+.done
+	ld b, h
 	ret
 
-.repeat
+.Taken:
+; nz if index hl is already drawn or its species is in the party; keeps hl
+	push hl
+	ld a, [wPickCount]
+	and a
+	jr z, .party
+	ld c, a
+	ld de, wTestroomDrawn
+.drawn_loop
+	ld a, [de]
+	inc de
+	cp l
+	jr nz, .next
+	ld a, [de]
+	cp h
+	jr z, .taken
+.next
+	inc de
+	dec c
+	jr nz, .drawn_loop
+.party
+	ld a, [wPartyCount]
+	and a
+	jr z, .not_taken
+	ld b, a
+	call GetPokemonIDFromIndex
+	ld c, a
+	ld hl, wPartySpecies
+.party_loop
+	ld a, [hli]
+	cp c
+	jr z, .taken
+	dec b
+	jr nz, .party_loop
+.not_taken
 	pop hl
-	jr .draw
+	xor a
+	ret
 
-; The Test Room's random party: one Pokemon from each list, chosen by
-; TestroomPickMon. Lists can be edited freely; each must be 1-255 entries.
+.taken
+	pop hl
+	or 1
+	ret
+
+; The Test Room's random party: the player picks one of three Pokemon drawn from
+; each list (TestroomOfferMons). Lists can be edited freely; each must be 1-255 entries.
 ; Every non-legendary first form of Kanto, Johto, Hoenn and the alternate and
 ; beta species is in exactly one list: the starters (with the Alola starters
 ; and Kotora) and babies in theirs, first forms with no evolution or only a

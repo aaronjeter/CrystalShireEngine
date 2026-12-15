@@ -1473,6 +1473,11 @@ GivePoke::
 	ld a, b
 	and a
 	ret z
+	; the catch card leaves the box name in wStringBuffer1: the text needs the mon's name
+	ld hl, wMonOrItemNameBuffer
+	ld de, wStringBuffer1
+	ld bc, MON_NAME_LENGTH
+	rst CopyBytes
 	ld hl, WasSentToBillsPCText
 	call PrintText
 	ld hl, wMonOrItemNameBuffer

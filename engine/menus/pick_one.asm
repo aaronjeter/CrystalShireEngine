@@ -12,6 +12,7 @@
 ; PICK_ITEMS: item pictures side by side (cards up to PICK_MAX_CARDS items, a plain row
 ; past that), the highlighted item's name and description below.
 ; A asks to confirm; B cancels unless PICK_NO_CANCEL.
+; Code can fill the wPick* options itself and farcall PickOneShow.
 
 ; BG palettes: 0 text, 1 the big picture (PICK_MONS), then one per option
 DEF PAL_PICK_BIG     EQU 1
@@ -44,23 +45,23 @@ PickOne::
 	ld b, a
 	ld h, d
 	ld l, e
-	call .Byte
+	call PickOne_Byte
 	ld [wPickMode], a
-	call .Byte
+	call PickOne_Byte
 	ld [wPickFlags], a
 	ld c, 0
 .entry
 	ld a, c
 	cp MAX_PICK_OPTIONS
 	jr z, .parsed
-	call .Byte
+	call PickOne_Byte
 	ld e, a
-	call .Byte
+	call PickOne_Byte
 	ld d, a
 	and e
 	inc a
 	jr z, .parsed ; pick_end
-	call .Byte ; the level
+	call PickOne_Byte ; the level
 	push bc
 	push hl
 	push af
@@ -104,14 +105,34 @@ PickOne::
 .parsed
 	ld a, c
 	ld [wPickCount], a
+	; fallthrough
+
+PickOneShow::
+; Shows the pick-one screen for the options in wPickMode, wPickFlags, wPickCount,
+; wPickIDs (8-bit IDs) and wPickParams (levels).
+; out: wScriptVar = the option chosen (1 to wPickCount), or 0 if cancelled;
+; with PICK_RETURN_ID, the chosen option's ID instead (still 0 if cancelled)
 	xor a
 	ld [wPickCursor], a
 	call FadeToMenu
 	call PickOneScreen
 	ld [wScriptVar], a
+	and a
+	jmp z, ExitAllMenus
+	ld hl, wPickFlags
+	bit PICK_RETURN_ID_F, [hl]
+	jmp z, ExitAllMenus
+	ld hl, wPickIDs - 1
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	ld a, [hl]
+	ld [wScriptVar], a
 	jmp ExitAllMenus
 
-.Byte:
+PickOne_Byte:
 ; a = the byte at b:hl, hl + 1
 	ld a, b
 	call GetFarByte

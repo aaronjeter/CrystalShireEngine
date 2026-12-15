@@ -140,33 +140,48 @@ Testroom_Guy:
 	end
 
 Testroom_Pick:
+; PICK_RETURN_ID: wScriptVar = the species or item picked (0: cancelled)
 	pickone .Mons3
-	scall .Result
+	scall .MonResult
 	pickone .Mons6
-	scall .Result
+	scall .MonResult
 	pickone .Items3
-	scall .Result
+	scall .ItemResult
 	pickone .Items6
-	scall .Result
+	scall .ItemResult
 	end
 
+.MonResult:
+	iffalse .Cancelled
+	getmonname STRING_BUFFER_3, USE_SCRIPT_VAR
+	sjump .Result
+
+.ItemResult:
+	iffalse .Cancelled
+	getitemname STRING_BUFFER_3, USE_SCRIPT_VAR
 .Result:
 	opentext
-	getnum STRING_BUFFER_3
 	writetext TestroomPickResultText
 	waitbutton
 	closetext
 	end
 
+.Cancelled:
+	opentext
+	writetext TestroomPickCancelledText
+	waitbutton
+	closetext
+	end
+
 .Mons3:
-	pick_header PICK_MONS, PICK_NO_CANCEL
+	pick_header PICK_MONS, PICK_NO_CANCEL | PICK_RETURN_ID
 	pick_mon CHARMANDER, 5
 	pick_mon CYNDAQUIL, 5
 	pick_mon TORCHIC, 5
 	pick_end
 
 .Mons6:
-	pick_header PICK_MONS, 0
+	pick_header PICK_MONS, PICK_RETURN_ID
 	pick_mon BULBASAUR, 10
 	pick_mon SQUIRTLE, 10
 	pick_mon PIKACHU, 15
@@ -176,14 +191,14 @@ Testroom_Pick:
 	pick_end
 
 .Items3:
-	pick_header PICK_ITEMS, 0
+	pick_header PICK_ITEMS, PICK_RETURN_ID
 	pick_item LEFTOVERS
 	pick_item AMULET_COIN
 	pick_item RARE_CANDY
 	pick_end
 
 .Items6:
-	pick_header PICK_ITEMS, 0
+	pick_header PICK_ITEMS, PICK_RETURN_ID
 	pick_item POTION
 	pick_item POKE_BALL
 	pick_item FIRE_STONE
@@ -193,10 +208,14 @@ Testroom_Pick:
 	pick_end
 
 TestroomPickResultText:
-	text "Picked option"
+	text "Picked"
 	line "@"
 	text_ram wStringBuffer3
 	text "."
+	done
+
+TestroomPickCancelledText:
+	text "Cancelled."
 	done
 
 Testroom_Boons:
@@ -311,8 +330,8 @@ TestroomGenerateTeamScript:
 	end
 
 TestroomGiveRandomMon:
-	special TestroomPickMon
-	givepoke 0, 5 ; the species in wScriptVar
+	special TestroomOfferMons
+	givepoke 0, TESTROOM_LEVEL ; the species in wScriptVar
 	end
 
 Testroom_Facility:
@@ -421,4 +440,5 @@ TestRoom_MapEvents:
 	object_event 17, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_AbilityItems, -1
 	object_event 15, 18, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Facility, -1
 	object_event 18, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Boons, -1
-	object_event 14, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Pick, -1
+	; the pick-one screen test (Testroom_Pick), hidden; test_pick_one.py runs its script directly
+	; object_event 14, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Pick, -1

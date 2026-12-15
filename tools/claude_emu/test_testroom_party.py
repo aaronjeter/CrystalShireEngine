@@ -1,10 +1,12 @@
-"""The Test Room's random party NPC (special TestroomPickMon).
+"""The Test Room's random party NPC (specials TestroomOfferMons and TestroomPickMon).
 
     python3 test_testroom_party.py ROM SYM STATE
 
-- npc: with one Pokemon in the party, the NPC's script (yes) fills the party:
-  a starter, then one each from Kanto, Johto, Hoenn and the single-stage list,
-  all level 5, each from its list.
+- npc: with one Pokemon in the party, the NPC's script (yes) opens the pick-one
+  screen once per list, offering three different species from it at level 5; the
+  party fills with the options chosen: a starter, then one each from Kanto, Johto,
+  Hoenn and the single-stage list (the alt form goes to the PC).
+- offer: with five starters in the party, no starter offer includes one of them.
 - reach: 400 draws (or 20 per entry) from each list reach every entry (the old script could never
   give the last entry of most lists).
 - repeat: with five starters in the party, 60 draws from the starter list never
@@ -16,8 +18,7 @@ from battle_test import Game
 
 ROM, SYM, STATE = sys.argv[1:4]
 results = []
-import os
-REPO = os.environ.get('CSE', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+REPO = '/root/cse_pc' if len(sys.argv) < 5 else sys.argv[4]
 
 
 def check(name, ok, info=''):
@@ -64,7 +65,8 @@ def party_indexes(g):
     return [species_index(g, i) for i in g.rd('wPartySpecies', n)]
 
 
-# npc: the real map script through farscall
+# npc: the real map script through farscall; each list opens the pick-one screen
+# with three different species from it; the player takes a different option each time
 g = Game(ROM, SYM, STATE)
 g.seed()
 g.set_party([('MEW', 30, None, ['TACKLE'])], ())
@@ -74,20 +76,67 @@ g.frames(60)
 g.press('A', after=30)   # past the question
 g.frames(30)
 g.press('A', after=30)   # Yes
-for _ in range(80):      # B: past each text, No to each nickname
+offers, chosen = [], []
+for _ in range(120):
     g.frames(20)
-    g.press('B', after=10)
+    if 'A: Choose' in g.screen_text():
+        g.frames(40)   # the screen finishes drawing before it reads the buttons
+        n = g.rd('wPickCount')
+        offer = [species_index(g, i) for i in g.rd('wPickIDs', n)]
+        levels = list(g.rd('wPickParams', n))
+        pick = len(offers) % n
+        for _ in range(pick):
+            g.press('R', after=20)
+        offers.append((offer, levels, g.rd('wPickFlags')))
+        chosen.append(offer[pick])
+        g.press('A', after=40)   # choose
+        g.press('A', after=60)   # Yes
+        continue
+    g.press('B', after=10)   # past each text, No to each nickname
 g.frames(200)
 idx = party_indexes(g)
 names = {g.const16(s): s for lab in ORDER for s in LISTS[lab]}
 got = [names.get(i, i) for i in idx]
-want_lists = ['Starters', 'Kanto', 'Johto', 'Hoenn', 'SingleStage']
-ok = len(idx) == 6 and all(got[k + 1] in LISTS[lab] for k, lab in enumerate(want_lists))
+want_lists = ['Starters', 'Kanto', 'Johto', 'Hoenn', 'SingleStage', 'AltForms']
+check('npc: six pick screens, one per list', len(offers) == 6, len(offers))
+check('npc: each offers three different species from its list',
+      all(len(o) == 3 and len(set(o)) == 3 and all(names.get(i) in LISTS[lab] for i in o)
+          for (o, _, _), lab in zip(offers, want_lists)),
+      [[names.get(i, i) for i in o] for o, _, _ in offers])
+check('npc: offered at level 5, no cancel', all(l == [5] * 3 and f & 1 for _, l, f in offers),
+      [(l, f) for _, l, f in offers])
+ok = len(idx) == 6 and all(got[k + 1] in LISTS[lab] for k, lab in enumerate(want_lists[:5]))
 check('npc: party filled from starter, Kanto, Johto, Hoenn, single-stage lists', ok, got)
+check('npc: each is the option chosen (first, second, third...)', idx[1:] == chosen[:5],
+      (got, [names.get(i, i) for i in chosen]))
 mon1 = g.sym['wPartyMon1'][1]
 size = g.sym['wPartyMon2'][1] - mon1
 levels = [g.rd(f'wPartyMon1Level+{k * size}') for k in range(1, 6)]
 check('npc: new Pokemon are level 5', levels == [5] * 5, levels)
+
+# offer: nothing already in the party is offered (five starters in the party,
+# 12 starter offers through TestroomOfferMons, each read from the pick screen)
+g = Game(ROM, SYM, STATE)
+g.seed(0x5151)
+have = ['CHARMANDER', 'SQUIRTLE', 'BULBASAUR', 'PIKACHU', 'EEVEE']
+g.set_party([(s, 5, None, ['TACKLE']) for s in have], ())
+have_idx = {g.const16(s) for s in have}
+bad, dup = set(), 0
+for _ in range(12):
+    g.run_script(f'\tsetval 0\n{special_cmd(g, "TestroomOfferMons")}\n\tend')
+    for _ in range(30):
+        g.frames(10)
+        if 'A: Choose' in g.screen_text():
+            g.frames(40)
+            break
+    o = [species_index(g, i) for i in g.rd('wPickIDs', g.rd('wPickCount'))]
+    bad |= {names.get(i, i) for i in o if i in have_idx}
+    dup += len(o) != 3 or len(set(o)) != 3
+    g.press('A', after=40)
+    g.press('A', after=120)
+    g.frames(60)
+check('offer: no starter already in the party is offered, three different each time',
+      not bad and not dup, (sorted(bad), dup))
 
 # reach: every entry of every list can come up (12 draws per script, kept in
 # the string buffers by writemem)
