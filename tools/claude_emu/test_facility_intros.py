@@ -10,6 +10,7 @@ usage: test_facility_intros.py ROM SYM STATE
 """
 import sys
 from harness import warp_script
+import battle_test as bt
 from battle_test import Battle, is_party_menu, fill_pocket, item_count as bt_item_count
 import test_facility as T
 
@@ -39,9 +40,11 @@ class Win(Battle):
         hp, mx = g.const('BATTLEMON_HP'), g.const('BATTLEMON_MAX_HP')
         base = g.sym['wBattlerSlots'][1]
         bank = g.sym['wBattlerSlots'][0]
-        for slot in range(4):
+        for slot in range(4):  # P1, P2, E1, E2 in wBattlerSlots
+            enemy = slot >= 2
+            slot = bt.slot_index((bt.SLOT_P1, bt.SLOT_P2, bt.SLOT_E1, bt.SLOT_E2)[slot])
             a = base + slot * size + mon
-            if slot >= 2:
+            if enemy:
                 if g.rd(f'wBattlerSlots+{slot * size + mon + hp}', 2) != [0, 0]:
                     g.wr(f'wBattlerSlots+{slot * size + mon + hp}', [0, 1])
             else:
@@ -52,7 +55,7 @@ class Win(Battle):
             g.wr('wBattleMonHP', g.rd('wBattleMonMaxHP', 2))
         # the foes hit for almost nothing: attack and special attack 1
         st = g.const('BATTLEMON_STATS')
-        for slot in (2, 3):
+        for slot in (bt.slot_index(bt.SLOT_E1), bt.slot_index(bt.SLOT_E2)):
             for k in (0, 3):  # attack, special attack
                 g.wr(f'wBattlerSlots+{slot * size + mon + st + k * 2}', [0, 1])
         for k in (0, 3):

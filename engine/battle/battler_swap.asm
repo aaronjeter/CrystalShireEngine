@@ -107,7 +107,7 @@ GetBattlerSlotAddress::
 ; Preserves bc and de.
 	push de
 	ld de, BATTLER_SLOT_SIZE
-	slot_bits
+	call BattlerSlotIndex
 	jr z, .got_slot
 .loop
 	add hl, de
@@ -117,6 +117,17 @@ GetBattlerSlotAddress::
 	ld de, wBattlerSlots
 	add hl, de
 	pop de
+	ret
+
+BattlerSlotIndex:
+; a = the place of slot a among the stored slots (P1-P3: 0-2, E1-E3: 3-5); z if 0.
+; Preserves bc, de and hl.
+	slot_bits
+	cp BATTLER_SLOT_E1
+	jr c, .got_index
+	dec a
+.got_index
+	and a
 	ret
 
 ReadBattlerSlotByte::
@@ -180,7 +191,7 @@ BattlerSlotMask::
 	ret
 
 .masks
-	db 1 << BATTLER_SLOT_P1, 1 << BATTLER_SLOT_P2, 1 << BATTLER_SLOT_E1, 1 << BATTLER_SLOT_E2
+	db 1 << 0, 1 << 1, 1 << 2, 1 << 3, 1 << 4, 1 << 5, 1 << 6, 1 << 7
 
 WildDoubleFleeSpeed::
 ; Fleeing a wild double battle: hEnemyMonSpeed = the faster foe's Speed.
@@ -224,9 +235,9 @@ SwapInBattlerSlot::
 ; Returns a = the slot that was loaded before (a itself if it already was), so calling this
 ; again with that slot restores it. Clobbers bc, de and hl.
 ; If the battler loaded there was an ally of the other side's, loaded as a target
-; (CrossLoadAlly), it goes back to its slot and bit 2 of the slot returned is set: calling
-; this with it loads that ally into the other side's area again.
-	bit 2, a
+; (CrossLoadAlly), it goes back to its slot and BATTLER_SLOT_ALLY_F of the slot returned is
+; set: calling this with it loads that ally into the other side's area again.
+	bit BATTLER_SLOT_ALLY_F, a
 	jr nz, .ally
 	ld c, a
 	call BattlerSlotArea
@@ -252,7 +263,7 @@ SwapInBattlerSlot::
 	ld a, [de]
 	jr z, .swap
 	; an ally of the other side's is loaded there
-	or 4
+	or 1 << BATTLER_SLOT_ALLY_F
 	call EndCrossLoad
 	ld b, a
 	ld a, [de]
@@ -1165,7 +1176,7 @@ LoadBattlerSlot::
 	; fallthrough
 
 BattlerSlotCopy:
-; c: slot in bits 0-1; bit 7 set: load (slot -> live), else save (live -> slot);
+; c: slot in bits 0-2; bit 7 set: load (slot -> live), else save (live -> slot);
 ; bit 5 set: to or from the other side's live variables, only the fields both sides have.
 ; Live WRAMX variables are in BANK(wEnemyMon); the slots are in BANK(wBattlerSlots).
 	ldh a, [rSVBK]
@@ -1173,17 +1184,16 @@ BattlerSlotCopy:
 	; bit 4 = the live variables' side
 	res 4, c
 	ld a, c
-	rrca
-	rrca
-	rrca
-	rrca ; bit 5 -> bit 1
+rept 5 - BATTLER_SLOT_ENEMY_F
+	rrca ; bit 5 -> the side's bit
+endr
 	xor c
 	bit BATTLER_SLOT_ENEMY_F, a
 	jr z, .got_live_side
 	set 4, c
 .got_live_side
 	ld a, c
-	slot_bits
+	call BattlerSlotIndex
 	ld hl, wBattlerSlots
 	ld de, BATTLER_SLOT_SIZE
 	jr z, .got_slot
@@ -1339,7 +1349,15 @@ SnapshotTurnStartMons::
 	ld hl, BSLOT_PARTY_INDEX
 	call ReadBattlerVar
 .store
+	ld b, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wTurnStartMons)
+	ldh [rSVBK], a
+	ld a, b
 	ld [de], a
+	pop af
+	ldh [rSVBK], a
 	inc de
 	inc c
 	ld a, c
@@ -1363,7 +1381,13 @@ EnteredThisTurn::
 	ld c, [hl]
 	ld hl, wTurnStartMons
 	add hl, bc
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wTurnStartMons)
+	ldh [rSVBK], a
 	ld b, [hl]
+	pop af
+	ldh [rSVBK], a
 	ldh a, [hBattleTurn]
 	and a
 	ld a, [wCurBattleMon]
@@ -1634,12 +1658,14 @@ TrappedByAbility::
 	jr .done
 
 .doubles
-	; the foes' slots: 2 and 3 for the player's battler, 0 and 1 for the enemy's
+	; the foes' first two slots
 	ld a, b
 	rlca
 	xor 1
 	and 1
+rept BATTLER_SLOT_ENEMY_F
 	add a
+endr
 	ld c, a
 	call ForEachSlotAbility
 	jr c, .done

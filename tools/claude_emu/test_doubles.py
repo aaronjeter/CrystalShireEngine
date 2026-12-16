@@ -15,7 +15,7 @@ import os
 import sys
 import battle_test as bt
 
-P1, P2, E1, E2 = range(4)
+P1, P2, E1, E2 = bt.SLOT_P1, bt.SLOT_P2, bt.SLOT_E1, bt.SLOT_E2
 WIN, LOSE = 0, 1
 
 
@@ -90,7 +90,7 @@ def slot_reader(g):
 
     def rd(slot, label, n=1):
         w = g.wram_full()
-        i = bank * 0x1000 + base - 0xD000 + slot * size + by[A(label)]
+        i = bank * 0x1000 + base - 0xD000 + bt.slot_index(slot) * size + by[A(label)]
         return list(w[i:i + n])
     return rd
 
@@ -123,13 +123,13 @@ class View:
     def get(self, rec, slot, plabel, elabel=None, n=1):
         """Slot's variable: plabel for the player's slots, elabel (default: plabel with
         Player/Battle swapped for Enemy) for the enemy's."""
-        side = slot >> 1
+        side = bt.slot_side(slot)
         label = plabel if side == 0 else (elabel or plabel.replace('wPlayer', 'wEnemy').replace('wBattleMon', 'wEnemyMon'))
         if self.areas(rec)[side] == slot:
             return self.live(rec, label, n)
         a = self.A(label)
         k = max(k for k in self.keys if k <= a)
-        o = slot * self.size + self.by[k] + a - k
+        o = bt.slot_index(slot) * self.size + self.by[k] + a - k
         return rec['wBattlerSlots'][o:o + n]
 
     def hp(self, rec, slot):
@@ -137,7 +137,7 @@ class View:
         return h[0] << 8 | h[1]
 
     def party_index(self, rec, slot):
-        if slot >> 1 == 0 and self.areas(rec)[0] == slot:
+        if bt.slot_side(slot) == 0 and self.areas(rec)[0] == slot:
             return rec['wCurBattleMon']
         return self.get(rec, slot, 'wCurBattleMon', 'wCurOTMon')[0]
 
@@ -1801,7 +1801,7 @@ def run_case(rom, sym, state, name, shot_dir=None, shots_dir=None):
         if not ex:
             return
         want('wAreaSlots', g.rd('wAreaSlots', 2), [P1, E1])
-        want('wEmptyBattlerSlots', g.rd('wEmptyBattlerSlots'), ex['empty'])
+        want('wEmptyBattlerSlots', g.rd('wEmptyBattlerSlots') & ~bt.CLOSED_SLOTS, ex['empty'])
         want('wFieldMons', tuple(g.rd('wFieldMons', 2)), ex['field'])
         want('P1 party index', g.rd('wCurBattleMon'), 0)
         want('E1 party index', g.rd('wCurOTMon'), 0)

@@ -23,7 +23,7 @@ MACRO ___check_battler_slots
 	adc h
 	sub e
 	ld d, a
-	ld a, NUM_BATTLER_SLOTS
+	ld a, NUM_BATTLERS
 	ld [wTempLoopCounter], a
 .battler_slot_loop\@
 	ld a, [de]

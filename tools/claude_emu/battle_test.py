@@ -301,6 +301,40 @@ class Game(H):
         raise RuntimeError('battle did not start')
 
 
+# ---------------------------------------------------------------- battler slots
+def _slot_consts():
+    """BATTLER_SLOT_* from constants/battle_constants.asm."""
+    out, n, on = {}, 0, False
+    for l in open(os.path.join(CSE, 'constants/battle_constants.asm'), encoding='latin-1'):
+        l = l.split(';')[0].strip()
+        if l.startswith('const BATTLER_SLOT_'):
+            out[l.split()[1][len('BATTLER_SLOT_'):]] = n
+            n, on = n + 1, True
+        elif on and l == 'const_skip':
+            n += 1
+        elif on and l.startswith('DEF '):
+            break
+    return out
+
+
+SLOTS = _slot_consts()
+SLOT_P1, SLOT_P2, SLOT_E1, SLOT_E2 = (SLOTS[k] for k in ('P1', 'P2', 'E1', 'E2'))
+SIX_SLOTS = 'P3' in SLOTS  # slots 0-2 and 4-6; else 0-1 and 2-3
+STORED_SLOTS = 6 if SIX_SLOTS else 4
+# the slots a double battle never fills: always set in wEmptyBattlerSlots
+CLOSED_SLOTS = (1 << SLOTS['P3'] | 1 << 3 | 1 << SLOTS['E3']) if SIX_SLOTS else 0
+
+
+def slot_side(slot):
+    """0: the player's, 1: the enemy's."""
+    return int(slot >= SLOT_E1)
+
+
+def slot_index(slot):
+    """A slot's place in wBattlerSlots."""
+    return slot - (slot >> 2) if SIX_SLOTS else slot
+
+
 # ---------------------------------------------------------------- recording
 REGIONS = [('wBattle', 'wBattleEnd'), ('wEnemyMon', 'wBattleMode')]
 SINGLES = ['wBattleMode', 'wCurBattleMon', 'wBattlePlayerAction', 'wBattleResult', 'wOTPartyCount', 'wPartyCount']
@@ -318,7 +352,7 @@ def record(g):
     if 'wDoubleBattle' in g.sym.d and g.rd('wDoubleBattle'):  # doubles only, so singles records don't change
         for a, b in DOUBLES_REGIONS:
             r[a] = g.rd(a, g.sym[b][1] - g.sym[a][1])
-        r['wBattlerSlots'] = g.rd('wBattlerSlots', 4 * g.slot_size())
+        r['wBattlerSlots'] = g.rd('wBattlerSlots', STORED_SLOTS * g.slot_size())
     return r
 
 
@@ -549,7 +583,7 @@ class Battle:
                 # double battles: the target menu ("<move> on" / "▶<foe>"; phase 2's was "Target:")
                 # (0 = E1, 1 = E2, 2 = the ally; the other foe if that foe isn't out)
                 cur = self.target + 1
-                if cur < 3 and g.rd('wEmptyBattlerSlots') >> (cur + 1) & 1:
+                if cur < 3 and g.rd('wEmptyBattlerSlots') >> (SLOT_E1 + cur - 1) & 1:
                     cur ^= 3
                 g.wr('wMenuCursorY', cur)
                 g.press('A', after=4)

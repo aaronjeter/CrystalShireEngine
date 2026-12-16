@@ -112,7 +112,7 @@ def refiller(g):
 
     def slot_i(slot, label):
         k = max(k for k in by if k <= A(label))
-        return bank * 0x1000 + base - 0xD000 + slot * size + by[k] + A(label) - k
+        return bank * 0x1000 + base - 0xD000 + bt.slot_index(slot) * size + by[k] + A(label) - k
 
     def slot_wr(slot, label, vals):
         w, i = g.wram_full(), slot_i(slot, label)

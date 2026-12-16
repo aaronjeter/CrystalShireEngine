@@ -339,14 +339,21 @@ DEF BATTLE_STRUCT_LENGTH EQU _RS
 	const_def
 	const BATTLER_SLOT_P1 ; 0
 	const BATTLER_SLOT_P2 ; 1
-	const BATTLER_SLOT_E1 ; 2
-	const BATTLER_SLOT_E2 ; 3
-DEF NUM_BATTLER_SLOTS EQU const_value
-DEF BATTLER_SLOT_ENEMY_F EQU 1 ; set for the enemy's slots
+	const BATTLER_SLOT_P3 ; 2
+	const_skip            ; 3: not a slot
+	const BATTLER_SLOT_E1 ; 4
+	const BATTLER_SLOT_E2 ; 5
+	const BATTLER_SLOT_E3 ; 6
+DEF NUM_BATTLER_SLOTS EQU const_value ; slot numbers: a table or array by slot has this many entries
+DEF BATTLER_SLOT_ENEMY_F EQU 2 ; set for the enemy's slots
 DEF BATTLER_SLOT_ENEMY EQU 1 << BATTLER_SLOT_ENEMY_F
-DEF BATTLER_SIDE_SLOTS EQU NUM_BATTLER_SLOTS / 2 ; slots a side
-DEF BATTLER_SLOT_MASK EQU NUM_BATTLER_SLOTS - 1 ; the bits of a slot number, where flags are packed above it
-DEF ALL_BATTLER_SLOTS EQU (1 << NUM_BATTLER_SLOTS) - 1 ; every slot, as a mask
+DEF BATTLER_SIDE_SLOTS EQU 3 ; slots a side
+DEF NUM_BATTLERS EQU 2 * BATTLER_SIDE_SLOTS ; battlers at most: the stored slots, the action list
+DEF BATTLER_SLOT_ALLY_F EQU 3 ; SwapInBattlerSlot's result: an ally was loaded as a target
+DEF BATTLER_SLOT_MASK EQU %111 ; the bits of a slot number, where flags are packed above it
+DEF ALL_BATTLER_SLOTS EQU %111 << BATTLER_SLOT_P1 | %111 << BATTLER_SLOT_E1 ; every slot, as a mask
+; the slots a double battle never fills (marked empty for the whole battle)
+DEF DOUBLES_CLOSED_SLOTS EQU 1 << BATTLER_SLOT_P3 | 1 << 3 | 1 << BATTLER_SLOT_E3
 
 ; Spread moves in double battles (wDoublesSpread bits; see DoublesRunAction)
 DEF DOUBLES_SPREAD_ACTIVE_F EQU 0 ; a spread move with more than one target out

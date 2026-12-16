@@ -31,8 +31,10 @@ DoublesAnimSlotCenters:
 	table_width 2
 	db  3 * TILE_WIDTH + 8, 10 * TILE_WIDTH + 16 ; BATTLER_SLOT_P1: 6x6 at (0, 7)
 	db  9 * TILE_WIDTH + 8, 10 * TILE_WIDTH + 16 ; BATTLER_SLOT_P2: 6x6 at (6, 7)
+	ds 2 * 2, 0 ; BATTLER_SLOT_P3, slot 3
 	db 19 * TILE_WIDTH / 2 + 8, 7 * TILE_WIDTH / 2 + 16 ; BATTLER_SLOT_E1: 7x7 at (6, 0)
 	db 33 * TILE_WIDTH / 2 + 8, 7 * TILE_WIDTH / 2 + 16 ; BATTLER_SLOT_E2: 7x7 at (13, 0)
+	ds 2, 0 ; BATTLER_SLOT_E3
 	assert_table_length NUM_BATTLER_SLOTS
 
 DoublesBlendTable:
@@ -87,13 +89,16 @@ DoublesAnimSidePoint:
 	ld a, [wEmptyBattlerSlots]
 	bit 0, c
 	jr z, .got_empty
+rept BATTLER_SLOT_E1
 	rrca
-	rrca
+endr
 .got_empty
-	and %11
+	and %11 ; (the two slots of a double battle)
 	jr nz, .one
 	ld a, c
+rept BATTLER_SLOT_ENEMY_F
 	add a ; the side's first slot
+endr
 	push af
 	call DoublesAnimSlotCenter
 	pop af
@@ -258,6 +263,8 @@ DoublesAnimAreaPal::
 	table_width 1
 	db PAL_BATTLE_BG_PLAYER ; BATTLER_SLOT_P1
 	db PAL_BATTLE_BG_5      ; BATTLER_SLOT_P2
+	ds 2, 0                 ; BATTLER_SLOT_P3, slot 3
 	db PAL_BATTLE_BG_ENEMY  ; BATTLER_SLOT_E1
 	db PAL_BATTLE_BG_6      ; BATTLER_SLOT_E2
+	db 0                    ; BATTLER_SLOT_E3
 	assert_table_length NUM_BATTLER_SLOTS

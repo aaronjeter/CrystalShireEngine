@@ -68,10 +68,10 @@ MACRO cphl16
 .done\@
 ENDM
 
-; Battler slot arithmetic (BATTLER_SLOT_*: two slots a side). Each works on the slot in a.
+; Battler slot arithmetic (BATTLER_SLOT_*). Each works on the slot in a.
 
 MACRO slot_partner
-; the other slot on its side
+; the other slot on its side, in a double battle
 	xor 1
 ENDM
 
@@ -88,7 +88,9 @@ ENDM
 MACRO slot_side
 ; its side: 0 the player's, 1 the enemy's
 	and BATTLER_SLOT_ENEMY
+rept BATTLER_SLOT_ENEMY_F
 	rrca
+endr
 ENDM
 
 MACRO slot_bits

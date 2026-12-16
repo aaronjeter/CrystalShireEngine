@@ -43,7 +43,7 @@ SupportSlotEmpty:
 SupportSlotMask:
 ; a = 1 << (slot a). Preserves bc, de and hl.
 	push bc
-	and %11
+	slot_bits
 	ld b, a
 	ld a, 1
 	jr z, .done

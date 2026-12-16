@@ -64,7 +64,9 @@ Check_Entrance_Ability:
 	xor a ; EntranceFoeAnim plays the animation for the first foe only
 	ld [wDoublesSpread], a
 	ld a, c
+rept BATTLER_SLOT_ENEMY_F
 	add a ; the foes' first slot (P1 or E1)
+endr
 	ld c, a
 	call .foe
 	inc c

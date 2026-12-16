@@ -9,6 +9,10 @@ InitDoubleBattleSlots:
 	ld a, [wDoubleBattle]
 	and a
 	ret z
+	ld hl, wEmptyBattlerSlots
+	ld a, [hl]
+	or DOUBLES_CLOSED_SLOTS
+	ld [hl], a
 	ld a, BATTLER_SLOT_P2
 	farcall SaveBattlerSlot
 	ld a, BATTLER_SLOT_E2
@@ -315,7 +319,7 @@ DoublesForEachBattlerPair:
 	pop bc
 	inc c
 	ld a, c
-	cp NUM_BATTLER_SLOTS
+	cp NUM_BATTLERS
 	jr nz, .loop
 	ret
 
@@ -630,9 +634,9 @@ DoublesComputeSpeedOrder:
 ; wDoublesSpeedOrder = the slots with a battler, fastest first (random ties), $ff after them.
 	ld hl, wDoublesSpeedOrder
 	ld a, $ff
+rept NUM_BATTLERS - 1
 	ld [hli], a
-	ld [hli], a
-	ld [hli], a
+endr
 	ld [hl], a
 	ld hl, wDoublesSpeedOrder
 	lb bc, 0, BATTLER_SLOT_P1
@@ -750,7 +754,11 @@ DoublesCompareKeys:
 
 DoublesKeyAddr:
 ; hl = the keys of slot a. Preserves bc and de.
-	and %11
+	slot_bits
+	cp BATTLER_SLOT_E1
+	jr c, .got_index
+	dec a
+.got_index
 	add a
 	add a
 	add LOW(wDoublesOrderKeys)
@@ -1400,7 +1408,7 @@ DoublesLoadTarget:
 	call DoublesIsSlotEmpty
 	jr nz, .default
 	call BattleRandom
-	and BATTLER_SIDE_SLOTS - 1
+	and 1 ; one of the two
 	add b
 	farcall FollowMeRedirect
 .load
@@ -1501,7 +1509,9 @@ DoublesCheckFaints:
 	ret c
 	ld a, b
 .side
-	add a
+rept BATTLER_SLOT_ENEMY_F
+	add a ; the side's first slot
+endr
 	ld c, a
 	call .slot
 	ret c
@@ -1738,6 +1748,10 @@ DoublesReplaceFainted:
 	ld a, c
 	call DoublesIsSlotEmpty
 	jr z, .next
+	call DoublesSlotMask
+	and DOUBLES_CLOSED_SLOTS
+	jr nz, .next
+	ld a, c
 	call DoublesSideHasBench
 	jr nc, .next
 	push bc
@@ -1937,7 +1951,7 @@ DoublesEntrances:
 	pop bc
 	inc c
 	ld a, c
-	cp NUM_BATTLER_SLOTS
+	cp NUM_BATTLERS
 	jr nz, .loop
 	xor a
 	ld [wDoublesNewMons], a
@@ -1948,7 +1962,7 @@ DoublesEntrances:
 DoublesSlotMask:
 ; a = 1 << slot a. Preserves bc, de and hl.
 	push bc
-	and %11
+	slot_bits
 	ld b, a
 	ld a, 1
 	jr z, .done

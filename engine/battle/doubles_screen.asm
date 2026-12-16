@@ -94,12 +94,16 @@ DoublesSlotGeometry:
 	; BATTLER_SLOT_P2
 	db  6,  7, 6, $dc, PAL_BATTLE_BG_5 | VRAM_BANK_1
 	db 12, 11, 8, $69, PAL_BATTLE_BG_TEXT
+	; BATTLER_SLOT_P3, slot 3: not on this screen
+	ds 2 * DSG_LENGTH, 0
 	; BATTLER_SLOT_E1
 	db  6,  0, 7, $00, PAL_BATTLE_BG_ENEMY
 	db  0,  1, 6, $55, PAL_BATTLE_BG_ENEMY_HP
 	; BATTLER_SLOT_E2
 	db 13,  0, 7, $ab, PAL_BATTLE_BG_6 | VRAM_BANK_1
 	db  0,  3, 6, $5b, PAL_BATTLE_BG_EXP
+	; BATTLER_SLOT_E3: not on this screen
+	ds DSG_LENGTH, 0
 	assert_table_length NUM_BATTLER_SLOTS
 	assert $ab + 7 * 7 == $dc && $dc + 6 * 6 == $100 ; E2 and P2 end vTiles4
 	assert $7f + ($ab - $80) >= DOUBLES_MAX_PIC_TILES ; the frames end below E2 (GetAnimatedEnemyFrontpic)
@@ -863,6 +867,8 @@ DoublesBuildAttrmap:
 	ld a, [hli]
 	ld b, a
 	ld a, [hli]
+	and a
+	jr z, .next ; a slot that isn't on this screen
 	ld d, a ; size
 	inc hl
 	ld a, [hli]
@@ -892,6 +898,7 @@ DoublesBuildAttrmap:
 	ld c, d
 	ld a, e
 	call .FillBox
+.next
 	pop af
 	dec a
 	cp -1

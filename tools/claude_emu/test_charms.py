@@ -217,7 +217,7 @@ if want('doubles'):
         # E2 is stored (P1 and E1 are loaded at P1's first menu): its OT party struct and slot
         g.wr(f'wOTPartyMon1+{PSIZE + MON_CHARM}', CHARMS['LEVITATE'])
         off = by[g.sym['wBattleMon'][1]] + g.sym['wBattleMonCharm'][1] - g.sym['wBattleMon'][1]
-        g.wr(f'wBattlerSlots+{td.E2 * size + off}', CHARMS['LEVITATE'])
+        g.wr(f'wBattlerSlots+{bt.slot_index(td.E2) * size + off}', CHARMS['LEVITATE'])
     recs = DoublesBattle(g, [('move', 0), ('move', 0)] * 40, on_first=e2_levitate).run()
     v = td.View(g)
     t = td.turns(recs, v)

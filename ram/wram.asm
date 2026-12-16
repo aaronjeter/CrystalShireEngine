@@ -618,7 +618,7 @@ wExpRecipients:: db ; argument of GiveExperiencePoints: party mons to give EXP t
 ; The turn's action list (RunBattleActions): entries of battler slot, BATTLEPLAYERACTION_*
 wNumBattleActions:: db
 wCurBattleAction:: db
-wBattleActions:: ds NUM_BATTLER_SLOTS * 2
+wBattleActions:: ds NUM_BATTLERS * 2
 
 ; Real side of the battler in each area, as area XOR bit 0 of this (0 in singles; see
 ; GetAreaSide). Nonzero while an ally is loaded there (CrossLoadAlly): the slot of the foe
@@ -630,7 +630,7 @@ wDoubleBattle:: db ; nonzero in a double battle
 wAreaSlots:: ds 2 ; battler slot loaded in the player's area, the enemy's area
 wEmptyBattlerSlots:: db ; mask of battler slots (1 << BATTLER_SLOT_*) with no battler
 wFieldMons:: ds 2 ; the player's, the enemy's party mons on the field (bit = party index)
-wPartyMonSwap:: db ; bit 7 set: SwapInPlayerPartyMon swapped a stored battler in; bits 0-1: the slot to load back
+wPartyMonSwap:: db ; bit 7 set: SwapInPlayerPartyMon swapped a stored battler in; bits 0-2: the slot to load back
 
 ; Per-battler links (BATTLER_LINK_*), in BattlerSwapList like the variables in wBattle
 wPlayerBattlerLinks:: ds NUM_BATTLER_LINKS
@@ -643,8 +643,7 @@ wEnemyFutureSightTarget:: db
 
 ; Double battle turn state (engine/battle/doubles.asm)
 wDoublesActions:: ds NUM_BATTLER_SLOTS ; each slot's action this turn (BATTLEPLAYERACTION_*)
-wDoublesOrderKeys:: ds NUM_BATTLER_SLOTS * 4 ; per slot: move class/priority, Quick Claw, Speed (big-endian)
-wDoublesSpeedOrder:: ds NUM_BATTLER_SLOTS ; the slots with a battler, fastest first ($ff after them)
+wDoublesSpeedOrder:: ds NUM_BATTLERS ; the slots with a battler, fastest first ($ff after them)
 wDoublesActed:: db ; mask of the slots that have acted this turn
 wDoublesMenuBack:: db ; bit 0: B goes back from the battle menu (P2's); bit 7: it was pressed
 wDoublesP1Chose:: db ; P1 chose a move in the battle menu this turn
@@ -686,6 +685,10 @@ wSAICandAbility:: db
 wSAIBestMove:: ds 2 ; power, type byte of the move behind wSAIBestDmg
 wSAIPredicted:: ds 2 ; the player's predicted move (power, type byte); power 0: none
 wSAIStayScore:: db ; AIShouldSwitch: the active Pokemon's score, after SAI_StayAdjust
+NEXTU
+; The keys a turn's or the Speed order is sorted by (DoublesSortSlots), per stored slot: move
+; class/priority, Quick Claw, Speed (big-endian). Only live while an order is worked out.
+wDoublesOrderKeys:: ds NUM_BATTLERS * 4
 ENDU
 wDoublesAnimMap:: ds 5 ; DANIM_*: battle animation objects' shift (engine/battle_anims/doubles_anims.asm)
 wDoublesAnimWindow:: db ; DOUBLES_WINDOW_* flags: a per-line effect's partner pic is on the window (engine/battle_anims/doubles_window.asm)
@@ -705,9 +708,6 @@ wDoublesAIFocus:: db ; bits 0-3: with the planned attack, the move should knock 
 wDoublesAIGuarded:: db ; bit 0: foe A may use Protect (seen using it, not used last turn); bit 1: foe B
 wDoublesAIThreat:: db ; the fewest hits a foe needs to knock the choosing enemy out
 wDoublesAISelf:: db ; the choosing enemy's slot
-; Each battler slot's party index at the start of the turn ($ff: empty), singles too
-; (SnapshotTurnStartMons; Speed Boost skips a battler that entered this turn)
-wTurnStartMons:: ds NUM_BATTLER_SLOTS
 ; Knock Off: party mons whose held item is suppressed for the rest of the battle
 ; (bit = party index; the player's byte, then the enemy's)
 wKnockedOffMons:: ds 2
@@ -2981,9 +2981,13 @@ wWeatherFadeStartPals:: ds 16 palettes ; displayed BG + object palettes when a b
 
 SECTION "Battler Slots", WRAMX, BANK[5]
 
-; Saved per-battler variables of the four battler slots (P1, P2, E1, E2) for double battles.
-; See BattlerSwapList in engine/battle/battler_swap.asm.
-wBattlerSlots:: ds NUM_BATTLER_SLOTS * BATTLER_SLOT_SIZE
+; Saved per-battler variables of the battler slots (P1-P3, then E1-E3: GetBattlerSlotAddress)
+; for double battles. See BattlerSwapList in engine/battle/battler_swap.asm.
+wBattlerSlots:: ds NUM_BATTLERS * BATTLER_SLOT_SIZE
+
+; Each battler slot's party index at the start of the turn ($ff: empty), singles too
+; (SnapshotTurnStartMons; Speed Boost skips a battler that entered this turn)
+wTurnStartMons:: ds NUM_BATTLER_SLOTS
 
 ; the color ForceUpdateCGBPals shows instead of white in the BG palettes (0: none; SetFieldTint).
 ; (Not next to "GBC Video": battle animations clear the whole page of wLYOverridesBackup.)

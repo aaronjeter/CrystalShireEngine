@@ -63,8 +63,8 @@ def build_p2(g, status=0, hp=None, speed_div=1):
     for i, v in enumerate(slot):
         g.wr(f'wBattlerSlots+{base - g.sym["wBattlerSlots"][1] + i}', v)
     g.wr('wDoubleBattle', 1)
-    g.wr('wAreaSlots', [0, 2])
-    g.wr('wEmptyBattlerSlots', 1 << 3)
+    g.wr('wAreaSlots', [bt.SLOT_P1, bt.SLOT_E1])
+    g.wr('wEmptyBattlerSlots', 1 << bt.SLOT_E2 | bt.CLOSED_SLOTS)
     g.wr('wPartyMonSwap', 0)
     return by
 
@@ -122,7 +122,7 @@ def main():
     probs = bt.check_slots(recs, rom, sy)
     hp_after = menus[1]['wBattlerSlots'][1 * g.slot_size() + b.by[sy['wBattleMon'][1]] + sy['wBattleMonHP'][1] - sy['wBattleMon'][1]:][:2]
     d = menus[1]['wDoubleBattle']
-    fails += not report('potion', not probs and hp_after == [0, 40] and d[1:3] == [0, 2] and recs[1]['wCurBattleMon'] == 0,
+    fails += not report('potion', not probs and hp_after == [0, 40] and d[1:3] == [bt.SLOT_P1, bt.SLOT_E1] and recs[1]['wCurBattleMon'] == 0,
                         f'slot HP {hp_after}, area slots {d[1:3]}, problems {probs[:2]}')
 
     # 2. Heal Bell cures the stored partner and recalculates its stats (paralysis Speed)
@@ -138,7 +138,7 @@ def main():
     sp = menus[1]['wBattlerSlots'][so:so + 2]
     psize = A('wPartyMon2') - A('wPartyMon1')
     party_sp = menus[1]['wPartyMons'][psize + A('wPartyMon1Speed') - A('wPartyMon1'):][:2]
-    fails += not report('heal_bell', not probs and sp == party_sp and menus[1]['wDoubleBattle'][1:3] == [0, 2],
+    fails += not report('heal_bell', not probs and sp == party_sp and menus[1]['wDoubleBattle'][1:3] == [bt.SLOT_P1, bt.SLOT_E1],
                         f'slot Speed {sp} party Speed {party_sp}, problems {probs[:2]}')
 
     # 3. EXP: the stored P2 levels up (and learns a move); P1 stays loaded
@@ -159,7 +159,7 @@ def main():
     p1_lv = menus[1]['wBattle'][A('wBattleMonLevel') - A('wBattle')]
     grew = any('grew to' in m for m in menus[1]['log'])
     fails += not report('exp', not probs and lv_party > 5 and lv_slot == lv_party and mv_slot == mv_party
-                        and p1_lv == 60 and menus[1]['wDoubleBattle'][1:3] == [0, 2] and menus[1]['wCurBattleMon'] == 0 and grew,
+                        and p1_lv == 60 and menus[1]['wDoubleBattle'][1:3] == [bt.SLOT_P1, bt.SLOT_E1] and menus[1]['wCurBattleMon'] == 0 and grew,
                         f'party lv {lv_party} slot lv {lv_slot}, moves {mv_party} / {mv_slot}, P1 lv {p1_lv}, grew text {grew}, problems {probs[:2]}')
 
     # 4. On the field (install D): switching to the mon out in P2 is refused ("already out")

@@ -141,7 +141,7 @@ def case_win():
         seen['double'] = g.rd('wDoubleBattle')
         seen['mode'] = g.rd('wBattleMode')
         seen['ot'] = g.rd('wOTPartyCount', 3)
-        seen['empty'] = g.rd('wEmptyBattlerSlots')
+        seen['empty'] = g.rd('wEmptyBattlerSlots') & ~bt.CLOSED_SLOTS
         psize = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
         seen['lv'] = [g.rd(f'wOTPartyMon1Level+{i * psize}') for i in range(2)]
         seen['rules'] = g.rd('wNuzlockeEncounter')
@@ -186,7 +186,7 @@ def case_solo():
     seen = {}
 
     def first(g):
-        seen['empty'] = g.rd('wEmptyBattlerSlots')
+        seen['empty'] = g.rd('wEmptyBattlerSlots') & ~bt.CLOSED_SLOTS
     g, recs = wild_double([('MACHOP', 14, None, ['KARATE_CHOP'])], 'PIDGEY', 3, 'RATTATA', 3,
                           [('move', 0, 0), ('move', 0, 1)] * 6, on_first=first)
     check('solo: 1v2 (P2 empty)', seen.get('empty') == 2, seen)
@@ -422,7 +422,7 @@ def case_catch():
     seen = []
 
     def first(g):
-        seen.append(g.rd('wEmptyBattlerSlots'))
+        seen.append(g.rd('wEmptyBattlerSlots') & ~bt.CLOSED_SLOTS)
     g, recs = wild_double([('MACHOP', 14, None, ['KARATE_CHOP'])], 'PIDGEY', 3, 'RATTATA', 3,
                           [('throw', 'MASTER_BALL', 1)] + [('move', 0, 0)] * 6, items=[('MASTER_BALL', 5)],
                           on_first=first)

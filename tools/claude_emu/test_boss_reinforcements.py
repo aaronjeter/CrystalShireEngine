@@ -9,6 +9,7 @@ usage: test_boss_reinforcements.py ROM SYM STATE [case ...]
 Cases: start, fight, ball, single
 """
 import sys
+import battle_test as bt
 from battle_test import Game, SCENE_OFF
 from test_wild_doubles import WildBattle, logs
 
@@ -78,7 +79,7 @@ def case_start():
     def first():
         seen['double'] = g.rd('wDoubleBattle')
         seen['ot'] = ot(g)
-        seen['empty'] = g.rd('wEmptyBattlerSlots')
+        seen['empty'] = g.rd('wEmptyBattlerSlots') & ~bt.CLOSED_SLOTS
         seen['bars'] = g.rd('wBossBarsLeft')
     b = WildBattle(g, [('run',)], on_first=first)
     recs = b.run()
@@ -100,7 +101,7 @@ def case_fight():
     seen = []
 
     def each():
-        seen.append((ot(g)[0], g.rd('wBossBarsLeft'), g.rd('wEmptyBattlerSlots')))
+        seen.append((ot(g)[0], g.rd('wBossBarsLeft'), g.rd('wEmptyBattlerSlots') & ~bt.CLOSED_SLOTS))
     # P1 hits the boss, P2 the ally
     b = WildBattle(g, [('move', 0, 0), ('move', 0, 1)] * 12)
     b.on_menu = each

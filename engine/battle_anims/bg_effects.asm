@@ -2970,10 +2970,12 @@ BGEffect_DoublesPicShift:
 	db $31 - $31 ; BATTLER_SLOT_P1
 	dw (7 - 6) * SCREEN_WIDTH + (6 - 2)
 	db $dc - $31 ; BATTLER_SLOT_P2
+	ds 2 * 3, 0 ; BATTLER_SLOT_P3, slot 3
 	dw (0 - 0) * SCREEN_WIDTH + (6 - 12)
 	db $00 - $00 ; BATTLER_SLOT_E1
 	dw (0 - 0) * SCREEN_WIDTH + (13 - 12)
 	db $ab - $00 ; BATTLER_SLOT_E2
+	ds 3, 0 ; BATTLER_SLOT_E3
 	assert_table_length NUM_BATTLER_SLOTS
 
 BGEffect_CheckBattleTurn:
