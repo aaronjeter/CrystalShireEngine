@@ -93,17 +93,15 @@ PetalburgExpCandyM:
 	itemball EXP_CANDY_M
 
 Djinn_CoronaScript:
-	cry MARS
-	opentext
-	writetext Djinn_CoronaText
-	yesorno
-	iffalse .Done
-	givepoke MARS, 24, CHARCOAL, Djinn_CoronaName, Djinn_CoronaOTName
-	setevent EVENT_GOT_CORONA
-	disappear PETALBURGCITY_CORONA
-	.Done
-	closetext	
-	end
+	recruit MARS, 0, CHARCOAL, EVENT_GOT_CORONA, PETALBURGCITY_CORONA, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Corona, Djinn_CoronaName, Djinn_CoronaOTName
+
+Djinn_CoronaAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_CoronaLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_CoronaName:
 	db "Corona@"
@@ -111,7 +109,7 @@ Djinn_CoronaName:
 Djinn_CoronaOTName:
 	db "Jenna@" 
 
-Djinn_CoronaText:
+Djinn_CoronaAsk:
 	text "You know, I think"
 	line "I could boil this"
 	cont "whole lake."

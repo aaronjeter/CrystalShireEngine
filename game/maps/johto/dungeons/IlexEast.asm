@@ -191,17 +191,15 @@ IlexEast_Venomoth:
 
 
 Djinn_ForgeScript:
-	cry MARS
-	opentext
-	writetext Djinn_ForgeText
-	yesorno
-	iffalse .Done
-	givepoke MARS, 12, FIRE_STONE, Djinn_ForgeName, Djinn_ForgeOTName
-	setevent EVENT_GOT_FORGE
-	disappear ILEXEAST_FORGE
-	.Done
-	closetext	
-	end
+	recruit MARS, 0, FIRE_STONE, EVENT_GOT_FORGE, ILEXEAST_FORGE, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Forge, Djinn_ForgeName, Djinn_ForgeOTName
+
+Djinn_ForgeAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_ForgeLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_ForgeName:
 	db "Forge@"
@@ -209,7 +207,7 @@ Djinn_ForgeName:
 Djinn_ForgeOTName:
 	db "Jenna@" 
 
-Djinn_ForgeText:
+Djinn_ForgeAsk:
 	text "I'm so freaking"
 	line "lost! I'm gonna"
 	cont "burn this stupid"

@@ -66,17 +66,15 @@ SupernerdHughAfterBattleText:
 	done
 
 Djinn_FeverScript:
-	cry MARS
-	opentext
-	writetext Djinn_FeverText
-	yesorno
-	iffalse .Done
-	givepoke MARS, 40, QUICK_CLAW, Djinn_FeverName, Djinn_FeverOTName
-	setevent EVENT_GOT_FEVER
-	disappear MOUNTMORTAR2FINSIDE_FEVER
-	.Done
-	closetext	
-	end
+	recruit MARS, 0, QUICK_CLAW, EVENT_GOT_FEVER, MOUNTMORTAR2FINSIDE_FEVER, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Fever, Djinn_FeverName, Djinn_FeverOTName
+
+Djinn_FeverAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_FeverLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_FeverName:
 	db "Fever@"
@@ -84,7 +82,7 @@ Djinn_FeverName:
 Djinn_FeverOTName:
 	db "Garet@" 
 
-Djinn_FeverText:
+Djinn_FeverAsk:
 	text "I'll be honest,"
 	line "this place is a"
 	cont "dissapointment."

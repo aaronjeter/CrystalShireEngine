@@ -119,17 +119,15 @@ TrainerMoonGrunt4:
 
 
 Djinn_QuartzScript:
-	cry VENUS
-	opentext
-	writetext Djinn_QuartzText
-	yesorno
-	iffalse .Done
-	givepoke VENUS, 12, SOFT_SAND, Djinn_QuartzName, Djinn_QuartzOTName
-	setevent EVENT_GOT_QUARTZ
-	disappear MTMOON_QUARTZ
-	.Done
-	closetext	
-	end
+	recruit VENUS, 0, SOFT_SAND, EVENT_GOT_QUARTZ, MTMOON_QUARTZ, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Quartz, Djinn_QuartzName, Djinn_QuartzOTName
+
+Djinn_QuartzAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_QuartzLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_QuartzName:
 	db "Quartz@"
@@ -137,7 +135,7 @@ Djinn_QuartzName:
 Djinn_QuartzOTName:
 	db "Isaac@" 
 
-Djinn_QuartzText:
+Djinn_QuartzAsk:
 	text "Ugh, I just want a"
 	line "Moon Stone..."
 

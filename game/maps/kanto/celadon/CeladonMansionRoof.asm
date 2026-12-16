@@ -38,17 +38,15 @@ CeladonMansionRoofGraffitiText:
 	done
 
 Djinn_WispScript:
-	cry JUPITER
-	opentext
-	writetext Djinn_WispText
-	yesorno
-	iffalse .Done
-	givepoke JUPITER, 24, KINGS_ROCK, Djinn_WispName, Djinn_WispOTName
-	setevent EVENT_GOT_WISP
-	disappear CELADONMANSIONROOF_WISP
-	.Done
-	closetext	
-	end
+	recruit JUPITER, 0, KINGS_ROCK, EVENT_GOT_WISP, CELADONMANSIONROOF_WISP, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Wisp, Djinn_WispName, Djinn_WispOTName
+
+Djinn_WispAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_WispLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_WispName:
 	db "Wisp@"
@@ -56,7 +54,7 @@ Djinn_WispName:
 Djinn_WispOTName:
 	db "Sheba@" 
 
-Djinn_WispText:
+Djinn_WispAsk:
 	text "Hi there, fellow"
 	line "kid! I'm totally"
 	cont "a #mon."

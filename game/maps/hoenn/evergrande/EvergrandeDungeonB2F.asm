@@ -184,17 +184,15 @@ CooltrainerF9AfterBattleText:
 	done
 
 Djinn_PetraScript:
-	cry VENUS
-	opentext
-	writetext Djinn_PetraText
-	yesorno
-	iffalse .Done
-	givepoke VENUS, 40, LEFTOVERS, Djinn_PetraName, Djinn_PetraOTName
-	setevent EVENT_GOT_PETRA
-	disappear EVERGRANDEDUNGEONB2F_PETRA
-	.Done
-	closetext	
-	end
+	recruit VENUS, 0, LEFTOVERS, EVENT_GOT_PETRA, EVERGRANDEDUNGEONB2F_PETRA, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Petra, Djinn_PetraName, Djinn_PetraOTName
+
+Djinn_PetraAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_PetraLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_PetraName:
 	db "Petra@"
@@ -202,7 +200,7 @@ Djinn_PetraName:
 Djinn_PetraOTName:
 	db "Felix@" 
 
-Djinn_PetraText:
+Djinn_PetraAsk:
 	text "I do love a nice"
 	line "labyrinth, but I"
 	cont "think I'm just"

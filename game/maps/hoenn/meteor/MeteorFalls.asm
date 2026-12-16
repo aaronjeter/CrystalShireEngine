@@ -28,17 +28,15 @@ MeteorFallsGoldLeaf:
 	itemball GOLD_LEAF
 
 Djinn_AuroraScript:
-	cry MARS
-	opentext
-	writetext Djinn_AuroraText
-	yesorno
-	iffalse .Done
-	givepoke MARS, 40, BRIGHTPOWDER, Djinn_AuroraName, Djinn_AuroraOTName
-	setevent EVENT_GOT_AURORA
-	disappear METEORFALLS_AURORA
-	.Done
-	closetext	
-	end
+	recruit MARS, 0, BRIGHTPOWDER, EVENT_GOT_AURORA, METEORFALLS_AURORA, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Aurora, Djinn_AuroraName, Djinn_AuroraOTName
+
+Djinn_AuroraAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_AuroraLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_AuroraName:
 	db "Aurora@"
@@ -46,7 +44,7 @@ Djinn_AuroraName:
 Djinn_AuroraOTName:
 	db "Jenna@" 
 
-Djinn_AuroraText:
+Djinn_AuroraAsk:
 	text "Beautiful place,"
 	line "isn't this!"
 

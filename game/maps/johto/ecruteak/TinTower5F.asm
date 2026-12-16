@@ -22,17 +22,15 @@ TinTower5FHiddenCarbos:
 	hiddenitem CARBOS, EVENT_TIN_TOWER_5F_HIDDEN_CARBOS
 
 Djinn_ZephyrScript:
-	cry JUPITER
-	opentext
-	writetext Djinn_ZephyrText
-	yesorno
-	iffalse .Done
-	givepoke JUPITER, 40, SCOPE_LENS, Djinn_ZephyrName, Djinn_ZephyrOTName
-	setevent EVENT_GOT_BREEZE
-	disappear TINTOWER5F_ZEPHYR
-	.Done
-	closetext	
-	end
+	recruit JUPITER, 0, SCOPE_LENS, EVENT_GOT_ZEPHYR, TINTOWER5F_ZEPHYR, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Zephyr, Djinn_ZephyrName, Djinn_ZephyrOTName
+
+Djinn_ZephyrAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_ZephyrLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_ZephyrName:
 	db "Zephyr@"
@@ -40,7 +38,7 @@ Djinn_ZephyrName:
 Djinn_ZephyrOTName:
 	db "Sheba@" 
 
-Djinn_ZephyrText:
+Djinn_ZephyrAsk:
 	text "Aloha! I love"
 	line "these old towers!"
 

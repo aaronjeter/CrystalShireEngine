@@ -153,17 +153,15 @@ FishingSpotSignText:
 	done
 
 Djinn_CinderScript:
-	cry MARS
-	opentext
-	writetext Djinn_CinderScriptText
-	yesorno
-	iffalse .Done
-	givepoke MARS, 24, LUCKY_EGG, Djinn_CinderScriptName, Djinn_CinderScriptOTName
-	setevent EVENT_GOT_CINDER
-	disappear ROUTE12_CINDER
-	.Done
-	closetext	
-	end
+	recruit MARS, 0, LUCKY_EGG, EVENT_GOT_CINDER, ROUTE12_CINDER, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_CinderScript, Djinn_CinderScriptName, Djinn_CinderScriptOTName
+
+Djinn_CinderScriptAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_CinderScriptLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_CinderScriptName:
 	db "Cinder@"
@@ -171,7 +169,7 @@ Djinn_CinderScriptName:
 Djinn_CinderScriptOTName:
 	db "Jenna@" 
 
-Djinn_CinderScriptText:
+Djinn_CinderScriptAsk:
 	text "You know what this"
 	line "place needs?"
 

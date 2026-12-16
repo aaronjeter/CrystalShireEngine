@@ -286,17 +286,15 @@ EarlsPokemonAcademySignText:
 	done
 
 Djinn_BreezeScript:
-	cry JUPITER
-	opentext
-	writetext Djinn_BreezeText
-	yesorno
-	iffalse .Done
-	givepoke JUPITER, 20, MAGNET, Djinn_BreezeName, Djinn_BreezeOTName
-	setevent EVENT_GOT_BREEZE
-	disappear VIOLETCITY_BREEZE
-	.Done
-	closetext	
-	end
+	recruit JUPITER, 0, MAGNET, EVENT_GOT_BREEZE, VIOLETCITY_BREEZE, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Breeze, Djinn_BreezeName, Djinn_BreezeOTName
+
+Djinn_BreezeAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_BreezeLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_BreezeName:
 	db "Breeze@"
@@ -304,7 +302,7 @@ Djinn_BreezeName:
 Djinn_BreezeOTName:
 	db "Ivan@" 
 
-Djinn_BreezeText:
+Djinn_BreezeAsk:
 	text "Aloha! Lovely"
 	line "weather, no?"
 

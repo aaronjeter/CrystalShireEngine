@@ -78,17 +78,15 @@ Route115AlreadyGivenShadesText:
 	done
 
 Djinn_KiteScript:
-	cry JUPITER
-	opentext
-	writetext Djinn_KiteText
-	yesorno
-	iffalse .Done
-	givepoke JUPITER, 24, MAGNET, Djinn_KiteName, Djinn_KiteOTName
-	setevent EVENT_GOT_KITE
-	disappear ROUTE115_KITE
-	.Done
-	closetext	
-	end
+	recruit JUPITER, 0, MAGNET, EVENT_GOT_KITE, ROUTE115_KITE, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Kite, Djinn_KiteName, Djinn_KiteOTName
+
+Djinn_KiteAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_KiteLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_KiteName:
 	db "Kite@"
@@ -96,7 +94,7 @@ Djinn_KiteName:
 Djinn_KiteOTName:
 	db "Ivan@" 
 
-Djinn_KiteText:
+Djinn_KiteAsk:
 	text "Aloha! Those falls"
 	line "were gorgeous!"
 

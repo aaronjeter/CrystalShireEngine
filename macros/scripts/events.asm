@@ -1347,7 +1347,7 @@ MACRO recruit
 ; disappears; or LAST_TALKED), need (RECRUIT_*, or'd with RECRUIT_PORTRAIT for a talking Pokemon's
 ; portrait), the need's parameter, a label prefix[, nickname, OT name (as givepoke's)].
 ; The texts, in the same bank, by the prefix:
-;	\8Hint    the need isn't met yet
+;	\8Hint    the need isn't met yet (not for RECRUIT_ASK)
 ;	\8Ask     it is: before the choices (two lines: the choices show with its last two)
 ;	\8Answers a choices block: the first answer recruits it (or starts the battle)
 ;	\8Leave   any other answer
@@ -1420,9 +1420,11 @@ MACRO recruit
 	disappear \5
 	end
 
+	if _RECRUIT_NEED != RECRUIT_ASK
 .hint\@
-	writetext \8Hint
-	sjump .close\@
+		writetext \8Hint
+		sjump .close\@
+	endc
 
 .full\@
 	farwritetext _RecruitNoRoomText

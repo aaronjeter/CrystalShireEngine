@@ -52,17 +52,15 @@ GraniteCaveB2FMirrorScale:
 	itemball MIRROR_SCALE
 
 Djinn_RimeScript:
-	cry MERCURY
-	opentext
-	writetext Djinn_RimeText
-	yesorno
-	iffalse .Done
-	givepoke MERCURY, 15, MYSTIC_WATER, Djinn_RimeName, Djinn_RimeOTName
-	setevent EVENT_GOT_RIME
-	disappear GRANITECAVEB2F_RIME
-	.Done
-	closetext	
-	end
+	recruit MERCURY, 0, MYSTIC_WATER, EVENT_GOT_RIME, GRANITECAVEB2F_RIME, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Rime, Djinn_RimeName, Djinn_RimeOTName
+
+Djinn_RimeAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_RimeLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_RimeName:
 	db "Rime@"
@@ -70,7 +68,7 @@ Djinn_RimeName:
 Djinn_RimeOTName:
 	db "Mia@" 
 
-Djinn_RimeText:
+Djinn_RimeAsk:
 	text "Oh my gosh, the"
 	line "seafood here is"
 	cont "AMAZING!"

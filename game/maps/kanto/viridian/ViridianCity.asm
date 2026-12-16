@@ -552,17 +552,15 @@ TrainerHouseSignText:
 	done
 
 Djinn_SleetScript:
-	cry MERCURY
-	opentext
-	writetext Djinn_SleetText
-	yesorno
-	iffalse .Done
-	givepoke MERCURY, 15, MYSTIC_WATER, Djinn_SleetName, Djinn_SleetOTName
-	setevent EVENT_GOT_SLEET
-	disappear VIRIDIANCITY_SLEET
-	.Done
-	closetext	
-	end
+	recruit MERCURY, 0, MYSTIC_WATER, EVENT_GOT_SLEET, VIRIDIANCITY_SLEET, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Sleet, Djinn_SleetName, Djinn_SleetOTName
+
+Djinn_SleetAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_SleetLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_SleetName:
 	db "Sleet@"
@@ -570,7 +568,7 @@ Djinn_SleetName:
 Djinn_SleetOTName:
 	db "Mia@" 
 
-Djinn_SleetText:
+Djinn_SleetAsk:
 	text "Ha, these fish are"
 	line "tasty! I can't get"
 	cont "enough!"

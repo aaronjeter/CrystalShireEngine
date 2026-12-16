@@ -249,17 +249,15 @@ SwimmerfWendyAfterBattleText:
 	done
 
 Djinn_SpritzScript:
-	cry MERCURY
-	opentext
-	writetext Djinn_SpritzText
-	yesorno
-	iffalse .Done
-	givepoke MERCURY, 30, NEVERMELTICE, Djinn_SpritzName, Djinn_SpritzOTName
-	setevent EVENT_GOT_SPRITZ
-	disappear ROUTE41_SPRITZ
-	.Done
-	closetext	
-	end
+	recruit MERCURY, 0, NEVERMELTICE, EVENT_GOT_SPRITZ, ROUTE41_SPRITZ, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Spritz, Djinn_SpritzName, Djinn_SpritzOTName
+
+Djinn_SpritzAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_SpritzLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_SpritzName:
 	db "Spritz@"
@@ -267,7 +265,7 @@ Djinn_SpritzName:
 Djinn_SpritzOTName:
 	db "Piers@" 
 
-Djinn_SpritzText:
+Djinn_SpritzAsk:
 	text "Ah! You startled"
 	line "me!"
 

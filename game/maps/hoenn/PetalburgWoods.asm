@@ -59,17 +59,15 @@ PetalburgWoodsJamesBattleText:
 	done
 
 Djinn_IvyScript:
-	cry VENUS
-	opentext
-	writetext Djinn_IvyText
-	yesorno
-	iffalse .Done
-	givepoke VENUS, 12, SOFT_SAND, Djinn_IvyName, Djinn_IvyOTName
-	setevent EVENT_GOT_IVY
-	disappear PETALBURGWOODS_IVY
-	.Done
-	closetext	
-	end
+	recruit VENUS, 0, SOFT_SAND, EVENT_GOT_IVY, PETALBURGWOODS_IVY, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Ivy, Djinn_IvyName, Djinn_IvyOTName
+
+Djinn_IvyAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_IvyLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_IvyName:
 	db "Ivy@"
@@ -77,7 +75,7 @@ Djinn_IvyName:
 Djinn_IvyOTName:
 	db "Felix@" 
 
-Djinn_IvyText:
+Djinn_IvyAsk:
 	text "Hey there kid,"
 	line "you look like"
 	cont "you're going"

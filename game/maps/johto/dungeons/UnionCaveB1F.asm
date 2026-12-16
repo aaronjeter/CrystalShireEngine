@@ -99,17 +99,15 @@ PokemaniacCalvinAfterBattleText:
 	done
 
 Djinn_FizzScript:
-	cry MERCURY
-	opentext
-	writetext Djinn_FizzText
-	yesorno
-	iffalse .Done
-	givepoke MERCURY, 12, MYSTIC_WATER, Djinn_FizzName, Djinn_FizzOTName
-	setevent EVENT_GOT_FIZZ
-	disappear UNIONCAVEB1F_FIZZ
-	.Done
-	closetext	
-	end
+	recruit MERCURY, 0, MYSTIC_WATER, EVENT_GOT_FIZZ, UNIONCAVEB1F_FIZZ, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Fizz, Djinn_FizzName, Djinn_FizzOTName
+
+Djinn_FizzAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_FizzLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_FizzName:
 	db "Fizz@"
@@ -117,7 +115,7 @@ Djinn_FizzName:
 Djinn_FizzOTName:
 	db "Mia@" 
 
-Djinn_FizzText:
+Djinn_FizzAsk:
 	text "Oh, hi, I'm Fizz."
 	line "I think I'm a long"
 	cont "way from home."

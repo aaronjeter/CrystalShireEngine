@@ -238,17 +238,15 @@ Route45SignText:
 
 
 Djinn_EchoScript:
-	cry VENUS
-	opentext
-	writetext Djinn_EchoText
-	yesorno
-	iffalse .Done
-	givepoke VENUS, 40, LEFTOVERS, Djinn_EchoName, Djinn_EchoOTName
-	setevent EVENT_GOT_ECHO
-	disappear ROUTE45_ECHO
-	.Done
-	closetext	
-	end
+	recruit VENUS, 0, LEFTOVERS, EVENT_GOT_ECHO, ROUTE45_ECHO, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Echo, Djinn_EchoName, Djinn_EchoOTName
+
+Djinn_EchoAnswers:
+	choices 0, "Yes", "No"
+
+Djinn_EchoLeave:
+	text "Maybe next time,"
+	line "then."
+	done
 
 Djinn_EchoName:
 	db "Echo@"
@@ -256,7 +254,7 @@ Djinn_EchoName:
 Djinn_EchoOTName:
 	db "Felix@" 
 
-Djinn_EchoText:
+Djinn_EchoAsk:
 	text "What a lovely"
 	line "little spot!"
 
