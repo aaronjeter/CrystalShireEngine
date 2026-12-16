@@ -352,6 +352,7 @@ WRAMX 5
 	"Battle Animations"
 	"Wild Double RAM"
 	"Follower Palette"
+	"Doubles Anim Window RAM"
 	org $d500
 	"Pokedex Listings"
 WRAMX 6

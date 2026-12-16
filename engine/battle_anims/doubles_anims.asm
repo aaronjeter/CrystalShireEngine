@@ -37,6 +37,33 @@ DoublesAnimSlotCenters:
 	ds 2, 0 ; BATTLER_SLOT_E3
 	assert_table_length NUM_BATTLER_SLOTS
 
+; A half-size pic stands on the bottom of its 4x4 cell: its middle is taken 13 pixels above it.
+DEF SMALL_PIC_CENTER_Y EQU SMALL_PIC_SIZE * TILE_WIDTH - 13
+
+TriplesAnimSlotCenters:
+; (TriplesSlotGeometry)
+	table_width 2
+	db  2 * TILE_WIDTH + 8, 9 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_P1: a cell at (0, 9)
+	db  6 * TILE_WIDTH + 8, 9 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_P2: (4, 9)
+	db 10 * TILE_WIDTH + 8, 9 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_P3: (8, 9)
+	ds 2, 0 ; slot 3
+	db 10 * TILE_WIDTH + 8, 1 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_E1: (8, 1)
+	db 14 * TILE_WIDTH + 8, 1 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_E2: (12, 1)
+	db 18 * TILE_WIDTH + 8, 1 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_E3: (16, 1)
+	assert_table_length NUM_BATTLER_SLOTS
+
+RaidAnimSlotCenters:
+; (RaidSlotGeometry)
+	table_width 2
+	db  2 * TILE_WIDTH + 8, 9 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_P1: a cell at (0, 9)
+	db  6 * TILE_WIDTH + 8, 9 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_P2: (4, 9)
+	db 10 * TILE_WIDTH + 8, 9 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_P3: (8, 9)
+	ds 2, 0 ; slot 3
+	db  6 * TILE_WIDTH + 8, 3 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_E1: (4, 3)
+	db 33 * TILE_WIDTH / 2 + 8, 7 * TILE_WIDTH / 2 + 16 ; BATTLER_SLOT_E2: the boss, 7x7 at (13, 0)
+	db 10 * TILE_WIDTH + 8, 3 * TILE_WIDTH + SMALL_PIC_CENTER_Y + 16 ; BATTLER_SLOT_E3: (8, 3)
+	assert_table_length NUM_BATTLER_SLOTS
+
 DoublesBlendTable:
 ; x - SINGLES_ANIM_PLAYER_X (0 to DOUBLES_BLEND_SPAN) -> the target's share in 256ths
 for x, DOUBLES_BLEND_SPAN + 1
@@ -124,9 +151,19 @@ endr
 	; fallthrough
 
 DoublesAnimSlotCenter:
-; d, e = OAM x, y of the middle of slot a's pic.
+; d, e = OAM x, y of the middle of slot a's pic on the layout shown.
 	add a
+	ld d, a
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
 	ld hl, DoublesAnimSlotCenters
+	jr z, .got_table
+	ld hl, TriplesAnimSlotCenters
+	cp DOUBLES_LAYOUT_TRIPLES
+	jr z, .got_table
+	ld hl, RaidAnimSlotCenters
+.got_table
+	ld a, d
 	add l
 	ld l, a
 	adc h
@@ -248,23 +285,7 @@ DoublesAnimAreaPal::
 	sub l
 	ld h, a
 	ld a, [hl]
-	ld hl, .SlotPals
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
-	ld a, [hl]
+	farcall DoublesSlotPicPal
 .done
 	pop hl
 	ret
-
-.SlotPals:
-	table_width 1
-	db PAL_BATTLE_BG_PLAYER ; BATTLER_SLOT_P1
-	db PAL_BATTLE_BG_5      ; BATTLER_SLOT_P2
-	ds 2, 0                 ; BATTLER_SLOT_P3, slot 3
-	db PAL_BATTLE_BG_ENEMY  ; BATTLER_SLOT_E1
-	db PAL_BATTLE_BG_6      ; BATTLER_SLOT_E2
-	db 0                    ; BATTLER_SLOT_E3
-	assert_table_length NUM_BATTLER_SLOTS

@@ -718,9 +718,12 @@ FieldImages::
 	push de
 	push bc
 	ld d, a
-	ld e, $58
+	farcall MoveMenuWeatherY
+	ld e, a
 	call .Row
-	ld e, $60
+	ld a, e
+	add TILE_WIDTH
+	ld e, a
 	call .Row
 	pop bc
 	pop de

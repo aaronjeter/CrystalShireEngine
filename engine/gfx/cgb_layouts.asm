@@ -230,7 +230,8 @@ _CGB_FinishBattleScreenLayout:
 
 _CGB_DoublesBattleColors:
 ; BG palettes: 0 P1, 1 E1, 2 E1's HP, 3 P1's HP, 4 E2's HP, 5 P2, 6 E2, 7 P2's HP (and the
-; text). OBJ palettes 0-1: the loaded enemy and player battlers, as in singles.
+; text). The triples and raid layouts: six pics and two shared HP box palettes
+; (DoublesSetBGPalette.Kinds). OBJ palettes 0-1: the loaded enemy and player battlers, as in singles.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
@@ -258,13 +259,20 @@ DoublesSetBGPalette:
 ; them. WRAMX bank BANK(wBGPals1) must be selected. Preserves b.
 	assert BANK(wDoublesSlotPals) == BANK(wBGPals1)
 	push bc
-	ld hl, .Kinds
-	ld c, b
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	assert DOUBLES_LAYOUT_TRIPLES == 4 && DOUBLES_LAYOUT_RAID == 8
+	add a ; * 8 palettes
+	add b
+	ld c, a
 	ld b, 0
+	ld hl, .Kinds
 	add hl, bc
 	ld a, [hl]
 	ld c, a
-	and $7f
+	and $3f
+	bit 6, c
+	jr nz, .hud
 	bit 7, c
 	jr nz, .hp
 	; the pic's palette (wDoublesSlotPals)
@@ -290,8 +298,54 @@ DoublesSetBGPalette:
 	pop bc
 	ret
 
+.hud
+; a = 0: white, green, yellow, black; 1: white, red, red, black
+	push de
+	and a
+	ld hl, HPBarPals + HP_GREEN * 4 + 2
+	ld de, HPBarPals + HP_YELLOW * 4 + 2
+	jr z, .got_colors
+	ld hl, HPBarPals + HP_RED * 4 + 2
+	ld d, h
+	ld e, l
+.got_colors
+	ld a, [hli]
+	ld b, a
+	ld c, [hl]
+	ld a, [de]
+	inc de
+	ld l, a
+	ld a, [de]
+	ld h, a
+	pop de
+	ld a, LOW(PALRGB_WHITE)
+	ld [de], a
+	inc de
+	ld a, HIGH(PALRGB_WHITE)
+	ld [de], a
+	inc de
+	ld a, b
+	ld [de], a
+	inc de
+	ld a, c
+	ld [de], a
+	inc de
+	ld a, l
+	ld [de], a
+	inc de
+	ld a, h
+	ld [de], a
+	inc de
+	xor a
+	ld [de], a
+	inc de
+	ld [de], a
+	inc de
+	pop bc
+	ret
+
 .Kinds:
-; a slot's pic palette, or $80 | a slot's HP box palette
+; a slot's pic palette, $80 | a slot's HP box palette, or $40 | a shared HP box palette (0, 1)
 	db BATTLER_SLOT_P1        ; PAL_BATTLE_BG_PLAYER
 	db BATTLER_SLOT_E1        ; PAL_BATTLE_BG_ENEMY
 	db $80 | BATTLER_SLOT_E1  ; PAL_BATTLE_BG_ENEMY_HP
@@ -300,6 +354,24 @@ DoublesSetBGPalette:
 	db BATTLER_SLOT_P2        ; PAL_BATTLE_BG_5
 	db BATTLER_SLOT_E2        ; PAL_BATTLE_BG_6
 	db $80 | BATTLER_SLOT_P2  ; PAL_BATTLE_BG_TEXT
+	; DOUBLES_LAYOUT_TRIPLES (TriplesSlotGeometry)
+	db BATTLER_SLOT_P1        ; PAL_BATTLE_BG_PLAYER
+	db BATTLER_SLOT_E1        ; PAL_BATTLE_BG_ENEMY
+	db BATTLER_SLOT_P2        ; PAL_BATTLE_BG_ENEMY_HP
+	db BATTLER_SLOT_P3        ; PAL_BATTLE_BG_PLAYER_HP
+	db BATTLER_SLOT_E2        ; PAL_BATTLE_BG_EXP
+	db BATTLER_SLOT_E3        ; PAL_BATTLE_BG_5
+	db $40 | 0                ; PAL_BATTLE_BG_HUD_1
+	db $40 | 1                ; PAL_BATTLE_BG_HUD_2
+	; DOUBLES_LAYOUT_RAID (RaidSlotGeometry)
+	db BATTLER_SLOT_P1        ; PAL_BATTLE_BG_PLAYER
+	db RAID_BOSS_SLOT         ; PAL_BATTLE_BG_ENEMY
+	db BATTLER_SLOT_P2        ; PAL_BATTLE_BG_ENEMY_HP
+	db BATTLER_SLOT_P3        ; PAL_BATTLE_BG_PLAYER_HP
+	db BATTLER_SLOT_E1        ; PAL_BATTLE_BG_EXP
+	db BATTLER_SLOT_E3        ; PAL_BATTLE_BG_5
+	db $40 | 0                ; PAL_BATTLE_BG_HUD_1
+	db $40 | 1                ; PAL_BATTLE_BG_HUD_2
 
 DoublesGetPicPalette::
 ; Double battles: the palette of the pic of the battler loaded in area a (0: the player's,

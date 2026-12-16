@@ -881,6 +881,8 @@ DEF BATTLE_ANIM_SFX_WAIT EQU 8
 	const PAL_BATTLE_BG_TEXT      ; 7
 ; sentinel palette indices that denote "user" or "target" for battle pics
 ; (anim_setbgpal applies them to the relevant obj palettes too)
+DEF PAL_BATTLE_BG_HUD_1 EQU PAL_BATTLE_BG_6    ; the triples and raid screens: white, green, yellow, black
+DEF PAL_BATTLE_BG_HUD_2 EQU PAL_BATTLE_BG_TEXT ; white, red, red, black (the text's too)
 	const PAL_BATTLE_BG_USER       ; 8
 	const PAL_BATTLE_BG_TARGET     ; 9
 

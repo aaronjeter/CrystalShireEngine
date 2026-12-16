@@ -11,6 +11,12 @@
 ; Palettes: pics 0 (P1), 1 (E1), 5 (P2), 6 (E2); HP boxes 2 (E1), 3 (P1), 4 (E2), 7 (P2;
 ; the text only uses its white and black). See _CGB_DoublesBattleColors.
 ;
+; Two more layouts use the same routines (hDoublesScreen & DOUBLES_LAYOUT_MASK), each with its
+; own geometry table: triples (TriplesSlotGeometry) and raids (RaidSlotGeometry). There a pic
+; of SMALL_PIC_SIZE is a half-size pic in a 4x4 cell (GetSmallMonPic; 16 tiles, row by row),
+; the HP boxes' tiles are in VRAM bank 1, and the boxes share two palettes by the bar's
+; color: PAL_BATTLE_BG_HUD_1 (green as color 1, yellow as color 2) and _HUD_2 (red).
+;
 ; The screen is on while hDoublesScreen has DOUBLES_SCREEN_F (DoublesEnterScreen until
 ; DoublesLeaveScreen or the end of the battle). Each pic is on the screen while its slot is
 ; in wDoublesShown (from its send-out to its faint or withdrawal).
@@ -41,9 +47,10 @@ DEF DSG_PIC_ATTR  rb ; palette | VRAM_BANK_1
 DEF DSG_HUD_X     rb
 DEF DSG_HUD_Y     rb
 DEF DSG_HUD_TILES rb ; the HP box's width
-DEF DSG_HUD_TILE  rb ; its first tile (VRAM bank 0)
-DEF DSG_HUD_PAL   rb
+DEF DSG_HUD_TILE  rb ; its first tile
+DEF DSG_HUD_ATTR  rb ; VRAM_BANK_1, DSG_HUD_BAR_ONLY; its palette (the doubles layout only)
 DEF DSG_LENGTH EQU _RS
+DEF DSG_HUD_BAR_ONLY EQU 1 << 7 ; no name or level, just the bar
 
 DEF DOUBLES_PP_TILE    EQU $71 ; 4 tiles (VRAM bank 0): the move menu's PP
 DEF DOUBLES_POWER_TILE EQU $75 ; 4 tiles (VRAM bank 0): the move menu's power (singles' HUD border tiles)
@@ -77,6 +84,7 @@ DEF DSCR_CURPX EQUS "wDoublesScratch + 16"
 DEF DSCR_TARGETPX EQUS "wDoublesScratch + 17"
 DEF DSCR_LEN EQUS "wDoublesScratch + 18"
 DEF DSCR_FRAME EQUS "wDoublesScratch + 19"
+DEF DSCR_HPPAL EQUS "wDoublesScratch + 20" ; HP_* of the HP box being drawn
 
 	assert wDoublesHUDMaxHP + 2 - wDoublesHUDLevel == 7
 	assert BATTLEMON_MAX_HP + 2 - BATTLEMON_LEVEL == 7
@@ -110,6 +118,64 @@ DoublesSlotGeometry:
 	assert $55 + 6 + 6 + 8 + 8 == DOUBLES_PP_TILE
 	assert DOUBLES_PP_TILE + 4 == DOUBLES_POWER_TILE && DOUBLES_POWER_TILE + 4 == DOUBLES_JUNCTION_TILE
 	assert DOUBLES_JUNCTION_TILE + 2 <= ' ' ; $7f
+
+TriplesSlotGeometry:
+; Cells in VRAM bank 0 from $00; HP boxes in bank 1 from $ab.
+	table_width DSG_LENGTH
+	; BATTLER_SLOT_P1
+	db  0,  9, SMALL_PIC_SIZE, $00, PAL_BATTLE_BG_PLAYER
+	db 12,  7, 8, $ab, VRAM_BANK_1
+	; BATTLER_SLOT_P2
+	db  4,  9, SMALL_PIC_SIZE, $10, PAL_BATTLE_BG_ENEMY_HP
+	db 12,  9, 8, $b3, VRAM_BANK_1
+	; BATTLER_SLOT_P3
+	db  8,  9, SMALL_PIC_SIZE, $20, PAL_BATTLE_BG_PLAYER_HP
+	db 12, 11, 8, $bb, VRAM_BANK_1
+	; slot 3
+	ds DSG_LENGTH, 0
+	; BATTLER_SLOT_E1
+	db  8,  1, SMALL_PIC_SIZE, $30, PAL_BATTLE_BG_ENEMY
+	db  0,  0, 8, $c3, VRAM_BANK_1
+	; BATTLER_SLOT_E2
+	db 12,  1, SMALL_PIC_SIZE, $40, PAL_BATTLE_BG_EXP
+	db  0,  2, 8, $cb, VRAM_BANK_1
+	; BATTLER_SLOT_E3
+	db 16,  1, SMALL_PIC_SIZE, $50, PAL_BATTLE_BG_5
+	db  0,  4, 8, $d3, VRAM_BANK_1
+	assert_table_length NUM_BATTLER_SLOTS
+	assert $50 + SMALL_PIC_SIZE * SMALL_PIC_SIZE <= DOUBLES_PP_TILE
+	assert $d3 + 8 <= $100
+
+RaidSlotGeometry:
+; The boss's pic where singles has the enemy's (VRAM bank 0 from $00), the player's cells
+; after it; HP boxes in bank 1 from $ab, then the cells of the boss's reinforcements.
+	table_width DSG_LENGTH
+	; BATTLER_SLOT_P1
+	db  0,  9, SMALL_PIC_SIZE, $31, PAL_BATTLE_BG_PLAYER
+	db 12,  7, 8, $b5, VRAM_BANK_1
+	; BATTLER_SLOT_P2
+	db  4,  9, SMALL_PIC_SIZE, $41, PAL_BATTLE_BG_ENEMY_HP
+	db 12,  9, 8, $bd, VRAM_BANK_1
+	; BATTLER_SLOT_P3
+	db  8,  9, SMALL_PIC_SIZE, $51, PAL_BATTLE_BG_PLAYER_HP
+	db 12, 11, 8, $c5, VRAM_BANK_1
+	; slot 3
+	ds DSG_LENGTH, 0
+	; BATTLER_SLOT_E1: a reinforcement
+	db  4,  3, SMALL_PIC_SIZE, $d5, PAL_BATTLE_BG_EXP | VRAM_BANK_1
+	db  4,  7, 4, $cd, VRAM_BANK_1 | DSG_HUD_BAR_ONLY
+	; BATTLER_SLOT_E2: the boss
+	db 13,  0, 7, $00, PAL_BATTLE_BG_ENEMY
+	db  0,  1, DOUBLES_HUD_MAX_TILES, $ab, VRAM_BANK_1
+	; BATTLER_SLOT_E3: a reinforcement
+	db  8,  3, SMALL_PIC_SIZE, $e5, PAL_BATTLE_BG_5 | VRAM_BANK_1
+	db  8,  7, 4, $d1, VRAM_BANK_1 | DSG_HUD_BAR_ONLY
+	assert_table_length NUM_BATTLER_SLOTS
+	assert RAID_BOSS_SLOT == BATTLER_SLOT_E2
+	assert $51 + SMALL_PIC_SIZE * SMALL_PIC_SIZE <= DOUBLES_PP_TILE
+	assert $ab + DOUBLES_HUD_MAX_TILES + 3 * 8 + 2 * 4 == $d5
+	assert $e5 + SMALL_PIC_SIZE * SMALL_PIC_SIZE <= $100
+	assert $7f + ($ab - $80) >= DOUBLES_MAX_PIC_TILES ; the boss's frames end below the HP boxes
 
 ; ---------------------------------------------------------------- entering and leaving
 
@@ -159,8 +225,10 @@ DoublesLeaveScreen:
 	ld a, ' '
 	rst ByteFill
 	call CopyTilemapAtOnce
-	xor a
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
 	ldh [hDoublesScreen], a
+	xor a
 	ld [wDoublesShown], a
 	farcall FinishBattleAnim
 	call CopyTilemapAtOnce
@@ -268,13 +336,98 @@ DoublesRestoreScreenGfx:
 ; ---------------------------------------------------------------- slot helpers
 
 DoublesGetGeometry:
-; hl = slot a's DoublesSlotGeometry entry. Preserves bc and de.
+; hl = slot a's entry in the geometry table of the layout shown. Preserves bc and de.
 	push bc
 	slot_bits
+	ld c, a
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
 	ld hl, DoublesSlotGeometry
+	jr z, .got_table
+	ld hl, TriplesSlotGeometry
+	cp DOUBLES_LAYOUT_TRIPLES
+	jr z, .got_table
+	ld hl, RaidSlotGeometry
+.got_table
+	ld a, c
 	ld bc, DSG_LENGTH
 	rst AddNTimes
 	pop bc
+	ret
+
+DoublesSlotPicPal::
+; a = the BG palette of slot a's pic. Preserves bc, de and hl.
+	push hl
+	push bc
+	call DoublesGetGeometry
+	ld bc, DSG_PIC_ATTR
+	add hl, bc
+	ld a, [hl]
+	and PALETTE_MASK
+	pop bc
+	pop hl
+	ret
+
+DoublesSlotPicSize:
+; a = the size of slot a's pic in tiles (SMALL_PIC_SIZE: a half-size pic). Preserves bc, de
+; and hl.
+	push hl
+	push bc
+	call DoublesGetGeometry
+	ld bc, DSG_PIC_SIZE
+	add hl, bc
+	ld a, [hl]
+	pop bc
+	pop hl
+	ret
+
+DoublesSlotHPPal:
+; a = HP_* of slot a's HP box (wDoublesHPPals). Preserves bc, de and hl.
+	push hl
+	slot_bits
+	add LOW(wDoublesHPPals)
+	ld l, a
+	adc HIGH(wDoublesHPPals)
+	sub l
+	ld h, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDoublesHPPals)
+	ldh [rSVBK], a
+	ld l, [hl]
+	pop af
+	ldh [rSVBK], a
+	ld a, l
+	pop hl
+	ret
+
+DoublesHUDAttr:
+; a = the attributes of slot a's HP box: its own palette on the doubles layout; elsewhere
+; PAL_BATTLE_BG_HUD_2 if its bar is red, else _HUD_1. Preserves bc and de.
+	push de
+	ld e, a
+	call DoublesGetGeometry
+	push bc
+	ld bc, DSG_HUD_ATTR
+	add hl, bc
+	pop bc
+	ld a, [hl]
+	and VRAM_BANK_1 | PALETTE_MASK
+	ld d, a
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	ld a, d
+	jr z, .done
+	ld a, e
+	call DoublesSlotHPPal
+	cp HP_RED
+	ld a, PAL_BATTLE_BG_HUD_1
+	jr nz, .got_pal
+	ld a, PAL_BATTLE_BG_HUD_2
+.got_pal
+	or d
+.done
+	pop de
 	ret
 
 DoublesTilemapAddr:
@@ -427,7 +580,8 @@ DoublesScrIsLoaded:
 DoublesAnimPicWriteOK:
 ; z if a battle animation may write the pic tiles of the battler in area a (0: the player's,
 ; 1: the enemy's) where singles has them: always in singles; on the double battle screen only
-; for P1 and E1 (P2's and E2's pics are elsewhere; DoublesRefreshScreen reloads them).
+; for a full-size pic in those tiles (P1 and E1 in a double battle, a raid's boss; the other
+; pics are elsewhere or half-size; DoublesRefreshScreen reloads them).
 	push hl
 	ld l, a
 	ldh a, [hDoublesScreen]
@@ -435,7 +589,29 @@ DoublesAnimPicWriteOK:
 	jr nc, .ok
 	ld a, l
 	call DoublesAreaSlot
-	and 1 ; P2 or E2?
+	; only a full-size pic with the tiles singles has it in
+	push bc
+	ld b, a
+	call DoublesGetGeometry
+	inc hl
+	inc hl
+	ld a, [hli]
+	cp SMALL_PIC_SIZE
+	jr z, .no
+	ld a, [hli]
+	bit BATTLER_SLOT_ENEMY_F, b
+	jr nz, .got_tile
+	sub $31
+.got_tile
+	and a
+	jr nz, .no
+	ld a, [hl]
+	and VRAM_BANK_1
+	jr .done
+.no
+	or 1
+.done
+	pop bc
 	pop hl
 	ret
 
@@ -598,6 +774,21 @@ DoublesLoadAreaPic:
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 	ld a, [DSCR_SLOT]
+	call DoublesSlotPicSize
+	cp SMALL_PIC_SIZE
+	jr nz, .full_size
+	; a half-size pic: the back pic for the player's side, the front pic for the enemy's
+	predef GetUnownLetter
+	call DoublesPicVBank
+	call .dest
+	ld a, [DSCR_SLOT]
+	slot_side
+	ld c, a
+	farcall GetSmallMonPic
+	jr .loaded
+
+.full_size
+	ld a, [DSCR_SLOT]
 	bit BATTLER_SLOT_ENEMY_F, a
 	jr nz, .enemy
 	predef GetUnownLetter
@@ -700,6 +891,10 @@ DoublesSpecialPic:
 	call FarCopyBytes
 
 .load
+	ld a, [DSCR_SLOT]
+	call DoublesSlotPicSize
+	cp SMALL_PIC_SIZE
+	jr z, .small
 	call DoublesPicVBank
 	ld a, [DSCR_DEST]
 	ld l, a
@@ -717,6 +912,35 @@ DoublesSpecialPic:
 	xor a
 	ldh [rVBK], a
 	jmp CloseSRAM
+
+.small
+; halved like a Pokémon's pic (the player's side's is 6 tiles a side, the enemy's 7)
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wSmallPic)
+	ldh [rSVBK], a
+	ld b, 7
+	ld a, [DSCR_AREA]
+	and a
+	jr nz, .got_side_size
+	dec b
+.got_side_size
+	ld hl, sScratch
+	farcall ShrinkPic
+	call CloseSRAM
+	call DoublesPicVBank
+	ld a, [DSCR_DEST]
+	ld l, a
+	ld a, [DSCR_DEST + 1]
+	ld h, a
+	ld de, wSmallPic
+	lb bc, BANK(@), SMALL_PIC_SIZE * SMALL_PIC_SIZE
+	call Get2bpp
+	xor a
+	ldh [rVBK], a
+	pop af
+	ldh [rSVBK], a
+	ret
 
 .PlayerTiles:
 	dw sScratch + (2 * 6 + 4) tiles, MonsterSpriteGFX + 4 tiles
@@ -753,6 +977,9 @@ DoublesPlacePic:
 	ld b, a ; size
 	sub c
 	ld e, a ; blank rows at the top
+	ld a, b
+	cp SMALL_PIC_SIZE
+	jr z, .cell
 .column
 	push hl
 	ld c, 0
@@ -787,6 +1014,36 @@ DoublesPlacePic:
 	jr nz, .column
 	ret
 
+.cell
+; a half-size pic's tiles run along its rows
+	ld b, 0
+.cell_row
+	push hl
+	ld c, SMALL_PIC_SIZE
+.cell_col
+	ld a, b
+	cp e
+	ld a, ' '
+	jr c, .cell_put
+	ld a, d
+	inc d
+.cell_put
+	ld [hli], a
+	dec c
+	jr nz, .cell_col
+	pop hl
+	ld a, l
+	add SCREEN_WIDTH
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+	inc b
+	ld a, b
+	cp SMALL_PIC_SIZE
+	jr nz, .cell_row
+	ret
+
 DoublesHideAreaPic:
 ; DisappearUser on the double battle screen: blank the pic box of the battler in area a.
 	call DoublesAreaSlot
@@ -815,7 +1072,7 @@ DoublesShowAreaPic:
 	add hl, de
 	ld c, [hl]
 	pop af
-	jr DoublesPlacePic
+	jmp DoublesPlacePic
 
 DoublesPlaceField:
 ; Rows 0-12: blank, then the pics on the screen.
@@ -852,12 +1109,17 @@ DoublesBuildAttrmap:
 ; palette 7 isn't flashed) and the text palette on the text box.
 	hlcoord 0, 0, wAttrmap
 	ld bc, (TEXTBOX_Y + 1) * SCREEN_WIDTH ; rows 0-12 (the text box is a row lower)
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
 	ld a, PAL_BATTLE_BG_ENEMY_HP
+	jr z, .got_field
+	ld a, PAL_BATTLE_BG_HUD_1
+.got_field
 	rst ByteFill
 	ld bc, (SCREEN_HEIGHT - TEXTBOX_Y - 1) * SCREEN_WIDTH
 	ld a, PAL_BATTLE_BG_TEXT
 	rst ByteFill
-	ld a, BATTLER_SLOT_E2
+	ld a, NUM_BATTLER_SLOTS - 1
 .loop
 	push af
 	call DoublesGetGeometry
@@ -883,21 +1145,9 @@ DoublesBuildAttrmap:
 	call .FillBox
 	pop hl
 	; the HP box
-	ld a, [hli]
-	ld c, a
-	ld a, [hli]
-	ld b, a
-	ld a, [hli]
-	ld d, a ; width
-	inc hl
-	ld e, [hl] ; palette
-	call DoublesTilemapAddr
-	ld bc, wAttrmap - wTilemap
-	add hl, bc
-	ld b, 1
-	ld c, d
-	ld a, e
-	call .FillBox
+	pop af
+	push af
+	call DoublesHUDAttrRow
 .next
 	pop af
 	dec a
@@ -919,6 +1169,30 @@ DoublesBuildAttrmap:
 	pop bc
 	dec b
 	jr nz, .FillBox
+	ret
+
+DoublesHUDAttrRow:
+; Slot a's HP box's attributes (DoublesHUDAttr) in wAttrmap.
+	push af
+	call DoublesGetGeometry
+	ld bc, DSG_HUD_X
+	add hl, bc
+	ld a, [hli]
+	ld c, a
+	ld a, [hli]
+	ld b, a
+	ld d, [hl] ; width
+	call DoublesTilemapAddr
+	ld bc, wAttrmap - wTilemap
+	add hl, bc
+	pop af
+	push hl
+	call DoublesHUDAttr
+	pop hl
+.col
+	ld [hli], a
+	dec d
+	jr nz, .col
 	ret
 
 DoublesRefreshScreen:
@@ -1051,20 +1325,30 @@ DoublesEnemyEntranceAnim:
 ; The send-out animation of the enemy battler just revealed (DoublesRevealAreaPic), at its
 ; slot. Its frames go into VRAM bank 1 only, below E2's and P2's pics. Carry if its pic is too
 ; big for that room (the caller plays its cry instead).
-	ld b, DOUBLES_MAX_PIC_TILES
-	farcall GetAnimatedFrontpicFrames
-	ret c
 	ld a, 1 ; the enemy's area
 	call DoublesAreaSlot
 	ld [DSCR_ANIMSLOT], a
+	call DoublesSlotPicSize
+	cp SMALL_PIC_SIZE
+	scf
+	ret z ; a half-size pic has no animation
+	ld b, DOUBLES_MAX_PIC_TILES
+	farcall GetAnimatedFrontpicFrames
+	ret c
+	ld a, [DSCR_ANIMSLOT]
 	call DoublesGetGeometry
 	ld a, [hli]
 	ld c, a
-	ld b, [hl]
+	ld a, [hli]
+	ld b, a
+	inc hl
+	inc hl
+	ld a, [hl]
+	push af
 	call DoublesTilemapAddr
-	ld a, [DSCR_ANIMSLOT]
-	cp BATTLER_SLOT_E2
-	jr nz, .animate
+	pop af
+	and VRAM_BANK_1
+	jr z, .animate
 	ldh a, [hDoublesScreen]
 	set DOUBLES_PIC_ANIM_BANK1_F, a ; it ends on the copy of its pic in VRAM bank 1
 	ldh [hDoublesScreen], a
@@ -1332,6 +1616,19 @@ DoublesRenderHUD:
 	ld a, BANK(wDoublesTileBuf)
 	ldh [rSVBK], a
 	call DoublesClearTileBuf
+	; the bar's color
+	ld a, HP_BAR_LENGTH_PX
+	call DoublesHPPixels
+	ld e, a
+	call GetHPPal
+	ld a, d
+	ld [DSCR_HPPAL], a
+	ld a, [DSCR_HUDSLOT]
+	call DoublesGetGeometry
+	ld bc, DSG_HUD_ATTR
+	add hl, bc
+	bit 7, [hl] ; DSG_HUD_BAR_ONLY
+	jmp nz, .bar
 	; the right side: the status, else the level
 	ld hl, DSCR_TEXT
 	call DoublesRightText ; hl = its string, a = its width
@@ -1355,9 +1652,38 @@ DoublesRenderHUD:
 	call DoublesTinyChar ; d = 1 + 4
 	inc d
 .name
-	; a trainer's boss: a pip per extra bar it has left
+	; a trainer's boss: a pip per extra bar it has left (before its name in a double battle,
+	; before its level on the other layouts)
 	ld a, [DSCR_HUDSLOT]
 	call DoublesSlotBossPips
+	ld b, a
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	ld a, b
+	jr z, .pips
+	and a
+	jr z, .pips_done
+	push de
+	ld e, a
+	add a
+	add a
+	add 2
+	ld b, a
+	ld a, [DSCR_RIGHTX]
+	sub b
+	ld [DSCR_RIGHTX], a
+	ld d, a
+	ld a, e
+.right_pips
+	push af
+	ld e, 0
+	ld a, '■'
+	call DoublesTinyChar
+	pop af
+	dec a
+	jr nz, .right_pips
+	pop de
+	jr .pips_done
 .pips
 	and a
 	jr z, .pips_done
@@ -1382,32 +1708,56 @@ DoublesRenderHUD:
 	ld e, 0
 	ld hl, wDoublesHUDName
 	call DoublesTinyString
-	; the bar
+.bar
 	ld a, [DSCR_WIDTH]
 	sub 2
 	call DoublesHPPixels
 	ld [DSCR_BARPX], a
 	call DoublesDrawBar
-	; into VRAM
+	; into VRAM (no tilemap update meanwhile if it's bank 1)
 	ld a, [DSCR_HUDSLOT]
 	call DoublesGetGeometry
 	ld bc, DSG_HUD_TILES
 	add hl, bc
 	ld a, [hli]
 	ld c, a
+	ld a, [hli]
+	ld b, a
 	ld a, [hl]
+	and VRAM_BANK_1
+	ld a, b
+	jr z, .bank0
+	call DoublesTileAddress
+	ldh a, [hBGMapMode]
+	push af
+	xor a
+	ldh [hBGMapMode], a
+	inc a
+	ldh [rVBK], a
+	ld de, wDoublesTileBuf
+	ld b, BANK(@)
+	call Request2bpp
+	xor a
+	ldh [rVBK], a
+	pop af
+	ldh [hBGMapMode], a
+	jr .in_vram
+.bank0
 	call DoublesTileAddress
 	ld de, wDoublesTileBuf
 	ld b, BANK(@)
 	call Request2bpp
+.in_vram
 	pop af
 	ldh [rSVBK], a
 	; the HP palette
-	ld a, HP_BAR_LENGTH_PX
-	call DoublesHPPixels
-	ld e, a
-	call GetHPPal ; d
 	ld a, [DSCR_HUDSLOT]
+	call DoublesHUDAttr
+	ld e, a ; the box's attributes before
+	ld a, [DSCR_HPPAL]
+	ld d, a
+	ld a, [DSCR_HUDSLOT]
+	slot_bits
 	add LOW(wDoublesHPPals)
 	ld l, a
 	adc HIGH(wDoublesHPPals)
@@ -1424,13 +1774,33 @@ DoublesRenderHUD:
 	ld a, b
 	ldh [rSVBK], a
 	ret z
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	jr nz, .shared
 	ld a, [DSCR_HUDSLOT]
 	call DoublesGetGeometry
-	ld bc, DSG_HUD_PAL
+	ld bc, DSG_HUD_ATTR
 	add hl, bc
-	ld c, [hl]
+	ld a, [hl]
+	and PALETTE_MASK
+	ld c, a
 	ld a, d
 	farjp DoublesSetHPPalette
+
+.shared
+; the boxes share their palettes: this one's attributes change if it turned red or stopped
+; being red (shown at once if the screen is being shown)
+	ld a, [DSCR_HUDSLOT]
+	call DoublesHUDAttr
+	cp e
+	ret z
+	ld a, [DSCR_HUDSLOT]
+	call DoublesHUDAttrRow
+	ldh a, [hBGMapMode]
+	and a
+	ret z
+	call DoublesPlaceHUD
+	jmp CopyTilemapAtOnce
 
 DoublesHPPixels:
 ; a = wDoublesHUDHP out of wDoublesHUDMaxHP as a bar of a pixels (at least 1 if HP isn't 0).
@@ -1602,7 +1972,7 @@ DoublesNumberString:
 
 DoublesClearTileBuf:
 	ld hl, wDoublesTileBuf
-	ld bc, 8 tiles
+	ld bc, DOUBLES_HUD_MAX_TILES tiles
 	xor a
 	rst ByteFill
 	ret
@@ -1610,6 +1980,8 @@ DoublesClearTileBuf:
 DoublesDrawBar:
 ; The HP bar on pixel rows 6-7 (end caps from row 5): DSCR_BARPX pixels of the bar color,
 ; the rest beige, black ends. DSCR_WIDTH pixels wide.
+; On the triples and raid layouts (shared palettes): the bar in color 1 if it's green
+; ([DSCR_HPPAL]), else color 2; the rest white with a black line on row 7.
 	ld d, 0
 .loop
 	ld a, d
@@ -1619,6 +1991,9 @@ DoublesDrawBar:
 	ld hl, DSCR_WIDTH
 	cp [hl]
 	jr z, .cap
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	jr nz, .shared
 	; color 2 (the bar color) up to DSCR_BARPX, else 1 (beige)
 	ld a, [DSCR_BARPX]
 	cp d
@@ -1630,6 +2005,24 @@ DoublesDrawBar:
 	ld a, d
 	call DoublesSetPixel
 	inc e
+	ld a, d
+	call DoublesSetPixel
+	jr .next
+
+.shared
+	ld a, [DSCR_BARPX]
+	cp d
+	jr c, .empty
+	ld a, [DSCR_HPPAL]
+	assert HP_GREEN == 0
+	and a
+	ld c, 1
+	jr z, .got_color
+	inc c
+	jr .got_color
+.empty
+	ld c, 3
+	ld e, 7
 	ld a, d
 	call DoublesSetPixel
 	jr .next
@@ -1922,6 +2315,11 @@ DoublesTargetMenu:
 ; was pressed. The cursor is wMenuCursorY (1: E1, 2: E2, 3: the ally), which the battle test
 ; writes. With wCurPlayerMove 0 it's a ball's target (wild double battles): "<ball> on",
 ; foes only.
+	ld b, a
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	ld a, b
+	jmp nz, TriplesTargetMenu
 	cp BATTLER_SLOT_E1
 	jr c, .ally_default
 	sub BATTLER_SLOT_E1 - 1
@@ -1932,25 +2330,7 @@ DoublesTargetMenu:
 	ld [wMenuCursorY], a
 	ld a, 1
 	ld [DSCR_LEN], a ; the foe that up goes back to
-	call DoublesLoadArrowGFX
-	farcall EmptyBattleTextbox
-	ld a, [wCurPlayerMove]
-	and a
-	jr z, .ball
-	ld [wNamedObjectIndex], a
-	call GetMoveName
-	jr .got_name
-.ball
-	ld a, [wCurItem]
-	ld [wNamedObjectIndex], a
-	call GetItemName
-.got_name
-	hlcoord 1, 14
-	rst PlaceString
-	ld h, b
-	ld l, c
-	ld de, .On
-	rst PlaceString
+	call DoublesTargetMenuText
 	xor a
 	ld [DSCR_FRAME], a
 	dec a
@@ -2101,21 +2481,287 @@ DoublesTargetMenu:
 
 .ShowName:
 	ld [hl], a
+	call .CursorSlot
+	; fallthrough
+
+DoublesTargetMenuName:
+; "▶<name>" of slot a's battler on the text box's second line.
+	push af
 	hlcoord 1, 16
 	ld bc, SCREEN_WIDTH - 2
 	ld a, ' '
 	rst ByteFill
 	ld a, '▶'
 	ldcoord_a 1, 16
-	call .CursorSlot
+	pop af
 	call DoublesGatherHUD
 	hlcoord 2, 16
 	ld de, wDoublesHUDName
 	rst PlaceString
 	ret
 
+DoublesTargetMenuText:
+; The target arrow's tile, and "<move> on" (or "<ball> on" with wCurPlayerMove 0) on the text
+; box's first line.
+	call DoublesLoadArrowGFX
+	farcall EmptyBattleTextbox
+	ld a, [wCurPlayerMove]
+	and a
+	jr z, .ball
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	jr .got_name
+.ball
+	ld a, [wCurItem]
+	ld [wNamedObjectIndex], a
+	call GetItemName
+.got_name
+	hlcoord 1, 14
+	rst PlaceString
+	ld h, b
+	ld l, c
+	ld de, .On
+	rst PlaceString
+	ret
+
 .On:
 	db " on@"
+
+TriplesTargetMenu:
+; DoublesTargetMenu on the triples and raid layouts. Left and right go to the nearest battler
+; out on the cursor's side whose pic is further that way; down goes from the foes to the
+; chooser's allies (not for a ball) and up back to the foe it left, or another foe if that one
+; is gone. a = the default slot; returns a = the chosen slot, carry if B was pressed.
+; wMenuCursorY is the cursor's slot + 1.
+	inc a
+	ld [wMenuCursorY], a
+	dec a
+	bit BATTLER_SLOT_ENEMY_F, a
+	jr nz, .got_foe
+	ld a, BATTLER_SLOT_E2
+.got_foe
+	inc a
+	ld [DSCR_LEN], a ; the foe that up goes back to
+	call DoublesTargetMenuText
+	xor a
+	ld [DSCR_FRAME], a
+	ld [DSCR_STEP], a ; the battler whose name is shown (none)
+.loop
+	ld a, [wMenuCursorY]
+	ld hl, DSCR_STEP
+	cp [hl]
+	jr z, .named
+	ld [hl], a
+	dec a
+	call DoublesTargetMenuName
+.named
+	; the arrow bobs every 16 frames
+	ld hl, DSCR_FRAME
+	inc [hl]
+	ld a, [hl]
+	and %10000
+	rrca
+	rrca
+	rrca ; 0 or 2
+	ld b, a
+	ld a, [wMenuCursorY]
+	dec a
+	call DoublesGetGeometry
+	ld a, [hli] ; DSG_PIC_X
+	add a
+	add a
+	add a
+	ld c, a
+	ld a, [hli] ; DSG_PIC_Y
+	add a
+	add a
+	add a
+	ld d, a
+	ld a, [hl] ; DSG_PIC_SIZE
+	cp SMALL_PIC_SIZE
+	jr nz, .full_size
+	; a half-size pic: in the row above the middle of its cell
+	ld a, d
+	add 16 - TILE_WIDTH ; (OAM's y is 16 more)
+	ld e, (SMALL_PIC_SIZE * TILE_WIDTH - TILE_WIDTH) / 2 + 8 ; (OAM's x is 8 more)
+	jr .got_offsets
+.full_size
+	; a full-size pic: over the middle of its top edge
+	add a
+	add a ; half its width
+	add 8 - TILE_WIDTH / 2
+	ld e, a
+	ld a, d
+	add 1 + 16
+.got_offsets
+	add b
+	ld hl, wShadowOAMSprite04YCoord
+	ld [hli], a
+	ld a, c
+	add e
+	ld [hli], a
+	ld a, DOUBLES_ARROW_TILE
+	ld [hli], a
+	ld [hl], DOUBLES_TARGET_ARROW_PAL | VRAM_BANK_1
+	ld a, 1
+	ldh [hBGMapMode], a
+	call DelayFrame
+	call GetJoypad
+	ldh a, [hJoyPressed]
+	bit A_BUTTON_F, a
+	jmp nz, .chosen
+	bit B_BUTTON_F, a
+	jmp nz, .cancel
+	ld b, a
+	and D_LEFT | D_RIGHT
+	jr nz, .sideways
+	ld a, [wMenuCursorY]
+	dec a
+	bit BATTLER_SLOT_ENEMY_F, a
+	jr z, .on_ally
+	bit D_DOWN_F, b
+	jr z, .loop
+	ld a, [wCurPlayerMove]
+	and a
+	jr z, .loop ; (a ball: foes only)
+	; the first ally out
+	ld c, BATTLER_SLOT_P1
+.find_ally
+	ld a, c
+	call .Available
+	jr z, .to_ally
+	inc c
+	ld a, c
+	cp BATTLER_SLOT_P1 + BATTLER_SIDE_SLOTS
+	jr nz, .find_ally
+	jmp .loop
+
+.to_ally
+	ld a, [wMenuCursorY]
+	ld [DSCR_LEN], a
+	jr .set_cursor
+
+.on_ally
+	bit D_UP_F, b
+	jmp z, .loop
+	ld a, [DSCR_LEN]
+	dec a
+	ld c, a
+	call .Available
+	jr z, .set_cursor
+	ld c, BATTLER_SLOT_E1
+.find_foe
+	ld a, c
+	call .Available
+	jr z, .set_cursor
+	inc c
+	ld a, c
+	cp BATTLER_SLOT_E1 + BATTLER_SIDE_SLOTS
+	jr nz, .find_foe
+	jmp .loop
+
+.set_cursor
+	ld a, c
+	inc a
+	ld [wMenuCursorY], a
+	jmp .loop
+
+.sideways
+; d = the cursor's pic's x (inverted for left, so "further" is always "greater");
+; h = the best slot so far ($ff: none), l = its x
+	ld a, [wMenuCursorY]
+	dec a
+	ld e, a
+	call DoublesGetGeometry
+	ld a, [hl]
+	call .Direction
+	ld d, a
+	ld a, e
+	slot_side_first
+	ld c, a
+	lb hl, $ff, 0
+.candidate
+	ld a, c
+	cp e
+	jr z, .next
+	call .Available
+	jr nz, .next
+	push hl
+	ld a, c
+	call DoublesGetGeometry
+	ld a, [hl]
+	pop hl
+	call .Direction
+	cp d
+	jr c, .next
+	jr z, .next
+	ld [DSCR_TARGETPX], a
+	ld a, h
+	inc a
+	jr z, .take
+	ld a, [DSCR_TARGETPX]
+	cp l
+	jr nc, .next
+.take
+	ld h, c
+	ld a, [DSCR_TARGETPX]
+	ld l, a
+.next
+	inc c
+	ld a, c
+	and BATTLER_SLOT_ENEMY - 1
+	cp BATTLER_SIDE_SLOTS
+	jr nz, .candidate
+	ld a, h
+	inc a
+	jmp z, .loop
+	ld [wMenuCursorY], a
+	jmp .loop
+
+.Direction:
+; a = a for right (b has D_RIGHT), its complement for left. Preserves bc, de and hl.
+	bit D_RIGHT_F, b
+	ret nz
+	cpl
+	ret
+
+.chosen
+	call .HideArrow
+	call PlayClickSFX
+	ld a, [wMenuCursorY]
+	dec a
+	and a
+	ret
+
+.cancel
+	call .HideArrow
+	scf
+	ret
+
+.HideArrow:
+	xor a
+	ld [wShadowOAMSprite04YCoord], a
+	ret
+
+.Available:
+; z if slot a's battler is out and isn't the one choosing. Preserves bc, de and hl.
+	push bc
+	ld b, a
+	ld a, [wAreaSlots]
+	cp b
+	jr z, .not_available
+	ld a, b
+	call DoublesScrSlotMask
+	ld b, a
+	ld a, [wEmptyBattlerSlots]
+	and b
+	pop bc
+	ret
+
+.not_available
+	or 1
+	pop bc
+	ret
 
 DoublesLoadArrowGFX:
 ; The target arrow's tile, in VRAM bank 1 after the type icons.
@@ -2227,27 +2873,58 @@ MoveMenuDivider:
 
 MoveMenuWeatherBox:
 ; With weather or a terrain: a box for GetWeatherImage's pictures, like the old singles move
-; info box, on rows 8-11 over a back pic (see MoveMenuWeatherColumn). MoveMenuClosed removes it.
+; info box (see MoveMenuWeatherRow and MoveMenuWeatherColumn for its place). MoveMenuClosed
+; removes it.
 	ld a, [wBattleWeather]
 	ld hl, wBattleTerrain
 	or [hl]
 	ret z
+	call MoveMenuWeatherRow
+	ld hl, wTilemap
+	ld bc, SCREEN_WIDTH
+	rst AddNTimes
 	call MoveMenuWeatherColumn
-	hlcoord 0, 8
 	ld c, a
 	ld b, 0
 	add hl, bc
 	lb bc, 2, 4
 	jmp Textbox
 
+MoveMenuWeatherRow:
+; a = the weather box's first row: 8 (over a back pic); on the triples and raid layouts,
+; where the field is free at the left: 5 and 4.
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	cp DOUBLES_LAYOUT_TRIPLES
+	ld a, 5
+	ret z
+	ld a, 8
+	ret c
+	ld a, 4
+	ret
+
+MoveMenuWeatherY::
+; a = the OAM y of the first row of the pictures in the weather box. Preserves bc, de and hl.
+	call MoveMenuWeatherRow
+	add a
+	add a
+	add a
+	add TILE_WIDTH + 16
+	ret
+
 MoveMenuWeatherColumn:
 ; a = the weather box's first column: 0 (above the move info, over the player's pic) in
 ; singles; in doubles over the back pic of the battler that isn't choosing, so the chooser
-; stays in view: P2's (column 6) while P1 chooses, P1's (column 0) while P2 does.
+; stays in view: P2's (column 6) while P1 chooses, P1's (column 0) while P2 does. 0 on the
+; triples and raid layouts (see MoveMenuWeatherRow).
 	ldh a, [hDoublesScreen]
 	rra ; DOUBLES_SCREEN_F
 	ld a, 0
 	ret nc
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	ld a, 0
+	ret nz
 	ld a, [wDoublesChooser]
 	cp BATTLER_SLOT_P1 + 1
 	ld a, 0

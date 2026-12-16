@@ -663,7 +663,7 @@ wDoublesHUDStatus:: ds 2 ; status,
 wDoublesHUDHP:: dw ; HP (big-endian),
 wDoublesHUDMaxHP:: dw ; max HP (big-endian)
 UNION
-wDoublesScratch:: ds 20 ; doubles_screen.asm's temporaries
+wDoublesScratch:: ds 21 ; doubles_screen.asm's temporaries
 NEXTU
 ; The AI's switch-in scorer (engine/battle/ai/switch_score.asm): never live while the doubles screen draws
 wSAIAtkPtr:: dw ; the attacker's stats block (its Level byte: party or battle struct)
@@ -3015,12 +3015,16 @@ wTerrainCount:: db
 SECTION "Doubles Screen RAM", WRAMX, BANK[5], ALIGN[4]
 
 ; Double battle screen (engine/battle/doubles_screen.asm)
-wDoublesTileBuf:: ds 8 tiles ; an HP box (or the move menu's PP) being drawn (aligned: GDMA)
+wDoublesTileBuf:: ds DOUBLES_HUD_MAX_TILES tiles ; an HP box (or the move menu's PP) being drawn (aligned: GDMA)
 ; caches, per battler slot
 wDoublesPicKeys:: ds NUM_BATTLER_SLOTS * 2 ; species, DOUBLES_PIC_* flags of the pic in VRAM
 wDoublesHUDKeys:: ds NUM_BATTLER_SLOTS * 6 ; HP (2), status, level, marker, valid of the HP box in VRAM
 wDoublesSlotPals:: ds NUM_BATTLER_SLOTS palettes ; each pic's palette
 wDoublesHPPals:: ds NUM_BATTLER_SLOTS ; HP_* of each HP box
+
+
+SECTION "Doubles Anim Window RAM", WRAMX, BANK[5]
+
 ; per-line effects' window (engine/battle_anims/doubles_window.asm)
 wDoublesAnimWindowX:: db ; the right-hand pic's x, y and size
 wDoublesAnimWindowY:: db
