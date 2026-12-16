@@ -44,15 +44,15 @@ DoublesAIChooseMove:
 
 ; foe A: the opposite slot, or the other foe; foe B: the other foe if it's out
 	ld a, c
-	xor %10
+	slot_opposite
 	call .IsSlotEmpty
 	jr z, .got_foe_a
-	xor 1
+	slot_partner
 	call .IsSlotEmpty
 	ret nz ; no foe out
 .got_foe_a
 	ld [wDoublesAIFoes], a
-	xor 1
+	slot_partner
 	call .IsSlotEmpty
 	jr z, .got_foe_b
 	ld a, $ff
@@ -125,7 +125,7 @@ DoublesAIChooseMove:
 	farcall HelpsItsTarget
 	jr nc, .not_heal
 	ld a, [wDoublesAISelf]
-	xor 1
+	slot_partner
 	call .IsSlotEmpty
 	jr nz, .not_heal
 	call .SlotMask
@@ -192,7 +192,7 @@ DoublesAIChooseMove:
 
 .SlotMask:
 ; a = 1 << slot a. Preserves bc, de and hl.
-	and %11
+	slot_bits
 	jr .MoveBit
 
 .IsSlotEmpty:
@@ -451,7 +451,7 @@ DoublesAIAllyHits:
 ; partner standing. No damage: its type or ability (AIDamageCalc), Telepathy, or the Protect
 ; or Detect it has already chosen this turn (the second enemy knows the first one's move).
 	ld a, [wDoublesAISelf]
-	xor 1
+	slot_partner
 	call DoublesAIChooseMove.IsSlotEmpty
 	ret nz
 	ld a, [wDoublesAISelf]
@@ -806,7 +806,7 @@ DoublesAIOwnProtect:
 	cp 2
 	jr nc, .next
 	ld a, [wDoublesAISelf]
-	xor 1 ; the partner's slot
+	slot_partner
 	call DoublesAIChooseMove.IsSlotEmpty
 	jr nz, .next
 	ld a, d

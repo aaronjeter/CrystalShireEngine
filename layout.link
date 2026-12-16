@@ -310,6 +310,8 @@ ROMX $7c
 ROMX $7d	
 ROMX $7e
 	"Crystal Events"
+ROMX $7f
+	"Half-Size Pics"
 WRAM0
 	"Stack"
 	"Audio RAM"

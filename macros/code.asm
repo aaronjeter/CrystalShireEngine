@@ -67,3 +67,37 @@ MACRO cphl16
 	ENDC
 .done\@
 ENDM
+
+; Battler slot arithmetic (BATTLER_SLOT_*: two slots a side). Each works on the slot in a.
+
+MACRO slot_partner
+; the other slot on its side
+	xor 1
+ENDM
+
+MACRO slot_opposite
+; the slot facing it on the other side
+	xor BATTLER_SLOT_ENEMY
+ENDM
+
+MACRO slot_side_first
+; the first slot of its side
+	and BATTLER_SLOT_ENEMY
+ENDM
+
+MACRO slot_side
+; its side: 0 the player's, 1 the enemy's
+	and BATTLER_SLOT_ENEMY
+	rrca
+ENDM
+
+MACRO slot_bits
+; the slot alone, where flags are packed above it
+	and BATTLER_SLOT_MASK
+ENDM
+
+MACRO slot_same_side_c
+; z if it is on the side of the slot in c (a is lost)
+	xor c
+	and BATTLER_SLOT_ENEMY
+ENDM

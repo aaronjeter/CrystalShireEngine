@@ -146,7 +146,7 @@ DoublesLeadAbilities:
 	ld [wDoublesDeferEntrance], a
 	ld a, [wEmptyBattlerSlots]
 	cpl
-	and (1 << NUM_BATTLER_SLOTS) - 1
+	and ALL_BATTLER_SLOTS
 	ld [wDoublesNewMons], a
 	call DoublesEntrances
 	or 1
@@ -488,10 +488,10 @@ DoublesChooseTarget:
 ; the move has one target and more than one of the others (both foes, its ally) is out, ask
 ; which. Carry if B was pressed.
 	ld a, [wAreaSlots]
-	xor %10 ; the opposite foe
+	slot_opposite
 	call DoublesIsSlotEmpty
 	jr z, .got_default
-	xor 1
+	slot_partner
 .got_default
 	ld e, a
 	ld a, [wCurPlayerMove]
@@ -505,13 +505,13 @@ DoublesChooseTarget:
 	inc a
 	call .count
 	ld a, [wAreaSlots]
-	xor 1
+	slot_partner
 	call .count
 	jr nz, .no_ally
 	farcall AllyDefaultTarget
 	jr nc, .no_ally
 	ld a, [wAreaSlots]
-	xor 1
+	slot_partner
 	ld e, a
 .no_ally
 	ld a, d
@@ -1111,7 +1111,7 @@ AIPursuitSwitch:
 .next
 	inc c
 	ld a, c
-	cp BATTLER_SLOT_E1
+	cp BATTLER_SLOT_P1 + BATTLER_SIDE_SLOTS
 	jr nz, .loop
 	pop af
 	call DoublesSwapIn
@@ -1175,19 +1175,19 @@ DoublesSpreadSetup:
 	cp MOVE_TARGET_ALL_OTHERS
 	ret nz
 	ld a, c
-	xor 1
+	slot_partner
 	call DoublesIsSlotEmpty
 	jr nz, .foes
 	ld d, 1 << DOUBLES_SPREAD_ACTIVE_F | 1 << DOUBLES_SPREAD_ALLY_F
 	inc e
 .foes
 	ld a, c
-	xor 1 << BATTLER_SLOT_ENEMY_F
+	slot_opposite
 	call DoublesIsSlotEmpty
 	jr nz, .other_foe
 	inc e
 .other_foe
-	xor 1
+	slot_partner
 	call DoublesIsSlotEmpty
 	jr nz, .counted
 	inc e
@@ -1214,7 +1214,7 @@ DoublesSpreadPasses:
 	dec hl
 .got_target_area
 	ld a, [hl]
-	xor 1
+	slot_partner
 	call DoublesIsSlotEmpty
 	jr nz, .ally
 	call .next_pass
@@ -1226,7 +1226,7 @@ DoublesSpreadPasses:
 	bit DOUBLES_SPREAD_ALLY_F, a
 	ret z
 	ld a, c
-	xor 1
+	slot_partner
 	call DoublesIsSlotEmpty
 	ret nz
 	call .next_pass
@@ -1314,13 +1314,12 @@ DoublesLoadTarget:
 	call DoublesMaskToSlot
 	jp c, .default
 	ld b, a
-	xor c
-	and 1 << BATTLER_SLOT_ENEMY_F
+	slot_same_side_c
 	jr z, .ally
 	ld a, b
 	call DoublesIsSlotEmpty
 	jr z, .redirect
-	xor 1
+	slot_partner
 	call DoublesIsSlotEmpty
 	jr z, .redirect
 	scf
@@ -1374,8 +1373,7 @@ DoublesLoadTarget:
 	call DoublesIsSlotEmpty
 	jr nz, .default
 	ld e, a
-	xor c
-	and 1 << BATTLER_SLOT_ENEMY_F
+	slot_same_side_c
 	jr z, .default ; its ally hit it: not countered
 	ld a, e
 	ld hl, wPlayerLastDamage
@@ -1393,8 +1391,8 @@ DoublesLoadTarget:
 
 .random
 	ld a, c
-	xor %10
-	and %10 ; the foes' first slot
+	slot_opposite
+	slot_side_first
 	ld b, a
 	call DoublesIsSlotEmpty
 	jr nz, .default
@@ -1402,7 +1400,7 @@ DoublesLoadTarget:
 	call DoublesIsSlotEmpty
 	jr nz, .default
 	call BattleRandom
-	and 1
+	and BATTLER_SIDE_SLOTS - 1
 	add b
 	farcall FollowMeRedirect
 .load
@@ -1620,7 +1618,7 @@ WildDoubleBallTarget::
 	jr nz, .load ; a boss double battle: only the boss can be caught
 	ld a, [wAreaSlots + 1]
 	ld c, a
-	xor 1
+	slot_partner
 	call DoublesIsSlotEmpty
 	ld a, c
 	jr nz, .load ; the other foe is gone
@@ -1678,7 +1676,7 @@ WildDoubleCaught:
 	pop de
 	ret z ; nc: no foe is left
 	ld a, [wAreaSlots + 1]
-	xor 1
+	slot_partner
 	call DoublesSwapIn
 	ld a, d
 	and a
@@ -2006,8 +2004,7 @@ DoublesLoadOpposite:
 ; Load slot a as the battler opposite slot c's (loaded): a foe into its own side's area, or
 ; c's ally into the foes' area (CrossLoadAlly, until EndCrossLoad). Preserves a, bc, de, hl.
 	push af
-	xor c
-	and 1 << BATTLER_SLOT_ENEMY_F
+	slot_same_side_c
 	jr z, .ally
 	pop af
 	jr DoublesSwapIn
@@ -2028,10 +2025,10 @@ DoublesLoadFoeFor:
 ; Load a foe of slot a into the other area: the opposite slot (P1-E1, P2-E2), or the other
 ; foe if that one is empty. a = the foe's slot; carry if both foes are empty.
 ; Preserves bc, de and hl.
-	xor %10
+	slot_opposite
 	call DoublesIsSlotEmpty
 	jr z, .load
-	xor 1
+	slot_partner
 	call DoublesIsSlotEmpty
 	jr z, .load
 	scf

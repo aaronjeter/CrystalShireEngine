@@ -23,7 +23,7 @@ SupportPartnerSlot:
 	inc hl
 .got_area
 	ld a, [hl]
-	xor 1
+	slot_partner
 	ld c, a
 	pop hl
 	; fallthrough
@@ -137,7 +137,7 @@ FollowMeRedirect::
 	jr nz, .keep
 .single
 	ld a, e
-	and 1 << BATTLER_SLOT_ENEMY_F
+	slot_side_first
 	ld c, a ; the aimed side's first slot
 	call .IsCenter
 	jr nz, .found
@@ -394,7 +394,7 @@ AISupportPartner::
 	scf
 	ret z
 	ld a, [wAreaSlots + 1]
-	xor 1
+	slot_partner
 	ld c, a
 	jp SupportSlotEmpty
 
@@ -480,7 +480,7 @@ AISupportSeenSpread::
 .next_slot
 	inc c
 	ld a, c
-	cp BATTLER_SLOT_P2 + 1
+	cp BATTLER_SLOT_P1 + BATTLER_SIDE_SLOTS
 	jr nz, .slot
 	xor a
 	ret

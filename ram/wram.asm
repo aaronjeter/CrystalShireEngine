@@ -3277,6 +3277,22 @@ NEXTU
 wDecompressEnemyFrontpic:: ds $80 tiles
 
 NEXTU
+; engine/battle/shrink_pic.asm: the pic being halved is at wDecompressScratch
+	ds $ef tiles
+wShrinkLow:: db
+wShrinkHigh:: db
+wShrinkCount:: db
+wShrinkDest:: db
+wShrinkRowDest:: db
+wShrinkFirst:: db
+wShrinkStride:: db
+wShrinkWidth:: db
+wShrinkColumns:: db
+wShrinkRows:: db
+	ds 6
+wSmallPic:: ds 4 * 4 tiles
+
+NEXTU
 ; unidentified uses
 w6_d000:: ds $1000
 

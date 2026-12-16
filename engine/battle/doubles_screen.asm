@@ -266,7 +266,7 @@ DoublesRestoreScreenGfx:
 DoublesGetGeometry:
 ; hl = slot a's DoublesSlotGeometry entry. Preserves bc and de.
 	push bc
-	and %11
+	slot_bits
 	ld hl, DoublesSlotGeometry
 	ld bc, DSG_LENGTH
 	rst AddNTimes
@@ -313,7 +313,7 @@ DoublesTileAddress:
 DoublesScrSlotMask:
 ; a = 1 << slot a. Preserves bc, de and hl.
 	push bc
-	and %11
+	slot_bits
 	ld b, a
 	inc b
 	ld a, 1
@@ -489,7 +489,7 @@ DoublesCurrentPicKey:
 
 DoublesPicKeyAddr:
 ; hl = slot a's wDoublesPicKeys entry. Preserves bc and de.
-	and %11
+	slot_bits
 	add a
 	add LOW(wDoublesPicKeys)
 	ld l, a
@@ -530,8 +530,7 @@ DoublesLoadSlotPic:
 .stored
 	farcall SwapInBattlerSlot
 	push af ; the slot that was loaded before
-	and 1 << BATTLER_SLOT_ENEMY_F
-	rrca
+	slot_side
 	call DoublesLoadAreaPic
 	pop af
 	farjp SwapInBattlerSlot
@@ -1120,7 +1119,7 @@ DoublesGatherHUD:
 DoublesHUDKeyAddr:
 ; hl = slot a's wDoublesHUDKeys entry. Preserves bc and de.
 	push bc
-	and %11
+	slot_bits
 	ld hl, wDoublesHUDKeys
 	ld bc, DOUBLES_HUD_KEY_SIZE
 	rst AddNTimes
@@ -2071,7 +2070,7 @@ DoublesTargetMenu:
 
 .ally_slot
 	ld a, [wAreaSlots]
-	xor 1
+	slot_partner
 	ret
 
 .Available:

@@ -343,6 +343,10 @@ DEF BATTLE_STRUCT_LENGTH EQU _RS
 	const BATTLER_SLOT_E2 ; 3
 DEF NUM_BATTLER_SLOTS EQU const_value
 DEF BATTLER_SLOT_ENEMY_F EQU 1 ; set for the enemy's slots
+DEF BATTLER_SLOT_ENEMY EQU 1 << BATTLER_SLOT_ENEMY_F
+DEF BATTLER_SIDE_SLOTS EQU NUM_BATTLER_SLOTS / 2 ; slots a side
+DEF BATTLER_SLOT_MASK EQU NUM_BATTLER_SLOTS - 1 ; the bits of a slot number, where flags are packed above it
+DEF ALL_BATTLER_SLOTS EQU (1 << NUM_BATTLER_SLOTS) - 1 ; every slot, as a mask
 
 ; Spread moves in double battles (wDoublesSpread bits; see DoublesRunAction)
 DEF DOUBLES_SPREAD_ACTIVE_F EQU 0 ; a spread move with more than one target out

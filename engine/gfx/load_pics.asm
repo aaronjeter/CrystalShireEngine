@@ -194,7 +194,7 @@ _GetFrontpic:
 	pop hl
 	ret
 
-GetPicIndirectPointer:
+GetPicIndirectPointer::
 	ld a, [wCurPartySpecies]
 	call GetPokemonIndexFromID
 	ld b, h
@@ -228,7 +228,7 @@ GetPicIndirectPointer:
 	ld d, BANK(UnownPicPointers)
 	jr .done
 
-GetFrontpicPointer:
+GetFrontpicPointer::
 	call GetPicIndirectPointer
 	ld a, d
 	call GetFarByte

@@ -107,7 +107,7 @@ GetBattlerSlotAddress::
 ; Preserves bc and de.
 	push de
 	ld de, BATTLER_SLOT_SIZE
-	and %11
+	slot_bits
 	jr z, .got_slot
 .loop
 	add hl, de
@@ -169,7 +169,7 @@ CopyFromBattlerSlot::
 BattlerSlotMask::
 ; a = 1 << slot a. Preserves bc, de and hl.
 	push hl
-	and %11
+	slot_bits
 	add LOW(.masks)
 	ld l, a
 	adc HIGH(.masks)
@@ -191,7 +191,7 @@ WildDoubleFleeSpeed::
 	and a
 	ret z
 	ld a, [wAreaSlots + 1]
-	xor 1 ; the other foe
+	slot_partner ; the other foe
 	ld b, a
 	call BattlerSlotMask
 	ld hl, wEmptyBattlerSlots
@@ -234,8 +234,7 @@ SwapInBattlerSlot::
 	; loaded: in its own side's area?
 	ld b, a
 	ld a, c
-	and 1 << BATTLER_SLOT_ENEMY_F
-	rrca
+	slot_side
 	cp b
 	ld a, c
 	ret z
@@ -276,15 +275,14 @@ SwapInBattlerSlot::
 	ret
 
 .ally
-	and %11
+	slot_bits
 	ld c, a
 	call BattlerSlotArea
 	ld a, c
 	ret nc ; (loaded already)
 	; the battler it replaces
 	ld a, c
-	and 1 << BATTLER_SLOT_ENEMY_F
-	rrca
+	slot_side
 	xor 1
 	ld hl, wAreaSlots
 	add l
@@ -294,7 +292,7 @@ SwapInBattlerSlot::
 	ld h, a
 	ld b, [hl]
 	ld a, c
-	xor 1
+	slot_partner
 	call CrossLoadAlly
 	ld a, b
 	ret
@@ -308,7 +306,7 @@ GetBattlerPartnerSlot::
 	ld hl, wAreaSlots
 	add hl, bc
 	ld a, [hl]
-	xor 1
+	slot_partner
 	ld c, a
 	call BattlerSlotMask
 	ld hl, wEmptyBattlerSlots
@@ -353,11 +351,10 @@ CrossLoadAlly::
 	push de
 	push hl
 	call EndCrossLoad
-	xor 1
+	slot_partner
 	ld e, a ; the ally's slot
 	; d = the area it goes to
-	and 1 << BATTLER_SLOT_ENEMY_F
-	rrca
+	slot_side
 	xor 1
 	ld d, a
 	ld hl, wAreaSlots
@@ -504,7 +501,7 @@ SwapInPlayerPartyMon::
 	cp b
 	jr z, .done ; already loaded
 	ld a, [wAreaSlots]
-	xor 1
+	slot_partner
 	ld c, a
 	call BattlerSlotMask
 	ld hl, wEmptyBattlerSlots
@@ -540,7 +537,7 @@ RestorePartyMonSwap::
 	xor a
 	ld [wPartyMonSwap], a
 	ld a, b
-	and %11
+	slot_bits
 	call SwapInBattlerSlot
 	pop hl
 	pop de
@@ -1122,8 +1119,7 @@ _ForStoredBattlers:
 	push bc
 	push hl
 	ld a, c
-	and 1 << BATTLER_SLOT_ENEMY_F
-	rrca
+	slot_side
 	ldh [hBattleTurn], a
 	call _hl_
 	pop hl
@@ -1187,7 +1183,7 @@ BattlerSlotCopy:
 	set 4, c
 .got_live_side
 	ld a, c
-	and %11
+	slot_bits
 	ld hl, wBattlerSlots
 	ld de, BATTLER_SLOT_SIZE
 	jr z, .got_slot
@@ -1313,7 +1309,7 @@ SlotEmpty:
 ; nz if slot c has no battler. Preserves bc, de and hl.
 	push bc
 	ld a, c
-	and %11
+	slot_bits
 	ld b, a
 	ld a, 1
 	jr z, .got_mask
@@ -1458,7 +1454,7 @@ AllyHasAbility::
 	ld hl, wAreaSlots
 	add hl, bc
 	ld a, [hl]
-	xor 1
+	slot_partner
 	ld c, a ; the ally's slot
 	ld hl, sp + 5 ; the pushed a
 	ld a, [hl]
@@ -1526,13 +1522,13 @@ RedirectTargetSlot::
 	call SlotHasAbility
 	jr z, .keep
 	ld a, c
-	xor 1
+	slot_partner
 	ld c, a
 	ld a, b
 	call SlotHasAbility
 	jr z, .keep ; redirected to the ally
 	ld a, c
-	xor 1
+	slot_partner
 	ld c, a
 .keep
 	ld a, c

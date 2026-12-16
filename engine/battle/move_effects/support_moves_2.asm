@@ -264,7 +264,7 @@ AISeenPriorityMove::
 	jr z, .no
 	inc c
 	ld a, c
-	cp BATTLER_SLOT_P2 + 1
+	cp BATTLER_SLOT_P1 + BATTLER_SIDE_SLOTS
 	jr nz, .slot
 .no
 	xor a

@@ -913,3 +913,9 @@ INCLUDE "engine/battle/doubles_screen_sum.asm"
 SECTION "Testroom Party", ROMX
 
 INCLUDE "engine/events/testroom_party.asm"
+
+
+SECTION "Half-Size Pics", ROMX
+
+INCLUDE "engine/battle/shrink_pic.asm"
+INCLUDE "engine/battle/small_pics.asm"
