@@ -51,6 +51,7 @@ DEF DSG_HUD_TILE  rb ; its first tile
 DEF DSG_HUD_ATTR  rb ; VRAM_BANK_1, DSG_HUD_BAR_ONLY; its palette (the doubles layout only)
 DEF DSG_LENGTH EQU _RS
 DEF DSG_HUD_BAR_ONLY EQU 1 << 7 ; no name or level, just the bar
+DEF TARGET_MENU_ALLIES_F EQU 7 ; in TriplesTargetMenu's default slot: only allies can be picked
 
 DEF DOUBLES_PP_TILE    EQU $71 ; 4 tiles (VRAM bank 0): the move menu's PP
 DEF DOUBLES_POWER_TILE EQU $75 ; 4 tiles (VRAM bank 0): the move menu's power (singles' HUD border tiles)
@@ -188,7 +189,16 @@ DoublesEnterScreen:
 	hlcoord 1, 5
 	ld a, 9
 	farcall SlideBattlePicOut
+	; a triple battle has its own layout
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	ld b, DOUBLES_LAYOUT_DOUBLES
+	jr nz, .got_layout
+	ld b, DOUBLES_LAYOUT_TRIPLES
+.got_layout
 	ldh a, [hDoublesScreen]
+	and ~DOUBLES_LAYOUT_MASK
+	or b
 	set DOUBLES_SCREEN_F, a
 	ldh [hDoublesScreen], a
 	xor a
@@ -2532,7 +2542,13 @@ TriplesTargetMenu:
 ; out on the cursor's side whose pic is further that way; down goes from the foes to the
 ; chooser's allies (not for a ball) and up back to the foe it left, or another foe if that one
 ; is gone. a = the default slot; returns a = the chosen slot, carry if B was pressed.
-; wMenuCursorY is the cursor's slot + 1.
+; wMenuCursorY is the cursor's slot + 1. With bit 7 of a set the cursor stays on the allies
+; (TARGET_MENU_ALLIES_F; a move that helps an ally).
+	ld b, a
+	and 1 << TARGET_MENU_ALLIES_F
+	ld [DSCR_HPPAL], a ; (no HP box is drawn meanwhile)
+	ld a, b
+	and ~(1 << TARGET_MENU_ALLIES_F)
 	inc a
 	ld [wMenuCursorY], a
 	dec a
@@ -2644,6 +2660,9 @@ TriplesTargetMenu:
 .on_ally
 	bit D_UP_F, b
 	jmp z, .loop
+	ld a, [DSCR_HPPAL]
+	and a
+	jmp nz, .loop
 	ld a, [DSCR_LEN]
 	dec a
 	ld c, a

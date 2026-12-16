@@ -3,62 +3,70 @@
 ; so it can call the core routines directly.
 
 InitDoubleBattleSlots:
-; Double battles, before any lead is sent out: copy the fresh live variables of each side
-; (as ClearBattleRAM and InitEnemyTrainer left them) into both of its slots, so a battler
-; swapped in for the first time starts from the same state as the first lead.
+; Double and triple battles, before any lead is sent out: copy the fresh live variables of
+; each side (as ClearBattleRAM and InitEnemyTrainer left them) into each of its slots, so a
+; battler swapped in for the first time starts from the same state as the first lead.
 	ld a, [wDoubleBattle]
 	and a
 	ret z
-	ld hl, wEmptyBattlerSlots
-	ld a, [hl]
-	or DOUBLES_CLOSED_SLOTS
-	ld [hl], a
-	ld a, BATTLER_SLOT_P2
-	farcall SaveBattlerSlot
-	ld a, BATTLER_SLOT_E2
-	farcall SaveBattlerSlot
-	ld a, BATTLER_SLOT_P1
-	farcall SaveBattlerSlot
-	ld a, BATTLER_SLOT_E1
-	farcall SaveBattlerSlot
+	farcall InitBattlerSlots
 	ld a, 1 ; the leads' entrance abilities run together (DoublesLeadAbilities)
 	ld [wDoublesDeferEntrance], a
 	farjp DoublesEnterScreen ; the trainers slide out; the double battle screen
 
 SendOutSecondEnemyLead:
-; Double battles, after E1 was sent out: send the next OT mon with HP into E2 (or mark E2
-; empty), then load E1 back. Its entrance ability runs later (DoublesLeadAbilities).
+; Double and triple battles, after E1 was sent out: send the next OT mons with HP into E2 and
+; E3 (or mark them empty; not a closed slot), then load E1 back. Their entrance abilities run
+; later (DoublesLeadAbilities).
 	ld a, [wDoubleBattle]
 	and a
 	ret z
 	ld a, [wCurOTMon]
-	ld c, a
+	ld d, a ; E1's mon
+	ld e, a ; E2's, once it's out
+	ld c, BATTLER_SLOT_E2
+	call .lead
+	ld c, BATTLER_SLOT_E3
+	call .lead
+	ld a, BATTLER_SLOT_E1
+	farjp SwapInBattlerSlot
+
+.lead
+	ld a, c
+	call DoublesIsSlotEmpty
+	ret nz
 	ld b, -1
 	ld hl, wOTPartyMon1HP
-	ld de, PARTYMON_STRUCT_LENGTH
 .find
 	inc b
 	ld a, [wOTPartyCount]
 	cp b
 	jr z, .none
 	ld a, b
-	cp c
+	cp d
+	jr z, .next
+	cp e
 	jr z, .next
 	ld a, [hli]
 	or [hl]
 	dec hl
 	jr nz, .found
 .next
+	push de
+	ld de, PARTYMON_STRUCT_LENGTH
 	add hl, de
+	pop de
 	jr .find
 
 .none
-	ld a, BATTLER_SLOT_E2
-	jmp MarkBattlerSlotEmpty
+	ld a, c
+	jp MarkBattlerSlotEmpty
 
 .found
+	ld e, b
+	push de
 	push bc
-	ld a, BATTLER_SLOT_E2
+	ld a, c
 	farcall SwapInBattlerSlot
 	pop bc
 	ld a, b
@@ -69,16 +77,47 @@ SendOutSecondEnemyLead:
 	xor a
 	ld [wEnemySwitchMonIndex], a
 	ld [wEnemyIsSwitching], a ; BattleTurn clears it for the loaded battler only
-	ld a, BATTLER_SLOT_E1
-	farjp SwapInBattlerSlot
+	pop de
+	ret
 
 SendOutSecondPlayerLead:
-; Double battles, after P1 was sent out: send the next fit party mon into P2 (or mark P2
-; empty: the battle is 1v2), then load P1 back. Both enemy leads have faced both player
-; leads (EXP).
+; Double and triple battles, after P1 was sent out: send the next fit party mons into P2 and
+; P3 (or mark them empty: the player has fewer; not a closed slot), then load P1 back. Every
+; enemy lead has faced every player lead (EXP).
 	ld a, [wDoubleBattle]
 	and a
 	ret z
+	ld c, BATTLER_SLOT_P2
+	call .lead
+	ld c, BATTLER_SLOT_P3
+	call .lead
+	ld a, BATTLER_SLOT_P1
+	farcall SwapInBattlerSlot
+	ld a, [wFieldMons]
+	ld [wBattleParticipantsNotFainted], a
+	ld [wBattleParticipantsIncludingFainted], a
+	ld e, a
+	ld c, BATTLER_SLOT_E2
+	call .participants
+	ld c, BATTLER_SLOT_E3
+	call .participants
+	jr DrawLoadedBattlers
+
+.participants
+	ld a, c
+	call DoublesIsSlotEmpty
+	ret nz
+	ld hl, BSLOT_PARTICIPANTS
+	farcall WriteBattlerSlotByte
+	ld a, c
+	ld hl, BSLOT_PARTICIPANTS_ALL
+	farjp WriteBattlerSlotByte
+
+.lead
+; the search goes on from the mon of the lead sent out last (the loaded one)
+	ld a, c
+	call DoublesIsSlotEmpty
+	ret nz
 	ld a, [wCurBattleMon]
 	ld [wCurPartyMon], a
 .find
@@ -87,10 +126,12 @@ SendOutSecondPlayerLead:
 	ld a, [wPartyCount]
 	cp [hl]
 	jr z, .none
+	push bc
 	call CheckIfCurPartyMonIsFitToFight
+	pop bc
 	jr z, .find
 
-	ld a, BATTLER_SLOT_P2
+	ld a, c
 	farcall SwapInBattlerSlot
 	ld a, [wCurPartyMon]
 	ld [wCurBattleMon], a
@@ -106,31 +147,11 @@ SendOutSecondPlayerLead:
 	call ResetPlayerStatLevels
 	call SendOutMonText
 	call PreparePlayerSendIn
-	call PlayerMonEntersField
-	ld a, BATTLER_SLOT_P1
-	farcall SwapInBattlerSlot
-	jr .participants
+	jp PlayerMonEntersField
 
 .none
-	ld a, BATTLER_SLOT_P2
-	call MarkBattlerSlotEmpty
-
-.participants
-	ld a, [wFieldMons]
-	ld [wBattleParticipantsNotFainted], a
-	ld [wBattleParticipantsIncludingFainted], a
-	ld e, a
-	ld a, [wEmptyBattlerSlots]
-	and 1 << BATTLER_SLOT_E2
-	jr nz, .done
-	ld a, BATTLER_SLOT_E2
-	ld hl, BSLOT_PARTICIPANTS
-	farcall WriteBattlerSlotByte
-	ld a, BATTLER_SLOT_E2
-	ld hl, BSLOT_PARTICIPANTS_ALL
-	farcall WriteBattlerSlotByte
-.done
-	jr DrawLoadedBattlers
+	ld a, c
+	; fallthrough
 
 MarkBattlerSlotEmpty:
 ; a = slot: it has no battler. Update wFieldMons.
@@ -336,6 +357,10 @@ DoublesForEachSide:
 	inc a
 	call DoublesIsSlotEmpty
 	jr z, DoublesCallRoutine
+	inc a
+	call DoublesIsSlotEmpty
+	jr z, DoublesCallRoutine
+	dec a
 	dec a
 DoublesCallRoutine:
 ; Load slot a with a foe and call its side's routine (wDoublesRoutines) with hBattleTurn set.
@@ -389,33 +414,45 @@ DoublesAIChooseMoves:
 	ret
 
 DoublesPlayerChoices:
-; P1, then P2, choose their actions. B on P2's battle menu goes back to P1 if P1 chose a
-; move there. Carry if the battle ended.
+; The player's battlers choose their actions, P1 first. B on a later one's battle menu goes
+; back to the last one before it that chose a move at its menu, if no item or switch came
+; between (wDoublesP1Chose: the mask of those slots). Carry if the battle ended.
 	xor a
 	ld [wDoublesP1Chose], a
-	ld [wDoublesMenuBack], a
-	ld a, BATTLER_SLOT_P1
-	call DoublesChooseAction
-	jr c, .ended
+	ld c, BATTLER_SLOT_P1
+.loop
 	ld a, [wDoublesP1Chose]
 	ld [wDoublesMenuBack], a
-	ld a, BATTLER_SLOT_P2
+	push bc
+	ld a, c
 	call DoublesChooseAction
-	ld a, [wDoublesMenuBack]
-	ld b, a
+	pop bc
+	jr c, .ended
+	ld hl, wDoublesMenuBack
+	bit 7, [hl]
+	jr nz, .back
+	inc c
+	ld a, c
+	cp BATTLER_SLOT_P1 + BATTLER_SIDE_SLOTS
+	jr nz, .loop
+	and a
+.ended
 	ld a, 0 ; no-optimize a = 0 (keep the carry)
 	ld [wDoublesMenuBack], a
 	ld [wDoublesChooser], a
-	ret c
-	bit 7, b
-	jr nz, DoublesPlayerChoices
 	ret
 
-.ended
-	xor a
-	ld [wDoublesChooser], a
-	scf
-	ret
+.back
+	ld hl, wDoublesP1Chose
+.previous
+	dec c
+	ld a, c
+	call DoublesSlotMask
+	and [hl]
+	jr z, .previous
+	xor [hl]
+	ld [hl], a
+	jr .loop
 
 DoublesChooseAction:
 ; The player's battler in slot a chooses: the battle menu (items and switches take effect
@@ -459,16 +496,25 @@ DoublesChooseAction:
 	jr nz, .store ; a switch or an item
 	call CheckPlayerLockedIn
 	jr c, .store_move ; keeps its target
-	call DoublesChooseTarget
+	farcall DoublesChooseTarget
 	jr c, .menu
 	ld a, [wAreaSlots]
-	and a ; BATTLER_SLOT_P1?
-	jr nz, .store_move
-	inc a
-	ld [wDoublesP1Chose], a
+	call DoublesSlotMask
+	ld hl, wDoublesP1Chose
+	or [hl]
+	jr .store_chose
 .store_move
+	ld a, [wDoublesP1Chose]
+.store_chose
+	ld [wDoublesP1Chose], a
 	xor a ; BATTLEPLAYERACTION_USEMOVE
+	jr .store_action
 .store
+	ld b, a
+	xor a ; an item or a switch: B can't go back past it
+	ld [wDoublesP1Chose], a
+	ld a, b
+.store_action
 	ld b, a
 	ld a, [wAreaSlots]
 	ld hl, wDoublesActions
@@ -484,58 +530,6 @@ DoublesChooseAction:
 
 .ended
 	scf
-	ret
-
-DoublesChooseTarget:
-; The loaded player battler chose a move: set its target (BATTLER_LINK_TARGET), the foe
-; opposite it by default (its ally for a move that helps its target: AllyDefaultTarget). If
-; the move has one target and more than one of the others (both foes, its ally) is out, ask
-; which. Carry if B was pressed.
-	ld a, [wAreaSlots]
-	slot_opposite
-	call DoublesIsSlotEmpty
-	jr z, .got_default
-	slot_partner
-.got_default
-	ld e, a
-	ld a, [wCurPlayerMove]
-	farcall GetMoveTarget
-	cp MOVE_TARGET_SELECTED
-	jr nz, .set ; spread moves hit all their targets (DoublesSpreadPasses)
-	; d = the battlers it can aim at, less one
-	ld d, -1
-	ld a, BATTLER_SLOT_E1
-	call .count
-	inc a
-	call .count
-	ld a, [wAreaSlots]
-	slot_partner
-	call .count
-	jr nz, .no_ally
-	farcall AllyDefaultTarget
-	jr nc, .no_ally
-	ld a, [wAreaSlots]
-	slot_partner
-	ld e, a
-.no_ally
-	ld a, d
-	and a
-	jr z, .set
-	ld a, e ; the default
-	farcall DoublesTargetMenu
-	ret c
-	ld e, a
-.set
-	ld a, e
-	call DoublesSlotMask
-	ld [wPlayerBattlerLinks + BATTLER_LINK_TARGET], a
-	and a
-	ret
-
-.count
-	call DoublesIsSlotEmpty
-	ret nz
-	inc d
 	ret
 
 DoublesAIDecisions:
@@ -896,7 +890,7 @@ DoublesRunAction:
 	ld hl, wDoublesActed
 	or [hl]
 	ld [hl], a
-	call DoublesSpreadSetup
+	farcall DoublesSpreadSetup
 	push bc
 	call DrawLoadedBattlers
 	pop bc
@@ -1161,88 +1155,71 @@ DoublesSetWentFirst:
 	ld [wEnemyGoesFirst], a
 	ret
 
-DoublesSpreadSetup:
-; The battler in slot c is about to use action b: wDoublesSpread = DOUBLES_SPREAD_ACTIVE if
-; it's a move that hits both foes (BOTH_FOES) or everyone else (ALL_OTHERS: its ally too,
-; DOUBLES_SPREAD_ALLY) and it has more than one target out, else 0. Called moves
-; (Metronome...) hit only the current target. Preserves bc.
-	xor a
-	ld [wDoublesSpread], a
-	ld a, b
-	and a ; BATTLEPLAYERACTION_USEMOVE?
-	ret nz
-	ld a, [wCurPlayerMove]
-	bit BATTLER_SLOT_ENEMY_F, c
-	jr z, .got_move
-	ld a, [wCurEnemyMove]
-.got_move
-	farcall GetMoveTarget
-	lb de, 1 << DOUBLES_SPREAD_ACTIVE_F, 0 ; d = the flags, e = the targets
-	cp MOVE_TARGET_BOTH_FOES
-	jr z, .foes
-	cp MOVE_TARGET_ALL_OTHERS
-	ret nz
-	ld a, c
-	slot_partner
-	call DoublesIsSlotEmpty
-	jr nz, .foes
-	ld d, 1 << DOUBLES_SPREAD_ACTIVE_F | 1 << DOUBLES_SPREAD_ALLY_F
-	inc e
-.foes
-	ld a, c
-	slot_opposite
-	call DoublesIsSlotEmpty
-	jr nz, .other_foe
-	inc e
-.other_foe
-	slot_partner
-	call DoublesIsSlotEmpty
-	jr nz, .counted
-	inc e
-.counted
-	ld a, e
-	cp 2
-	ret c
-	ld a, d
-	ld [wDoublesSpread], a
-	ret
-
 DoublesSpreadPasses:
 ; After the first pass of the move of the battler in slot c: if it was a spread move that
-; started (DOUBLES_SPREAD_ARMED), run it again against the other foe, then against its ally
-; (DOUBLES_SPREAD_ALLY), loaded into the foes' area for that pass. The user must still be
-; standing, unless it used Selfdestruct or Explosion. Preserves bc.
+; started (DOUBLES_SPREAD_ARMED), run it again against each other foe out, then against each
+; of its allies out (DOUBLES_SPREAD_ALLY), loaded into the foes' area for that pass. The user
+; must still be standing, unless it used Selfdestruct or Explosion. Preserves bc.
 	ld a, [wDoublesSpread]
 	bit DOUBLES_SPREAD_ARMED_F, a
 	ret z
-	; the other foe
+	; the other foes
 	ld hl, wAreaSlots + 1
 	bit BATTLER_SLOT_ENEMY_F, c
 	jr z, .got_target_area
 	dec hl
 .got_target_area
 	ld a, [hl]
-	slot_partner
-	call DoublesIsSlotEmpty
-	jr nz, .ally
-	call .next_pass
+	call .others
+	ld a, d
+	call .foe
 	ret c
-	call DoublesSwapIn
-	call .pass
-.ally
+	ld a, e
+	call .foe
+	ret c
+	; its allies
 	ld a, [wDoublesSpread]
 	bit DOUBLES_SPREAD_ALLY_F, a
 	ret z
 	ld a, c
-	slot_partner
+	call .others
+	ld a, d
+	call .ally
+	ret c
+	ld a, e
+.ally
 	call DoublesIsSlotEmpty
-	ret nz
+	ret nz ; (no carry)
 	call .next_pass
 	ret c
-	ld a, c
-	farcall CrossLoadAlly
+	push de
+	farcall CrossLoadSlot
 	call .pass
-	farjp EndCrossLoad
+	farcall EndCrossLoad
+	pop de
+	and a
+	ret
+
+.foe
+	call DoublesIsSlotEmpty
+	ret nz ; (no carry)
+	call .next_pass
+	ret c
+	call DoublesSwapIn
+	push de
+	call .pass
+	pop de
+	and a
+	ret
+
+.others
+; d, e = the other two slots on slot a's side. Preserves bc.
+	push bc
+	farcall OtherSideSlots
+	ld d, b
+	ld e, c
+	pop bc
+	ret
 
 .next_pass
 ; Carry if the user can't go on. Else the flags of a later pass. Preserves a.
@@ -1327,11 +1304,12 @@ DoublesLoadTarget:
 	ld a, b
 	call DoublesIsSlotEmpty
 	jr z, .redirect
-	slot_partner
-	call DoublesIsSlotEmpty
-	jr z, .redirect
-	scf
-	ret
+	; its target is gone: another foe (a random one of two)
+	push bc
+	farcall RandomSideSlot
+	pop bc
+	ret c
+	jr .redirect
 
 .ally
 ; aimed at its ally: loaded into the foes' area (until the move is over). If the ally is
@@ -1347,10 +1325,12 @@ DoublesLoadTarget:
 	jp .default
 
 .ally_out
+	push bc
 	farcall AllyTargetFails
+	pop bc
 	jr c, .no_target
-	ld a, c
-	farcall CrossLoadAlly
+	ld a, b
+	farcall CrossLoadSlot
 	and a
 	ret
 
@@ -1400,16 +1380,13 @@ DoublesLoadTarget:
 .random
 	ld a, c
 	slot_opposite
-	slot_side_first
-	ld b, a
-	call DoublesIsSlotEmpty
-	jr nz, .default
-	inc a
-	call DoublesIsSlotEmpty
-	jr nz, .default
-	call BattleRandom
-	and 1 ; one of the two
-	add b
+	push bc
+	farcall RandomSideSlot
+	ld d, b
+	pop bc
+	jr c, .default
+	dec d
+	jr z, .default ; the only foe out
 	farcall FollowMeRedirect
 .load
 	call DoublesSwapIn
@@ -1513,6 +1490,9 @@ rept BATTLER_SLOT_ENEMY_F
 	add a ; the side's first slot
 endr
 	ld c, a
+	call .slot
+	ret c
+	inc c
 	call .slot
 	ret c
 	inc c
@@ -1749,7 +1729,9 @@ DoublesReplaceFainted:
 	call DoublesIsSlotEmpty
 	jr z, .next
 	call DoublesSlotMask
-	and DOUBLES_CLOSED_SLOTS
+	ld b, a
+	farcall ClosedBattlerSlots
+	and b
 	jr nz, .next
 	ld a, c
 	call DoublesSideHasBench
@@ -2024,10 +2006,8 @@ DoublesLoadOpposite:
 	jr DoublesSwapIn
 
 .ally
-	ld a, c
-	farcall CrossLoadAlly
 	pop af
-	ret
+	farjp CrossLoadSlot
 
 DoublesSetTurn:
 ; hBattleTurn = the side of slot c. Preserves bc, de and hl.
@@ -2036,19 +2016,10 @@ DoublesSetTurn:
 	jmp SetPlayerTurn
 
 DoublesLoadFoeFor:
-; Load a foe of slot a into the other area: the opposite slot (P1-E1, P2-E2), or the other
-; foe if that one is empty. a = the foe's slot; carry if both foes are empty.
-; Preserves bc, de and hl.
-	slot_opposite
-	call DoublesIsSlotEmpty
-	jr z, .load
-	slot_partner
-	call DoublesIsSlotEmpty
-	jr z, .load
-	scf
-	ret
-
-.load
+; Load the default foe of slot a into the other area (DefaultFoeSlot). a = the foe's slot;
+; carry if no foe is out. Preserves bc, de and hl.
+	farcall DefaultFoeSlot
+	ret c
 	call DoublesSwapIn
 	and a
 	ret

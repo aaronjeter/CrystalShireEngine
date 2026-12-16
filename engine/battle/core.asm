@@ -7029,6 +7029,10 @@ InitEnemyTrainer:
 	and a
 	jr nz, .not_double
 	ld a, [wOtherTrainerType]
+	bit TRAINERTYPE_TRIPLE_F, a
+	ld a, BATTLE_TRIPLES
+	jr nz, .set_double
+	ld a, [wOtherTrainerType]
 	and 1 << TRAINERTYPE_DOUBLE_F
 	jr nz, .set_double
 	; a challenge facility sets the style: doubles with 2+ Pokémon, or singles

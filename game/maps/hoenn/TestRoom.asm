@@ -650,6 +650,23 @@ TestroomGiveRandomMon:
 	givepoke 0, TESTROOM_LEVEL ; the species in wScriptVar
 	end
 
+Testroom_Triples:
+; a triple battle (a TRIPLES party)
+	opentext
+	writetext TestroomTriplesText
+	yesorno
+	iffalse .done
+	closetext
+	winlosstext TestroomTriplesWinText, 0
+	loadtrainer LASS, TESTROOM_TRIPLES
+	startbattle
+	reloadmapafterbattle
+	end
+
+.done
+	closetext
+	end
+
 Testroom_Facility:
 ; the challenge facility prototype (FACILITY_TEST): 3 Cup battles in a row
 	faceplayer
@@ -697,6 +714,15 @@ Testroom_Facility:
 	closetext
 	end
 
+TestroomTriplesText:
+	text "Three against"
+	line "three. Ready?"
+	done
+
+TestroomTriplesWinText:
+	text "All three down!"
+	done
+
 TestroomFacilityIntroText:
 	text "Facility test:"
 	line "3 battles at the"
@@ -741,6 +767,7 @@ TestRoom_MapEvents:
 	def_coord_events
 
 	def_bg_events	
+	bg_event 14, 16, BGEVENT_READ, Testroom_Triples ; (no object slot is left: the empty tile left of the gift balls)
 
 	def_object_events
 	object_event 00, 01, SPRITE_MEW, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Myth, -1

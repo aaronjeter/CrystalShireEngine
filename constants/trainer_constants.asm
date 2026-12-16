@@ -211,6 +211,7 @@ DEF NUM_NONTRAINER_PHONECONTACTS EQU const_value - 1
 	const SOOTOPOLIS_CRISSY
 	const FACILITY_KANTO_2 ; challenge facility intro
 	const FACILITY_JOHTO_2 ; challenge facility intro
+	const TESTROOM_TRIPLES ; the Test Room's triple battle
 
 	trainerclass JANINE ; 1a
 	const JANINE1

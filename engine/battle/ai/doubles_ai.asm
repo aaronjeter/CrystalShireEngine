@@ -42,19 +42,18 @@ DoublesAIChooseMove:
 	farcall CheckEnemyLockedIn
 	ret nz
 
-; foe A: the opposite slot, or the other foe; foe B: the other foe if it's out
+; foe A: the opposite slot, or another foe; foe B: another foe if one is out (a triple
+; battle's third foe isn't weighed)
 	ld a, c
 	slot_opposite
 	call .IsSlotEmpty
 	jr z, .got_foe_a
-	slot_partner
-	call .IsSlotEmpty
-	ret nz ; no foe out
+	farcall FirstOtherSlot
+	ret c ; no foe out
 .got_foe_a
 	ld [wDoublesAIFoes], a
-	slot_partner
-	call .IsSlotEmpty
-	jr z, .got_foe_b
+	farcall FirstOtherSlot
+	jr nc, .got_foe_b
 	ld a, $ff
 .got_foe_b
 	ld [wDoublesAIFoes + 1], a

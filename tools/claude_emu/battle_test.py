@@ -196,7 +196,7 @@ class Game(H):
         assert min(levels) >= base, f'trainer levels {levels} span more than 63'
         self.trainer_base_level = base
         self.wr('wBaseLevel', base)
-        header = f'\tparty 1, "{name}"' + (', DOUBLES' if doubles else '')
+        header = f'\tparty 1, "{name}"' + (', DOUBLES' if doubles is True else f', {doubles}' if doubles else '')
         lines = ['TestGroup:', header]
         for i, (lv, sp, item, moves) in enumerate(mons):
             lines.append(f'\tmon {lv - base}, {sp}')
@@ -515,6 +515,7 @@ class Battle:
         self.records, self.log, self.turn = [], [], 0
         self.trace = os.environ.get('BT_TRACE')
         self.target = 0
+        self.target_slot = None
 
     def text(self):
         t = bytes(self.g.wram_full()[0x4A0:0x4A0 + 360])  # wTilemap ($c4a0)
@@ -582,6 +583,13 @@ class Battle:
             elif 'Target:' in t[14] or (t[14].rstrip().endswith(' on') and self.tile(1, 16) == 0xED):
                 # double battles: the target menu ("<move> on" / "▶<foe>"; phase 2's was "Target:")
                 # (0 = E1, 1 = E2, 2 = the ally; the other foe if that foe isn't out)
+                if g.rd('hDoublesScreen') & 0x0C:
+                    # the triples and raid layouts: the cursor is the target's slot + 1; an action's
+                    # target is a slot (none, or an empty one: the menu's default)
+                    if self.target_slot is not None and not g.rd('wEmptyBattlerSlots') >> self.target_slot & 1:
+                        g.wr('wMenuCursorY', self.target_slot + 1)
+                    g.press('A', after=4)
+                    continue
                 cur = self.target + 1
                 if cur < 3 and g.rd('wEmptyBattlerSlots') >> (SLOT_E1 + cur - 1) & 1:
                     cur ^= 3
@@ -624,6 +632,7 @@ class Battle:
         act = self.valid(self.actions.pop(0) if self.actions else ('move', 0))
         rec['action'] = list(act)
         self.target = act[2] if act[0] == 'move' and len(act) > 2 else 0  # doubles: 0 = E1, 1 = E2
+        self.target_slot = act[2] if act[0] == 'move' and len(act) > 2 else None  # triples: a slot
         if self.turn > 80:
             raise RuntimeError('more than 80 turns')
         self.records.append(rec)

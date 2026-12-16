@@ -1,6 +1,7 @@
 ; Trainer parties: see the party macros in macros/data.asm.
 ;	party FALKNER3, "Falkner"      ; the ID is checked against the party's place in its group
-;	                               ; (optional third argument: DOUBLES, at least 2 Pokemon)
+;	                               ; (optional third argument: DOUBLES, at least 2 Pokemon;
+;	                               ; TRIPLES, at least 3)
 ;	mon 8, SKARMORY                ; level offset (added to wBaseLevel), species
 ;		item LEFTOVERS             ; optional lines, in any order:
 ;		ability STURDY             ;   one of the species' abilities
@@ -2990,6 +2991,14 @@ LassGroup:
 	mon 0, MAREEP
 	mon 0, SUNKERN
 	mon 0, SNUBBULL
+	end_party
+
+	party TESTROOM_TRIPLES, "Trina", TRIPLES ; the Test Room's triple battle
+	mon 0, MUK
+	mon 0, GYARADOS
+	mon 0, ARCANINE
+	mon 0, RATICATE
+	mon 0, NOCTOWL
 	end_party
 
 	end_list_items

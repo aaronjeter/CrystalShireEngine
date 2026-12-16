@@ -140,7 +140,7 @@ CheckSpreadHit:
 	ret
 
 ApplySpreadDamage:
-; A spread move with more than one target: wCurDamage * SPREAD_DAMAGE_PERCENT / 100.
+; A spread move with more than one target: wCurDamage * SpreadDamagePercent / 100.
 	push bc
 	push de
 	push hl
@@ -151,7 +151,7 @@ ApplySpreadDamage:
 	ldh [hMultiplicand + 1], a
 	ld a, [hl]
 	ldh [hMultiplicand + 2], a
-	ld a, SPREAD_DAMAGE_PERCENT
+	farcall SpreadDamagePercent
 	ldh [hMultiplier], a
 	call Multiply
 	ld a, 100
@@ -5216,7 +5216,7 @@ BattleCommand_LowerSubNoAnim:
 	call CallBattleCore
 	jmp WaitBGMap
 
-CalcPlayerStats:
+CalcPlayerStats::
 	ld hl, wPlayerAtkLevel
 	ld de, wPlayerStats
 	ld bc, wBattleMonAttack
@@ -5237,7 +5237,7 @@ CalcPlayerStats:
 
 	jmp BattleCommand_SwitchTurn
 
-CalcEnemyStats:
+CalcEnemyStats::
 	ld hl, wEnemyAtkLevel
 	ld de, wEnemyStats
 	ld bc, wEnemyMonAttack

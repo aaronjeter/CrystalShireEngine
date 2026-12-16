@@ -259,10 +259,12 @@ MACRO party
 	db _party_flags{d:_party_n}
 	REDEF _party_name EQUS "\1"
 	DEF _party_flags = 0
-	assert _NARG >= 2 && _NARG <= 4, "party \1: expected an ID, a name and options (DOUBLES, SCALED)"
+	assert _NARG >= 2 && _NARG <= 4, "party \1: expected an ID, a name and options (DOUBLES, TRIPLES, SCALED)"
 	for _i, 3, _NARG + 1
 		if !STRCMP("\<_i>", "DOUBLES")
 			DEF _party_flags |= 1 << TRAINERTYPE_DOUBLE_F
+		elif !STRCMP("\<_i>", "TRIPLES")
+			DEF _party_flags |= 1 << TRAINERTYPE_TRIPLE_F
 		elif !STRCMP("\<_i>", "SCALED")
 			DEF _party_flags |= 1 << TRAINERTYPE_SCALED_F
 		else
@@ -289,6 +291,14 @@ MACRO _team_end
 	assert _party_mons, "{_party_name}{_party_team} has no Pokemon"
 	db END_PARTY_MONS
 	assert _party_mons <= PARTY_LENGTH, "{_party_name}{_party_team} has {d:_party_mons} Pokemon (1-6)"
+	if _party_flags & (1 << TRAINERTYPE_TRIPLE_F)
+		assert !(_party_flags & (1 << TRAINERTYPE_DOUBLE_F)), "party {_party_name} is both DOUBLES and TRIPLES"
+		if _party_random
+			assert _party_mons >= 3, "triples party {_party_name}{_party_team} has fewer than 3 Pokemon"
+		else
+			assert _party_untiered >= 3, "triples party {_party_name}{_party_team} has fewer than 3 Pokemon without a tier"
+		endc
+	endc
 	if _party_flags & (1 << TRAINERTYPE_DOUBLE_F)
 		if _party_random
 			assert _party_mons >= 2, "doubles party {_party_name}{_party_team} has fewer than 2 Pokemon"

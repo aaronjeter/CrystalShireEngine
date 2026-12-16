@@ -71,6 +71,8 @@ endr
 	call .foe
 	inc c
 	call .foe
+	inc c
+	call .foe
 	pop af
 	ld [wDoublesSpread], a
 	pop af

@@ -8,13 +8,57 @@
 ; turn, and Heal Pulse heals its target: the ally by default, loaded as the target
 ; (CrossLoadAlly).
 
-SupportPartnerSlot:
-; c = the slot of the partner of hBattleTurn's battler. Carry in a single battle or if the
-; partner's slot is empty. Preserves de and hl.
+SupportAllySlot:
+; c = the ally that a move of hBattleTurn's battler helps: the one it was aimed at
+; (BATTLER_LINK_TARGET; a triple battle's target menu) if that's an ally that is out, else
+; its first ally out. Carry in a single battle or with no ally out. Preserves de and hl.
 	ld a, [wDoubleBattle]
 	and a
 	scf
 	ret z
+	push hl
+	call SupportUserSlot
+	ld b, a
+	ld hl, wPlayerBattlerLinks + BATTLER_LINK_TARGET
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_links
+	ld hl, wEnemyBattlerLinks + BATTLER_LINK_TARGET
+.got_links
+	ld a, [hl]
+	pop hl
+	; the slot of the lowest bit set
+	and a
+	jr z, SupportPartnerSlot
+	ld c, -1
+.bit
+	inc c
+	rrca
+	jr nc, .bit
+	ld a, c
+	cp b
+	jr z, SupportPartnerSlot
+	xor b
+	and BATTLER_SLOT_ENEMY
+	jr nz, SupportPartnerSlot ; a foe
+	call SupportSlotEmpty
+	ret nc
+	; fallthrough
+
+SupportPartnerSlot:
+; c = the slot of the first ally out of hBattleTurn's battler (in a double battle, its
+; partner). Carry in a single battle or if no ally is out. Preserves de and hl.
+	ld a, [wDoubleBattle]
+	and a
+	scf
+	ret z
+	call SupportUserSlot
+	farcall FirstOtherSlot
+	ld c, a
+	ret
+
+SupportUserSlot:
+; a = the slot of hBattleTurn's battler. Preserves bc, de and hl.
 	push hl
 	ld hl, wAreaSlots
 	ldh a, [hBattleTurn]
@@ -23,10 +67,9 @@ SupportPartnerSlot:
 	inc hl
 .got_area
 	ld a, [hl]
-	slot_partner
-	ld c, a
 	pop hl
-	; fallthrough
+	ret
+
 SupportSlotEmpty:
 ; Carry if slot c has no battler. Preserves bc, de and hl.
 	push bc
@@ -63,8 +106,9 @@ SupportFail:
 
 _BattleCommand_HelpingHand:
 ; The partner's damaging moves do 1.5x this turn (SUBSTATUS_HELPED; BattleCommand_DamageCalc).
+; In a triple battle, the ally it was aimed at (SupportAllySlot).
 ; Fails in a single battle, with no partner, or if the partner already acted this turn.
-	call SupportPartnerSlot
+	call SupportAllySlot
 	jr c, SupportFail
 	ld a, c
 	call SupportSlotMask
@@ -100,16 +144,28 @@ _BattleCommand_FollowMe:
 ; (SUBSTATUS_CENTER; FollowMeRedirect). The partner stops being the center if it was.
 ; Fails in a single battle or with no partner.
 	call SupportPartnerSlot
-	jr c, SupportFail
-	ld hl, BSLOT_SUBSTATUS + 4
-	ld b, ~(1 << SUBSTATUS_CENTER)
-	farcall AndBattlerVar
+	jmp c, SupportFail
+	call SupportUserSlot
+	farcall OtherSideSlots
+	push bc
+	ld c, b
+	call .not_center
+	pop bc
+	call .not_center
 	ld a, BATTLE_VARS_SUBSTATUS5
 	call GetBattleVarAddr
 	set SUBSTATUS_CENTER, [hl]
 	farcall AnimateCurrentMove
 	ld hl, CenterOfAttentionText
 	jmp StdBattleTextbox
+
+.not_center
+; the ally in slot c, if there is one
+	call SupportSlotEmpty
+	ret c
+	ld hl, BSLOT_SUBSTATUS + 4
+	ld b, ~(1 << SUBSTATUS_CENTER)
+	farjp AndBattlerVar
 
 FollowMeRedirect::
 ; DoublesLoadTarget: a = the foe slot that the move of the battler in slot c (loaded) aims
@@ -139,6 +195,9 @@ FollowMeRedirect::
 	ld a, e
 	slot_side_first
 	ld c, a ; the aimed side's first slot
+	call .IsCenter
+	jr nz, .found
+	inc c
 	call .IsCenter
 	jr nz, .found
 	inc c
@@ -308,6 +367,21 @@ AllyDefaultTarget::
 	call GetMoveAttribute
 	pop hl
 	; fallthrough
+
+HelpsAnAlly::
+; Carry if the loaded player battler's move (wCurPlayerMove) helps an ally without being
+; aimed (Helping Hand): a triple battle asks which ally. Preserves bc, de and hl.
+	push hl
+	ld a, [wCurPlayerMove]
+	ld l, a
+	ld a, MOVE_EFFECT
+	call GetMoveAttribute
+	pop hl
+	cp EFFECT_HELPING_HAND
+	scf
+	ret z
+	and a
+	ret
 
 HelpsItsTarget:
 ; Carry if effect a is one that helps its target (Heal Pulse, Coaching, Aromatic Mist).

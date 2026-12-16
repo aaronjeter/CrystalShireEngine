@@ -212,7 +212,6 @@ SECTION "Battle Core", ROMX
 
 INCLUDE "engine/battle/core.asm"
 INCLUDE "engine/battle/doubles.asm"
-INCLUDE "data/battle/effect_command_pointers.asm"
 
 
 SECTION "bank10", ROMX
@@ -919,3 +918,8 @@ SECTION "Half-Size Pics", ROMX
 
 INCLUDE "engine/battle/shrink_pic.asm"
 INCLUDE "engine/battle/small_pics.asm"
+
+
+SECTION "Battle Command Pointers", ROMX
+
+INCLUDE "data/battle/effect_command_pointers.asm"

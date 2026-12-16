@@ -303,8 +303,7 @@ SwapInBattlerSlot::
 	ld h, a
 	ld b, [hl]
 	ld a, c
-	slot_partner
-	call CrossLoadAlly
+	call CrossLoadSlot
 	ld a, b
 	ret
 
@@ -363,6 +362,7 @@ CrossLoadAlly::
 	push hl
 	call EndCrossLoad
 	slot_partner
+.got_ally
 	ld e, a ; the ally's slot
 	; d = the area it goes to
 	slot_side
@@ -399,6 +399,405 @@ CrossLoadAlly::
 	pop hl
 	pop de
 	pop bc
+	ret
+
+CrossLoadSlot::
+; CrossLoadAlly for the ally in slot a itself (a side has two allies in a triple battle).
+; Preserves bc, de and hl.
+	push bc
+	push de
+	push hl
+	call EndCrossLoad
+	jr CrossLoadAlly.got_ally
+
+OtherSideSlots::
+; a = slot -> b, c = the two other slots on its side: the next one (the first after the
+; last) and the one after it. Preserves de and hl.
+	slot_bits
+	ld c, a
+	slot_side_first
+	ld b, a
+	ld a, c
+	sub b
+	call .next
+	push af
+	call .next
+	add b
+	ld c, a
+	pop af
+	add b
+	ld b, a
+	ret
+
+.next
+	inc a
+	cp BATTLER_SIDE_SLOTS
+	ret c
+	xor a
+	ret
+
+FirstOtherSlot::
+; a = slot -> a = the first other slot on its side with a battler (in OtherSideSlots' order).
+; Carry if neither has one; then a = the lower of the two. Preserves bc, de and hl.
+	push bc
+	call OtherSideSlots
+	ld a, b
+	call IsBattlerSlotEmpty
+	jr z, .done
+	ld a, c
+	call IsBattlerSlotEmpty
+	jr z, .done
+	cp b
+	jr c, .none
+	ld a, b
+.none
+	scf
+.done
+	pop bc
+	ret
+
+IsBattlerSlotEmpty::
+; nz if slot a has no battler. Preserves a, bc, de and hl.
+	push bc
+	ld c, a
+	call BattlerSlotMask
+	ld b, a
+	ld a, [wEmptyBattlerSlots]
+	and b
+	ld a, c
+	pop bc
+	ret
+
+RandomSideSlot::
+; a = a slot -> a = a random slot with a battler on that slot's side, b = how many have one.
+; Carry if none. One battler: no random number is used; two: one bit (0: the lower slot).
+; Preserves de and hl.
+	push de
+	slot_bits
+	slot_side_first
+	ld e, a
+	; b = how many
+	lb bc, 0, BATTLER_SIDE_SLOTS
+.count
+	call IsBattlerSlotEmpty
+	jr nz, .not_out
+	inc b
+.not_out
+	inc a
+	dec c
+	jr nz, .count
+	ld a, b
+	and a
+	scf
+	jr z, .done
+	; d = which of them
+	ld d, 0
+	dec a
+	jr z, .find
+	dec a
+	jr nz, .three
+	call BattleRandom
+	and 1
+	jr .got_index
+.three
+	call BattleRandom
+	and %11
+	cp BATTLER_SIDE_SLOTS
+	jr nc, .three
+.got_index
+	ld d, a
+.find
+	ld a, e
+.find_loop
+	call IsBattlerSlotEmpty
+	jr nz, .find_next
+	inc d
+	dec d
+	jr z, .found
+	dec d
+.find_next
+	inc a
+	jr .find_loop
+.found
+	and a
+.done
+	pop de
+	ret
+
+DefaultFoeSlot::
+; a = slot -> a = the foe its moves go to by default; carry if no foe is out. In a double
+; battle the slot facing it, else the other foe; in a triple battle the foes' centre slot,
+; else their first, else their third. Preserves bc, de and hl.
+	push bc
+	slot_bits
+	slot_opposite
+	ld c, a
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	ld a, c
+	jr z, .triples
+	call IsBattlerSlotEmpty
+	jr z, .done
+	slot_partner
+	jr .last
+.triples
+	slot_side_first
+	ld c, a
+	inc a
+	call IsBattlerSlotEmpty
+	jr z, .done
+	dec a
+	call IsBattlerSlotEmpty
+	jr z, .done
+	add BATTLER_SIDE_SLOTS - 1
+.last
+	call IsBattlerSlotEmpty
+	jr z, .done
+	scf
+.done
+	pop bc
+	ret
+
+ClosedBattlerSlots::
+; a = the mask of the slots that never hold a battler in this battle: a double battle's third
+; slots; slot 3 and "slot 7" always (a triple battle marks them empty, so a slot_partner of a
+; third slot is an empty slot). Preserves bc, de and hl.
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	ld a, DOUBLES_CLOSED_SLOTS
+	ret nz
+	ld a, 1 << 3 | 1 << 7
+	ret
+
+InitBattlerSlots::
+; A double or triple battle, before any lead is sent out: the closed slots are marked empty
+; and every other slot gets the fresh live variables of its side.
+	call ClosedBattlerSlots
+	ld hl, wEmptyBattlerSlots
+	or [hl]
+	ld [hl], a
+	ld c, NUM_BATTLER_SLOTS
+.loop
+	dec c
+	ld a, c
+	call IsBattlerSlotEmpty
+	jr nz, .next
+	push bc
+	call SaveBattlerSlot
+	pop bc
+.next
+	ld a, c
+	and a
+	jr nz, .loop
+	ret
+
+; wDoublesSpread, above its flags: a triple battle's spread move's targets, less 2
+DEF DOUBLES_SPREAD_COUNT_SHIFT EQU 5
+DEF DOUBLES_SPREAD_COUNT_MASK  EQU %11 << DOUBLES_SPREAD_COUNT_SHIFT
+	assert DOUBLES_SPREAD_ALLY_F < DOUBLES_SPREAD_COUNT_SHIFT
+
+DoublesSpreadSetup::
+; The battler in slot c is about to use action b: wDoublesSpread = DOUBLES_SPREAD_ACTIVE if
+; it's a move that hits every foe (BOTH_FOES) or everyone else (ALL_OTHERS: its allies too,
+; DOUBLES_SPREAD_ALLY) and it has more than one target out, else 0. A triple battle also
+; keeps how many (SpreadDamagePercent). Called moves (Metronome...) hit only the current
+; target. Preserves bc.
+	xor a
+	ld [wDoublesSpread], a
+	ld a, b
+	and a ; BATTLEPLAYERACTION_USEMOVE?
+	ret nz
+	ld a, [wCurPlayerMove]
+	bit BATTLER_SLOT_ENEMY_F, c
+	jr z, .got_move
+	ld a, [wCurEnemyMove]
+.got_move
+	push bc
+	farcall GetMoveTarget
+	pop bc
+	lb de, 1 << DOUBLES_SPREAD_ACTIVE_F, 0 ; d = the flags, e = the targets
+	cp MOVE_TARGET_BOTH_FOES
+	jr z, .foes
+	cp MOVE_TARGET_ALL_OTHERS
+	ret nz
+	push bc
+	ld a, c
+	call OtherSideSlots
+	ld a, b
+	call .count
+	ld a, c
+	call .count
+	pop bc
+	ld a, e
+	and a
+	jr z, .foes
+	ld d, 1 << DOUBLES_SPREAD_ACTIVE_F | 1 << DOUBLES_SPREAD_ALLY_F
+.foes
+	ld a, c
+	slot_opposite
+	slot_side_first
+rept BATTLER_SIDE_SLOTS
+	call .count
+	inc a
+endr
+	ld a, e
+	cp 2
+	ret c
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	ld a, 0
+	jr nz, .got_count
+	ld a, e
+	sub 2
+rept 8 - DOUBLES_SPREAD_COUNT_SHIFT
+	rrca
+endr
+.got_count
+	or d
+	ld [wDoublesSpread], a
+	ret
+
+.count
+	call IsBattlerSlotEmpty
+	ret nz
+	inc e
+	ret
+
+SpreadDamagePercent::
+; a = the percentage of its damage that a spread move with more than one target does: 75,
+; and in a triple battle 75, 65, 55 or 50 with 2, 3, 4 or 5 targets out when it started.
+; Preserves bc, de and hl.
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	ld a, SPREAD_DAMAGE_PERCENT
+	ret nz
+	push hl
+	ld a, [wDoublesSpread]
+	and DOUBLES_SPREAD_COUNT_MASK
+rept DOUBLES_SPREAD_COUNT_SHIFT
+	rrca
+endr
+	add LOW(.Percents)
+	ld l, a
+	adc HIGH(.Percents)
+	sub l
+	ld h, a
+	ld a, [hl]
+	pop hl
+	ret
+
+.Percents:
+	db SPREAD_DAMAGE_PERCENT, 65, 55, 50
+
+GetBattlerAllySlot::
+; a = 0 or 1 -> a = that one of the two other slots on the side of the battler loaded in
+; hBattleTurn's area (OtherSideSlots' order). Carry if a battler is in it (so it's stored, not
+; loaded). Preserves de.
+	push af
+	ldh a, [hBattleTurn]
+	ld c, a
+	ld b, 0
+	ld hl, wAreaSlots
+	add hl, bc
+	ld a, [hl]
+	call OtherSideSlots
+	pop af
+	and a
+	ld a, b
+	jr z, .got_slot
+	ld a, c
+.got_slot
+	call IsBattlerSlotEmpty
+	ret nz ; (no carry)
+	scf
+	ret
+
+DoublesChooseTarget::
+; The loaded player battler chose a move: set its target (BATTLER_LINK_TARGET), its default
+; foe (DefaultFoeSlot), or an ally for a move that helps its target (AllyDefaultTarget). If
+; the move has one target and more than one of the others (the foes, its allies) is out, ask
+; which. Carry if B was pressed.
+	ld a, [wAreaSlots]
+	call DefaultFoeSlot
+	ld e, a
+	; a triple battle: a move that helps an ally asks which, if two are out
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	jr nz, .not_for_an_ally
+	farcall HelpsAnAlly
+	jr nc, .not_for_an_ally
+	ld a, [wAreaSlots]
+	call OtherSideSlots
+	ld a, b
+	call IsBattlerSlotEmpty
+	jr nz, .not_for_an_ally
+	ld a, c
+	call IsBattlerSlotEmpty
+	jr nz, .not_for_an_ally
+	; (the lower slot first)
+	ld a, b
+	cp c
+	jr c, .got_first_ally
+	ld a, c
+.got_first_ally
+	or 1 << 7 ; TARGET_MENU_ALLIES_F
+	farcall DoublesTargetMenu
+	ret c
+	ld e, a
+	jr .set
+.not_for_an_ally
+	ld a, [wCurPlayerMove]
+	farcall GetMoveTarget
+	cp MOVE_TARGET_SELECTED
+	jr nz, .set ; spread moves hit all their targets (DoublesSpreadPasses)
+	; d = the battlers it can aim at, less one
+	ld d, -1
+	ld c, BATTLER_SLOT_E1
+.foes
+	ld a, c
+	call .count
+	inc c
+	ld a, c
+	cp BATTLER_SLOT_E1 + BATTLER_SIDE_SLOTS
+	jr nz, .foes
+	ld a, [wAreaSlots]
+	call OtherSideSlots
+	ld a, c
+	call .count
+	ld a, b
+	call .count
+	ld a, [wAreaSlots]
+	call FirstOtherSlot
+	jr c, .no_ally
+	push af
+	farcall AllyDefaultTarget
+	jr nc, .not_for_ally
+	pop af
+	ld e, a
+	jr .no_ally
+.not_for_ally
+	pop af
+.no_ally
+	ld a, d
+	and a
+	jr z, .set
+	ld a, e ; the default
+	push de
+	farcall DoublesTargetMenu
+	pop de
+	ret c
+	ld e, a
+.set
+	ld a, e
+	call BattlerSlotMask
+	ld [wPlayerBattlerLinks + BATTLER_LINK_TARGET], a
+	and a
+	ret
+
+.count
+	call IsBattlerSlotEmpty
+	ret nz
+	inc d
 	ret
 
 EndCrossLoad::
@@ -512,17 +911,17 @@ SwapInPlayerPartyMon::
 	cp b
 	jr z, .done ; already loaded
 	ld a, [wAreaSlots]
-	slot_partner
-	ld c, a
-	call BattlerSlotMask
-	ld hl, wEmptyBattlerSlots
-	and [hl]
+	ld d, b
+	call OtherSideSlots
+	ld e, c
+	ld c, b
+	ld b, d
+	call .is_slots_mon
+	jr z, .swap
+	ld c, e
+	call .is_slots_mon
 	jr nz, .done
-	ld a, c
-	ld hl, BSLOT_PARTY_INDEX
-	call ReadBattlerSlotByte
-	cp b
-	jr nz, .done
+.swap
 	push bc ; SwapInBattlerSlot clobbers bc (b = the party index, returned in a)
 	ld a, c
 	call SwapInBattlerSlot
@@ -534,6 +933,16 @@ SwapInPlayerPartyMon::
 	pop hl
 	pop de
 	pop bc
+	ret
+
+SwapInPlayerPartyMon.is_slots_mon:
+; z if slot c holds the player's party mon b. Preserves bc and de.
+	ld a, c
+	call IsBattlerSlotEmpty
+	ret nz
+	ld hl, BSLOT_PARTY_INDEX
+	call ReadBattlerSlotByte
+	cp b
 	ret
 
 RestorePartyMonSwap::
@@ -1462,8 +1871,8 @@ TargetAllyHasAbility::
 	jr AllyHasAbility.got_side
 
 AllyHasAbility::
-; z if the ally of hBattleTurn's battler has ability a: nz in a single battle or if its
-; ally's slot is empty. Preserves a, bc, de and hl.
+; z if an ally of hBattleTurn's battler has ability a: nz in a single battle or if no ally
+; is out. Preserves a, bc, de and hl.
 	push af
 	ldh a, [hBattleTurn]
 .got_side
@@ -1478,11 +1887,14 @@ AllyHasAbility::
 	ld hl, wAreaSlots
 	add hl, bc
 	ld a, [hl]
-	slot_partner
-	ld c, a ; the ally's slot
+	call OtherSideSlots ; its allies' slots
 	ld hl, sp + 5 ; the pushed a
 	ld a, [hl]
+	push bc
+	ld c, b
 	call SlotHasAbility
+	pop bc
+	call nz, SlotHasAbility
 	pop bc
 	pop hl
 	inc sp ; (the pushed af, keeping the flags)
@@ -1521,9 +1933,9 @@ DoublesRedirectTarget::
 	ret
 
 RedirectTargetSlot::
-; a = the target slot of single-target move e -> a = the slot that takes it: the target's
-; ally instead if the move is Electric (Water) and the ally has Lightning Rod (Storm Drain)
-; but the target doesn't. Preserves bc, de and hl.
+; a = the target slot of single-target move e -> a = the slot that takes it: an ally of the
+; target instead if the move is Electric (Water) and that ally has Lightning Rod (Storm
+; Drain) but the target doesn't. Preserves bc, de and hl.
 	push bc
 	push hl
 	ld c, a
@@ -1545,15 +1957,26 @@ RedirectTargetSlot::
 	ld a, b
 	call SlotHasAbility
 	jr z, .keep
+	; an ally of the target with it takes the move
+	push de
+	ld d, c
+	ld e, b
 	ld a, c
-	slot_partner
-	ld c, a
-	ld a, b
+	call OtherSideSlots
+	ld a, e
+	push bc
+	ld c, b
 	call SlotHasAbility
-	jr z, .keep ; redirected to the ally
-	ld a, c
-	slot_partner
-	ld c, a
+	pop bc
+	jr z, .first_ally
+	call SlotHasAbility
+	jr z, .redirected
+	ld c, d
+	jr .redirected
+.first_ally
+	ld c, b
+.redirected
+	pop de
 .keep
 	ld a, c
 	pop hl
@@ -1658,7 +2081,7 @@ TrappedByAbility::
 	jr .done
 
 .doubles
-	; the foes' first two slots
+	; the foes' slots
 	ld a, b
 	rlca
 	xor 1
@@ -1667,6 +2090,10 @@ rept BATTLER_SLOT_ENEMY_F
 	add a
 endr
 	ld c, a
+	call ForEachSlotAbility
+	jr c, .done
+	inc c
+	ld hl, .Traps
 	call ForEachSlotAbility
 	jr c, .done
 	inc c

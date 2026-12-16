@@ -25,6 +25,18 @@ class Stop(Exception):
     pass
 
 
+def hook(g):
+    """A Screen for a battle already at a battle menu (its call, slot_wr, set_hp...)."""
+    s = Screen.__new__(Screen)
+    s.g = g
+    s.size = g.slot_size()
+    s.c = lambda e: g.const(e)
+    s.hook = g.sym[HOOK][1]
+    s.hooked = list(g.rom()[s.hook:s.hook + 3])
+    s.flag = g.sym['wStringBuffer2'][1]
+    return s
+
+
 class Screen:
     def __init__(self, rom, sym, state, party, trainer):
         g = self.g = bt.Game(rom, sym, state)
@@ -49,8 +61,8 @@ class Screen:
         self.flag = g.sym['wStringBuffer2'][1]
 
     # --- calling the game's routines
-    def call(self, label, a=0, c=0, frames=400, film=None, during=None):
-        """Run `label` with a and c set, from the battle menu's loop."""
+    def call(self, label, a=0, c=0, frames=400, film=None, during=None, b=0):
+        """Run `label` with a, b and c set, from the battle menu's loop. Returns its a."""
         g = self.g
         bank, addr = g.sym[label]
         delay = self.hook
@@ -67,8 +79,10 @@ class Screen:
 	dec a
 	jr z, .wait
 	ld a, ${a:02x}
+	ld b, ${b:02x}
 	ld c, ${c:02x}
-{far}	ld a, 3
+{far}	ld [${self.flag + 1:04x}], a
+	ld a, 3
 	ld [${self.flag:04x}], a
 	pop hl
 	pop de
@@ -98,7 +112,7 @@ class Screen:
                 g.shot(f'{film}_{i:03d}.png', scale=1)
                 bt.LIB.GB_set_rendering_disabled(g.gb, True)
             if g.rd(self.flag) == 3:
-                return
+                return g.rd(self.flag + 1)
         raise RuntimeError(f'{label} did not return')
 
     # --- the stored slots

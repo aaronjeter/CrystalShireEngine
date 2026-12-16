@@ -353,6 +353,9 @@ DEF BATTLER_SLOT_ALLY_F EQU 3 ; SwapInBattlerSlot's result: an ally was loaded a
 DEF BATTLER_SLOT_MASK EQU %111 ; the bits of a slot number, where flags are packed above it
 DEF ALL_BATTLER_SLOTS EQU %111 << BATTLER_SLOT_P1 | %111 << BATTLER_SLOT_E1 ; every slot, as a mask
 ; the slots a double battle never fills (marked empty for the whole battle)
+; wDoubleBattle: 0 a single battle, BATTLE_TRIPLES a triple battle, anything else a double battle
+DEF BATTLE_TRIPLES EQU 2
+
 DEF DOUBLES_CLOSED_SLOTS EQU 1 << BATTLER_SLOT_P3 | 1 << 3 | 1 << BATTLER_SLOT_E3
 
 ; Spread moves in double battles (wDoublesSpread bits; see DoublesRunAction)

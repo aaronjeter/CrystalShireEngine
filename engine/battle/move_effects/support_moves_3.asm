@@ -76,24 +76,60 @@ DoHowl:
 	farjp BattleCommand_StatUpMessage
 
 ForPartner:
-; Double battles: call hl with the user's partner loaded in the user's place (as Heal Bell).
+; Double and triple battles: call hl with each of the user's allies out loaded in the user's
+; place (as Heal Bell).
 	ld a, [wDoubleBattle]
 	and a
 	ret z
+	xor a
+	call .ally
+	ld a, 1
+.ally
 	push hl
-	farcall GetBattlerPartnerSlot
+	farcall GetBattlerAllySlot
 	pop hl
 	ret nc
 	push hl
 	farcall SwapInBattlerSlot
 	pop hl
+	push hl
 	push af
 	call .hl
 	pop af
-	farjp SwapInBattlerSlot
+	farcall SwapInBattlerSlot
+	pop hl
+	ret
 
 .hl
 	jp hl
+
+HealBellAllies::
+; Heal Bell in a double or triple battle: the stored copies of the user's allies out (their
+; party structs were cured).
+	xor a
+	call .ally
+	ld a, 1
+.ally
+	farcall GetBattlerAllySlot
+	ret nc
+	farcall SwapInBattlerSlot
+	push af
+	ld a, BATTLE_VARS_SUBSTATUS1
+	call GetBattleVarAddr
+	res SUBSTATUS_NIGHTMARE, [hl]
+	ld a, BATTLE_VARS_STATUS
+	call GetBattleVarAddr
+	ld [hl], 0
+	ldh a, [hBattleTurn]
+	and a
+	jr nz, .enemy
+	farcall CalcPlayerStats
+	jr .stats_done
+.enemy
+	farcall CalcEnemyStats
+.stats_done
+	pop af
+	farjp SwapInBattlerSlot
 
 ; ---------------------------------------------------------------- Life Dew, Jungle Healing
 
@@ -110,7 +146,7 @@ DoLifeDew:
 	ld [hl], FALSE
 	and a
 	ret z
-	jr SupportFail3
+	jmp SupportFail3
 
 .Help:
 ; the battler whose turn it is
