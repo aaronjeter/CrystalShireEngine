@@ -975,6 +975,22 @@ def ot_hp(mon, hp):
     return f
 
 
+def in_love(g):
+    """P1 attracted to E2, P2 to E1 (P1 is loaded at the first menu)."""
+    bit = 1 << g.const('SUBSTATUS_IN_LOVE')
+    g.wr('wPlayerSubStatus1', bit)
+    g.wr(f'wPlayerBattlerLinks+{LINK["ATTRACTED_TO"]}', 1 << E2)
+    at = bt.slot_index(P2) * g.slot_size()
+    g.wr(f'wBattlerSlots+{at + g.const("BSLOT_SUBSTATUS")}', bit)
+    g.wr(f'wBattlerSlots+{at + g.const("BSLOT_LINKS") + LINK["ATTRACTED_TO"]}', 1 << E1)
+
+
+def check_in_love(recs, v):
+    bit = 1 << v.g.const('SUBSTATUS_IN_LOVE')
+    got = [(bool(v.get(recs[2], s, 'wPlayerSubStatus1')[0] & bit), link(v, recs[2], s, 'ATTRACTED_TO')) for s in (P1, P2)]
+    return [] if got == [(True, 1 << E2), (False, 0)] else [f'(in love, with) for P1, P2: {got}']
+
+
 PURSUIT = dict(
     cls='SCHOOLBOY',
     party=[('SNORLAX', 50, None, ['PURSUIT', 'DEFENSE_CURL', 'BODY_SLAM']),
@@ -1000,6 +1016,11 @@ CASES.update({
         actions=[('move', 1), ('move', 0, 0)] + [('move', 2, 0), ('move', 1, 1)] * 30,
         setup=lambda g: g.wr16('wEnemyMonHP', 1),  # E1, loaded at the first menu
         check=lambda recs, v: check_pursuit(recs, v, 2, mon=1, ko=True)),
+    # E1 withdraws: P2, attracted to it, is over it; P1, attracted to E2, isn't
+    'doubles_attract_ai_switch': dict(PURSUIT,
+        actions=[('move', 1), ('move', 1, 1)] + [('move', 2, 0), ('move', 1, 1)] * 40,
+        setup=in_love, log=['withdrew'],
+        check=check_in_love),
     # the end-of-turn Berry of a battler with no foe opposite it (P2 empty: nothing used to check E2's)
     'doubles_berry_empty_slot': dict(
         cls='COOLTRAINERM',

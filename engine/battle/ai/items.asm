@@ -605,8 +605,12 @@ AI_Switch:
 	ld [wBattleHasJustStarted], a
 	farcall NewEnemyMonStatus
 	farcall ResetEnemyStatLevels
+	ld a, [wDoubleBattle]
+	and a
+	jr nz, .attraction_done ; EnemyLeftFieldHook ends the attractions to it
 	ld hl, wPlayerSubStatus1
 	res SUBSTATUS_IN_LOVE, [hl]
+.attraction_done
 	farcall EnemyLeftFieldHook ; doubles: drop the links to its slot
 	farcall EnemySwitch
 	farcall ResetBattleParticipants
