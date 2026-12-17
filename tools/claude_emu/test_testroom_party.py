@@ -3,7 +3,7 @@
     python3 test_testroom_party.py ROM SYM STATE
 
 - npc: with one Pokemon in the party, the NPC's script (yes) opens the pick-one
-  screen once per list, offering three different species from it at level 5; the
+  screen once per list, offering three different species from it at the scaled level; the
   party fills with the options chosen: a starter, then one each from Kanto, Johto,
   Hoenn and the single-stage list (the alt form goes to the PC).
 - offer: with five starters in the party, no starter offer includes one of them.
@@ -60,6 +60,11 @@ def wait(g, n=60):
     g.frames(n)
 
 
+def gift_level(g):
+    """GetGiftLevel with the level cap at 40 (set below)"""
+    return 40 - g.const('GIFT_CAP_GAP')
+
+
 def party_indexes(g):
     n = g.rd('wPartyCount')
     return [species_index(g, i) for i in g.rd('wPartySpecies', n)]
@@ -71,7 +76,8 @@ g = Game(ROM, SYM, STATE)
 g.seed()
 g.set_party([('MEW', 30, None, ['TACKLE'])], ())
 bank, addr = g.sym['TestroomGenerateTeamScript']
-g.run_script(f'\tdb farscall_command\n\tdb {bank}\n\tdw {addr}\n\tend')
+g.wr('wLevelCap', 40)
+g.run_script(f'\tsetevent EVENT_LEVELCAPS_ENABLED\n\tdb farscall_command\n\tdb {bank}\n\tdw {addr}\n\tend')
 g.frames(60)
 g.press('A', after=30)   # past the question
 g.frames(30)
@@ -103,7 +109,7 @@ check('npc: each offers three different species from its list',
       all(len(o) == 3 and len(set(o)) == 3 and all(names.get(i) in LISTS[lab] for i in o)
           for (o, _, _), lab in zip(offers, want_lists)),
       [[names.get(i, i) for i in o] for o, _, _ in offers])
-check('npc: offered at level 5, no cancel', all(l == [5] * 3 and f & 1 for _, l, f in offers),
+check('npc: offered at the scaled level, no cancel', all(l == [gift_level(g)] * 3 and f & 1 for _, l, f in offers),
       [(l, f) for _, l, f in offers])
 ok = len(idx) == 6 and all(got[k + 1] in LISTS[lab] for k, lab in enumerate(want_lists[:5]))
 check('npc: party filled from starter, Kanto, Johto, Hoenn, single-stage lists', ok, got)
@@ -112,7 +118,7 @@ check('npc: each is the option chosen (first, second, third...)', idx[1:] == cho
 mon1 = g.sym['wPartyMon1'][1]
 size = g.sym['wPartyMon2'][1] - mon1
 levels = [g.rd(f'wPartyMon1Level+{k * size}') for k in range(1, 6)]
-check('npc: new Pokemon are level 5', levels == [5] * 5, levels)
+check('npc: new Pokemon are at the scaled level', levels == [gift_level(g)] * 5, (levels, gift_level(g)))
 
 # offer: nothing already in the party is offered (five starters in the party,
 # 12 starter offers through TestroomOfferMons, each read from the pick screen)

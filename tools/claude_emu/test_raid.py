@@ -765,8 +765,8 @@ def raid_ally(R):
 
 @case
 def raid_test_room(R):
-    """The Test Room's raids, from their bg_event: Mewtwo (1 action, then 2, then 3) and Ho-Oh (No
-    at the first question; it calls Raikou)."""
+    """The Test Room's raids, from their NPC: Mewtwo (1 action, then 2, then 3) and Ho-Oh (it calls
+    Raikou)."""
     for boss in os.environ.get('RAID', 'mewtwo ho-oh').split():
         yield from test_room_raid(R, boss)
 
@@ -780,7 +780,7 @@ def test_room_raid(R, boss):
                                                     ('HOUNDOOM', ['CRUNCH']), ('SNORLAX', ['CRUNCH']))])
     g.wr('wHardMode', [1])
     g.wr('wWildLevel', [40])
-    g.run_script('TestScript:\n\twarp TESTROOM, 12, 17\n\tend\n')
+    g.run_script('TestScript:\n\twarp TESTROOM, 17, 14\n\tend\n')
     g.frames(500)
     g.wr('wOptions', [0x01 | bt.SCENE_OFF])
     g.press('U', hold=4, after=30)  # (a turn, once the warp has settled)
@@ -788,7 +788,7 @@ def test_room_raid(R, boss):
     if boss == 'ho-oh':
         g.press('A', after=60)
         for _ in range(8):
-            if 'NO' in g.screen_text().upper().split():
+            if 'HO-OH' in g.screen_text().upper():
                 break
             g.press('A', after=40)
         g.press('D', after=20)
@@ -796,7 +796,7 @@ def test_room_raid(R, boss):
         g.press('A', after=40)
         if g.in_battle():
             break
-    yield f'{boss}: the battle starts from (12, 17), facing up', g.in_battle(), (where, g.screen_text())
+    yield f'{boss}: the battle starts from its NPC', g.in_battle(), (where, g.screen_text())
     b = WildBattle(g, [])
     b.shots = os.environ.get('SHOTS')
     n = []

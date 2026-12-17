@@ -106,7 +106,9 @@ DEF BOSS_ACTIONS_PER_FOE EQU BOSS_MAX_ACTIONS + 1 ; as many as the player has ba
 	const RAID_BREAK_MOVE_F ; its break attack (boss_move) is running
 	const RAID_CATCH_F      ; the Pack is open to pick a ball for it (BossCatchPhase)
 	const RAID_BALL_PICKED_F ; a ball was picked there
-DEF RAID_BATTLE EQU 1 << RAID_BATTLE_F
+	const RAID_CAN_LOSE_F   ; started as BATTLETYPE_CANLOSE (BossAura makes it BATTLETYPE_TRAP): a loss doesn't end a Nuzlocke run
+DEF RAID_BATTLE   EQU 1 << RAID_BATTLE_F
+DEF RAID_CAN_LOSE EQU 1 << RAID_CAN_LOSE_F
 
 ; boss record layout (BossRecords)
 rsreset

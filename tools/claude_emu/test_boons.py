@@ -767,15 +767,19 @@ def case_save():
 
 def case_testroom():
     g = new()
-    g.run_script('\twarp TESTROOM, 18, 17\n\tend')
+    g.run_script('\twarp TESTROOM, 17, 17\n\tend')
     g.frames(240)
     g.press('U', hold=2, after=20)
-    g.press('A', hold=2, after=60)
-    g.press('A', hold=2, after=60)
+    for _ in range(12):  # (the item giver's third answer)
+        g.press('A', hold=2, after=40)
+        if 'boon' in g.screen_text():
+            break
+    g.press('D', hold=2, after=20)
+    g.press('D', hold=2, after=20)
     for _ in range(4):
-        g.press('A', hold=2, after=30)
+        g.press('A', hold=2, after=40)
     want = (1 << g.const('NUM_BOONS')) - 1
-    check('test room ball: every boon', g.rd('wBoonsOwned', 4) == [want >> (8 * i) & 0xff for i in range(4)], g.rd('wBoonsOwned', 4))
+    check('test room: every boon', g.rd('wBoonsOwned', 4) == [want >> (8 * i) & 0xff for i in range(4)], g.rd('wBoonsOwned', 4))
 
 
 def main():

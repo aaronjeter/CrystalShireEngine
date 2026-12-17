@@ -341,8 +341,8 @@ BossEntranceAura::
 
 BossAura::
 ; At the start of a boss battle, after the wild Pokémon's entrance ability.
-; Unless the record has BOSS_CAN_FLEE, a normal or held-item battle becomes a
-; BATTLETYPE_TRAP one (no running, Teleport, Roar or Whirlwind; the other
+; Unless the record has BOSS_CAN_FLEE, a normal or held-item battle, or a raid the player may
+; lose, becomes a BATTLETYPE_TRAP one (no running, Teleport, Roar or Whirlwind; the other
 ; battle types the bosses use already block them). Then "X's aura flared!" and
 ; the record's aura commands.
 	ld a, [wOtherTrainerClass]
@@ -360,7 +360,13 @@ BossAura::
 	and a
 	jr z, .trap
 	cp BATTLETYPE_FORCEITEM
+	jr z, .trap
+	cp BATTLETYPE_CANLOSE
 	jr nz, BossAuraCommands
+	ld hl, wRaidFlags
+	bit RAID_BATTLE_F, [hl]
+	jr z, BossAuraCommands
+	set RAID_CAN_LOSE_F, [hl]
 .trap
 	ld a, BATTLETYPE_TRAP
 	ld [wBattleType], a

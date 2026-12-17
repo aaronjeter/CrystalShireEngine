@@ -261,6 +261,9 @@ NuzlockeEndOfBattle::
 	ld a, [wOptions2]
 	bit NUZLOCKE_ON, a
 	ret z
+	ld a, [wRaidFlags]
+	bit RAID_CAN_LOSE_F, a
+	jmp nz, .can_lose
 	ld a, [wBattleType]
 	cp BATTLETYPE_CANLOSE
 	jr z, .can_lose

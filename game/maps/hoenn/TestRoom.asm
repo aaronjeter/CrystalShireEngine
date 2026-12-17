@@ -1,17 +1,11 @@
 	object_const_def
-	const TESTROOM_MEW
-	const TESTROOM_IRONBUNDLE
-	const TESTROOM_ARTICUNO
-	const TESTROOM_LUGIA
-	const TESTROOM_LATIOS
-	const TESTROOM_CANDY
 	const TESTROOM_GUY
-	const TESTROOM_TEAM
-	const TESTROOM_DJINN
-	const TESTROOM_SPHEAL
-	const TESTROOM_ABILITY_ITEMS
+	const TESTROOM_ITEMS
+	const TESTROOM_POKEMON
+	const TESTROOM_PARTY
+	const TESTROOM_RAID
+	const TESTROOM_TRIPLE_BATTLE
 	const TESTROOM_FACILITY
-	const TESTROOM_BOONS
 	const TESTROOM_RECRUIT_PICHU
 	const TESTROOM_RECRUIT_GROWLITHE
 	const TESTROOM_RECRUIT_DRATINI
@@ -25,12 +19,11 @@ TestRoom_MapScripts:
 	callback MAPCALLBACK_SPRITES, TestroomMonSpritesCallback
 
 TestroomMonSpritesCallback:
-	setmonsprite SPRITE_MON_1, SPHEAL
-	setmonsprite SPRITE_MON_2, PICHU
-	setmonsprite SPRITE_MON_3, GROWLITHE
-	setmonsprite SPRITE_MON_4, DRATINI
-	setmonsprite SPRITE_MON_5, MACHOP
-	setmonsprite SPRITE_MON_6, BULBASAUR
+	setmonsprite SPRITE_MON_1, PICHU
+	setmonsprite SPRITE_MON_2, GROWLITHE
+	setmonsprite SPRITE_MON_3, DRATINI
+	setmonsprite SPRITE_MON_4, MACHOP
+	setmonsprite SPRITE_MON_5, BULBASAUR
 	endcallback
 
 ; Recruits (the recruit macro), one per need. Their flags are temporary: they come
@@ -139,8 +132,8 @@ TestroomBulbasaurLeave:
 	text "Oh, OK…"
 	done
 
-; RECRUIT_BADGES and RECRUIT_EVENT. Hidden (no object slots left in the room): their
-; object is LAST_TALKED, the object the player last talked to.
+; RECRUIT_BADGES and RECRUIT_EVENT. Hidden: their object is LAST_TALKED, the object the
+; player last talked to.
 Testroom_RecruitEevee:
 	recruit EEVEE, 0, NO_ITEM, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1, LAST_TALKED, RECRUIT_BADGES, 2, TestroomEevee
 
@@ -188,115 +181,105 @@ TestroomBulbasaurName:
 TestroomBulbasaurOT:
 	db "Felix@"
 
-Testroom_Ironbubdle:
-	cry IRONBUNDLE
+Testroom_Pokemon:
+; gives groups of legendary Pokemon, at a level scaled to the level cap (0)
+	faceplayer
 	opentext
-	givepoke IRONBUNDLE, 5
+	writetext TestroomPokemonText
+	dialogchoice .Groups
+	ifequal 1, .Legends
+	ifequal 2, .Mythicals
+	ifequal 3, .Djinn
 	closetext
-	disappear TESTROOM_IRONBUNDLE
 	end
 
-Testroom_Djiin:
-	cry MEW
-	opentext
-	writetext TestroomDjinnText
-	yesorno
-	iffalse .Done
-	givepoke MERCURY, 5
-	givepoke VENUS, 5
-	givepoke MARS, 5
-	givepoke JUPITER, 5
-	.Done
-	closetext	
+.Legends:
+	writetext TestroomLegendsText
+	dialogchoice .Regions
+	ifequal 1, .Kanto
+	ifequal 2, .Johto
+	ifequal 3, .Hoenn
+	closetext
 	end
 
-Testroom_Spheal:
-	opentext
-	givepoke SPHEAL, 5
-	closetext	
+.Kanto:
+	givepoke ARTICUNO, 0
+	givepoke ZAPDOS, 0
+	givepoke MOLTRES, 0
+	givepoke MEWTWO, 0
+	closetext
 	end
 
-Testroom_Myth:
-	cry MEW
-	opentext
-	writetext TestroomMythicalText
-	yesorno
-	iffalse .Done
-	givepoke MEW, 5
-	givepoke CELEBI, 5
-	givepoke JIRACHI, 5
-	.Done
-	closetext	
+.Johto:
+	givepoke SUICUNE, 0
+	givepoke RAIKOU, 0
+	givepoke ENTEI, 0
+	givepoke HO_OH, 0
+	givepoke LUGIA, 0
+	closetext
 	end
 
-Testroom_Gen1Legends:
-	cry ARTICUNO
-	opentext
-	writetext TestroomGen1LegendsText
-	yesorno
-	iffalse .Done
-	givepoke ARTICUNO, 5
-	givepoke ZAPDOS, 5
-	givepoke MOLTRES, 5
-	givepoke MEWTWO, 5
-	.Done
-	closetext	
+.Hoenn:
+	givepoke LATIAS, 0
+	givepoke LATIOS, 0
+	givepoke KYOGRE, 0
+	givepoke GROUDON, 0
+	givepoke RAYQUAZA, 0
+	closetext
 	end
 
-Testroom_Gen2Legends:
-	cry LUGIA
-	opentext
-	writetext TestroomGen2LegendsText
-	yesorno
-	iffalse .Done
-	givepoke SUICUNE, 5
-	givepoke RAIKOU, 5
-	givepoke ENTEI, 5
-	givepoke HO_OH, 5
-	givepoke LUGIA, 5
-	.Done
-	closetext	
+.Mythicals:
+	givepoke MEW, 0
+	givepoke CELEBI, 0
+	givepoke JIRACHI, 0
+	closetext
 	end
 
-Testroom_Gen3Legends:
-	cry LUGIA
-	opentext
-	writetext TestroomGen3LegendsText
-	yesorno
-	iffalse .Done
-	givepoke LATIAS, 5
-	givepoke LATIOS, 5
-	givepoke KYOGRE, 5
-	givepoke GROUDON, 5
-	givepoke RAYQUAZA, 5
-	.Done
-	closetext	
+.Djinn:
+	givepoke MERCURY, 0
+	givepoke VENUS, 0
+	givepoke MARS, 0
+	givepoke JUPITER, 0
+	closetext
 	end
 
-Testroom_Candy:
-	cry JIRACHI
+.Groups:
+	choices 0, "Legends", "Mythicals", "Djinn", "Never mind."
+
+.Regions:
+	choices 0, "Kanto", "Johto", "Hoenn", "Never mind."
+
+Testroom_Items:
+	faceplayer
 	opentext
-	writetext TestroomRareCandyText
-	yesorno
-	iffalse .Done
+	writetext TestroomItemsText
+	dialogchoice .Items
+	ifequal 1, .Candy
+	ifequal 2, .Ability
+	ifequal 3, .Boons
+	closetext
+	end
+
+.Candy:
 	verbosegiveitem RARE_CANDY, 99
-	disappear TESTROOM_CANDY
-	.Done
-	closetext	
+	closetext
 	end
 
-Testroom_AbilityItems:
-	cry JIRACHI
-	opentext
-	writetext TestroomAbilityItemsText
-	yesorno
-	iffalse .Done
+.Ability:
 	verbosegiveitem ABILITY_CAPSULE, 99
 	verbosegiveitem ABILITY_PATCH, 99
-	disappear TESTROOM_ABILITY_ITEMS
-	.Done
 	closetext
 	end
+
+.Boons:
+	special GiveAllBoons
+	writetext TestroomBoonsGotText
+	waitbutton
+	closetext
+	end
+
+.Items:
+	choices 0, "Rare Candies", "Ability items", "Every boon", "Never mind."
 
 Testroom_Guy:
 	faceplayer
@@ -534,69 +517,26 @@ TestroomChatFriendsText:
 	line "now, right?"
 	done
 
-Testroom_Boons:
-	opentext
-	writetext TestroomBoonsText
-	yesorno
-	iffalse .Done
-	special GiveAllBoons
-	writetext TestroomBoonsGotText
-	waitbutton
-.Done
-	closetext
-	end
-
-TestroomBoonsText:
-	text "Take every boon?"
-	done
-
 TestroomBoonsGotText:
 	text "<PLAYER> got every"
 	line "boon!"
 	done
 
-TestroomRareCandyText:
-	text "Do you want"
-	line "the Rare Candy"
-	cont "cheat?"
+TestroomItemsText:
+	text "Need supplies?"
+	line "Take your pick."
 	done
 
-TestroomAbilityItemsText:
-	text "Do you want"
-	line "the Ability item"
-	cont "cheat?"
+TestroomPokemonText:
+	text "I give away rare"
+	line "#mon."
+	cont "Which would help?"
 	done
 
-TestroomMythicalText:
-	text "Do you want"
-	line "the Mythical"
-	cont "#mon cheat?"
+TestroomLegendsText:
+	text "Legends of which"
+	line "region?"
 	done
-
-TestroomDjinnText:
-	text "Do you want"
-	line "the Djinn"
-	cont "#mon cheat?"
-	done
-
-TestroomGen1LegendsText:
-	text "Do you want"
-	line "the Gen 1 Legends"
-	cont "#mon cheat?"
-	done
-
-TestroomGen2LegendsText:
-	text "Do you want"
-	line "the Gen 2 Legends"
-	cont "#mon cheat?"
-	done
-
-TestroomGen3LegendsText:
-	text "Do you want"
-	line "the Gen 3 Legends"
-	cont "#mon cheat?"
-	done
-
 
 WelcomeToTheTestroomText:
 	text "Hi, welcome to"
@@ -605,6 +545,19 @@ WelcomeToTheTestroomText:
 	para "I keep stuff"
 	line "here to test"
 	cont "the game with."
+
+	para "Beside me: items,"
+	line "rare #mon and"
+	cont "a random party."
+
+	para "Behind them: a"
+	line "raid, a triple"
+	cont "battle and a"
+	cont "facility run."
+
+	para "The #mon at the"
+	line "back might join"
+	cont "you."
 
 	para "Using it is"
 	line "technically"
@@ -652,15 +605,21 @@ TestroomGiveRandomMon:
 
 Testroom_Triples:
 ; a triple battle (a TRIPLES party)
+	faceplayer
 	opentext
+	special CountPartyNoEggs
+	ifless 3, Testroom_NeedThree
 	writetext TestroomTriplesText
 	yesorno
 	iffalse .done
 	closetext
-	winlosstext TestroomTriplesWinText, 0
+	special HealParty
+	winlosstext TestroomTriplesWinText, TestroomTriplesLossText
 	loadtrainer LASS, TESTROOM_TRIPLES
+	loadvar VAR_BATTLETYPE, BATTLETYPE_CANLOSE
 	startbattle
-	reloadmapafterbattle
+	reloadmap
+	special HealParty
 	end
 
 .done
@@ -669,29 +628,52 @@ Testroom_Triples:
 
 Testroom_Raid:
 ; a raid: the first three of the party against one boss
+	faceplayer
 	opentext
+	special CountPartyNoEggs
+	ifless 3, Testroom_NeedThree
 	writetext TestroomRaidText
-	yesorno
-	iffalse .ho_oh
+	dialogchoice .Bosses
+	ifequal 1, .mewtwo
+	ifequal 2, .ho_oh
+	closetext
+	end
+
+.mewtwo
 	closetext
 	loadwildmon MEWTWO, 5
 	loadboss BOSS_RAID_MEWTWO
-	startbattle
-	reloadmapafterbattle
-	end
+	sjump .battle
 
 .ho_oh
-	writetext TestroomRaidHoOhText
-	yesorno
-	iffalse .done
 	closetext
 	loadwildmon HO_OH, 5
 	loadboss BOSS_RAID_HO_OH
+	sjump .battle
+
+.battle
+	special HealParty
+	loadvar VAR_BATTLETYPE, BATTLETYPE_CANLOSE
 	startbattle
-	reloadmapafterbattle
+	reloadmap
+	iftrue .lost
+	special HealParty
 	end
 
-.done
+.lost
+	special HealParty
+	opentext
+	writetext TestroomRaidLostText
+	waitbutton
+	closetext
+	end
+
+.Bosses:
+	choices 0, "Mewtwo", "Ho-Oh", "Never mind."
+
+Testroom_NeedThree:
+	writetext TestroomNeedThreeText
+	waitbutton
 	closetext
 	end
 
@@ -743,24 +725,40 @@ Testroom_Facility:
 	end
 
 TestroomTriplesText:
-	text "Three against"
-	line "three. Ready?"
+	text "I battle three"
+	line "against three!"
+	cont "I'll heal you."
+	cont "Ready?"
 	done
 
 TestroomRaidText:
 	text "Your first three"
-	line "against Mewtwo."
-	cont "Ready?"
+	line "#mon against"
+	cont "one raid boss!"
+
+	para "I'll heal you"
+	line "first."
+	cont "Which boss?"
 	done
 
-TestroomRaidHoOhText:
-	text "Against Ho-Oh,"
-	line "then? It calls"
-	cont "for help."
+TestroomRaidLostText:
+	text "Tough one, huh?"
+	line "I patched up your"
+	cont "#mon."
+	done
+
+TestroomNeedThreeText:
+	text "You need three"
+	line "#mon for this."
 	done
 
 TestroomTriplesWinText:
 	text "All three down!"
+	done
+
+TestroomTriplesLossText:
+	text "Three beats three"
+	line "this time!"
 	done
 
 TestroomFacilityIntroText:
@@ -806,34 +804,25 @@ TestRoom_MapEvents:
 
 	def_coord_events
 
-	def_bg_events	
-	bg_event 14, 16, BGEVENT_READ, Testroom_Triples ; (no object slot is left: the empty tile left of the gift balls)
-
-	bg_event 12, 16, BGEVENT_READ, Testroom_Raid
+	def_bg_events
 
 	def_object_events
-	object_event 00, 01, SPRITE_MEW, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Myth, -1
-	object_event 19, 01, SPRITE_DELIBIRD, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Ironbubdle, -1
-	object_event 00, 03, SPRITE_ARTICUNO, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Gen1Legends, -1
-	object_event 02, 03, SPRITE_LUGIA, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Gen2Legends, -1
-	object_event 04, 03, SPRITE_LATIOS, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Gen3Legends, -1
-	object_event 19, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_Candy, -1
 	object_event 19, 17, SPRITE_CHRIS, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_TEAL, OBJECTTYPE_SCRIPT, 0, Testroom_Guy, -1
-	object_event 16, 18, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_TEAL, OBJECTTYPE_SCRIPT, 0, TestroomGenerateTeamScript, -1
-	object_event 19, 05, SPRITE_VENUS, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_SCRIPT, 0, Testroom_Djiin, -1
-	object_event 19, 09, SPRITE_MON_1, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_Spheal, -1
-	object_event 17, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_AbilityItems, -1
-	object_event 15, 18, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Facility, -1
-	object_event 18, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Boons, -1
-	object_event  2,  9, SPRITE_MON_2, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitPichu, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_4
-	object_event  4,  9, SPRITE_MON_3, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitGrowlithe, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_5
-	object_event  6,  9, SPRITE_MON_4, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitDratini, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_6
-	object_event  8,  9, SPRITE_MON_5, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitMachop, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_7
-	object_event 10,  9, SPRITE_MON_6, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitBulbasaur, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_8
-	; the badge and event recruits (Testroom_RecruitEevee, Testroom_RecruitAbra), hidden: the room has
-	; no object slots left; test_recruit.py runs their scripts directly
-	; object_event 12,  9, SPRITE_MON_7, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitEevee, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1
-	; object_event 14,  9, SPRITE_MON_8, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitAbra, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_2
+	object_event 17, 16, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Testroom_Items, -1
+	object_event 15, 16, SPRITE_SCIENTIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Pokemon, -1
+	object_event 13, 16, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, PAL_NPC_TEAL, OBJECTTYPE_SCRIPT, 0, TestroomGenerateTeamScript, -1
+	object_event 17, 13, SPRITE_BLACK_BELT, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BROWN, OBJECTTYPE_SCRIPT, 0, Testroom_Raid, -1
+	object_event 15, 13, SPRITE_LASS, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Triples, -1
+	object_event 13, 13, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, Testroom_Facility, -1
+	object_event  2,  9, SPRITE_MON_1, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitPichu, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_4
+	object_event  4,  9, SPRITE_MON_2, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitGrowlithe, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_5
+	object_event  6,  9, SPRITE_MON_3, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitDratini, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_6
+	object_event  8,  9, SPRITE_MON_4, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitMachop, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_7
+	object_event 10,  9, SPRITE_MON_5, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitBulbasaur, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_8
+	; the badge and event recruits (Testroom_RecruitEevee, Testroom_RecruitAbra), hidden;
+	; test_recruit.py runs their scripts directly
+	; object_event 12,  9, SPRITE_MON_6, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitEevee, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_1
+	; object_event 14,  9, SPRITE_MON_7, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Testroom_RecruitAbra, EVENT_TEMPORARY_UNTIL_MAP_RELOAD_2
 	; the Pokemon shop test (Testroom_MonShop), hidden; test_mon_shop.py runs its script directly
 	; object_event 14, 16, SPRITE_GENTLEMAN, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_MonShop, -1
 	; the dialogue choice test (Testroom_Chat), hidden; test_dialog_choice.py runs its script directly

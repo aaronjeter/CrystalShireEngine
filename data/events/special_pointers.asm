@@ -195,3 +195,4 @@ SpecialsPointers::
 	add_special ScriptMonPortrait
 	add_special DialogChoice
 	add_special StandingCommand
+	add_special CountPartyNoEggs

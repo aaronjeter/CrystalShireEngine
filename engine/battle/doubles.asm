@@ -221,7 +221,7 @@ DoublesTurnStart:
 	ld [wDoublesActed], a
 	ld hl, wRaidFlags
 	ld a, [hl]
-	and RAID_BATTLE ; the others last a turn
+	and RAID_BATTLE | RAID_CAN_LOSE ; the others last a turn
 	ld [hl], a
 	ld hl, .reset
 	call DoublesForEachSlot

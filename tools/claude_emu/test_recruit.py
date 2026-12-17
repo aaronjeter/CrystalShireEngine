@@ -5,7 +5,7 @@ five at row 9 (their flags are EVENT_TEMPORARY_UNTIL_MAP_RELOAD_4-8):
   (6, 9)  Dratini, level 0, RECRUIT_LINE Dratini
   (8, 9)  Machop, level 0, RECRUIT_BATTLE
   (10, 9) Bulbasaur, level 5, RECRUIT_ASK, holding an Oran Berry, named "Bulby" (OT "Felix")
-and two with no object (the room has no object slots left), run directly with LAST_TALKED
+and two with no object, run directly with LAST_TALKED
 set to Pichu's object:
   Testroom_RecruitEevee  Eevee, level 0, RECRUIT_BADGES 2 (flag 1)
   Testroom_RecruitAbra   Abra, level 0, RECRUIT_EVENT EVENT_BEAT_FALKNER, with its portrait (flag 2)
@@ -201,7 +201,7 @@ def start_hidden(g, label):
     """Start a recruit with no object (its object LAST_TALKED: Pichu's), as if talked to."""
     g.run_script('\twarp TESTROOM, 6, 12\n\tend')
     g.frames(240)
-    g.wr('hLastTalked', 14)  # Pichu's map object (as when talking to it)
+    g.wr('hLastTalked', 8)  # Pichu's map object (as when talking to it)
     bank, addr = g.sym[label]
     g.run_script(f'\tdb farscall_command\n\tdb {bank}\n\tdw {addr}\n\tend')
     g.frames(30)

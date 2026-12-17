@@ -57,7 +57,9 @@ TestroomOfferMons::
 	ld l, e
 	call GetPokemonIDFromIndex
 	ld d, a
-	ld e, TESTROOM_LEVEL
+	ld a, TESTROOM_LEVEL
+	farcall GetGiftLevel
+	ld e, a
 	farcall Pick_SetOption
 	pop hl
 	inc c
@@ -67,6 +69,24 @@ TestroomOfferMons::
 	ld a, PICK_NO_CANCEL | PICK_RETURN_ID
 	ld [wPickFlags], a
 	farjp PickOneShow
+
+CountPartyNoEggs::
+; out: wScriptVar = how many Pokemon are in the party, without eggs
+	ld c, 0
+	ld hl, wPartySpecies
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .done
+	cp EGG
+	jr z, .loop
+	inc c
+	jr .loop
+
+.done
+	ld a, c
+	ld [wScriptVar], a
+	ret
 
 TestroomListPointer:
 ; hl = the TESTROOM_* list in wScriptVar (db count, then dw species indexes)
