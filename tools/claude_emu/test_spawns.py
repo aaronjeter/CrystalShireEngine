@@ -146,6 +146,7 @@ def to_battle_menu(g):
 
 
 def run_away(g):
+    g.wr('wEnemyMonAbility', 0)  # (a Shadow Tag spawn can't be run from)
     g.press('R', hold=2, after=10)
     g.press('D', hold=2, after=10)
     g.press('A', hold=2, after=10)

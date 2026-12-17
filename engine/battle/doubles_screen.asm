@@ -86,6 +86,7 @@ DEF DSCR_TARGETPX EQUS "wDoublesScratch + 17"
 DEF DSCR_LEN EQUS "wDoublesScratch + 18"
 DEF DSCR_FRAME EQUS "wDoublesScratch + 19"
 DEF DSCR_HPPAL EQUS "wDoublesScratch + 20" ; HP_* of the HP box being drawn
+DEF DSCR_STAGED EQUS "wDoublesScratch + 7" ; (DoublesLoadAreaPicTo; DSCR_STEP isn't in use then)
 
 	assert wDoublesHUDMaxHP + 2 - wDoublesHUDLevel == 7
 	assert BATTLEMON_MAX_HP + 2 - BATTLEMON_LEVEL == 7
@@ -733,7 +734,15 @@ DoublesLoadAreaPic:
 ; The pic of the battler loaded in area a (0: the player's, 1: the enemy's) goes into its
 ; slot's tiles: its substitute, minimized or normal pic (as GetBattleMonBackpic and
 ; GetEnemyMonFrontpic choose). Also its palette and wDoublesPicKeys entry.
+	ld c, FALSE
+	; fallthrough
+
+DoublesLoadAreaPicTo:
+; c = TRUE: the tiles go to vTiles0 instead.
 	ld [DSCR_AREA], a
+	ld a, c
+	ld [DSCR_STAGED], a
+	ld a, [DSCR_AREA]
 	call DoublesAreaSlot
 	ld [DSCR_SLOT], a
 	call DoublesGetGeometry
@@ -746,6 +755,13 @@ DoublesLoadAreaPic:
 	ld [DSCR_VBANK], a
 	ld a, c
 	call DoublesTileAddress
+	ld a, [DSCR_STAGED]
+	and a
+	jr z, .got_dest
+	xor a
+	ld [DSCR_VBANK], a
+	ld hl, vTiles0
+.got_dest
 	ld a, l
 	ld [DSCR_DEST], a
 	ld a, h
@@ -841,6 +857,60 @@ DoublesLoadAreaPic:
 	ld a, [DSCR_DEST + 1]
 	ld d, a
 	ret
+
+DoublesStageAreaPic:
+; Battle animations, before a per-line effect: the pic the battler in area a should show now,
+; if it's a half-size one, goes to sScratch, for DoublesPlaceStagedPic.
+	ld [DSCR_AREA], a
+	call DoublesAreaSlot
+	call DoublesSlotPicSize
+	cp SMALL_PIC_SIZE
+	ret nz
+	ld a, [DSCR_AREA]
+	ld c, TRUE
+	call DoublesLoadAreaPicTo
+	xor a ; BANK(sScratch)
+	call OpenSRAM
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wSmallPic)
+	ldh [rSVBK], a
+	ld hl, wSmallPic
+	ld de, sScratch
+	ld bc, SMALL_PIC_SIZE * SMALL_PIC_SIZE tiles
+	rst CopyBytes
+	pop af
+	ldh [rSVBK], a
+	jmp CloseSRAM
+
+DoublesPlaceStagedPic:
+; The pic DoublesStageAreaPic prepared for area a goes into its slot's tiles. Any WRAM bank:
+; a per-line effect may be running (the LCD interrupt reads wLYOverrides).
+	ld [DSCR_AREA], a
+	call DoublesAreaSlot
+	call DoublesGetGeometry
+	ld bc, DSG_PIC_SIZE
+	add hl, bc
+	ld a, [hli]
+	cp SMALL_PIC_SIZE
+	ret nz
+	assert DSG_PIC_TILE == DSG_PIC_SIZE + 1
+	ld a, [hli]
+	ld c, a
+	ld a, [hl]
+	and VRAM_BANK_1
+	ld [DSCR_VBANK], a
+	ld a, c
+	call DoublesTileAddress
+	xor a ; BANK(sScratch)
+	call OpenSRAM
+	call DoublesPicVBank
+	ld de, sScratch
+	lb bc, BANK(@), SMALL_PIC_SIZE * SMALL_PIC_SIZE
+	call Request2bpp
+	xor a
+	ldh [rVBK], a
+	jmp CloseSRAM
 
 DoublesPicVBank:
 ; Select the VRAM bank of the pic being loaded (DSCR_VBANK).

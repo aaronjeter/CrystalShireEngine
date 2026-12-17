@@ -1,111 +1,142 @@
 ; Per-line battle effects on the double battle screen (Tackle, wobbles, Night Shade...)
-; shift whole screen lines, and both pics on a side share their lines. To move only the
-; targeted pic, the right-hand pic of that side (E2 or P2, which reaches the screen's right
-; edge with the HP boxes) is copied onto the window layer while the effect runs:
-; - the effect moves the left pic (E1 or P1): the background moves as before (SCX or SCY)
-;   and the window keeps the partner still;
-; either way the background's copy of the right pic is blanked while the window shows it;
-; - an SCX effect moves the right pic: the window holds it and LCDDoublesWX moves the window
-;   instead (rWX = hWX - the line's SCX value); the background stays still;
-; - an SCY effect moves the right pic: no window (it can't move up or down per line), so
-;   both pics move, as before.
-; On the triples and raid screens only the raid boss's pic is moved by the window (its
-; place is E2's); for the half-size pics the whole lines move.
-; DoublesAnimWindowOn starts it (BGEffect_DoublesLYRange), DoublesAnimWindowOff ends it (the
+; shift whole screen lines, and the pics on a side share their lines. To move only the
+; targeted pic, the screen from one of the pics to the right and bottom edges is copied onto
+; the window layer while the effect runs (a "held" pic, whose copy on the background is
+; blanked):
+; - the window holds the pic to the right of the moving one: the background moves (SCX or
+;   SCY), and the window keeps that pic and all that's right of it still;
+; - the window holds the moving pic (SCX only): LCDDoublesWX moves the window instead
+;   (rWX = hWX - the line's SCX value), and the background, all that's left of it, stays
+;   still.
+; What's on the moving side of the window's edge moves too: a double battle's left pic with
+; an SCY effect on the right one; in triples and raids, also the pic left of a middle one.
+; DoublesAnimLYRange starts it (BGEffect_DoublesLYRange), DoublesAnimWindowOff ends it (the
 ; effects' LCD resets, and the end of every battle animation).
 
-	assert BATTLER_SLOT_P2 == BATTLER_SLOT_P1 + 1 && BATTLER_SLOT_E2 == BATTLER_SLOT_E1 + 1
-	assert BATTLER_SLOT_P2 & 1 && BATTLER_SLOT_E2 & 1 ; bit 0: the right-hand pic
-
 DEF DOUBLES_WINDOW_WX_F EQU 7 ; wDoublesAnimWindow: the window moves (LCDDoublesWX)
-DEF DOUBLES_WINDOW_ON_F EQU 6 ; wDoublesAnimWindow: the window is shown; bit 0: the side
+DEF DOUBLES_WINDOW_ON_F EQU 6 ; wDoublesAnimWindow: the window is shown
 DEF DOUBLES_WINDOW_BLANK_ATTR EQU PAL_BATTLE_BG_ENEMY_HP ; the empty field's palette (DoublesBuildAttrmap)
-DEF DOUBLES_WINDOW_MARGIN EQU 2 ; blank columns after the copy (the window moving left)
+DEF DOUBLES_WINDOW_MARGIN EQU 4 ; blank columns after the copy of a moving pic (it goes up to 32 pixels left)
 
-DoublesWindowSides:
-; per side (0: the player's, 1: the enemy's): the right-hand pic's x, y, size
-	db  6, 7, 6 ; P2: 6x6 at (6, 7)
-	db 13, 0, 7 ; E2: 7x7 at (13, 0)
+DEF WINDOW_NONE EQU -1
+DEF WINDOW_MOVES EQU 1 << DOUBLES_WINDOW_WX_F
 
-DoublesAnimWindowOn::
-; A per-line effect starts on the double battle screen: hLCDCPointer = its register,
-; d = its first line (0: the enemy's side). Preserves bc, de, hl.
+MACRO window_row
+; For effects on a slot's pic: the line before its rows (a line takes the value of the one
+; before; 0 at the top) and their last one's number - 1 (most effects go one further), the size
+; of the held pic, and the held pic's x for SCX effects (with WINDOW_MOVES if it's the moving
+; pic itself) and for SCY ones, or WINDOW_NONE. The held pic is in the same rows.
+	db \1, \2, \3, \4, \5
+ENDM
+
+MACRO small_window_row
+; the cell's first row, then as above
+	window_row (\1) * TILE_WIDTH - 1, (\1 + SMALL_PIC_SIZE) * TILE_WIDTH - 2, SMALL_PIC_SIZE, \2, \3
+ENDM
+
+DEF DOUBLES_WINDOW_ROW_SIZE EQU 5
+
+DoublesWindowRows: ; (DoublesSlotGeometry)
+	table_width DOUBLES_WINDOW_ROW_SIZE
+	window_row 7 * TILE_WIDTH - 1, 13 * TILE_WIDTH - 2, 6, 6, 6 ; BATTLER_SLOT_P1
+	window_row 7 * TILE_WIDTH - 1, 13 * TILE_WIDTH - 2, 6, 6 | WINDOW_MOVES, WINDOW_NONE ; BATTLER_SLOT_P2
+	ds 2 * DOUBLES_WINDOW_ROW_SIZE, 0
+	window_row 0, 7 * TILE_WIDTH - 2, 7, 13, 13 ; BATTLER_SLOT_E1
+	window_row 0, 7 * TILE_WIDTH - 2, 7, 13 | WINDOW_MOVES, WINDOW_NONE ; BATTLER_SLOT_E2
+	ds 1 * DOUBLES_WINDOW_ROW_SIZE, 0
+	assert_table_length NUM_BATTLER_SLOTS
+
+TriplesWindowRows: ; (TriplesSlotGeometry)
+	table_width DOUBLES_WINDOW_ROW_SIZE
+	small_window_row 9, 4, 4 ; BATTLER_SLOT_P1
+	small_window_row 9, 8, 8 ; BATTLER_SLOT_P2
+	small_window_row 9, 8 | WINDOW_MOVES, 12 ; BATTLER_SLOT_P3 (12: the HP boxes)
+	ds 1 * DOUBLES_WINDOW_ROW_SIZE, 0
+	small_window_row 1, 12, 12 ; BATTLER_SLOT_E1
+	small_window_row 1, 12 | WINDOW_MOVES, 16 ; BATTLER_SLOT_E2
+	small_window_row 1, 16 | WINDOW_MOVES, WINDOW_NONE ; BATTLER_SLOT_E3
+	assert_table_length NUM_BATTLER_SLOTS
+
+RaidWindowRows: ; (RaidSlotGeometry)
+	table_width DOUBLES_WINDOW_ROW_SIZE
+	small_window_row 9, 4, 4 ; BATTLER_SLOT_P1
+	small_window_row 9, 8, 8 ; BATTLER_SLOT_P2
+	small_window_row 9, 8 | WINDOW_MOVES, 12 ; BATTLER_SLOT_P3
+	ds 1 * DOUBLES_WINDOW_ROW_SIZE, 0
+	small_window_row 3, 8, 8 ; BATTLER_SLOT_E1
+	window_row 0, 7 * TILE_WIDTH - 2, 7, 13 | WINDOW_MOVES, WINDOW_NONE ; BATTLER_SLOT_E2: the boss
+	small_window_row 3, 13, 13 ; BATTLER_SLOT_E3
+	assert_table_length NUM_BATTLER_SLOTS
+
+DoublesAnimLYRange::
+; A per-line effect starts on the double battle screen: hLCDCPointer = its register, d = 0 for
+; the enemy's side. Returns its lines in d (the first) and e (the last + 1), and starts the
+; window. Preserves bc, hl.
 	push bc
-	push de
 	push hl
-	call .on
-	pop hl
+	ld bc, wAreaSlots ; area = side (no ally hits)
+	ld a, d
+	and a
+	jr nz, .got_area
+	inc bc ; the enemy's side
+.got_area
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	ld hl, DoublesWindowRows
+	jr z, .got_table
+	ld hl, TriplesWindowRows
+	cp DOUBLES_LAYOUT_TRIPLES
+	jr z, .got_table
+	ld hl, RaidWindowRows
+.got_table
+	ld a, [bc]
+	ld c, a
+	ld b, 0
+rept DOUBLES_WINDOW_ROW_SIZE
+	add hl, bc
+endr
+	ld a, [hli]
+	ld d, a
+	ld a, [hli]
+	ld e, a
+	push de
+	call .window
 	pop de
+	pop hl
 	pop bc
 	ret
 
-.on
+.window
+; hl = the rest of the row
 	ld a, [wDoublesAnimWindow]
 	and a
 	ret nz ; already on
+	ld a, [hli]
+	ld b, a ; the size
 	ldh a, [hLCDCPointer]
-	ld e, a
 	cp LOW(rSCX)
-	jr z, .reg_ok
+	jr z, .got_x
 	cp LOW(rSCY)
 	ret nz
-.reg_ok
-	ld c, 0
-	ld a, d
-	and a
-	jr nz, .got_side
-	inc c ; the enemy's side
-.got_side
-	ld b, 0
-	ld hl, wAreaSlots ; area = side in v1 (no ally hits)
-	add hl, bc
-	ldh a, [hDoublesScreen]
-	and DOUBLES_LAYOUT_MASK
-	jr z, .layout_ok
-	cp DOUBLES_LAYOUT_RAID
-	ret nz
+	inc hl
+.got_x
 	ld a, [hl]
-	cp RAID_BOSS_SLOT
-	ret nz
-.layout_ok
-	ld a, [hl]
-	bit 0, a
-	jr nz, .right
-; the effect moves the left pic: the window keeps the right one still, if it's shown
-	inc a
-	ld b, a
-	ld a, [wDoublesShown]
-.shift
-	rrca
-	dec b
-	jr nz, .shift
-	ret nc ; not shown
-	ld a, c
-	jr .start
-
-.right
-	ld a, e
-	cp LOW(rSCX)
-	ret nz ; SCY: both pics move
-	ld a, c
-	or 1 << DOUBLES_WINDOW_WX_F
-.start
+	cp WINDOW_NONE
+	ret z
+	ld c, a
+	and WINDOW_MOVES
 	or 1 << DOUBLES_WINDOW_ON_F
 	ld [wDoublesAnimWindow], a
-	ld hl, DoublesWindowSides
 	ld a, c
-	add a
-	add c
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
-	ld a, [hli]
+	and ~WINDOW_MOVES
 	ld [wDoublesAnimWindowX], a
-	ld a, [hli]
+	ld a, d
+	inc a ; (the line before its rows, or their first one)
+	srl a
+	srl a
+	srl a
 	ld [wDoublesAnimWindowY], a
-	ld a, [hl]
+	ld a, b
 	ld [wDoublesAnimWindowSize], a
 	ldh a, [hWX]
 	ld [wDoublesAnimWindowSavedWX], a
@@ -129,7 +160,7 @@ DoublesAnimWindowOn::
 	ld a, [wDoublesAnimWindow]
 	bit DOUBLES_WINDOW_WX_F, a
 	jr z, .blank
-; the window moves the right pic
+; the window moves the held pic
 	di
 	ld a, LOW(LCDDoublesWX)
 	ldh [hFunctionTargetLo], a
@@ -137,8 +168,8 @@ DoublesAnimWindowOn::
 	ldh [hFunctionTargetHi], a
 	ei
 .blank
-; the background's copy of the right pic is blanked once the window is shown (next frame),
-; so neither a pic moving away nor the left one moving under it shows a stray copy
+; the background's copy of the held pic is blanked once the window is shown (next frame),
+; so neither the held pic moving away nor one moving under it shows a stray copy
 	call DelayFrame
 	ld a, TRUE
 	jr DoublesWindowSwapPic
@@ -163,18 +194,40 @@ DoublesAnimWindowOff::
 	ret z
 	bit DOUBLES_WINDOW_WX_F, a
 	jr z, .restore
+	ld hl, rIE
+	res LCD_STAT, [hl] ; (LCDGeneric would move the background)
 	di
 	ld a, LOW(LCDGeneric)
 	ldh [hFunctionTargetLo], a
 	ld a, HIGH(LCDGeneric)
 	ldh [hFunctionTargetHi], a
 	ei
+	ldh a, [hWX]
+	ldh [rWX], a
 .restore
 	xor a
 	call DoublesWindowSwapPic
 	ld a, [wDoublesAnimWindowSavedWY]
 	ldh [hWY], a
 	ldh [rWY], a
+; (once it has started, the window stays on to the end of the frame whatever rWY is: at its
+; old x for that long)
+	ld a, [wDoublesAnimWindowY]
+	add a
+	add a
+	add a
+	ld b, a
+	ldh a, [rLY]
+	cp b
+	jr c, .hidden ; not started
+.wait
+	ld b, a
+	ldh a, [rLY]
+	cp SCREEN_HEIGHT_PX
+	jr nc, .hidden
+	cp b
+	jr nc, .wait ; (lower: the next frame)
+.hidden
 	ld a, [wDoublesAnimWindowSavedWX]
 	ldh [hWX], a
 	ldh [rWX], a
@@ -183,7 +236,7 @@ DoublesAnimWindowOff::
 	ret
 
 DoublesWindowSwapPic:
-; a = TRUE: save the right-hand pic's tiles and attributes (wTilemap, wAttrmap) and blank
+; a = TRUE: save the held pic's tiles and attributes (wTilemap, wAttrmap) and blank
 ; them; FALSE: put them back. Then the background map gets them too.
 	ld [wDoublesAnimWindowSaving], a
 	ldh a, [rSVBK]
@@ -264,8 +317,49 @@ DoublesWindowSwapPic:
 	ld c, 0
 	jr DoublesWindowCopyRect
 
+DoublesWindowClearPic::
+; A battle animation has cleared the pic of area a (0: the player's, 1: the enemy's): if it's
+; the moving one that the window holds, clear it there too, and don't bring it back when the
+; window closes. Clobbers everything.
+	ld c, a
+	ldh a, [hDoublesScreen]
+	rra ; DOUBLES_SCREEN_F
+	ret nc
+	ld a, [wDoublesAnimWindow]
+	bit DOUBLES_WINDOW_WX_F, a
+	ret z
+	ld a, [wDoublesAnimWindowY]
+	cp 7 ; the player's pics' first row in a double battle; the enemy's are all above it
+	ld a, 0
+	adc a ; 1: the held pic is an enemy
+	cp c
+	ret nz
+	call DoublesWindowPicPos
+	push hl
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDoublesAnimWindowBuf)
+	ldh [rSVBK], a
+	ld hl, wDoublesAnimWindowBuf
+	ld b, (wDoublesAnimWindowBufEnd - wDoublesAnimWindowBuf) / 2
+.blank
+	ld a, ' '
+	ld [hli], a
+	ld a, DOUBLES_WINDOW_BLANK_ATTR
+	ld [hli], a
+	dec b
+	jr nz, .blank
+	pop af
+	ldh [rSVBK], a
+	pop hl ; (blank there)
+	ld de, vBGMap1
+	ld a, [wDoublesAnimWindowSize]
+	ld b, a
+	ld c, 0
+	jmp DoublesWindowCopyRect
+
 DoublesWindowPicPos:
-; hl = wTilemap at the right-hand pic (wDoublesAnimWindowX, Y)
+; hl = wTilemap at the held pic (wDoublesAnimWindowX, Y)
 	ld a, [wDoublesAnimWindowY]
 	ld l, a
 	ld h, 0
@@ -284,8 +378,8 @@ DoublesWindowPicPos:
 	ret
 
 DoublesWindowCopyScreen:
-; The window map: the screen from the right-hand pic's x and y to the right and bottom
-; edges, then DOUBLES_WINDOW_MARGIN blank columns.
+; The window map: the screen from the held pic's x and y to the right and bottom
+; edges, then DOUBLES_WINDOW_MARGIN blank columns if the window moves.
 	call DoublesWindowPicPos
 	ld de, vBGMap1
 	ld a, [wDoublesAnimWindowX]
@@ -296,8 +390,13 @@ DoublesWindowCopyScreen:
 	cpl
 	add SCREEN_HEIGHT + 1
 	ld b, a
-	ld a, [wDoublesAnimWindowCols]
+	ld c, 0
+	ld a, [wDoublesAnimWindow]
+	bit DOUBLES_WINDOW_WX_F, a
+	jr z, .got_margin
 	ld c, DOUBLES_WINDOW_MARGIN
+.got_margin
+	ld a, [wDoublesAnimWindowCols]
 	; fallthrough
 
 DoublesWindowCopyRect:

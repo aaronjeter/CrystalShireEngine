@@ -104,7 +104,8 @@ DoublesInitAnimMap:
 
 DoublesAnimSidePoint:
 ; d, e = OAM x, y of the battler loaded in area a (0: the player's, 1: the enemy's), or
-; for the targets of a spread move hitting both foes, the point between them.
+; for the targets of a spread move hitting more than one foe, the point in their middle: the
+; second of three from the left, or the point between two.
 	ld c, a
 	ld a, [wDoublesSpread]
 	bit DOUBLES_SPREAD_ACTIVE_F, a
@@ -114,23 +115,49 @@ DoublesAnimSidePoint:
 	jr z, .one ; the user's side
 	; (a spread move can also be hitting one foe and the user's ally)
 	ld a, [wEmptyBattlerSlots]
+	cpl
 	bit 0, c
-	jr z, .got_empty
+	jr z, .got_side
 rept BATTLER_SLOT_E1
 	rrca
 endr
-.got_empty
-	and %11 ; (the two slots of a double battle)
-	jr nz, .one
+.got_side
+	and %111 ; the side's slots that are out
+	cp %111
+	jr nz, .got_out
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	cp DOUBLES_LAYOUT_RAID
+	ld a, %111
+	jr nz, .got_out
+	bit 0, c
+	jr z, .got_out
+	inc a ; .Points' last entry
+.got_out
+	ld e, a
+	ld d, 0
+	ld hl, .Points
+	add hl, de
+	ld a, [hl]
+	and a
+	jr z, .one
+	ld e, a
 	ld a, c
 rept BATTLER_SLOT_ENEMY_F
 	add a ; the side's first slot
 endr
-	push af
-	call DoublesAnimSlotCenter
-	pop af
+	ld d, a
+	ld a, e
+	and %11
+	add d
 	push de
-	inc a
+	call DoublesAnimSlotCenter
+	pop bc
+	push de
+	ld a, c
+	swap a
+	and %11
+	add b
 	call DoublesAnimSlotCenter
 	pop hl
 	ld a, d
@@ -142,6 +169,17 @@ endr
 	rra
 	ld e, a
 	ret
+
+.Points:
+; per mask of the side's slots out: the two slots to take the middle of (the same one twice:
+; that slot), 0: only one is out
+	db 0, 0, 0
+	dn 1, 0 ; %011
+	db 0
+	dn 2, 0 ; %101
+	dn 2, 1 ; %110
+	dn 1, 1 ; %111: the middle one
+	dn 2, 2 ; all of a raid boss's side: the one between its other ally and the boss
 
 .one
 	ld hl, wAreaSlots

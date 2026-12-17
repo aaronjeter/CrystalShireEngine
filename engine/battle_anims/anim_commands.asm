@@ -1,8 +1,23 @@
 ; Battle animation command interpreter.
 
 PlayBattleAnim:
+	ldh a, [rSVBK]
+	push af
+
+	ld a, BANK(wActiveAnimObjects)
+	ldh [rSVBK], a
+
+	call _PlayBattleAnim
+
+	pop af
+	ldh [rSVBK], a
+	ret
+
+_PlayBattleAnim:
 if DEF(ANIM_LOG)
 	push hl
+	ld a, BANK(wAnimLog)
+	ldh [rSVBK], a
 	ld hl, wAnimLogCount
 	ld a, [hl]
 	inc [hl]
@@ -17,21 +32,10 @@ if DEF(ANIM_LOG)
 	ld [hli], a
 	ld a, [wFXAnimID + 1]
 	ld [hl], a
-	pop hl
-endc
-	ldh a, [rSVBK]
-	push af
-
 	ld a, BANK(wActiveAnimObjects)
 	ldh [rSVBK], a
-
-	call _PlayBattleAnim
-
-	pop af
-	ldh [rSVBK], a
-	ret
-
-_PlayBattleAnim:
+	pop hl
+endc
 	call DoublesInitAnimMap
 	ld c, 3
 	call DelayFrames
@@ -886,6 +890,9 @@ BattleAnimCmd_CheckPokeball:
 	ret
 
 BattleAnimCmd_Transform:
+	ldh a, [hBattleTurn]
+	farcall DoublesAnimPicWriteOK
+	jmp nz, BattleAnim_StageDoublesPic
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wCurPartySpecies)
@@ -922,10 +929,36 @@ BattleAnimCmd_Transform:
 	ldh [rSVBK], a
 	ret
 
+BattleAnim_StageDoublesPic:
+; Triples and raids: get the half-size pic the user should show now ready for
+; BattleAnimCmd_UpdateActorPic (a double battle's right-hand pics are redrawn after the move).
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wCurPartySpecies)
+	ldh [rSVBK], a
+	ldh a, [hBattleTurn]
+	farcall DoublesStageAreaPic
+	pop af
+	ldh [rSVBK], a
+	ret
+
+BattleAnim_LoadDoublesPic:
+; Double battles: the pic the user shows now (its substitute, minimized or species' pic) goes
+; into its slot's tiles.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wCurPartySpecies)
+	ldh [rSVBK], a
+	ldh a, [hBattleTurn]
+	farcall DoublesLoadAreaPic
+	pop af
+	ldh [rSVBK], a
+	ret
+
 BattleAnimCmd_UpdateActorPic:
 	ldh a, [hBattleTurn]
 	farcall DoublesAnimPicWriteOK
-	ret nz ; double battles: its pic isn't in these tiles (redrawn after the move)
+	jr nz, .staged ; double battles: its pic isn't in these tiles
 	ld de, vTiles0 tile $00
 	ldh a, [hBattleTurn]
 	and a
@@ -940,10 +973,14 @@ BattleAnimCmd_UpdateActorPic:
 	lb bc, 0, 6 * 6
 	jmp Request2bpp
 
+.staged
+	ldh a, [hBattleTurn]
+	farjp DoublesPlaceStagedPic
+
 BattleAnimCmd_RaiseSub:
 	ldh a, [hBattleTurn]
 	farcall DoublesAnimPicWriteOK
-	ret nz ; double battles: its pic isn't in these tiles (redrawn after the move)
+	jmp nz, BattleAnim_LoadDoublesPic ; double battles: its pic isn't in these tiles
 	ldh a, [rSVBK]
 	push af
 	ld a, 1 ; unnecessary bankswitch?
@@ -1020,7 +1057,7 @@ GetSubstitutePic: ; used only for BANK(GetSubstitutePic)
 BattleAnimCmd_MinimizeOpp:
 	ldh a, [hBattleTurn]
 	farcall DoublesAnimPicWriteOK
-	ret nz ; double battles: its pic isn't in these tiles (redrawn after the move)
+	jmp nz, BattleAnim_LoadDoublesPic ; double battles: its pic isn't in these tiles
 	ldh a, [rSVBK]
 	push af
 	ld a, 1 ; unnecessary bankswitch?
@@ -1076,6 +1113,9 @@ MinimizePic:
 INCBIN "gfx/battle/minimize.2bpp"
 
 BattleAnimCmd_Minimize:
+	ldh a, [hBattleTurn]
+	farcall DoublesAnimPicWriteOK
+	jmp nz, BattleAnim_StageDoublesPic
 	ldh a, [rSVBK]
 	push af
 	ld a, 1 ; unnecessary bankswitch?

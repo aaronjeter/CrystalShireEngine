@@ -153,6 +153,8 @@ class Raid:
         """who moved in the turn that ended at menu i, in order"""
         out = []
         for m in (self.recs[i].get('log') or []):
+            if m.startswith('Articuno used '):  # ("Wild"/"Enemy" already scrolled away: read twice)
+                continue
             if ' used ' in m:
                 out.append(m.split(' used ')[0].replace('Wild ', '').split()[-1])
         return out
@@ -293,7 +295,7 @@ def raid_lose(R):
 @case
 def raid_switch(R):
     r = R(TANKS + [('RATTATA', 50, None, ['SPLASH'])], [('move', 0), ('switch', 3), ('move', 0)], ['TACKLE'], boss=A3, max_menus=6)
-    yield 'a switch; the boss still acts three times', r.view.party_index(r.recs[3], P2) == 3 and r.acts(3).count('Articuno') == 3, (r.log(3), r.error)
+    yield 'a switch; the boss still acts three times', r.view.party_index(r.recs[3], P2) == 3 and r.pp(0)[0] - r.pp(3)[0] == 3, (r.pp(0), r.pp(3), r.log(3), r.error)
 
 
 @case

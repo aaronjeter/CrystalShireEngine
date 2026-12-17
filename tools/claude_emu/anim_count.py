@@ -97,6 +97,21 @@ for w, mv in (('sandstorm', 'SANDSTORM'), ('snow', 'SNOWSCAPE')):
                                          actions=[('move', 0), ('move', 1), ('move', 1)])
 
 
+# triples: once for three foes (and two allies), once per entrance with three foes
+def triples(moves, uses, foes, lead='MEW', **k):
+    c = case(moves, [], foes, lead, **k)
+    c['party'].append(('MEW', 100, None, ['SPLASH']))
+    c['actions'] = [a for u in uses for a in (('move', u), ('move', 0), ('move', 0))]
+    return dict(c, triples=True)
+
+
+CASES['triples_spread'] = triples(['SWIFT', 'ROCK_SLIDE', 'ICY_WIND', 'GROWL'], [0, 3, 1, 2], TOUGH + TOUGH[:1])
+CASES['triples_allies'] = triples(['EARTHQUAKE'], [0], RATTATAS + RATTATAS[:1])
+CASES['triples_enemy'] = triples(['SPLASH', 'SWIFT'], [0, 1], RATTATAS[:1] + [(30, 'RATTATA', None, ['SURF'])] + RATTATAS[:1])
+CASES['triples_intimidate'] = triples(['SWIFT'], [], RATTATAS + RATTATAS[:1], lead='GYARADOS',
+                                      abilities={'GYARADOS': 'ABILITY_INTIMIDATE'}, expect={'LEER': 1})
+
+
 def run(rom, sym, state, name):
     c = CASES[name]
     td.CASES[name] = c

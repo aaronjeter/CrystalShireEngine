@@ -3032,7 +3032,7 @@ wDoublesHPPals:: ds NUM_BATTLER_SLOTS ; HP_* of each HP box
 SECTION "Doubles Anim Window RAM", WRAMX, BANK[5]
 
 ; per-line effects' window (engine/battle_anims/doubles_window.asm)
-wDoublesAnimWindowX:: db ; the right-hand pic's x, y and size
+wDoublesAnimWindowX:: db ; the held pic's x, y and size
 wDoublesAnimWindowY:: db
 wDoublesAnimWindowSize:: db
 wDoublesAnimWindowSavedWX:: db ; hWX, hWY before
@@ -3041,7 +3041,8 @@ wDoublesAnimWindowSaving:: db
 wDoublesAnimWindowRows:: db
 wDoublesAnimWindowCols:: db
 wDoublesAnimWindowMargin:: db
-wDoublesAnimWindowBuf:: ds 7 * 7 * 2 ; the right-hand pic's tiles and attributes, blanked under the window
+wDoublesAnimWindowBuf:: ds 7 * 7 * 2 ; the held pic's tiles and attributes, blanked under the window
+wDoublesAnimWindowBufEnd::
 
 
 SECTION "Follower Palette", WRAMX, BANK[5]
@@ -3366,8 +3367,7 @@ wTMHMPocketList:: ds NUM_TMS + NUM_HMS ; nonzero for each TM/HM owned (BuildTMHM
 
 
 if DEF(ANIM_LOG) ; test builds only (tools/claude_emu): each PlayBattleAnim call's wFXAnimID
-; (WRAMX bank 1: PlayBattleAnim logs before switching to the animation bank)
-SECTION "Anim Log", WRAMX, BANK[1]
+SECTION "Anim Log", WRAMX
 wAnimLogCount:: db
 wAnimLog:: ds 2 * 16
 endc

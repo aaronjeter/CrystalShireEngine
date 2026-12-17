@@ -1033,7 +1033,7 @@ BattleBGEffect_Whirlpool:
 	xor a
 	ldh [hLYOverrideStart], a
 	ld a, $5e
-	ldh [hLYOverrideEnd], a
+	call BGEffect_FieldEnd
 	lb de, 2, 2
 	jmp DeformScreen
 
@@ -1105,7 +1105,7 @@ BattleBGEffect_Psychic:
 	xor a
 	ldh [hLYOverrideStart], a
 	ld a, $5f
-	ldh [hLYOverrideEnd], a
+	call BGEffect_FieldEnd
 	lb de, 6, 5
 	call DeformScreen
 	ld hl, BG_EFFECT_STRUCT_PARAM
@@ -1238,6 +1238,7 @@ BattleBGEffect_DoubleTeam:
 	ret
 
 .UpdateLYOverrides:
+	call BGEffect_ScaleToRange
 	ld e, a
 	cpl
 	inc a
@@ -1360,6 +1361,7 @@ BattleBGEffect_Withdraw:
 	ld a, [hl]
 	cp d
 	ret nc
+	call BGEffect_ScaleToRange
 	call BGEffect_DisplaceLYOverridesBackup
 	ld hl, BG_EFFECT_STRUCT_PARAM
 	add hl, bc
@@ -1777,6 +1779,7 @@ BattleBGEffect_WaveDeformMon:
 	cp $20
 	ret nc
 	inc [hl]
+	call BGEffect_ScaleToRange
 	ld d, a
 	ld e, 4
 	jmp DeformScreen
@@ -1788,6 +1791,7 @@ BattleBGEffect_WaveDeformMon:
 	and a
 	jr z, .reset
 	dec [hl]
+	call BGEffect_ScaleToRange
 	ld d, a
 	ld e, 4
 	jmp DeformScreen
@@ -1836,6 +1840,7 @@ BattleBGEffect_BounceDown:
 	ld d, a
 	pop af
 	add d
+	call BGEffect_ScaleToRange
 	call BGEffect_DisplaceLYOverridesBackup
 	ld hl, BG_EFFECT_STRUCT_PARAM
 	add hl, bc
@@ -2715,19 +2720,43 @@ BattleBGEffect_SetLCDStatCustoms2:
 	ret
 
 BGEffect_DoublesLYRange:
-; On the double battle screen, the per-line effects move the lines of the pics' rows: the
-; enemies' 0-6, the player's 7-12 (d = the first line, e = the last + 1; d = 0 for the
-; enemy's side).
+; On the double battle screen, the per-line effects move the lines of the pic's rows (d = the
+; first line, e = the last + 1; d = 0 for the enemy's side), and the window keeps what it can
+; of the other pics still.
 	ldh a, [hDoublesScreen]
 	rra ; DOUBLES_SCREEN_F
 	ret nc
+	farjp DoublesAnimLYRange
+
+BGEffect_FieldEnd:
+; hLYOverrideEnd = a, or on the double battle screen the end of the player's pics' rows.
+	ld e, a
+	ldh a, [hDoublesScreen]
+	rra ; DOUBLES_SCREEN_F
+	ld a, e
+	jr nc, .got_end
+	ld a, 13 * TILE_WIDTH - 1
+.got_end
+	ldh [hLYOverrideEnd], a
+	ret
+
+BGEffect_ScaleToRange:
+; a = a distance in lines (not 0), halved if the effect moves a half-size pic's rows (at least
+; 1). Preserves bc, de, hl.
+	push de
+	ld d, a
+	ldh a, [hLYOverrideStart]
+	ld e, a
+	ldh a, [hLYOverrideEnd]
+	sub e
+	cp SMALL_PIC_SIZE * TILE_WIDTH + 1
 	ld a, d
-	and a
-	lb de, 0, 7 * TILE_WIDTH
-	jr z, .window
-	lb de, 7 * TILE_WIDTH, 13 * TILE_WIDTH
-.window
-	farjp DoublesAnimWindowOn ; keep the partner still (preserves de)
+	pop de
+	ret nc
+	srl a
+	ret nz
+	inc a
+	ret
 
 BattleAnim_ResetLCDStatCustom:
 	farcall DoublesAnimWindowOff
@@ -2872,6 +2901,7 @@ DeformWater:
 	ldh a, [hLYOverrideStart]
 	ld e, a
 	ld a, [wBattleSineWaveTempProgress]
+	call BGEffect_ScaleToRange
 	add e
 	ld e, a
 	ld d, 0
@@ -2949,13 +2979,19 @@ BGEffect_DisplaceLYOverridesBackup:
 BGEffect_ClearPic:
 ; Clear the pic of the battler in area a (0: the player's, 1: the enemy's); hl, bc = where
 ; singles draws it and its size. Clobbers everything.
+	push af
 	push bc
 	ld c, 0
 	farcall DoublesDrawSmallPic
 	pop bc
-	ret c
+	jr c, .cleared
+	pop af
+	push af
 	call BGEffect_ShiftPicCoord
-	jmp ClearBox
+	call ClearBox
+.cleared
+	pop af
+	farjp DoublesWindowClearPic
 
 BGEffect_ShiftPicCoord:
 ; hl += how far the pic of the battler in area a (0: the player's, 1: the enemy's) is from

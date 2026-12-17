@@ -96,7 +96,7 @@ class Screen:
         g.poke_rom(delay, [0xC3, STUB & 0xFF, STUB >> 8])
         for _ in range(frames):
             g.frames(1)
-            if g.rd(self.flag) == 1:
+            if g.rd('wStringBuffer2') == 1:
                 break
         else:
             raise RuntimeError('the game is not at a battle menu')
@@ -111,8 +111,8 @@ class Screen:
             if film:
                 g.shot(f'{film}_{i:03d}.png', scale=1)
                 bt.LIB.GB_set_rendering_disabled(g.gb, True)
-            if g.rd(self.flag) == 3:
-                return g.rd(self.flag + 1)
+            if g.rd('wStringBuffer2') == 3:
+                return g.rd('wStringBuffer2+1')
         raise RuntimeError(f'{label} did not return')
 
     # --- the stored slots

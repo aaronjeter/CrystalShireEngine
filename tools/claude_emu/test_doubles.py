@@ -1777,7 +1777,7 @@ def run_case(rom, sym, state, name, shot_dir=None, shots_dir=None):
         at = f'wPartyMon1+{i * psize + g.const("MON_ABILITY_SLOT")}'
         g.wr(at, [g.rd(at) & ~g.const('ABILITY_SLOT_MASK') & 0xff | g.const(slot)])
     g.seed()
-    g.set_trainer(c['cls'], 'Doubles', c['trainer'], doubles=not c.get('singles'))
+    g.set_trainer(c['cls'], 'Doubles', c['trainer'], doubles='TRIPLES' if c.get('triples') else not c.get('singles'))
     g.seed()
     g.start_battle(c['cls'], c.get('options', 0x01 | bt.SCENE_OFF))
     problems = []
