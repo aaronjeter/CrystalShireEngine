@@ -16,8 +16,7 @@ CeruleanCaveB1FMewtwoScript:
 	opentext
 	writetext CeruleanCaveB1FMewtwoText
 	promptbutton
-	writetext CeruleanCaveB1FRaidText
-	yesorno
+	callstd RaidReadyScript
 	iffalse .not_yet
 	closetext
 	loadwildmon MEWTWO, 14
@@ -39,14 +38,6 @@ CeruleanCaveB1FMewtwoText:
 
 	para "A worthy"
 	line "challenge!"
-	done
-
-CeruleanCaveB1FRaidText:
-	text "Your first three"
-	line "#MON will face"
-	cont "it together."
-
-	para "Are you ready?"
 	done
 
 CeruleanCaveB1F_MapEvents:

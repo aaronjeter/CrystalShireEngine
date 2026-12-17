@@ -33,14 +33,20 @@ Lugia:
 	writetext LugiaText
 	cry LUGIA
 	pause 15
+	callstd RaidReadyScript
+	iffalse .not_yet
 	closetext
-	setevent EVENT_FOUGHT_LUGIA
 	loadvar VAR_BATTLETYPE, BATTLETYPE_FORCEITEM
 	loadwildmon LUGIA, 15
-	loadboss BOSS_LUGIA
+	loadboss BOSS_RAID_LUGIA
 	startbattle
-	disappear WHIRLISLANDLUGIACHAMBER_LUGIA
 	reloadmapafterbattle
+	setevent EVENT_FOUGHT_LUGIA
+	disappear WHIRLISLANDLUGIACHAMBER_LUGIA
+	end
+
+.not_yet
+	closetext
 	end
 
 LugiaText:

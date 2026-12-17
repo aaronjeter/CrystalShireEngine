@@ -16,7 +16,8 @@ DEF BOSS_PIPS_PER_TILE EQU 2
 	const BOSS_REGIROCK
 	const BOSS_REGICE
 	const BOSS_REGISTEEL
-	const BOSS_MEWTWO ; (the single battle: Cerulean Cave has the raid, BOSS_RAID_MEWTWO)
+; (Mewtwo to Lugia: their single battles, not used by the maps, which have the BOSS_RAID_* ones)
+	const BOSS_MEWTWO
 	const BOSS_KYOGRE
 	const BOSS_GROUDON
 	const BOSS_RAYQUAZA
@@ -58,10 +59,14 @@ DEF BOSS_PIPS_PER_TILE EQU 2
 	const BOSS_TD_KYLE ; Kyle's Snorlax (title defense)
 	const BOSS_TD_AARON ; Aaron's Ironbundle (title defense)
 	const BOSS_RAID_MEWTWO ; a raid (Cerulean Cave, the Test Room)
-	const BOSS_RAID_HO_OH  ; a raid (the Test Room)
+	const BOSS_RAID_HO_OH  ; a raid (Tin Tower, the Test Room)
 	const BOSS_STORY_ARCHER ; Mega Houndoom (Radio Tower)
 	const BOSS_STORY_PETRA  ; Absol-X (Safari Zone)
 	const BOSS_STORY_JANE   ; Latias (Desert Shrine)
+	const BOSS_RAID_LUGIA    ; a raid (Whirl Islands, the Test Room)
+	const BOSS_RAID_KYOGRE   ; a raid (Cave of Origin, the Test Room)
+	const BOSS_RAID_GROUDON  ; a raid (Mt. Chimney, the Test Room)
+	const BOSS_RAID_RAYQUAZA ; a raid (Meteor Peak, the Test Room)
 DEF NUM_BOSSES EQU const_value
 
 ; boss record flags

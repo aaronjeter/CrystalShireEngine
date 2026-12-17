@@ -33,15 +33,21 @@ TinTowerHoOh:
 	writetext HoOhText
 	cry HO_OH
 	pause 15
+	callstd RaidReadyScript
+	iffalse .not_yet
 	closetext
-	setevent EVENT_FOUGHT_HO_OH
 	loadvar VAR_BATTLETYPE, BATTLETYPE_FORCEITEM
 	loadwildmon HO_OH, 15
-	loadboss BOSS_HO_OH
+	loadboss BOSS_RAID_HO_OH
 	startbattle
-	disappear TINTOWERROOF_HO_OH
 	reloadmapafterbattle
+	setevent EVENT_FOUGHT_HO_OH
 	setevent EVENT_SET_WHEN_FOUGHT_HO_OH
+	disappear TINTOWERROOF_HO_OH
+	end
+
+.not_yet
+	closetext
 	end
 
 HoOhText:

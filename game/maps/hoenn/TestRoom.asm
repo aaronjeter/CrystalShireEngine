@@ -633,25 +633,58 @@ Testroom_Raid:
 	special CountPartyNoEggs
 	ifless 3, Testroom_NeedThree
 	writetext TestroomRaidText
-	dialogchoice .Bosses
+	dialogchoice .Regions
 	ifequal 1, .mewtwo
-	ifequal 2, .ho_oh
+	ifequal 2, .Johto
+	ifequal 3, .Hoenn
+.cancel
 	closetext
 	end
 
+.Johto:
+	dialogchoice .JohtoBosses
+	ifequal 1, .ho_oh
+	ifequal 2, .lugia
+	sjump .cancel
+
+.Hoenn:
+	dialogchoice .HoennBosses
+	ifequal 1, .kyogre
+	ifequal 2, .groudon
+	ifequal 3, .rayquaza
+	sjump .cancel
+
 .mewtwo
-	closetext
 	loadwildmon MEWTWO, 5
 	loadboss BOSS_RAID_MEWTWO
 	sjump .battle
 
 .ho_oh
-	closetext
 	loadwildmon HO_OH, 5
 	loadboss BOSS_RAID_HO_OH
 	sjump .battle
 
+.lugia
+	loadwildmon LUGIA, 5
+	loadboss BOSS_RAID_LUGIA
+	sjump .battle
+
+.kyogre
+	loadwildmon KYOGRE, 5
+	loadboss BOSS_RAID_KYOGRE
+	sjump .battle
+
+.groudon
+	loadwildmon GROUDON, 5
+	loadboss BOSS_RAID_GROUDON
+	sjump .battle
+
+.rayquaza
+	loadwildmon RAYQUAZA, 5
+	loadboss BOSS_RAID_RAYQUAZA
+
 .battle
+	closetext
 	special HealParty
 	loadvar VAR_BATTLETYPE, BATTLETYPE_CANLOSE
 	startbattle
@@ -668,8 +701,14 @@ Testroom_Raid:
 	closetext
 	end
 
-.Bosses:
-	choices 0, "Mewtwo", "Ho-Oh", "Never mind."
+.Regions:
+	choices 0, "Mewtwo", "Johto", "Hoenn", "Never mind."
+
+.JohtoBosses:
+	choices 0, "Ho-Oh", "Lugia", "Never mind."
+
+.HoennBosses:
+	choices 0, "Kyogre", "Groudon", "Rayquaza", "Never mind."
 
 Testroom_NeedThree:
 	writetext TestroomNeedThreeText

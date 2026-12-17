@@ -2,8 +2,8 @@
 
 The Cave of Origin opens from Sootopolis's north wall and Mt. Chimney's depths from
 a third opening in the Fiery Path. Guards block both until the player has the Rain
-Badge (they step aside in the map's object callback). Kyogre and Groudon are boss
-battles; caught or not, they are gone until the Hoenn League is cleared again
+Badge (they step aside in the map's object callback). Kyogre and Groudon are
+raids; caught or not, they are gone until the Hoenn League is cleared again
 (StevensRoomLevelcap clears their flags).
 
 usage: test_weather_duo.py ROM SYM STATE [--shots DIR]
@@ -148,10 +148,15 @@ def no_spawns(g):
     g.wr('wStatusFlags', g.rd('wStatusFlags') | (1 << g.const('STATUSFLAGS_NO_WILD_ENCOUNTERS_F')))
 
 
+def talk_button(g):
+    """B through the text; A for Yes at the raid's "Are you ready?"."""
+    return 'A' if 'YES' in g.screen_text().upper() else 'B'
+
+
 def legend(name, mapname, x, y, flag, caught, surf=False):
     g = setup()
     no_spawns(g)
-    g.set_party(BOLT, [('MASTER_BALL', 1)])
+    g.set_party(BOLT, [])  # (beaten without a ball in the Pack: caught)
     warp(g, mapname, x, y + 1)
     if surf:
         g.wr('wPlayerState', g.const('PLAYER_SURF'))
@@ -162,16 +167,15 @@ def legend(name, mapname, x, y, flag, caught, surf=False):
         if g.in_battle():
             break
         g.frames(6)
-        g.press('B', hold=2, after=2)
+        g.press(talk_button(g), hold=2, after=2)
     to_menu(g)
     boss = g.rd('wBossID')
 
     def hook(g, turn):
         g.wr('wBossBarsLeft', 0)
-        if not caught:
-            g.wr('wEnemyMonHP', [0, 1])
+        g.wr('wEnemyMonHP', [0, 1])
     n0 = g.rd('wPartyCount')
-    b = HookBattle(g, [('ball',)] if caught else [('move', 0)] * 3, hook=hook)
+    b = HookBattle(g, [('move', 3 if name == 'Groudon' else 0)] * 3, hook=hook)
     r = b.run()
     seen = []
     for _ in range(30):
@@ -179,7 +183,7 @@ def legend(name, mapname, x, y, flag, caught, surf=False):
         g.frames(10)
         g.press('A', hold=2, after=4)
     seen = ' '.join(seen)
-    check(f'{name}: a boss battle ({g.const("BOSS_" + name.upper())})', boss == g.const('BOSS_' + name.upper()), str(boss))
+    check(f'{name}: a boss battle ({g.const("BOSS_RAID_" + name.upper())})', boss == g.const('BOSS_RAID_' + name.upper()), str(boss))
     if caught:
         check(f'{name}: caught -> in the party', g.rd('wPartyCount') == n0 + 1, f'party {n0}->{g.rd("wPartyCount")}')
     check(f'{name}: its flag is set after the battle', event_set(g, flag))
@@ -195,7 +199,7 @@ def legend(name, mapname, x, y, flag, caught, surf=False):
                 g.frames(60)
                 return g.rd('wBossID') != 0
             g.frames(6)
-            g.press('B', hold=2, after=2)
+            g.press(talk_button(g), hold=2, after=2)
         return False
     check(f'{name}: gone on the next visit', not meets())
     bank, addr = g.sym['StevensRoomLevelcap']

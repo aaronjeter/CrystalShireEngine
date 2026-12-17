@@ -880,7 +880,7 @@ BossClearStatus:
 	ld [wEnemyPerishCount], a
 	ld [wEnemyDisableCount], a
 	ld [wEnemyDisabledMove], a
-	ld [wPlayerWrapCount], a ; the player's Wrap on it
+	ld [wEnemyWrapCount], a ; the player's Wrap on it
 	ld hl, wEnemySubStatus1
 	ld a, [hl]
 	and ~(1 << SUBSTATUS_NIGHTMARE | 1 << SUBSTATUS_CURSE | 1 << SUBSTATUS_IDENTIFIED | 1 << SUBSTATUS_PERISH | 1 << SUBSTATUS_IN_LOVE)

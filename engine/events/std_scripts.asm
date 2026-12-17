@@ -58,6 +58,7 @@ StdScripts::
 	add_stdscript HappinessCheckScript
 	add_stdscript UpdateWorldLevelsScript
 	add_stdscript JohtoRivalMeetScript
+	add_stdscript RaidReadyScript
 
 PokecenterNurseScript:
 ; EVENT_WELCOMED_TO_POKECOM_CENTER is never set
@@ -927,3 +928,17 @@ JohtoRivalMeetScript:
 .known
 	setval FALSE
 	end
+
+RaidReadyScript:
+; The warning before a raid, in an open text box: wScriptVar = TRUE to go on.
+	writetext .Text
+	yesorno
+	end
+
+.Text:
+	text "Your first three"
+	line "#MON will face"
+	cont "it together."
+
+	para "Are you ready?"
+	done

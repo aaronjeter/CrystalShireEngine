@@ -13,12 +13,20 @@ MtChimneyChamberMonSpritesCallback:
 
 GroudonScript:
 	cry GROUDON
+	opentext
+	callstd RaidReadyScript
+	iffalse .not_yet
+	closetext
 	loadwildmon GROUDON, 11
-	loadboss BOSS_GROUDON
+	loadboss BOSS_RAID_GROUDON
 	startbattle
 	reloadmapafterbattle
 	setevent EVENT_GOT_GROUDON
 	disappear MTCHIMNEYCHAMBER_GROUDON
+	end
+
+.not_yet
+	closetext
 	end
 
 GroudonShrineScript:

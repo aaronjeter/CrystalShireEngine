@@ -13,12 +13,20 @@ CaveOfOriginDepthsMonSpritesCallback:
 
 KyogreScript:
 	cry KYOGRE
+	opentext
+	callstd RaidReadyScript
+	iffalse .not_yet
+	closetext
 	loadwildmon KYOGRE, 11
-	loadboss BOSS_KYOGRE
+	loadboss BOSS_RAID_KYOGRE
 	startbattle
 	reloadmapafterbattle
 	setevent EVENT_GOT_KYOGRE
 	disappear CAVEOFORIGINDEPTHS_KYOGRE
+	end
+
+.not_yet
+	closetext
 	end
 
 KyogreShrineScript:

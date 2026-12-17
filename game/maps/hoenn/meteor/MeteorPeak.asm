@@ -14,12 +14,20 @@ MeteorPeakMonSpritesCallback:
 
 RayquazaScript:
 	cry RAYQUAZA
+	opentext
+	callstd RaidReadyScript
+	iffalse .not_yet
+	closetext
 	loadwildmon RAYQUAZA, 11
-	loadboss BOSS_RAYQUAZA
+	loadboss BOSS_RAID_RAYQUAZA
 	startbattle
 	reloadmapafterbattle
 	setevent EVENT_GOT_RAYQUAZA
 	disappear METEORPEAK_RAYQUAZA
+	end
+
+.not_yet
+	closetext
 	end
 
 MeteorPeakMarvelScale:

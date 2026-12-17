@@ -153,10 +153,14 @@ BossRecords:
 	boss 1, 0, TDKyleAura, TDKylePhases ; BOSS_TD_KYLE
 	boss 1, 0, TDAaronAura, TDAaronPhases ; BOSS_TD_AARON
 	boss 2, BOSS_RAID | BOSS_CATCH, RaidMewtwoAura, RaidMewtwoPhases, WILDAI_BOSS, ABILITY_MAGIC_GUARD ; BOSS_RAID_MEWTWO
-	boss 3, BOSS_RAID | BOSS_CATCH, RaidHoOhAura, RaidHoOhPhases ; BOSS_RAID_HO_OH
+	boss 3, BOSS_RAID | BOSS_CATCH, RaidHoOhAura, RaidHoOhPhases, WILDAI_BOSS, ABILITY_FLAME_BODY ; BOSS_RAID_HO_OH
 	boss 1, 0, StoryArcherAura, StoryArcherPhases ; BOSS_STORY_ARCHER
 	boss 1, 0, StoryPetraAura, StoryPetraPhases ; BOSS_STORY_PETRA
 	boss 1, 0, StoryJaneAura, StoryJanePhases ; BOSS_STORY_JANE
+	boss 3, BOSS_RAID | BOSS_CATCH, RaidLugiaAura, RaidLugiaPhases, WILDAI_BOSS, ABILITY_MULTISCALE ; BOSS_RAID_LUGIA
+	boss 3, BOSS_RAID | BOSS_CATCH, RaidKyogreAura, RaidKyogrePhases, WILDAI_BOSS, ABILITY_DRIZZLE ; BOSS_RAID_KYOGRE
+	boss 3, BOSS_RAID | BOSS_CATCH, RaidGroudonAura, RaidGroudonPhases, WILDAI_BOSS, ABILITY_DROUGHT ; BOSS_RAID_GROUDON
+	boss 2, BOSS_RAID | BOSS_CATCH, RaidRayquazaAura, RaidRayquazaPhases, WILDAI_BOSS, ABILITY_AIR_LOCK ; BOSS_RAID_RAYQUAZA
 	assert_table_length NUM_BOSSES - 1
 
 ; Phase tables: one entry per extra bar in the record, in break order.
@@ -294,7 +298,7 @@ RaidHoOhPhases:
 .Moves1
 	boss_moveset FLAMETHROWER, DRILL_PECK, EXTRASENSORY, WILLOWISP
 .Raikou
-	boss_ally RAIKOU, 0
+	boss_ally RAIKOU, 5
 .bar2
 	boss_moves .Moves2
 	boss_guard 100
@@ -310,6 +314,122 @@ RaidHoOhPhases:
 	boss_end
 .Moves3
 	boss_moveset SACRED_FIRE, HEAT_WAVE, DRILL_PECK, ROCK_SLIDE
+
+RaidLugiaAura:
+	boss_moves .Moves
+	boss_end
+.Moves
+	boss_moveset EXTRASENSORY, AIR_CUTTER, MIST_BALL, WHIRLPOOL
+RaidLugiaPhases:
+	dw .bar1, .bar2, .bar3
+.bar1
+	boss_moves .Moves1
+	boss_guard 60
+	boss_actions 2
+	boss_end
+.Moves1
+	boss_moveset ICY_WIND, AIR_CUTTER, MIST_BALL, EXTRASENSORY
+.bar2
+	boss_moves .Moves2
+	boss_guard 100
+	boss_move AEROBLAST
+	boss_end
+.Moves2
+	boss_moveset AEROBLAST, SURF, ICE_BEAM, EXTRASENSORY
+.bar3
+	boss_moves .Moves3
+	boss_weather WEATHER_RAIN, 255
+	boss_guard 80
+	boss_stat SP_ATTACK, 1
+	boss_end
+.Moves3
+	boss_moveset HURRICANE, SURF, THUNDER, EXTRASENSORY
+
+RaidKyogreAura:
+	boss_moves .Moves
+	boss_weather WEATHER_RAIN, 255
+	boss_guard 50
+	boss_end
+.Moves
+	boss_moveset WATER_PULSE, ICE_BEAM, MUDDY_WATER, ANCIENTPOWER
+RaidKyogrePhases:
+	dw .bar1, .bar2, .bar3
+.bar1
+	boss_moves .Moves1
+	boss_guard 100
+	boss_actions 2
+	boss_move AQUA_RING
+	boss_end
+.Moves1
+	boss_moveset SCALD, ICE_BEAM, MUDDY_WATER, THUNDERBOLT
+.bar2
+	boss_moves .Moves2
+	boss_move WATER_SPOUT
+	boss_end
+.Moves2
+	boss_moveset SURF, ICE_BEAM, THUNDER, ICY_WIND
+.bar3
+	boss_moves .Moves3
+	boss_guard 80
+	boss_stat SP_ATTACK, 1
+	boss_end
+.Moves3
+	boss_moveset HYDRO_PUMP, SURF, THUNDER, BLIZZARD
+
+RaidGroudonAura:
+	boss_moves .Moves
+	boss_weather WEATHER_SUN, 255
+	boss_guard 75
+	boss_end
+.Moves
+	boss_moveset EARTHQUAKE, FIRE_PUNCH, ROCK_SLIDE, DRAGON_CLAW
+RaidGroudonPhases:
+	dw .bar1, .bar2, .bar3
+.bar1
+	boss_moves .Moves1
+	boss_move STEALTH_ROCK
+	boss_end
+.Moves1
+	boss_moveset EARTHQUAKE, LAVA_PLUME, STONE_EDGE, DRAGON_CLAW
+.bar2
+	boss_moves .Moves2
+	boss_guard 100
+	boss_actions 2
+	boss_move ERUPTION
+	boss_end
+.Moves2
+	boss_moveset EARTHQUAKE, FIRE_PUNCH, STONE_EDGE, ROCK_SLIDE
+.bar3
+	boss_moves .Moves3
+	boss_guard 65
+	boss_stat ATTACK, 1
+	boss_end
+.Moves3
+	boss_moveset EARTHQUAKE, LAVA_PLUME, STONE_EDGE, FIRE_PUNCH
+
+RaidRayquazaAura:
+	boss_moves .Moves
+	boss_weather WEATHER_NONE, 0
+	boss_guard 75
+	boss_actions 2
+	boss_end
+.Moves
+	boss_moveset DRAGON_CLAW, EXTREMESPEED, BREAKING_SWIPE, DRAGONBREATH
+RaidRayquazaPhases:
+	dw .bar1, .bar2
+.bar1
+	boss_moves .Moves1
+	boss_actions 3
+	boss_move HURRICANE
+	boss_end
+.Moves1
+	boss_moveset DRAGON_CLAW, EXTREMESPEED, HYPER_VOICE, EARTHQUAKE
+.bar2
+	boss_moves .Moves2
+	boss_guard 125
+	boss_end
+.Moves2
+	boss_moveset OUTRAGE
 
 KyogreAura:
 	boss_weather WEATHER_RAIN, 255

@@ -7,6 +7,7 @@ command lists) with the moves a case gives it. `Raid.acts` is the
 order of the turn's moves, from the "used" texts. The last case goes through the Test Room.
 """
 import os
+import re
 import sys
 
 import battle_test as bt
@@ -572,6 +573,7 @@ class Picker:
             g.press('A', after=40)
             self.refused = bool(g.rd('wRaidFlags') & 1 << 5)
             g.press('R', after=60)
+            self.pack()  # (at once: the battle's loop presses B)
         else:
             g.press('B', after=60)
             for _ in range(40):
@@ -639,6 +641,20 @@ def raid_catch_back(R):
 
 
 @case
+def raid_wrap_at_break(R):
+    """A bar break ends the player's Wrap on the boss, not the boss's on a player's Pokemon."""
+    def first(g):
+        for side in ('Player', 'Enemy'):  # (w<side>WrapCount: the Wrap on that side's own battler)
+            g.wr(f'w{side}WrapCount', 5)
+            g.wr(f'w{side}TrappingMove', g.rd('wBattleMonMoves'))
+    r = R(HITTERS, [], ['SPLASH'], boss=dict(bars=1), level=20, first=first, max_menus=4)
+    broke = r.recs[3] if len(r.recs) > 3 else r.recs[-1]
+    yield 'the bar broke', r.seen[-1]['bars'] == 0, (r.seen, r.log(), r.error)
+    yield 'the boss is free', r.view.get(broke, E2, 'wPlayerWrapCount', 'wEnemyWrapCount')[0] == 0
+    yield 'P1 is still trapped', r.view.get(broke, P1, 'wPlayerWrapCount')[0] > 0, r.view.get(broke, P1, 'wPlayerWrapCount')
+
+
+@case
 def raid_catch_other_item(R):
     r = catch_run(R, ['other', 'ball 0'], bag=[('POTION', 3), ('GREAT_BALL', 3)])
     n = r.g.rd('wNumMedicine+2') if 'wNumMedicine' in r.g.sym.d else 3
@@ -694,59 +710,145 @@ def raid_ability(R):
     yield 'its ally doesn\'t', r.view.get(r.recs[0], E1, 'wBattleMonAbility', 'wEnemyMonAbility')[0] != r.g.const('ABILITY_MAGIC_GUARD'), r.error
 
 
-@case
-def raid_cerulean(R):
-    """Cerulean Cave: the warning, No, then Yes, the raid and the catch; Mewtwo is gone after it."""
+# every raid on its map: (map, x, y below it, script setup, its event, level offset, ability, actions with n extra bars
+# left, guard with n left, weather at the start and with none left, break attacks, every move it may use)
+RAIN, SUN, CLEAR = 'WEATHER_RAIN', 'WEATHER_SUN', 'WEATHER_NONE'
+LEGENDS = {
+    'MEWTWO': ('CERULEAN_CAVE_B1F', 17, 5, '', 'EVENT_GOT_MEWTWO', 14, 'MAGIC_GUARD', (3, 2, 1), (125, 75, 75), (CLEAR, CLEAR),
+               ('Future Sight', 'Hyper Beam'), 'Psychic, Aura Sphere, Ice Beam, Swift, Shadow Ball, Thunderbolt, Blizzard'),
+    'HO_OH': ('TIN_TOWER_ROOF', 9, 6, '\tgiveitem RAINBOW_WING\n', 'EVENT_FOUGHT_HO_OH', 15, 'FLAME_BODY', (2, 2, 1, 1), (80, 100, 60, 100), (SUN, SUN),
+              ('Sacred Fire',), 'Flamethrower, Drill Peck, Extrasensory, Fire Spin, Will-O-Wisp, Earthquake, Heat Wave, Rock Slide'),
+    'LUGIA': ('WHIRL_ISLAND_LUGIA_CHAMBER', 9, 6, '\tgiveitem SILVER_WING\n', 'EVENT_FOUGHT_LUGIA', 15, 'MULTISCALE', (2, 2, 2, 1), (80, 100, 60, 100), (CLEAR, RAIN),
+              ('Aeroblast',), 'Extrasensory, Air Cutter, Mist Ball, Whirlpool, Icy Wind, Surf, Ice Beam, Hurricane, Thunder'),
+    'KYOGRE': ('CAVE_OF_ORIGIN_DEPTHS', 13, 9, '', 'EVENT_GOT_KYOGRE', 11, 'DRIZZLE', (2, 2, 2, 1), (80, 100, 100, 50), (RAIN, RAIN),
+               ('Aqua Ring', 'Water Spout'), 'Water Pulse, Ice Beam, Muddy Water, AncientPower, Scald, Thunderbolt, Surf, Thunder, Icy Wind, Hydro Pump, Blizzard'),
+    'GROUDON': ('MT_CHIMNEY_CHAMBER', 9, 8, '', 'EVENT_GOT_GROUDON', 11, 'DROUGHT', (2, 2, 1, 1), (65, 100, 75, 75), (SUN, SUN),
+                ('Stealth Rock', 'Eruption'), 'Earthquake, Fire Punch, Rock Slide, Dragon Claw, Lava Plume, Stone Edge'),
+    'RAYQUAZA': ('METEOR_PEAK', 42, 19, '', 'EVENT_GOT_RAYQUAZA', 11, 'AIR_LOCK', (3, 3, 2), (125, 75, 75), (CLEAR, CLEAR),
+                 ('Hurricane',), 'Dragon Claw, ExtremeSpeed, Breaking Swipe, DragonBreath, Hyper Voice, Earthquake, Outrage'),
+}
+SWEEPERS = [(sp, 100, None, mv) for sp, mv in (('HOUNDOOM', ['CRUNCH']), ('STARMIE', ['ICE_BEAM']), ('RAIKOU', ['THUNDERBOLT']),
+                                               ('SNORLAX', ['CRUNCH']), ('GENGAR', ['SHADOW_BALL']), ('BLISSEY', ['ICE_BEAM']))]
+
+
+def squash(t):
+    return re.sub(r'[^a-z]', '', t.lower())
+
+
+def legend(R, name, party=SWEEPERS, bag=(('GREAT_BALL', 2),), wild=30):
+    """The player in front of it, on its map."""
+    mapc, x, y, setup, event = LEGENDS[name][:5]
     g = bt.Game(*R.args)
     g.rom_path = R.args[0]
     g.seed()
     g.clear_bag()
-    g.set_party([(sp, 100, None, mv) for sp, mv in (('TYRANITAR', ['CRUNCH']), ('GENGAR', ['SHADOW_BALL']),
-                                                    ('HOUNDOOM', ['CRUNCH']))], [('GREAT_BALL', 2)])
+    g.set_party(party, list(bag))
     g.wr('wHardMode', [1])
-    g.wr('wWildLevel', [30])
+    g.wr('wWildLevel', [wild])
     g.wr('wStatusFlags', g.rd('wStatusFlags') | 1 << g.const('STATUSFLAGS_NO_WILD_ENCOUNTERS_F'))  # no spawns in the way
-    g.run_script('TestScript:\n\tclearevent EVENT_GOT_MEWTWO\n\twarp CERULEAN_CAVE_B1F, 17, 5\n\tend\n')
+    g.run_script(f'TestScript:\n{setup}\tclearevent {event}\n\twarp {mapc}, {x}, {y}\n\tend\n')
     g.frames(500)
     g.wr('wOptions', [0x01 | bt.SCENE_OFF])
+    return g
 
-    def talk(yes):
-        g.press('U', hold=4, after=30)
+
+def legend_talk(g, yes):
+    g.press('U', hold=4, after=30)
+    g.press('A', after=40)
+    seen = ''
+    for _ in range(40):
+        t = g.screen_text()
+        seen += t
+        if 'YES' in t.upper():
+            break
+        g.press('A', after=30)
+    if not yes:
+        g.press('D', after=10)
+    for _ in range(12):
         g.press('A', after=40)
-        seen = ''
-        for _ in range(40):
-            t = g.screen_text()
-            seen += t
-            if 'YES' in t.upper():
-                break
-            g.press('A', after=30)
-        if not yes:
-            g.press('D', after=10)
-        for _ in range(12):
-            g.press('A', after=40)
-            if g.in_battle() or not yes:
-                break
-        return seen
-    seen = talk(False)
+        if g.in_battle() or not yes:
+            break
+    return seen
+
+
+def event_set(g, name):
+    flag = g.const16(name)
+    return g.rd(f'wEventFlags+{flag // 8}') >> flag % 8 & 1 == 1
+
+
+@case
+def raid_legends(R):
+    """Each legendary on its map: the warning, No, then Yes, the raid bar by bar and the catch; it's gone after it."""
+    for name in os.environ.get('LEGEND', ' '.join(LEGENDS)).split():
+        yield from raid_legend(R, name)
+
+
+def raid_legend(R, name):
+    event, level, ability, acts, guards, (first, last), breaks, moves = LEGENDS[name][4:]
+    g = legend(R, name)
+    seen = legend_talk(g, False)
     g.frames(60)
-    yield 'the warning, and No leaves', 'first three' in seen and not g.in_battle() and not g.rd('wScriptRunning'), seen[-400:]
-    talk(True)
-    yield 'Yes: the raid', g.in_battle() and g.rd('wBossID') == g.const('BOSS_RAID_MEWTWO'), g.screen_text()
+    yield f'{name}: the warning, and No leaves', 'first three' in seen and not g.in_battle() and not g.rd('wScriptRunning'), seen[-400:]
+    legend_talk(g, True)
+    yield f'{name}: Yes: the raid', g.in_battle() and g.rd('wBossID') == g.const(f'BOSS_RAID_{name}'), g.screen_text()
     b = WildBattle(g, [])
     b.shots = os.environ.get('SHOTS')
     Picker(b, g, ['ball 0'])
-    start = {}
-    b.on_first = lambda: start.update(ab=g.rd('wEnemyMonAbility'), lv=g.rd('wEnemyMonLevel'))
+    n = []
+    at_menu = b.at_menu
+
+    def menu():
+        n.append({k: g.rd(w) for k, w in (('left', 'wBossBarsLeft'), ('acts', 'wBossActions'), ('guard', 'wBossGuard'), ('weather', 'wBattleWeather'),
+                                          ('ab', 'wEnemyMonAbility'), ('lv', 'wEnemyMonLevel'), ('slot', 'wAreaSlots+1'), ('species', 'wEnemyMonSpecies'))})
+        at_menu()
+    b.at_menu = menu
     b.run()
     log = ' | '.join(m for rec in b.records for m in rec.get('log') or [])
-    yield 'level +14, Magic Guard', start == {'ab': g.const('ABILITY_MAGIC_GUARD'), 'lv': 44}, start
-    yield 'caught with the ball picked', g.rd('wPartyCount') == 4 and 'Gotcha' in log, log[-500:]
+    if os.environ.get('SHOW'):
+        for i, rec in enumerate(b.records):
+            print('  ', i, n[i] if i < len(n) else '', ' | '.join(rec.get('log') or [])[:1200])
+    boss = [m for m in n if m['slot'] == E2]
+    yield f'{name}: level +{level}, {ability}', {(m['ab'], m['lv']) for m in boss} == {(g.const(f'ABILITY_{ability}'), 30 + level)}, boss[:1]
+    yield f'{name}: every bar is seen, with its actions and guard', {m['left'] for m in n} == set(range(len(acts))) and \
+        all((m['acts'], m['guard']) == (acts[m['left']], guards[m['left']]) for m in n), [(m['left'], m['acts'], m['guard']) for m in n]
+    w = [m['weather'] for m in n]
+    yield f'{name}: the weather', w[0] == g.const(first) and w[-1] == g.const(last), w
+    short = name.replace('_', '').lower()
+    used = {squash(m.split(' used ')[1]) for rec in b.records for m in rec.get('log') or []
+            if ' used ' in m and squash(m.split(' used ')[0]).endswith(short)}
+    yield f'{name}: its break attacks', all(squash(x) in used for x in breaks), used
+    yield f'{name}: no other moves', used <= {squash(x) for x in breaks + tuple(moves.split(', '))}, used
+    if name == 'HO_OH':
+        yield 'HO_OH: Raikou joins', 'Raikou joined' in log, log[-800:]
+    yield f'{name}: caught with the ball picked', g.rd('wPartyCount') == len(SWEEPERS) and 'Gotcha' in log, log[-500:]
     g.frames(400)
     for _ in range(6):
         g.press('B', after=30)
-    flag = g.const16('EVENT_GOT_MEWTWO')
-    yield 'its event is set, and the map goes on', g.rd(f'wEventFlags+{flag // 8}') >> flag % 8 & 1 == 1 and not g.in_battle() and \
-        not g.rd('wScriptRunning'), (g.rd('wScriptRunning'), g.screen_text())
+    yield f'{name}: its event is set, and the map goes on', event_set(g, event) and not g.in_battle() and not g.rd('wScriptRunning'), \
+        (g.rd('wScriptRunning'), g.screen_text())
+    g.press('U', hold=4, after=30)
+    g.press('A', after=60)
+    yield f'{name}: it is gone', not g.rd('wScriptRunning'), g.screen_text()
+
+
+@case
+def raid_legend_loss(R):
+    """Losing to Ho-Oh or Lugia leaves it there for another try."""
+    for name in ('HO_OH', 'LUGIA'):
+        weak = [('RATTATA', 5, None, ['SPLASH'])] * 3
+        g = legend(R, name, party=weak, bag=())
+        legend_talk(g, True)
+        b = WildBattle(g, [])
+        b.run()
+        g.frames(200)
+        for _ in range(20):
+            g.press('A', after=40)
+        yield f'{name}: lost, and its event is not set', b.records[-1].get('result') == 1 and not event_set(g, LEGENDS[name][4]), b.records[-1].get('result')
+        mapc, x, y = LEGENDS[name][:3]
+        g.run_script(f'TestScript:\n\twarp {mapc}, {x}, {y}\n\tend\n')
+        g.frames(500)
+        seen = legend_talk(g, False)
+        yield f'{name}: it is still there', 'first three' in seen, seen[-300:]
 
 
 @case
@@ -765,8 +867,8 @@ def raid_ally(R):
 
 @case
 def raid_test_room(R):
-    """The Test Room's raids, from their NPC: Mewtwo (1 action, then 2, then 3) and Ho-Oh (it calls
-    Raikou)."""
+    """The Test Room's raids, from their NPC: Mewtwo (the first answer) and Ho-Oh
+    (under Johto's); the others are the same records as on their maps (raid_legends)."""
     for boss in os.environ.get('RAID', 'mewtwo ho-oh').split():
         yield from test_room_raid(R, boss)
 
@@ -788,7 +890,7 @@ def test_room_raid(R, boss):
     if boss == 'ho-oh':
         g.press('A', after=60)
         for _ in range(8):
-            if 'HO-OH' in g.screen_text().upper():
+            if 'HOENN' in g.screen_text().upper():
                 break
             g.press('A', after=40)
         g.press('D', after=20)
