@@ -34,12 +34,12 @@ DEF BOSS_PIPS_PER_TILE EQU 2
 	const BOSS_TD_TWINS     ; Ledian (title defense)
 	const BOSS_TD_ACE_DUO   ; Tyranitar (title defense)
 	const BOSS_RED          ; Pikachu (Mt. Silver, title defense)
-	const BOSS_ARCHER       ; Mega Houndoom (Radio Tower)
-	const BOSS_JANE         ; Latias (Desert Shrine)
+	const BOSS_ARCHER       ; Mega Houndoom (title defense)
+	const BOSS_JANE         ; Latias (title defense)
 	const BOSS_ENTEI        ; Entei (Mt. Mortar, the old Moltres Lair)
 	const BOSS_TOWER_HEAD   ; Mew (Battle Tower head)
 	const BOSS_TD_GIOVANNI  ; Mewtwo (title defense)
-	const BOSS_PETRA        ; Absol-X (Safari Zone)
+	const BOSS_PETRA        ; Absol-X (title defense)
 	const BOSS_SILPH_PORYGONZ ; Porygon-Z (Silph Co. 1F)
 	const BOSS_TD_MARINA ; Marina's Froslassx (title defense)
 	const BOSS_TD_JESS ; Jess's Annihilape (title defense)
@@ -59,6 +59,9 @@ DEF BOSS_PIPS_PER_TILE EQU 2
 	const BOSS_TD_AARON ; Aaron's Ironbundle (title defense)
 	const BOSS_RAID_MEWTWO ; a raid (Cerulean Cave, the Test Room)
 	const BOSS_RAID_HO_OH  ; a raid (the Test Room)
+	const BOSS_STORY_ARCHER ; Mega Houndoom (Radio Tower)
+	const BOSS_STORY_PETRA  ; Absol-X (Safari Zone)
+	const BOSS_STORY_JANE   ; Latias (Desert Shrine)
 DEF NUM_BOSSES EQU const_value
 
 ; boss record flags

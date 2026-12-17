@@ -177,8 +177,8 @@ def case_petra():
             break
     check('the battle opens with "Rocket Petra wants to battle!"', any('Petra' in s and 'battle' in s for s in texts),
           texts[-3:])
-    check('her boss: BOSS_PETRA on the last slot (Mega Absol)',
-          g.rd('wBossID') == g.const('BOSS_PETRA') and g.rd('wBossSlot') == g.rd('wOTPartyCount') - 1,
+    check('her boss: BOSS_STORY_PETRA on the last slot (Mega Absol)',
+          g.rd('wBossID') == g.const('BOSS_STORY_PETRA') and g.rd('wBossSlot') == g.rd('wOTPartyCount') - 1,
           (g.rd('wBossID'), g.rd('wBossSlot')))
     g.wr('wBattleMonLevel', 100)
     texts = []

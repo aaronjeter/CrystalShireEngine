@@ -8167,13 +8167,13 @@ ExecutiveMGroup:
 	mon 9, HOUNDOOMX
 		ability TINTED_LENS
 		moves FLAMETHROWER, DARK_PULSE, SLUDGE_BOMB, SUCKER_PUNCH
-		boss_mon BOSS_ARCHER
+		boss_mon BOSS_STORY_ARCHER
 	hard
 	mon 15, HOUNDOOMX
 		item LEFTOVERS
 		ability TINTED_LENS
 		moves FLAMETHROWER, DARK_PULSE, SLUDGE_BOMB, CALM_MIND
-		boss_mon BOSS_ARCHER
+		boss_mon BOSS_STORY_ARCHER
 	end_party
 
 	party ARCHER_TD, "Archer" ; title defense
@@ -8994,7 +8994,7 @@ ExecutiveFGroup:
 	mon 10, ABSOLX
 		ability SHARPNESS
 		moves SLASH, KNOCK_OFF, RAZOR_WIND, SWORDS_DANCE
-		boss_mon BOSS_PETRA
+		boss_mon BOSS_STORY_PETRA
 	hard
 	mon 9, RHYDON
 		item HARD_STONE
@@ -9020,7 +9020,7 @@ ExecutiveFGroup:
 		item SCOPE_LENS
 		ability SHARPNESS
 		moves SLASH, KNOCK_OFF, RAZOR_WIND, SWORDS_DANCE
-		boss_mon BOSS_PETRA
+		boss_mon BOSS_STORY_PETRA
 	end_party
 
 	party MAUVILLE_EXECUTIVEF, "Jane" ; Mauville Game Corner Executive
@@ -9078,7 +9078,7 @@ ExecutiveFGroup:
 	mon 12, LATIAS
 		ability LEVITATE
 		moves MIST_BALL, DRAGON_CLAW, RECOVER, REFLECT
-		boss_mon BOSS_JANE
+		boss_mon BOSS_STORY_JANE
 	hard
 	mon 10, HONCHKROW
 		item SHARP_BEAK
@@ -9104,7 +9104,7 @@ ExecutiveFGroup:
 		item LEFTOVERS
 		ability LEVITATE
 		moves MIST_BALL, DRAGON_CLAW, RECOVER, THUNDERBOLT
-		boss_mon BOSS_JANE
+		boss_mon BOSS_STORY_JANE
 	end_party
 
 	party JANE_TD, "Jane" ; title defense

@@ -192,6 +192,36 @@ def case_doubles():
     check("doubles: Lance's line at the bar break", 'Lance: Dragonite' in joined(log))
 
 
+# the Rocket executives: stages (Atk, Def, Spe, SpA, SpD) after the aura and after the bar break,
+# and the sun after it, in the main game and in title defense
+EXECUTIVES = [
+    ('BOSS_STORY_ARCHER', 'HOUNDOOMX', (0, 1, 0, 0, 0), (0, 1, 0, 0, 0), True),
+    ('BOSS_STORY_PETRA', 'ABSOLX', (0, 1, 0, 0, 0), (0, 1, 0, 0, 1), False),
+    ('BOSS_STORY_JANE', 'LATIAS', (0, 0, 0, 0, 1), (0, 0, 0, 1, 1), False),
+    ('BOSS_ARCHER', 'HOUNDOOMX', (0, 0, 0, 1, 0), (0, 1, 0, 1, 0), True),
+    ('BOSS_PETRA', 'ABSOLX', (1, 0, 0, 0, 0), (2, 1, 0, 0, 0), False),
+    ('BOSS_JANE', 'LATIAS', (0, 0, 0, 0, 1), (0, 1, 0, 1, 1), False),
+]
+
+
+def case_executives():
+    for boss, species, aura, phase, sun in EXECUTIVES:
+        for hard in (False, True):
+            g = setup(HARD) if hard else setup()
+            test_trainer(g, [(5, species, None, ['SPLASH'])], 0, boss)
+            intro = to_menu(g)
+            weather = []
+            b = HookBattle(g, [('move', 0)] * 8, lambda g, n: weather.append(g.rd('wBattleWeather')))
+            r = b.run()
+            base = g.const('BASE_STAT_LEVEL')
+            got = [tuple(x - base for x in m['levels'][:5]) for m in b.menus]
+            want = [aura] * (2 if hard else 1) + [phase]
+            is_sun = [w == g.const('WEATHER_SUN') for w in weather]
+            check(f"{boss}{' (Hard)' if hard else ''}: stages by bar {want}, sun {sun}",
+                  count(intro, AURA) == 1 and got == want and is_sun == [False] * (len(want) - 1) + [sun]
+                  and r[-1].get('result') == 0, f'{got} {weather} {r[-1].get("result")}')
+
+
 # the playtesters' title defense teams: the ace is last
 PLAYTESTER_BOSSES = [
     ('COOLTRAINERF', 'MARINA_TD', 'BOSS_TD_MARINA', 5, 1),
@@ -219,8 +249,11 @@ def case_real():
                                        ('RIVAL2', 'RIVAL2_TD', 'BOSS_TD_SILVER', 5, 1), ('RIVAL2', 'RIVAL2_WC', 'BOSS_NONE', 0, 0),
                                        ('TATELIZA', 'TATELIZA_TD', 'BOSS_TD_TATE_LIZA', 5, 1),
                                        ('TATELIZA', 'TATELIZA3', 'BOSS_NONE', 0, 0),
-                                       ('EXECUTIVEM', 'EXECUTIVEM_5', 'BOSS_ARCHER', 0, 1),
-                                       ('EXECUTIVEF', 'DESERT_JANE', 'BOSS_JANE', 5, 1),
+                                       ('EXECUTIVEM', 'EXECUTIVEM_5', 'BOSS_STORY_ARCHER', 0, 1),
+                                       ('EXECUTIVEM', 'ARCHER_TD', 'BOSS_ARCHER', 5, 1),
+                                       ('EXECUTIVEF', 'DESERT_JANE', 'BOSS_STORY_JANE', 5, 1),
+                                       ('EXECUTIVEF', 'JANE_TD', 'BOSS_JANE', 5, 1),
+                                       ('EXECUTIVEF', 'SAFARI_EXECUTIVEF', 'BOSS_STORY_PETRA', 5, 1),
                                        ('KIMONO_GIRL', 'NAOKOANDZUKI', 'BOSS_TD_KIMONO', 5, 1),
                                        ('EXECUTIVEF', 'PETRA_TD', 'BOSS_PETRA', 5, 1)] + PLAYTESTER_BOSSES:
         g = setup()
@@ -237,7 +270,7 @@ def case_real():
 def main():
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
-    for c in (case_setup, case_fight, case_switch, case_doubles, case_real):
+    for c in (case_setup, case_fight, case_switch, case_doubles, case_executives, case_real):
         try:
             c()
         except Exception as e:

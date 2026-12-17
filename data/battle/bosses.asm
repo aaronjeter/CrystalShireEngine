@@ -154,6 +154,9 @@ BossRecords:
 	boss 1, 0, TDAaronAura, TDAaronPhases ; BOSS_TD_AARON
 	boss 2, BOSS_RAID | BOSS_CATCH, RaidMewtwoAura, RaidMewtwoPhases, WILDAI_BOSS, ABILITY_MAGIC_GUARD ; BOSS_RAID_MEWTWO
 	boss 3, BOSS_RAID | BOSS_CATCH, RaidHoOhAura, RaidHoOhPhases ; BOSS_RAID_HO_OH
+	boss 1, 0, StoryArcherAura, StoryArcherPhases ; BOSS_STORY_ARCHER
+	boss 1, 0, StoryPetraAura, StoryPetraPhases ; BOSS_STORY_PETRA
+	boss 1, 0, StoryJaneAura, StoryJanePhases ; BOSS_STORY_JANE
 	assert_table_length NUM_BOSSES - 1
 
 ; Phase tables: one entry per extra bar in the record, in break order.
@@ -766,6 +769,38 @@ JanePhases:
 	boss_text BossJaneText
 	boss_stat SP_ATTACK, 1
 	boss_stat DEFENSE, 1
+	boss_end
+
+; The Rocket executives' main game fights: fewer boosts than their title defense ones.
+
+StoryArcherAura:
+	boss_stat DEFENSE, 1
+	boss_end
+StoryArcherPhases:
+	dw .bar1
+.bar1
+	boss_text BossArcherText
+	boss_weather WEATHER_SUN, BOSS_WEATHER_TURNS
+	boss_end
+
+StoryPetraAura:
+	boss_stat DEFENSE, 1
+	boss_end
+StoryPetraPhases:
+	dw .bar1
+.bar1
+	boss_text BossPetraText
+	boss_stat SP_DEFENSE, 1
+	boss_end
+
+StoryJaneAura:
+	boss_stat SP_DEFENSE, 1
+	boss_end
+StoryJanePhases:
+	dw .bar1
+.bar1
+	boss_text BossJaneText
+	boss_stat SP_ATTACK, 1
 	boss_end
 
 BossSilverText:
