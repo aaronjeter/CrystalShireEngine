@@ -61,7 +61,10 @@ _PlayBattleAnim:
 	ldh [hBGMapMode], a
 
 	call DelayFrame
-; wait for the sound effect to end, at most BATTLE_ANIM_SFX_WAIT frames
+	; fallthrough
+
+BattleAnim_WaitSFX:
+; Wait for the sound effect to end, at most BATTLE_ANIM_SFX_WAIT frames.
 	ld c, BATTLE_ANIM_SFX_WAIT
 .wait_sfx
 	call IsSFXPlaying
@@ -108,9 +111,12 @@ BattleAnimRunScript:
 	ld [wFXAnimID], a
 	ld a, h
 	ld [wFXAnimID + 1], a
+	call BattleAnim_WaitSFX
+	jr .play
 
 .play_anyway
 	call WaitSFX
+.play
 	call PlayHitSound
 	call RunBattleAnimScript
 
@@ -1414,6 +1420,9 @@ PlayHitSound:
 	ld de, SFX_NOT_VERY_EFFECTIVE
 
 .play
+; The move's sound may still be playing: PlaySFX skips a sound whose ID is above wCurSFX then
+	ld a, e
+	ld [wCurSFX], a
 	jmp PlaySFX
 
 BattleAnimAssignPals:

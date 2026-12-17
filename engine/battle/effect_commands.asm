@@ -134,7 +134,8 @@ CheckSpreadLaterPass:
 	ret
 
 CheckSpreadHit:
-; nz if an earlier pass of a spread move hit (double battles): no animation. Clobbers a.
+; nz if an earlier pass of a spread move hit (double battles): no animation and no wait in its
+; place. Clobbers a.
 	ld a, [wDoublesSpread]
 	bit DOUBLES_SPREAD_HIT_F, a
 	ret
@@ -2208,7 +2209,7 @@ BattleCommand_MoveAnim:
 
 BattleCommand_MoveAnimNoSub:
 	call CheckSpreadHit
-	jmp nz, BattleCommand_MoveDelay
+	ret nz
 	ld a, [wAttackMissed]
 	and a
 	jmp nz, BattleCommand_MoveDelay
@@ -2286,7 +2287,7 @@ BattleCommand_StatUpAnim:
 
 BattleCommand_StatDownAnim:
 	call CheckSpreadHit
-	jmp nz, BattleCommand_MoveDelay
+	ret nz
 	ld a, [wAttackMissed]
 	and a
 	jmp nz, BattleCommand_MoveDelay
