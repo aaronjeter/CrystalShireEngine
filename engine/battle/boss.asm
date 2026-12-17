@@ -7,11 +7,22 @@
 ; unless the record has BOSS_CAN_FLEE, and the boss never flees.
 ; A trainer's boss keeps the bars it has left when it's switched out; its aura
 ; runs each time it comes in.
+; A wild boss with BOSS_RAID fights three of the player's Pokémon (engine/battle/raid.asm):
+; it loses one bar a turn at most, a bar break resets its stat stages, and balls bounce off
+; for the whole battle; with BOSS_CATCH, the player picks a ball for it once it's beaten.
 
 BossInit::
 ; At the start of a battle. A wild boss gets its bars (BossSetBars) and is free
 ; under the Nuzlocke rules (like a forced battle). A trainer battle or an unknown
 ; ID clears wBossID (the trainer's party sets it).
+	xor a
+	ld [wRaidFlags], a ; (InitWildDouble sets it)
+	ld [wBossBreakMove], a
+	ld [wBossBreakMove + 1], a
+	inc a
+	ld [wBossActions], a
+	ld a, BOSS_NO_GUARD
+	ld [wBossGuard], a
 	ld a, [wOtherTrainerClass]
 	and a
 	jr nz, .no_boss
@@ -78,11 +89,42 @@ BossIsActive::
 	ret
 
 BossDoubleRecord::
-; nz if wBossID's record has BOSS_DOUBLE
+; a = the BOSS_DOUBLE and BOSS_RAID flags of wBossID's record, nz if it has one
 	call GetBossRecord
 	inc hl ; BOSS_FLAGS
 	ld a, [hl]
-	and BOSS_DOUBLE
+	and BOSS_DOUBLE | BOSS_RAID
+	ret
+
+BossSetAbility::
+; LoadEnemyMon: a wild boss with a BOSS_ABILITY in its record has that ability in the battle
+; (not its allies, OT party mons 1 and up). Its slot byte, which the caught one keeps, isn't
+; changed. Preserves bc, de and hl.
+	ld a, [wBossID]
+	and a
+	ret z
+	ld a, [wOtherTrainerClass]
+	and a
+	ret nz
+	ld a, [wDoubleBattle]
+	and a
+	jr z, .boss
+	ld a, [wCurPartyMon]
+	and a
+	ret nz
+.boss
+	push hl
+	push bc
+	call GetBossRecord
+	ld bc, BOSS_ABILITY
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, .done
+	ld [wEnemyMonAbility], a
+.done
+	pop bc
+	pop hl
 	ret
 
 BossText:
@@ -138,14 +180,25 @@ BossBarBreak::
 ; fainting: its HP refills, its status and harmful volatile effects end (unless
 ; its record has BOSS_KEEP_STATUS) and its stat stages stay. On its last bar, a
 ; BOSS_AUTO_CATCH boss is caught instead (wBattleEnded is set).
-; Returns carry if it took a new bar or was caught.
+; In a raid, a boss that already lost a bar this turn is left at 1 HP instead, and losing
+; one resets its stat stages.
+; Returns carry if it took a new bar, held on or was caught.
 	call BossIsActive
 	ret z
+	ld hl, wRaidFlags
+	bit RAID_BAR_LOST_F, [hl]
+	jmp nz, BossHoldsOn
 	ld a, [wBossBarsLeft]
 	and a
 	jr z, .last_bar
 	dec a
 	ld [wBossBarsLeft], a
+	ld hl, wRaidFlags
+	bit RAID_BATTLE_F, [hl]
+	jr z, .stages_kept
+	set RAID_BAR_LOST_F, [hl]
+	call BossResetStatLevels
+.stages_kept
 	call GetBossRecord
 	inc hl ; BOSS_FLAGS
 	bit BOSS_KEEP_STATUS_F, [hl]
@@ -190,9 +243,41 @@ BossBarBreak::
 .last_bar
 	call GetBossRecord
 	inc hl ; BOSS_FLAGS
+	bit BOSS_CATCH_F, [hl]
+	jmp nz, BossCatchPhase
 	bit BOSS_AUTO_CATCH_F, [hl]
 	ret z ; carry is clear
 	jmp BossAutoCatch
+
+BossHoldsOn:
+; A raid boss at 0 HP in a turn that already took a bar: 1 HP, and a text the first time
+; (hl = wRaidFlags). Returns carry.
+	xor a
+	ld [wEnemyMonHP], a
+	inc a
+	ld [wEnemyMonHP + 1], a
+	bit RAID_BAR_HELD_F, [hl]
+	set RAID_BAR_HELD_F, [hl]
+	push af
+	farcall UpdateEnemyHUD
+	ld a, 1
+	ldh [hBGMapMode], a
+	pop af
+	ld hl, BossHoldingOnText
+	call z, BattleTextbox
+	scf
+	ret
+
+BossResetStatLevels:
+; The boss's stat stages go back to normal.
+	ld a, BASE_STAT_LEVEL
+	ld hl, wEnemyStatLevels
+	ld b, NUM_LEVEL_STATS
+.loop
+	ld [hli], a
+	dec b
+	jr nz, .loop
+	jmp BossCalcStats
 
 BossPhase:
 ; The phase for the bar just broken: entry BOSS_EXTRA_BARS - wBossBarsLeft - 1
@@ -340,6 +425,10 @@ BossRunCommands:
 	dw .Weather
 	dw .Text
 	dw .Call
+	dw .Actions
+	dw .Guard
+	dw .Moves
+	dw .Move
 
 .Stat:
 	ld a, [hli]
@@ -458,13 +547,121 @@ BossRunCommands:
 	pop hl
 	jmp BossRunCommands
 
+.Actions:
+; a raid boss's actions a turn; a text if it gets more
+	ld a, [hli]
+	inc hl
+	push hl
+	ld hl, wBossActions
+	cp [hl]
+	ld [hl], a
+	jr z, .actions_done
+	jr c, .actions_done
+	ld hl, BossActsTwiceText
+	cp 2
+	jr z, .got_actions_text
+	ld hl, BossActs3TimesText
+	cp 3
+	jr z, .got_actions_text
+	ld hl, BossActsNonstopText
+.got_actions_text
+	call BattleTextbox
+.actions_done
+	pop hl
+	jmp BossRunCommands
+
+.Guard:
+; the percentage of damage the boss takes, with a text if it changes; its HP box shows a
+; shield below 100
+	ld a, [hli]
+	inc hl
+	push hl
+	ld hl, wBossGuard
+	cp [hl]
+	ld [hl], a
+	jr z, .guard_done
+	ld hl, BossGuardRoseText
+	jr c, .got_guard_text
+	ld hl, BossGuardFellText
+.got_guard_text
+	push hl
+	farcall UpdateEnemyHUD
+	pop hl
+	call BattleTextbox
+.guard_done
+	pop hl
+	jmp BossRunCommands
+
+.Moves:
+; a raid boss's moves, with full PP; if it has yet to act this turn, it chooses from them
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [wRaidFlags]
+	and a
+	jmp z, BossRunCommands
+	set RAID_BOSS_REPICKS_F, a
+	ld [wRaidFlags], a
+	push hl
+	ld hl, wEnemyMonMoves
+	ld c, NUM_MOVES
+.move_loop
+	push hl
+	ld a, [de]
+	inc de
+	ld l, a
+	ld a, [de]
+	inc de
+	ld h, a
+	or l
+	call nz, GetMoveIDFromIndex ; (0: an empty slot)
+	pop hl
+	ld [hl], a
+	push hl
+	push bc
+	ld bc, wEnemyMonPP - wEnemyMonMoves
+	add hl, bc
+	and a
+	jr z, .got_pp
+	push hl
+	ld l, a
+	ld a, MOVE_PP
+	call GetMoveAttribute
+	pop hl
+.got_pp
+	ld [hl], a
+	pop bc
+	pop hl
+	inc hl
+	dec c
+	jr nz, .move_loop
+	pop hl
+	jmp BossRunCommands
+
+.Move:
+; a raid boss's break attack (RaidBreakAttack)
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [wRaidFlags]
+	and a
+	jmp z, BossRunCommands
+	ld a, e
+	ld [wBossBreakMove], a
+	ld a, d
+	ld [wBossBreakMove + 1], a
+	jmp BossRunCommands
+
 BossBallBounces::
-; Carry, after a message, if a ball can't be used: a boss with extra bars left.
+; Carry, after a message, if a ball can't be used: a boss with extra bars left, or a raid's.
 	ld a, [wBossID]
 	and a
 	ret z
 	ld a, [wBossBarsLeft]
-	and a
+	ld hl, wRaidFlags
+	or [hl]
 	ret z
 	farcall _ReturnToBattle_UseBall
 	ld de, ANIM_BOSS_BALL_BOUNCE
@@ -517,26 +714,17 @@ BossAutoCatch:
 ; The boss's last bar ran out: it's left at 1 HP and caught in a Poké Ball, as
 ; if one was thrown (the ball isn't taken from the Pack). With no room in the
 ; party or the box, it faints as usual (carry clear).
-	ld a, [wPartyCount]
-	cp PARTY_LENGTH
-	jr c, .room
-	farcall NewStorageBoxPointer
-	jr nc, .room
-	and a
-	ret
-
-.room
-	xor a
-	ld [wEnemyMonHP], a
-	inc a
-	ld [wEnemyMonHP + 1], a
-	ld hl, BossExhaustedText
-	call BattleTextbox
-
+	call BossCatchRoom
+	ret nc
+	call BossExhausted
+BossThrowPokeBall:
 	ld hl, POKE_BALL
 	call GetItemIDFromIndex
 	ld [wCurItem], a
 	ld [wBattleAnimParam], a
+BossThrowBall:
+; Catch the boss for sure with wCurItem, its ball animation in wBattleAnimParam; the battle
+; ends. Returns carry.
 	ld a, [wEnemyMonSpecies]
 	ld [wWildMon], a
 	ld de, ANIM_THROW_POKE_BALL
@@ -575,6 +763,108 @@ BossAutoCatch:
 	scf
 	ret
 
+BossCatchRoom:
+; Carry if there's room for the boss in the party or the box.
+	ld a, [wPartyCount]
+	cp PARTY_LENGTH
+	ret c
+	farcall NewStorageBoxPointer
+	ccf
+	ret
+
+BossExhausted:
+; The boss is left at 1 HP.
+	xor a
+	ld [wEnemyMonHP], a
+	inc a
+	ld [wEnemyMonHP + 1], a
+	ld hl, BossExhaustedText
+	jmp BattleTextbox
+
+BossCatchPhase:
+; BOSS_CATCH: the boss's last bar ran out. It's left at 1 HP and the player picks a ball from
+; the Pack, which catches it for sure (carry, as BossAutoCatch). Without a ball in the Pack
+; it's caught in a Poké Ball. If the player leaves it be, or there's no room for it, it faints
+; as usual (carry clear).
+	call BossCatchRoom
+	ret nc
+	call BossExhausted
+	ld a, [wNumBalls]
+	and a
+	jmp z, BossThrowPokeBall
+.pick
+	ld hl, BossPickBallText
+	call BattleTextbox
+	ld hl, wRaidFlags
+	set RAID_CATCH_F, [hl]
+	res RAID_BALL_PICKED_F, [hl]
+	call LoadStandardMenuHeader
+	ld a, BALL_POCKET
+	ld [wLastPocket], a
+	farcall BattlePack
+	ld hl, wRaidFlags
+	res RAID_CATCH_F, [hl]
+	bit RAID_BALL_PICKED_F, [hl]
+	jr nz, .picked
+
+; backed out: the battle screen again (as BattleMenu_Pack)
+	call ClearPalettes
+	call DelayFrame
+	farcall _LoadBattleFontsHPBar
+	farcall GetBattleMonBackpic
+	farcall GetEnemyMonFrontpic
+	call ExitMenu
+	call WaitBGMap
+	farcall FinishBattleAnim
+	call LoadTilemapToTempTilemap
+	ld hl, BossLeaveText
+	call BattleTextbox
+	lb bc, 1, 8 ; (under the reinforcements' HP bars, whose tiles are in VRAM bank 1)
+	call PlaceYesNoBox
+	jr c, .pick ; No
+	xor a
+	ld [wEnemyMonHP], a
+	ld [wEnemyMonHP + 1], a
+	ret ; (no carry)
+
+.picked
+	farcall _ReturnToBattle_UseBall
+	ld a, [wCurItem]
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	call CopyName1
+	ld hl, BossBallUsedText
+	call PrintText
+	ld hl, wNumItems
+	ld a, 1
+	ld [wItemQuantityChange], a
+	call TossItem
+; (the other balls have no animation of their own: PokeBallEffect)
+	ld a, [wCurItem]
+	ld [wBattleAnimParam], a
+	call GetItemIndexFromID
+	cphl16 POKE_BALL + 1
+	jmp c, BossThrowBall
+	ld hl, POKE_BALL
+	call GetItemIDFromIndex
+	ld [wBattleAnimParam], a
+	jmp BossThrowBall
+
+BossPickBall::
+; An item was used in the Pack while the player picks a ball for a beaten boss: a ball is
+; only noted (RAID_BALL_PICKED_F; wCurItem); anything else can't be used.
+	farcall CheckItemPocket
+	ld a, [wItemAttributeValue]
+	sub BALL
+	ld a, 0 ; no-optimize a = 0
+	jr nz, .got_result
+	ld hl, wRaidFlags
+	set RAID_BALL_PICKED_F, [hl]
+	inc a
+.got_result
+	ld [wItemEffectSucceeded], a
+	ret
+
 BossClearStatus:
 	xor a
 	ld [wEnemyMonStatus], a
@@ -602,7 +892,11 @@ BossClearStatus:
 	and ~(1 << SUBSTATUS_TOXIC | 1 << SUBSTATUS_ENCORED | 1 << SUBSTATUS_LOCK_ON | 1 << SUBSTATUS_DESTINY_BOND | 1 << SUBSTATUS_CANT_RUN)
 	ld [hl], a
 	assert wEnemySubStatus5 == wEnemySubStatus1 + 4
-; the stats without burn or paralysis: CalcEnemyStats applies status to the
+	; fallthrough
+
+BossCalcStats:
+; The boss's stats from its stat stages (after its status was cleared: without burn or
+; paralysis): CalcEnemyStats applies status to the
 ; side opposite hBattleTurn after switching turns, so it starts on the enemy's
 	ldh a, [hBattleTurn]
 	push af
@@ -635,6 +929,61 @@ BossExhaustedText:
 	text_ram wEnemyMonNickname
 	text_start
 	line "is exhausted!"
+	prompt
+
+BossPickBallText:
+	text "Pick a Ball to"
+	line "catch it!"
+	prompt
+
+BossLeaveText:
+	text "Leave it be?"
+	done
+
+BossBallUsedText:
+	text_far _ItemUsedText
+	text_end
+
+BossHoldingOnText:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "is holding on!"
+	prompt
+
+BossActsTwiceText:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "now acts twice!"
+	prompt
+
+BossActs3TimesText:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "now acts 3 times!"
+	prompt
+
+BossActsNonstopText:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text_start
+	line "now acts nonstop!"
+	prompt
+
+BossGuardRoseText:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text "'s"
+	line "guard went up!"
+	prompt
+
+BossGuardFellText:
+	text "Wild @"
+	text_ram wEnemyMonNickname
+	text "'s"
+	line "guard dropped!"
 	prompt
 
 BossNewBarText:

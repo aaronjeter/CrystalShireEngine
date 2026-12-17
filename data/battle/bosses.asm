@@ -1,5 +1,6 @@
 MACRO boss
-; extra bars, flags, aura, phases[, WILDAI_* profile (default WILDAI_BOSS)]
+; extra bars, flags, aura, phases[, WILDAI_* profile (default WILDAI_BOSS)[, ABILITY_* it
+; has in the battle (default: its own; the one that's caught keeps its own)]]
 	assert \1 >= 1 && \1 <= BOSS_MAX_EXTRA_BARS, "a boss needs 1 to {d:BOSS_MAX_EXTRA_BARS} extra bars"
 	db \1, \2
 	dw \3, \4
@@ -7,6 +8,11 @@ MACRO boss
 		db \5
 	else
 		db WILDAI_BOSS
+	endc
+	if _NARG > 5
+		db \6
+	else
+		db 0
 	endc
 ENDM
 
@@ -29,8 +35,47 @@ ENDM
 MACRO boss_call
 ; The boss calls for help: the ally (a boss_ally or boss_ally_map record) joins the
 ; battle, in the boss's empty spot (at the end of the turn), or when that spot frees up.
-; Only for a wild boss with BOSS_DOUBLE; at most PARTY_LENGTH - 1 allies.
+; Only for a wild boss with BOSS_DOUBLE or BOSS_RAID; at most PARTY_LENGTH - 1 allies.
 	db BOSSCMD_CALL
+	dw \1
+ENDM
+
+MACRO boss_actions
+; a raid boss's actions a turn, from the next turn: 1 to BOSS_MAX_ACTIONS, or
+; BOSS_ACTIONS_PER_FOE. It has 1 until its aura or a phase sets more.
+	assert \1 >= 1 && \1 <= BOSS_ACTIONS_PER_FOE, "a boss has 1 to {d:BOSS_MAX_ACTIONS} actions, or BOSS_ACTIONS_PER_FOE"
+	db BOSSCMD_ACTIONS, \1, 0
+ENDM
+
+MACRO boss_guard
+; the percentage of damage the boss takes from now on (moves, status, weather, traps...),
+; 1 to 200: less than 100 is a guard (a shield in its HP box), more an opening
+	assert \1 >= 1 && \1 <= 200, "boss_guard is 1 to 200 percent"
+	db BOSSCMD_GUARD, \1, 0
+ENDM
+
+MACRO boss_moves
+; a raid boss's moves from now on, with full PP: the label of a boss_moveset. The one the
+; player catches has its own.
+	db BOSSCMD_MOVES
+	dw \1
+ENDM
+
+MACRO boss_moveset
+; 1 to NUM_MOVES moves
+	assert _NARG >= 1 && _NARG <= NUM_MOVES, "boss_moveset takes 1 to {d:NUM_MOVES} moves"
+	rept _NARG
+		dw \1
+		shift
+	endr
+	ds (NUM_MOVES - _NARG) * 2, 0
+ENDM
+
+MACRO boss_move
+; a raid boss's break attack: it uses the move once, besides its actions, as soon as what
+; broke the bar is over. It needn't know the move, and no PP is used. (0 is free for "its
+; strongest move".)
+	db BOSSCMD_MOVE
 	dw \1
 ENDM
 
@@ -107,6 +152,8 @@ BossRecords:
 	boss 1, 0, TDJeffAura, TDJeffPhases ; BOSS_TD_JEFF
 	boss 1, 0, TDKyleAura, TDKylePhases ; BOSS_TD_KYLE
 	boss 1, 0, TDAaronAura, TDAaronPhases ; BOSS_TD_AARON
+	boss 2, BOSS_RAID | BOSS_CATCH, RaidMewtwoAura, RaidMewtwoPhases, WILDAI_BOSS, ABILITY_MAGIC_GUARD ; BOSS_RAID_MEWTWO
+	boss 3, BOSS_RAID | BOSS_CATCH, RaidHoOhAura, RaidHoOhPhases ; BOSS_RAID_HO_OH
 	assert_table_length NUM_BOSSES - 1
 
 ; Phase tables: one entry per extra bar in the record, in break order.
@@ -201,6 +248,65 @@ MewtwoPhases:
 	boss_stat SP_DEFENSE, 1
 	boss_stat DEFENSE, 1
 	boss_end
+
+RaidMewtwoAura:
+	boss_moves .Moves
+	boss_stat SP_ATTACK, 1
+	boss_guard 75
+	boss_end
+.Moves
+	boss_moveset PSYCHIC_M, AURA_SPHERE, ICE_BEAM, SWIFT
+RaidMewtwoPhases:
+	dw .bar1, .bar2
+.bar1
+	boss_moves .Moves1
+	boss_actions 2
+	boss_move FUTURE_SIGHT
+	boss_end
+.Moves1
+	boss_moveset PSYCHIC_M, AURA_SPHERE, SHADOW_BALL, THUNDERBOLT
+.bar2
+	boss_moves .Moves2
+	boss_actions 3
+	boss_stat SP_ATTACK, 1
+	boss_guard 125
+	boss_move HYPER_BEAM
+	boss_end
+.Moves2
+	boss_moveset PSYCHIC_M, SHADOW_BALL, BLIZZARD, SWIFT
+
+RaidHoOhAura:
+	boss_moves .Moves
+	boss_weather WEATHER_SUN, 255
+	boss_end
+.Moves
+	boss_moveset FLAMETHROWER, DRILL_PECK, EXTRASENSORY, FIRE_SPIN
+RaidHoOhPhases:
+	dw .bar1, .bar2, .bar3
+.bar1
+	boss_moves .Moves1
+	boss_guard 60
+	boss_call .Raikou
+	boss_end
+.Moves1
+	boss_moveset FLAMETHROWER, DRILL_PECK, EXTRASENSORY, WILLOWISP
+.Raikou
+	boss_ally RAIKOU, 0
+.bar2
+	boss_moves .Moves2
+	boss_guard 100
+	boss_actions 2
+	boss_move SACRED_FIRE
+	boss_end
+.Moves2
+	boss_moveset SACRED_FIRE, DRILL_PECK, EARTHQUAKE, EXTRASENSORY
+.bar3
+	boss_moves .Moves3
+	boss_guard 80
+	boss_stat ATTACK, 1
+	boss_end
+.Moves3
+	boss_moveset SACRED_FIRE, HEAT_WAVE, DRILL_PECK, ROCK_SLIDE
 
 KyogreAura:
 	boss_weather WEATHER_RAIN, 255

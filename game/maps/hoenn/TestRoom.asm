@@ -667,6 +667,34 @@ Testroom_Triples:
 	closetext
 	end
 
+Testroom_Raid:
+; a raid: the first three of the party against one boss
+	opentext
+	writetext TestroomRaidText
+	yesorno
+	iffalse .ho_oh
+	closetext
+	loadwildmon MEWTWO, 5
+	loadboss BOSS_RAID_MEWTWO
+	startbattle
+	reloadmapafterbattle
+	end
+
+.ho_oh
+	writetext TestroomRaidHoOhText
+	yesorno
+	iffalse .done
+	closetext
+	loadwildmon HO_OH, 5
+	loadboss BOSS_RAID_HO_OH
+	startbattle
+	reloadmapafterbattle
+	end
+
+.done
+	closetext
+	end
+
 Testroom_Facility:
 ; the challenge facility prototype (FACILITY_TEST): 3 Cup battles in a row
 	faceplayer
@@ -719,6 +747,18 @@ TestroomTriplesText:
 	line "three. Ready?"
 	done
 
+TestroomRaidText:
+	text "Your first three"
+	line "against Mewtwo."
+	cont "Ready?"
+	done
+
+TestroomRaidHoOhText:
+	text "Against Ho-Oh,"
+	line "then? It calls"
+	cont "for help."
+	done
+
 TestroomTriplesWinText:
 	text "All three down!"
 	done
@@ -768,6 +808,8 @@ TestRoom_MapEvents:
 
 	def_bg_events	
 	bg_event 14, 16, BGEVENT_READ, Testroom_Triples ; (no object slot is left: the empty tile left of the gift balls)
+
+	bg_event 12, 16, BGEVENT_READ, Testroom_Raid
 
 	def_object_events
 	object_event 00, 01, SPRITE_MEW, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, Testroom_Myth, -1

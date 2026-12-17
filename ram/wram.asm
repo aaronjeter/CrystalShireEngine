@@ -3149,6 +3149,14 @@ wBossBarsTotal:: db ; extra health bars it started with
 wBossSlot:: db ; a trainer's boss: its party index
 
 
+SECTION "Raid Battle RAM", WRAM0
+
+wBossActions:: db ; a raid boss's actions a turn: 1 to BOSS_MAX_ACTIONS, or BOSS_ACTIONS_PER_FOE
+wRaidFlags:: db ; RAID_* flags; 0 in any other battle
+wBossGuard:: db ; the percentage of damage a boss takes (boss_guard); BOSS_NO_GUARD is normal
+wBossBreakMove:: dw ; a raid boss's break attack waiting to run (boss_move: a move index); 0: none
+
+
 SECTION "AI Learnset RAM", WRAMX, BANK[1]
 
 ; the player's battler's default moveset (16-bit move indexes; 0: none), for the switch

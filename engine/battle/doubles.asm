@@ -10,6 +10,7 @@ InitDoubleBattleSlots:
 	and a
 	ret z
 	farcall InitBattlerSlots
+	farcall RaidInitSlots
 	ld a, 1 ; the leads' entrance abilities run together (DoublesLeadAbilities)
 	ld [wDoublesDeferEntrance], a
 	farjp DoublesEnterScreen ; the trainers slide out; the double battle screen
@@ -17,10 +18,13 @@ InitDoubleBattleSlots:
 SendOutSecondEnemyLead:
 ; Double and triple battles, after E1 was sent out: send the next OT mons with HP into E2 and
 ; E3 (or mark them empty; not a closed slot), then load E1 back. Their entrance abilities run
-; later (DoublesLeadAbilities).
+; later (DoublesLeadAbilities). A raid's boss is alone, in its own slot (RaidInitSlots).
 	ld a, [wDoubleBattle]
 	and a
 	ret z
+	ld a, [wRaidFlags]
+	and a
+	ret nz
 	ld a, [wCurOTMon]
 	ld d, a ; E1's mon
 	ld e, a ; E2's, once it's out
@@ -215,6 +219,10 @@ DoublesTurnStart:
 	ld [wCurDamage + 1], a
 	ld [wDoublesEnemyItemUsed], a
 	ld [wDoublesActed], a
+	ld hl, wRaidFlags
+	ld a, [hl]
+	and RAID_BATTLE ; the others last a turn
+	ld [hl], a
 	ld hl, .reset
 	call DoublesForEachSlot
 	call DoublesComputeSpeedOrder
@@ -592,13 +600,14 @@ DoublesAIDecisions:
 DoublesDetermineOrder:
 ; The turn's action list (wBattleActions): the battlers with their actions, ordered by move
 ; class (a switch or an item first, then move priority), Quick Claw, then Speed, with random
-; ties. Fixed for the turn. Singles keeps DetermineMoveOrder.
+; ties. Fixed for the turn. A raid boss's extra actions are entries of the empty enemy slots
+; (RaidExtraAction). Singles keeps DetermineMoveOrder.
 	ld hl, wBattleActions
 	lb bc, 0, BATTLER_SLOT_P1 ; b = count, c = slot
 .loop
 	ld a, c
 	call DoublesIsSlotEmpty
-	jr nz, .next
+	jr nz, .empty
 	ld [hl], c
 	inc hl
 	push hl
@@ -616,6 +625,9 @@ DoublesDetermineOrder:
 	call DoublesTurnKeys
 	pop bc
 	pop hl
+	jr .next
+.empty
+	farcall RaidExtraAction
 .next
 	inc c
 	ld a, c
@@ -865,6 +877,8 @@ DoublesRunActions:
 	ld b, [hl]
 	call DoublesRunAction
 	ret c
+	call DoublesBreakAttack
+	ret c
 	ld hl, wCurBattleAction
 	inc [hl]
 	jr .loop
@@ -876,7 +890,9 @@ DoublesRunActions:
 
 DoublesRunAction:
 ; Slot c's action b: its move against its target (if it hasn't fainted), the faints, then
-; its residual damage. Carry if the battle ended.
+; its residual damage (a raid boss's after its last action). Carry if the battle ended.
+	farcall RaidStartAction
+DoublesRunMove:
 	ld a, c
 	call DoublesIsSlotEmpty
 	ret nz ; nc: it fainted earlier this turn
@@ -888,11 +904,14 @@ DoublesRunAction:
 	ld b, BATTLEPLAYERACTION_USEITEM ; no foe is out: no move
 .got_target
 	call DoublesSetWentFirst
+	farcall RaidBossActsAgain
+	jr c, .not_done ; (it can still flinch)
 	ld a, c
 	call DoublesSlotMask
 	ld hl, wDoublesActed
 	or [hl]
 	ld [hl], a
+.not_done
 	farcall DoublesSpreadSetup
 	push bc
 	call DrawLoadedBattlers
@@ -935,16 +954,29 @@ DoublesRunAction:
 	call DoublesIsSlotEmpty
 	ret nz ; nc
 	call DoublesSwapIn
+	farcall RaidBossActsAgain
+	jr c, .no_residual
 	call DoublesResidualDamage
 	call DoublesSetTurn
 	call DoublesCheckFaints
 	ret c
+.no_residual
 	call RefreshBattleHuds
 	and a
 	ret
 
 .ended
 	scf
+	ret
+
+DoublesBreakAttack:
+; A raid boss's break attack, if one is waiting (RaidBreakAttack). Carry if the battle ended.
+	farcall RaidBreakAttack
+	ret nc
+	call DoublesRunMove
+	push af
+	farcall RaidBreakAttackDone
+	pop af
 	ret
 
 DoublesResidualDamage:
@@ -1465,7 +1497,9 @@ DoublesBetweenTurnEffects:
 
 .faints
 	call SetEnemyTurn ; the player's battlers first
-	jr DoublesCheckFaints
+	call DoublesCheckFaints
+	ret c
+	jmp DoublesBreakAttack
 
 .end_protect
 	ld hl, wPlayerSubStatus1
@@ -1538,8 +1572,14 @@ DoublesFaintSlot:
 
 .enemy
 	farcall BossBarBreak ; a boss with a bar left takes it instead
-	ccf
-	ret nc
+	jr nc, .enemy_faints
+	ld a, [wBattleEnded] ; (caught on its last bar)
+	and a
+	ret z ; nc
+	scf
+	ret
+
+.enemy_faints
 	call FaintEnemyPokemon
 	ld a, 1 ; the player's battler is handled on its own
 	ld [wWhichMonFaintedFirst], a
@@ -1608,7 +1648,7 @@ WildDoubleBallTarget::
 	ld a, [wBossID]
 	and a
 	ld a, BATTLER_SLOT_E1
-	jr nz, .load ; a boss double battle: only the boss can be caught
+	jr nz, .boss ; a boss double battle or a raid: only the boss can be caught
 	ld a, [wAreaSlots + 1]
 	ld c, a
 	slot_partner
@@ -1630,6 +1670,19 @@ WildDoubleBallTarget::
 .load
 	call DoublesSwapIn
 	and a
+	ret
+
+.boss
+	call DoublesWildBossSlot
+	jr .load
+
+DoublesWildBossSlot:
+; a = the wild boss's slot: E1 in a double battle, the raid screen's in a raid.
+	ld a, [wRaidFlags]
+	and a
+	ld a, BATTLER_SLOT_E1
+	ret z
+	ld a, RAID_BOSS_SLOT
 	ret
 
 WildDoubleCaught:
@@ -1711,7 +1764,7 @@ WildBossDoublesSetup:
 	xor a
 	ld [wCurOTMon], a
 .e2_loaded
-	ld a, BATTLER_SLOT_E1
+	call DoublesWildBossSlot
 	call DoublesSwapIn
 	call SetEnemyTurn
 	farcall BossAura

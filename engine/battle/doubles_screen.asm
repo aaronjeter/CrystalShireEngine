@@ -189,12 +189,16 @@ DoublesEnterScreen:
 	hlcoord 1, 5
 	ld a, 9
 	farcall SlideBattlePicOut
-	; a triple battle has its own layout
+	; a triple battle and a raid have their own layouts
 	ld a, [wDoubleBattle]
 	cp BATTLE_TRIPLES
 	ld b, DOUBLES_LAYOUT_DOUBLES
 	jr nz, .got_layout
 	ld b, DOUBLES_LAYOUT_TRIPLES
+	ld a, [wRaidFlags]
+	and a
+	jr z, .got_layout
+	ld b, DOUBLES_LAYOUT_RAID
 .got_layout
 	ldh a, [hDoublesScreen]
 	and ~DOUBLES_LAYOUT_MASK
@@ -1084,6 +1088,44 @@ DoublesShowAreaPic:
 	pop af
 	jmp DoublesPlacePic
 
+DoublesDrawSmallPic::
+; Battle animations: if the pic of the battler in area a is a half-size one, draw it with
+; only its top c rows showing, at the bottom of its cell, and return carry. Preserves bc, de
+; and hl.
+	push hl
+	push de
+	push bc
+	ld b, a
+	ldh a, [hDoublesScreen]
+	and 1 << DOUBLES_SCREEN_F | DOUBLES_LAYOUT_MASK
+	cp 1 << DOUBLES_SCREEN_F | DOUBLES_LAYOUT_DOUBLES
+	jr z, .no
+	bit DOUBLES_SCREEN_F, a
+	jr z, .no
+	ld a, b
+	call DoublesAreaSlot
+	ld b, a
+	call DoublesGetGeometry
+	ld de, DSG_PIC_SIZE
+	add hl, de
+	ld a, [hl]
+	cp SMALL_PIC_SIZE
+	jr nz, .no
+	ld a, b
+	call DoublesPlacePic
+	pop bc
+	pop de
+	pop hl
+	scf
+	ret
+
+.no
+	pop bc
+	pop de
+	pop hl
+	and a
+	ret
+
 DoublesPlaceField:
 ; Rows 0-12: blank, then the pics on the screen.
 	hlcoord 0, 0
@@ -1458,6 +1500,12 @@ DoublesHUDKeyMatches:
 	or b
 	ld b, a
 	pop af
+	push af
+	call DoublesSlotBossGuard
+	jr nc, .no_guard
+	set 7, b
+.no_guard
+	pop af
 	call DoublesHUDKeyAddr
 	ldh a, [rSVBK]
 	push af
@@ -1521,6 +1569,29 @@ DoublesSlotBossPips:
 
 .none
 	xor a
+	ret
+
+DoublesSlotBossGuard:
+; Carry if slot a's battler is a wild boss that takes less damage than normal (boss_guard).
+; Preserves bc and de.
+	push bc
+	ld b, a
+	ld a, [wBossGuard]
+	cp BOSS_NO_GUARD
+	jr nc, .no
+	ld a, [wRaidFlags]
+	and a
+	jr z, .no
+	ld a, b
+	cp RAID_BOSS_SLOT
+	jr nz, .no
+	pop bc
+	scf
+	ret
+
+.no
+	pop bc
+	and a
 	ret
 
 DoublesMarkerFlag:
@@ -1693,7 +1764,7 @@ DoublesRenderHUD:
 	dec a
 	jr nz, .right_pips
 	pop de
-	jr .pips_done
+	jr .pips_done ; (the shield goes before them)
 .pips
 	and a
 	jr z, .pips_done
@@ -1705,6 +1776,20 @@ DoublesRenderHUD:
 	dec a
 	jr .pips
 .pips_done
+	; a raid boss with its guard up: a shield
+	ld a, [DSCR_HUDSLOT]
+	call DoublesSlotBossGuard
+	jr nc, .guard_done
+	push de
+	ld a, [DSCR_RIGHTX]
+	sub 5
+	ld [DSCR_RIGHTX], a
+	ld d, a
+	ld e, 0
+	ld a, '▼'
+	call DoublesTinyChar
+	pop de
+.guard_done
 	ld a, [DSCR_RIGHTX]
 	sub 3
 	sub d ; pixels for the name
@@ -2226,6 +2311,7 @@ DoublesTinyGlyph:
 	db "♀", 44
 	db ":", 45
 	db "■", 46
+	db "▼", 47
 	db "é", 4 ; E
 	db -1
 
@@ -3164,7 +3250,7 @@ DoublesPushScreen:
 	jmp CopyTilemapAtOnce
 
 DoublesTinyFont:
-; The 3x5 font of the HP boxes: A-Z, 0-9, / ▶ . - ' ? ! ♂ ♀ : ■. Each row is the top 3 bits.
+; The 3x5 font of the HP boxes: A-Z, 0-9, / ▶ . - ' ? ! ♂ ♀ : ■ ▼ (a shield). Each row is the top 3 bits.
 	db %01000000, %10100000, %11100000, %10100000, %10100000 ; A
 	db %11000000, %10100000, %11000000, %10100000, %11000000 ; B
 	db %01100000, %10000000, %10000000, %10000000, %01100000 ; C
@@ -3212,4 +3298,5 @@ DoublesTinyFont:
 	db %11100000, %10100000, %11100000, %01000000, %11100000 ; ♀
 	db %00000000, %01000000, %00000000, %01000000, %00000000 ; :
 	db %00000000, %01000000, %11100000, %01000000, %00000000 ; ■ (a boss's extra bar)
-	assert @ - DoublesTinyFont == 47 * 5
+	db %11100000, %11100000, %11100000, %11100000, %01000000 ; ▼: a shield (a raid boss's guard)
+	assert @ - DoublesTinyFont == 48 * 5

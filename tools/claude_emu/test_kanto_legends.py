@@ -197,10 +197,17 @@ def case_jynx():
     check('Seafoam 1F: the Jynx in the top-left corner starts a battle', met and 'Jynx' in name, f'battle={met} {name[:60]}')
 
 
+def talk_button(g):
+    """B through the text; A for Yes at a raid's "Are you ready?"."""
+    return 'A' if 'YES' in g.screen_text().upper() else 'B'
+
+
 def legend(name, mapname, x, y, flag, caught):
+    """Mewtwo's is a raid: beaten without a ball in the Pack, it's caught."""
+    raid = name == 'Mewtwo'
     g = setup()
     no_spawns(g, True)
-    g.set_party(BOLT, [('MASTER_BALL', 1)])
+    g.set_party(BOLT, [] if raid else [('MASTER_BALL', 1)])
     warp(g, mapname, x, y + 1)
     g.press('U', hold=2, after=30)
     check(f'{name}: there before the battle', not event_set(g, flag))
@@ -209,20 +216,20 @@ def legend(name, mapname, x, y, flag, caught):
         if g.in_battle():
             break
         g.frames(6)
-        g.press('B', hold=2, after=2)
+        g.press(talk_button(g), hold=2, after=2)
     to_menu(g)
     boss = g.rd('wBossID')
 
     def hook(g, turn):
         g.wr('wBossBarsLeft', 0)
-        if not caught:
+        if raid or not caught:
             g.wr('wEnemyMonHP', [0, 1])
     n0 = g.rd('wPartyCount')
-    HookBattle(g, [('ball',)] if caught else [('move', 0)] * 3, hook=hook).run()
+    HookBattle(g, [('ball',)] if caught and not raid else [('move', 0)] * 3, hook=hook).run()
     for _ in range(30):
         g.frames(10)
         g.press('A', hold=2, after=4)
-    check(f'{name}: a boss battle', boss == g.const('BOSS_' + name.upper()), str(boss))
+    check(f'{name}: a boss battle', boss == g.const(('BOSS_RAID_' if raid else 'BOSS_') + name.upper()), str(boss))
     if caught:
         check(f'{name}: caught -> in the party', g.rd('wPartyCount') == n0 + 1, f'party {n0}->{g.rd("wPartyCount")}')
     check(f'{name}: its flag is set after the battle', event_set(g, flag))
@@ -236,7 +243,7 @@ def legend(name, mapname, x, y, flag, caught):
                 g.frames(60)
                 return g.rd('wBossID') != 0
             g.frames(6)
-            g.press('B', hold=2, after=2)
+            g.press(talk_button(g), hold=2, after=2)
         return False
     check(f'{name}: gone on the next visit', not meets())
     bank, addr = g.sym['HallOfFameLevelcap']
@@ -294,7 +301,8 @@ def main():
                  ('Moltres', 'CINNABAR_VOLCANO_CRATER', 11, 6, 'EVENT_GOT_MOLTRES'),
                  ('Zapdos', 'ZAPDOS_ROOST', 13, 6, 'EVENT_GOT_ZAPDOS'),
                  ('Mewtwo', 'CERULEAN_CAVE_B1F', 17, 4, 'EVENT_GOT_MEWTWO')):
-        legend(*args, caught=False)
+        if args[0] != 'Mewtwo':
+            legend(*args, caught=False)
         legend(*args, caught=True)
     case_wild('SEAFOAM_ISLANDS_1F', 10, 12, ['ZUBAT', 'SEEL', 'SHELLDER', 'SLOWPOKE', 'GOLBAT', 'DEWGONG', 'SLOWBRO'])
     case_wild('CINNABAR_VOLCANO', 12, 13, ['PONYTA', 'SLUGMA', 'KOFFING', 'GROWLITHE', 'MAGBY', 'MAGMAR', 'RAPIDASH'])

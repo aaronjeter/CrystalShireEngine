@@ -9,6 +9,8 @@
 ;   instead (rWX = hWX - the line's SCX value); the background stays still;
 ; - an SCY effect moves the right pic: no window (it can't move up or down per line), so
 ;   both pics move, as before.
+; On the triples and raid screens only the raid boss's pic is moved by the window (its
+; place is E2's); for the half-size pics the whole lines move.
 ; DoublesAnimWindowOn starts it (BGEffect_DoublesLYRange), DoublesAnimWindowOff ends it (the
 ; effects' LCD resets, and the end of every battle animation).
 
@@ -57,6 +59,15 @@ DoublesAnimWindowOn::
 	ld b, 0
 	ld hl, wAreaSlots ; area = side in v1 (no ally hits)
 	add hl, bc
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	jr z, .layout_ok
+	cp DOUBLES_LAYOUT_RAID
+	ret nz
+	ld a, [hl]
+	cp RAID_BOSS_SLOT
+	ret nz
+.layout_ok
 	ld a, [hl]
 	bit 0, a
 	jr nz, .right

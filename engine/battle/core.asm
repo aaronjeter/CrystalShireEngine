@@ -1344,7 +1344,7 @@ ResidualDamage:
 	ld c, l
 .did_toxic
 
-	call SubtractHPFromUser
+	call SubtractResidualHP
 .did_psn_brn
 
 	call HasUserFainted
@@ -1366,7 +1366,7 @@ ResidualDamage:
 	call SwitchTurnCore
 
 	call GetEighthMaxHP
-	call SubtractHPFromUser
+	call SubtractResidualHP
 	farcall BigRootBoostOpponent ; the seeder heals more with a Big Root
 	ld a, $1
 	ldh [hBGMapMode], a
@@ -1387,7 +1387,7 @@ ResidualDamage:
 	ld de, ANIM_IN_NIGHTMARE
 	call Call_PlayBattleAnim_OnlyIfVisible
 	call GetQuarterMaxHP
-	call SubtractHPFromUser
+	call SubtractResidualHP
 	ld hl, HasANightmareText
 	call StdBattleTextbox
 .not_nightmare
@@ -1405,7 +1405,7 @@ ResidualDamage:
 	ld de, ANIM_IN_NIGHTMARE
 	call Call_PlayBattleAnim_OnlyIfVisible
 	call GetQuarterMaxHP
-	call SubtractHPFromUser
+	call SubtractResidualHP
 	ld hl, HurtByCurseText
 	call StdBattleTextbox
 
@@ -1539,7 +1539,7 @@ HandleWrap:
 .skip_anim
 	call GetSixteenthMaxHP
 	farcall BindingBandDamage
-	call SubtractHPFromUser
+	call SubtractResidualHP
 	ld hl, BattleText_UsersHurtByStringBuffer1
 	jr .print_text
 
@@ -2183,7 +2183,7 @@ HandleWeather:
 	ret c
 
 	call GetEighthMaxHP
-	call SubtractHPFromUser
+	call SubtractResidualHP
 
 	ld hl, SandstormHitsText
 	jmp StdBattleTextbox
@@ -2221,7 +2221,7 @@ RoughSkinDamage:
 	ret c
 	farcall AbilityPopupTarget
 	call GetEighthMaxHP
-	call SubtractHPFromUser
+	call SubtractResidualHP
 	ld hl, RoughSkinText
 	jmp StdBattleTextboxHidePopup
 
@@ -2238,6 +2238,10 @@ SubtractHPFromTarget:
 	call SubtractHP
 	jmp UpdateHPBar
 
+SubtractResidualHP:
+; The user loses bc HP to a status, the weather, a trap or a foe's ability or item: less if
+; it's a boss with its guard up (boss_guard).
+	farcall BossGuardResidual
 SubtractHPFromUser:
 ; Subtract HP from mon
 	call SubtractHP
@@ -6239,7 +6243,8 @@ LoadEnemyMon::
 	call CheckWildDouble
 	jr c, .wild_double
 	farcall _LoadEnemyMon
-	farjp SetEnemyMonAbility
+	farcall SetEnemyMonAbility
+	farjp BossSetAbility
 
 .wild_double
 ; both foes are in the OT party (InitWildDouble): loaded like a trainer's, with their wild data
@@ -6249,6 +6254,7 @@ LoadEnemyMon::
 	farcall SetEnemyMonAbility
 	ld a, WILD_BATTLE
 	ld [wBattleMode], a
+	farcall BossSetAbility
 	farjp LoadWildDoubleGlobals
 
 BattleWinSlideInEnemyTrainerFrontpic:

@@ -1,4 +1,9 @@
 _DoItemEffect::
+	ld a, [wRaidFlags]
+	bit RAID_CATCH_F, a
+	jr z, .use
+	farjp BossPickBall ; only picking a ball for a beaten raid boss
+.use
 	ld a, [wCurItem]
 	ld [wNamedObjectIndex], a
 	call GetItemName

@@ -30,8 +30,8 @@ InitWildDouble::
 	jp SetWildDoubleByte
 
 .BossDouble:
-; A wild boss whose record has BOSS_DOUBLE: a double battle with the boss alone, the OT
-; party's only Pokémon (its allies come with boss_call). Carry if so. Preserves bc.
+; A wild boss whose record has BOSS_DOUBLE or BOSS_RAID: a double battle or a raid with the
+; boss alone, the OT party's only Pokémon (its allies come with boss_call). Carry if so. Preserves bc.
 	ld a, [wBossID]
 	and a
 	ret z
@@ -58,7 +58,14 @@ InitWildDouble::
 	xor a
 	ld [wOTPartyMonNicknames], a
 	ld [wBossSlot], a
-	inc a
+	farcall BossDoubleRecord
+	and BOSS_RAID
+	ld a, 1
+	jr z, .got_style
+	ld a, RAID_BATTLE
+	ld [wRaidFlags], a
+	ld a, BATTLE_TRIPLES
+.got_style
 	ld [wDoubleBattle], a
 	pop bc
 	scf
@@ -358,7 +365,7 @@ TakeWildDoublePartnerObject::
 	ret
 
 WildDoubleBossCall::
-; boss_call, in a wild boss double battle (BOSS_DOUBLE): the boss calls an ally. bc = its
+; boss_call, in a wild boss double battle or raid (BOSS_DOUBLE, BOSS_RAID): the boss calls an ally. bc = its
 ; species (0: one of the map's wild Pokémon); d = its level (over wWildLevel, as with
 ; loadwildmon; for the map's: levels below the boss, 0: the map's own level). It's made
 ; like any wild Pokémon and added to the OT party; the end of the turn sends it into the
@@ -439,7 +446,12 @@ WildDoubleBossCall::
 	ld [wDoubleBattle], a
 	ld [wWildSpawnBattle], a
 	farcall LoadEnemyMon
+	ld a, [wRaidFlags]
+	and a
 	ld a, 1
+	jr z, .got_style
+	ld a, BATTLE_TRIPLES
+.got_style
 	ld [wDoubleBattle], a
 	ld a, NUZLOCKE_NO_RULE ; (it can't be caught)
 	ld [wNuzlockeEncounter], a

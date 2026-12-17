@@ -330,8 +330,7 @@ BattleBGEffect_HideMon:
 	lb bc, 6, 6
 	xor a
 .got_pointer
-	call BGEffect_ShiftPicCoord
-	call ClearBox
+	call BGEffect_ClearPic
 	pop bc
 	xor a
 	ldh [hBGMapThird], a
@@ -624,8 +623,7 @@ BattleBGEffect_RemoveMon:
 	lb bc, 6, 6
 	xor a
 .got_box
-	call BGEffect_ShiftPicCoord
-	call ClearBox
+	call BGEffect_ClearPic
 	pop bc
 	ld hl, BG_EFFECT_STRUCT_PARAM
 	add hl, bc
@@ -763,6 +761,11 @@ BattleBGEffect_RunPicResizeScript:
 ; get dims
 	push bc
 	inc hl
+	inc hl
+	ld a, [hld]
+	ld c, SMALL_PIC_SIZE ; (no rows left)
+	call .SmallPic
+	jr c, .cleared
 	ld a, [hli]
 	ld b, a
 	and $f
@@ -775,8 +778,23 @@ BattleBGEffect_RunPicResizeScript:
 	ld a, [hl]
 	call .GetCoord
 	call ClearBox
+.cleared
 	pop bc
 	ret
+
+.SmallPic:
+; a = .Coords entry, c = the rows missing. If that pic is a half-size one (the triples and
+; raid screens), draw it like that and return carry. Preserves hl.
+	ld b, 0
+	cp 3 ; the enemy's pic?
+	jr c, .got_area
+	inc b
+.got_area
+	ld a, SMALL_PIC_SIZE
+	sub c
+	ld c, a
+	ld a, b
+	farjp DoublesDrawSmallPic
 
 .GetCoord:
 ; hl = the tilemap address of .Coords entry a, moved to the pic's slot on the double
@@ -797,6 +815,18 @@ BattleBGEffect_RunPicResizeScript:
 	jmp BGEffect_ShiftPicCoord
 
 .PlaceGraphic:
+; a half-size pic loses a row with each smaller size
+	push bc
+	ld a, [hl]
+	ld c, a
+	sub 3
+	jr c, .got_size
+	ld c, a
+.got_size
+	ld a, [hl]
+	call .SmallPic
+	pop bc
+	ret c
 ; get dims
 	push bc
 	push hl
@@ -2916,6 +2946,17 @@ BGEffect_DisplaceLYOverridesBackup:
 	jr nz, .loop2
 	ret
 
+BGEffect_ClearPic:
+; Clear the pic of the battler in area a (0: the player's, 1: the enemy's); hl, bc = where
+; singles draws it and its size. Clobbers everything.
+	push bc
+	ld c, 0
+	farcall DoublesDrawSmallPic
+	pop bc
+	ret c
+	call BGEffect_ShiftPicCoord
+	jmp ClearBox
+
 BGEffect_ShiftPicCoord:
 ; hl += how far the pic of the battler in area a (0: the player's, 1: the enemy's) is from
 ; where singles draws it (BGEffect_DoublesPicShift). Preserves bc.
@@ -2946,6 +2987,13 @@ BGEffect_DoublesPicShift:
 	assert HIGH(wAreaSlots) == HIGH(wAreaSlots + 1)
 	ld a, [hl] ; the slot
 	ld l, a
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	jr z, .got_slot
+	; the triples and raid screens: the raid boss's is the only full-size pic
+	ld l, BATTLER_SLOT_P3 + 1
+.got_slot
+	ld a, l
 	add a
 	add l
 	ld hl, .Shifts
@@ -2970,7 +3018,9 @@ BGEffect_DoublesPicShift:
 	db $31 - $31 ; BATTLER_SLOT_P1
 	dw (7 - 6) * SCREEN_WIDTH + (6 - 2)
 	db $dc - $31 ; BATTLER_SLOT_P2
-	ds 2 * 3, 0 ; BATTLER_SLOT_P3, slot 3
+	ds 3, 0 ; BATTLER_SLOT_P3
+	dw (0 - 0) * SCREEN_WIDTH + (13 - 12)
+	db $00 - $00 ; (not a slot) the raid boss's pic (RaidSlotGeometry)
 	dw (0 - 0) * SCREEN_WIDTH + (6 - 12)
 	db $00 - $00 ; BATTLER_SLOT_E1
 	dw (0 - 0) * SCREEN_WIDTH + (13 - 12)

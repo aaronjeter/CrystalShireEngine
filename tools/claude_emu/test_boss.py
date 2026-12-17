@@ -635,7 +635,7 @@ ENCOUNTERS = [
     ('ZAPDOS_ROOST', 13, 7, 'ZapdosRoostZapdosScript', 'BOSS_ZAPDOS', 'BATTLETYPE_TRAP', []),
     ('SEAFOAM_ISLANDS_B1F', 5, 6, 'SeafoamIslandsB1FArticunoScript', 'BOSS_ARTICUNO', 'BATTLETYPE_TRAP', []),
     ('CINNABAR_VOLCANO_CRATER', 11, 7, 'CinnabarVolcanoCraterMoltresScript', 'BOSS_MOLTRES', 'BATTLETYPE_TRAP', []),
-    ('CERULEAN_CAVE_B1F', 17, 5, 'CeruleanCaveB1FMewtwoScript', 'BOSS_MEWTWO', 'BATTLETYPE_TRAP', []),
+    ('CERULEAN_CAVE_B1F', 17, 5, 'CeruleanCaveB1FMewtwoScript', 'BOSS_RAID_MEWTWO', 'BATTLETYPE_TRAP', []),
     ('CAVE_OF_ORIGIN_DEPTHS', 13, 14, 'KyogreScript', 'BOSS_KYOGRE', 'BATTLETYPE_TRAP', []),
     ('MT_CHIMNEY_CHAMBER', 9, 8, 'GroudonScript', 'BOSS_GROUDON', 'BATTLETYPE_TRAP', []),
     ('MOLTRES_LAIR', 20, 1, 'MoltresLair_Entei', 'BOSS_ENTEI', 'BATTLETYPE_TRAP', ['EVENT_RELEASED_THE_BEASTS']),
@@ -656,7 +656,8 @@ def case_encounter(i, hard=NORMAL):
         if g.in_battle():
             break
         g.frames(6)
-        g.press('B', hold=2, after=2)
+        # (a raid's "Are you ready?": Yes)
+        g.press('A' if 'YES' in g.screen_text().upper() else 'B', hold=2, after=2)
     try:
         to_menu(g)
     except RuntimeError as e:

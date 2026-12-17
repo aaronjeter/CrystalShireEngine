@@ -923,3 +923,8 @@ INCLUDE "engine/battle/small_pics.asm"
 SECTION "Battle Command Pointers", ROMX
 
 INCLUDE "data/battle/effect_command_pointers.asm"
+
+
+SECTION "Raid Battles", ROMX
+
+INCLUDE "engine/battle/raid.asm"

@@ -302,6 +302,7 @@ DEF TERRAIN_TURNS EQU 5 ; with the turn it starts
 	const BATTLEPLAYERACTION_USEITEM
 	const BATTLEPLAYERACTION_SWITCH
 	const BATTLEPLAYERACTION_BACK_TO_MENU ; a ball bounced off a boss: the battle menu again, no turn used
+	const BATTLEPLAYERACTION_BOSS_EXTRA ; in wBattleActions: an empty slot's entry is the raid boss's extra action
 
 ; wBattleResult
 	const_def

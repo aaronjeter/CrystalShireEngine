@@ -437,7 +437,7 @@ RockyHelmetDamage:
 	jr nz, .got_damage
 	inc c
 .got_damage
-	farcall SubtractHPFromUser
+	farcall SubtractResidualHP
 	ld hl, RockyHelmetText
 	jmp StdBattleTextbox
 

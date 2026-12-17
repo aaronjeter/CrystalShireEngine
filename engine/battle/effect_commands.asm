@@ -1020,6 +1020,10 @@ BattleCommand_DoTurn:
 	and 1 << SUBSTATUS_IN_LOOP | 1 << SUBSTATUS_RAMPAGE | 1 << SUBSTATUS_BIDE
 	ret nz
 
+	ld a, [wRaidFlags]
+	bit RAID_BREAK_MOVE_F, a
+	ret nz ; a raid boss's break attack: no PP
+
 	call .consume_pp
 	ld a, b
 	and a
@@ -1074,6 +1078,11 @@ BattleCommand_DoTurn:
 	ret
 
 .wild
+; (a raid boss's moves needn't be its own, boss_moves: wWildMonPP is left alone)
+	ld a, [wRaidFlags]
+	and a
+	ld b, 0 ; (PP left)
+	ret nz
 	ld hl, wEnemyMonMoves
 	ld a, [wCurEnemyMoveNum]
 	ld e, a
@@ -2381,6 +2390,7 @@ BattleCommand_FailureText:
 	dw -1
 
 BattleCommand_ApplyDamage:
+	farcall BossGuardMove
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVar
 	bit SUBSTATUS_ENDURE, a

@@ -15,14 +15,21 @@ CeruleanCaveB1FMewtwoScript:
 	cry MEWTWO
 	opentext
 	writetext CeruleanCaveB1FMewtwoText
-	waitbutton
+	promptbutton
+	writetext CeruleanCaveB1FRaidText
+	yesorno
+	iffalse .not_yet
 	closetext
 	loadwildmon MEWTWO, 14
-	loadboss BOSS_MEWTWO
+	loadboss BOSS_RAID_MEWTWO
 	startbattle
 	reloadmapafterbattle
 	setevent EVENT_GOT_MEWTWO
 	disappear CERULEANCAVEB1F_MEWTWO
+	end
+
+.not_yet
+	closetext
 	end
 
 CeruleanCaveB1FMewtwoText:
@@ -32,6 +39,14 @@ CeruleanCaveB1FMewtwoText:
 
 	para "A worthy"
 	line "challenge!"
+	done
+
+CeruleanCaveB1FRaidText:
+	text "Your first three"
+	line "#MON will face"
+	cont "it together."
+
+	para "Are you ready?"
 	done
 
 CeruleanCaveB1F_MapEvents:
