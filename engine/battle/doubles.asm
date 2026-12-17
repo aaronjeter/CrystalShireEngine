@@ -396,7 +396,10 @@ DoublesAIChooseMoves:
 ; Each enemy battler chooses a move and a target (DoublesAIChooseMove, the doubles AI).
 	xor a
 	ld [wDoublesAIDoomed], a
-	ld [wDoublesAIPlanSlot], a
+	ld hl, wDoublesAIPlan
+rept BATTLER_SIDE_SLOTS
+	ld [hli], a
+endr
 	ld c, BATTLER_SLOT_E1
 .loop
 	ld a, c
@@ -1193,7 +1196,7 @@ DoublesSpreadPasses:
 	call .next_pass
 	ret c
 	push de
-	farcall CrossLoadSlot
+	farcall CrossLoadAlly
 	call .pass
 	farcall EndCrossLoad
 	pop de
@@ -1330,7 +1333,7 @@ DoublesLoadTarget:
 	pop bc
 	jr c, .no_target
 	ld a, b
-	farcall CrossLoadSlot
+	farcall CrossLoadAlly
 	and a
 	ret
 
@@ -2007,7 +2010,7 @@ DoublesLoadOpposite:
 
 .ally
 	pop af
-	farjp CrossLoadSlot
+	farjp CrossLoadAlly
 
 DoublesSetTurn:
 ; hBattleTurn = the side of slot c. Preserves bc, de and hl.

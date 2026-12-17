@@ -657,11 +657,18 @@ wDoublesSpreadPower:: db ; Magnitude's power, kept for the later passes
 ; Double battle screen (engine/battle/doubles_screen.asm)
 wDoublesShown:: db ; mask of the slots whose pic is on the screen
 wDoublesChooser:: db ; slot + 1 of the player's battler choosing (marked in its HP box); 0: none
+UNION
 wDoublesHUDName:: ds MON_NAME_LENGTH ; the HP box being drawn: nickname,
 wDoublesHUDLevel:: db ; level,
 wDoublesHUDStatus:: ds 2 ; status,
 wDoublesHUDHP:: dw ; HP (big-endian),
 wDoublesHUDMaxHP:: dw ; max HP (big-endian)
+NEXTU
+; The doubles AI's choice (engine/battle/ai/doubles_ai.asm): no HP box is drawn while it's worked out
+wDoublesAIScores:: ds NUM_DOUBLES_AI_CHOICES ; each move against foe A, foe B, foe C (lower is better; $ff: not a choice)
+wDoublesAIFoes:: ds BATTLER_SIDE_SLOTS ; foe A (the opposite slot, or another foe), foe B, foe C (their slots; $ff: none)
+wDoublesAIFoesEnd::
+ENDU
 UNION
 wDoublesScratch:: ds 21 ; doubles_screen.asm's temporaries
 NEXTU
@@ -692,20 +699,19 @@ wDoublesOrderKeys:: ds NUM_BATTLERS * 4
 ENDU
 wDoublesAnimMap:: ds 5 ; DANIM_*: battle animation objects' shift (engine/battle_anims/doubles_anims.asm)
 wDoublesAnimWindow:: db ; DOUBLES_WINDOW_* flags: a per-line effect's partner pic is on the window (engine/battle_anims/doubles_window.asm)
-; The doubles AI's choice (engine/battle/ai/doubles_ai.asm)
-wDoublesAIScores:: ds 2 * NUM_MOVES ; each move against foe A, then foe B (lower is better; $ff: not a choice)
-wDoublesAIFoes:: ds 2 ; foe A (the opposite slot, or the only foe), foe B ($ff: none)
-wDoublesAIHits:: db ; bits 0-3: the move damages foe A; bits 4-7: foe B
-wDoublesAIKOs:: db ; bits 0-3: the move should knock out foe A; bits 4-7: foe B
-wDoublesAIDamaging:: db ; bits 0-3: a damaging move (power > 0) against foe A; bits 4-7: foe B
-wDoublesAIBase:: db ; the foe being scored: 0 (foe A) or NUM_MOVES (foe B)
+; The doubles AI's choice (engine/battle/ai/doubles_ai.asm), with the scores above. Flags by
+; choice (move + 4 * foe): bits 0-3 foe A, 4-7 foe B, then bits 0-3 of the next byte foe C
+wDoublesAIDamage:: ds NUM_DOUBLES_AI_CHOICES ; each choice's damage, halved (255 at most)
+wDoublesAIHits:: ds 2 ; choices: the move damages the foe
+wDoublesAIKOs:: ds 2 ; choices: the move should knock out the foe
+wDoublesAIFocus:: ds 2 ; choices: with the planned attacks, the move should knock out the foe
+wDoublesAIDamaging:: db ; bit = move: a damaging move (power > 0)
 wDoublesAIUntargeted:: db ; bit = move: one choice that isn't aimed at a foe (spread, self, field)
-wDoublesAIDoomed:: db ; mask of the player's slots an earlier enemy's move should knock out this turn
-wDoublesAIPlanSlot:: db ; mask of the player's slot an earlier enemy's single-target attack aims at this turn (not a knockout)
-wDoublesAIPlanDamage:: db ; that attack's damage, halved (255 at most)
-wDoublesAIDamage:: ds 2 * NUM_MOVES ; each move's damage on foe A, then foe B, halved (255 at most)
-wDoublesAIFocus:: db ; bits 0-3: with the planned attack, the move should knock out foe A; bits 4-7: foe B
-wDoublesAIGuarded:: db ; bit 0: foe A may use Protect (seen using it, not used last turn); bit 1: foe B
+wDoublesAIGuarded:: db ; bit 0: foe A may use Protect (seen using it, not used last turn); bit 1: foe B; bit 2: foe C
+wDoublesAIDamageEnd::
+wDoublesAIBase:: db ; the foe being scored, as its first choice: 0, NUM_MOVES or 2 * NUM_MOVES
+wDoublesAIDoomed:: db ; mask of the player's slots the earlier enemies' moves should knock out this turn
+wDoublesAIPlan:: ds BATTLER_SIDE_SLOTS ; by the player's slot: the damage of the earlier enemies' single-target attacks aimed at it this turn, halved (255 at most)
 wDoublesAIThreat:: db ; the fewest hits a foe needs to knock the choosing enemy out
 wDoublesAISelf:: db ; the choosing enemy's slot
 ; Knock Off: party mons whose held item is suppressed for the rest of the battle

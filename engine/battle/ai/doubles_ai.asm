@@ -1,21 +1,22 @@
-; The doubles AI (double battles phase 6), in Battle Core 2 (bank $7e).
+; The doubles AI (double battles phase 6; three foes and two allies since Dec 16, 2026), in
+; Battle Core 2 (bank $7e). "Choices" are move + 4 * foe, foe A, B, C being the foes out.
 ; Each enemy battler scores its moves against each foe with the trainer class's usual
 ; scoring layers (AIScoreMoves), then a small doubles layer adjusts the move/target pairs:
-; - spread moves (BOTH_FOES, ALL_OTHERS) get the average of both foes' scores, -1 when
-;   they would damage both;
+; - spread moves (BOTH_FOES, ALL_OTHERS) get the average of the foes' scores, -1 for each
+;   foe after the first that they would damage;
 ; - a single-target move that should knock its target out gets -2;
-; - a single-target move aimed at a foe an earlier enemy's move should knock out this turn
-;   gets +DOUBLES_AI_OVERKILL (no overkill; above AI_PLAN's knockout bonus);
+; - a single-target move aimed at a foe that the earlier enemies' moves should knock out this
+;   turn gets +DOUBLES_AI_OVERKILL (no overkill; above AI_PLAN's knockout bonus);
 ; - a damaging move that would do no damage to a foe gets +10 for that foe;
-; - a move that also hits this battler's partner (ALL_OTHERS) and would damage it gets
-;   +DOUBLES_AI_ALLY_HIT, unless it should knock a foe out and leave the partner standing;
-; - focus fire: a single-target move that should knock out the foe an earlier enemy's attack
-;   aims at, with that attack's damage, gets -DOUBLES_AI_FOCUS_BONUS;
+; - a move that also hits this battler's allies (ALL_OTHERS) gets +DOUBLES_AI_ALLY_HIT for
+;   each one it would damage, unless it should knock a foe out and leave that ally standing;
+; - focus fire: a single-target move that should knock out a foe the earlier enemies' attacks
+;   aim at, with those attacks' damage, gets -DOUBLES_AI_FOCUS_BONUS;
 ; - a single-target move aimed at a foe that may use Protect (seen using Protect or Detect,
-;   and didn't use it last turn) gets +DOUBLES_AI_PROTECT_RISK while the other foe is out;
+;   and didn't use it last turn) gets +DOUBLES_AI_PROTECT_RISK while another foe is out;
 ; - Protect, Detect and Endure right after this battler used one get +DOUBLES_AI_PROTECT_AGAIN
 ;   (they would likely fail); Protect and Detect get -DOUBLES_AI_PROTECT_BONUS when a foe
-;   should knock this battler out in one hit and its partner is out to act.
+;   should knock this battler out in one hit and an ally is out to act.
 ; The lowest score wins, with random ties, as in singles.
 
 DEF DOUBLES_AI_SPREAD_BONUS  EQU 1
@@ -42,52 +43,50 @@ DoublesAIChooseMove:
 	farcall CheckEnemyLockedIn
 	ret nz
 
-; foe A: the opposite slot, or another foe; foe B: another foe if one is out (a triple
-; battle's third foe isn't weighed)
-	ld a, c
+	ld hl, wDoublesAIScores
+	ld bc, wDoublesAIFoesEnd - wDoublesAIScores
+	ld a, $ff
+	ld [wDoublesAIThreat], a
+	rst ByteFill
+	ld hl, wDoublesAIDamage
+	ld bc, wDoublesAIDamageEnd - wDoublesAIDamage
+	xor a
+	rst ByteFill
+
+; foe A: the opposite slot, or another foe; foes B and C: the others out
+	ld a, [wDoublesAISelf]
 	slot_opposite
-	call .IsSlotEmpty
+	call DoublesAIIsSlotEmpty
 	jr z, .got_foe_a
 	farcall FirstOtherSlot
 	ret c ; no foe out
 .got_foe_a
-	ld [wDoublesAIFoes], a
-	farcall FirstOtherSlot
-	jr nc, .got_foe_b
-	ld a, $ff
-.got_foe_b
-	ld [wDoublesAIFoes + 1], a
+	ld hl, wDoublesAIFoes
+	ld [hli], a
+	farcall OtherSideSlots
+	ld a, b
+	call DoublesAIIsSlotEmpty
+	jr nz, .no_next_foe
+	ld [hli], a
+.no_next_foe
+	ld a, c
+	call DoublesAIIsSlotEmpty
+	jr nz, .got_foes
+	ld [hl], a
+.got_foes
 
-	ld hl, wDoublesAIScores
-	ld bc, 2 * NUM_MOVES
-	ld a, $ff
-	rst ByteFill
-	ld hl, wDoublesAIDamage
-	ld bc, 2 * NUM_MOVES
+; score against each foe
 	xor a
-	rst ByteFill
-	ld [wDoublesAIHits], a
-	ld [wDoublesAIKOs], a
-	ld [wDoublesAIDamaging], a
-	ld [wDoublesAIUntargeted], a
-	ld [wDoublesAIFocus], a
-	ld [wDoublesAIGuarded], a
-	dec a
-	ld [wDoublesAIThreat], a
-	xor a
-
-; score against foe A, then foe B
+.foe_loop
 	ld [wDoublesAIBase], a
-	ld a, [wDoublesAIFoes]
-	call DoublesAIScoreFoe
-	ld a, [wDoublesAIFoes + 1]
+	call DoublesAIChoiceFoe
 	cp $ff
 	jr z, .scored
-	push af
-	ld a, NUM_MOVES
-	ld [wDoublesAIBase], a
-	pop af
 	call DoublesAIScoreFoe
+	ld a, [wDoublesAIBase]
+	add NUM_MOVES
+	cp NUM_DOUBLES_AI_CHOICES
+	jr nz, .foe_loop
 .scored
 	call DoublesAINoEffect
 	call DoublesAITargetTypes
@@ -106,76 +105,97 @@ DoublesAIChooseMove:
 	add hl, de
 	ld a, [hl]
 	ld [wCurEnemyMove], a
-	ld hl, wDoublesAIFoes
-	bit 2, c ; foe B?
-	jr z, .got_target
-	inc hl
-.got_target
-	ld a, [hl]
-	call .SlotMask
+	ld a, c
+	call DoublesAIChoiceFoe
+	ld b, a ; the foe's slot
+	call DoublesAISlotMask
 	ld [wEnemyBattlerLinks + BATTLER_LINK_TARGET], a
-	ld b, a
 
-; Heal Pulse, Coaching and Aromatic Mist are for its partner
-	ld a, [wCurEnemyMove]
-	ld l, a
-	ld a, MOVE_EFFECT
-	call GetMoveAttribute
-	farcall HelpsItsTarget
-	jr nc, .not_heal
-	ld a, [wDoublesAISelf]
-	slot_partner
-	call .IsSlotEmpty
-	jr nz, .not_heal
-	call .SlotMask
+; a move that helps an ally (Heal Pulse, Coaching...) is for that ally
+	push bc
+	call AISupportMoveAlly
+	ld a, c
+	pop bc
+	jr c, .not_ally
+	call DoublesAISlotMask
 	ld [wEnemyBattlerLinks + BATTLER_LINK_TARGET], a
 	ret
-.not_heal
+.not_ally
 
-; a single-target move that should knock its target out: the other enemy leaves that foe be
+; a single-target move that should knock its target out, by itself or with the earlier
+; enemies' attacks: the next enemies leave that foe be
 	ld a, c
-	call .ChoiceBit ; a = the choice's bit in wDoublesAIKOs, e = the move's bit
-	ld d, a
-	ld a, [wDoublesAIUntargeted]
-	and e
+	and NUM_MOVES - 1
+	call DoublesAIMoveBit
+	ld hl, wDoublesAIUntargeted
+	and [hl]
 	ret nz
-	ld a, [wDoublesAIKOs]
-	and d
+	ld hl, wDoublesAIKOs
+	call DoublesAITestChoice
+	jr nz, .doomed
+	ld hl, wDoublesAIFocus
+	call DoublesAITestChoice
 	jr z, .plan
-	ld a, [wDoublesAIDoomed]
-	or b
-	ld [wDoublesAIDoomed], a
+.doomed
+	ld a, b
+	call DoublesAISlotMask
+	ld hl, wDoublesAIDoomed
+	or [hl]
+	ld [hl], a
 	ret
 
 .plan
-; a single-target attack that won't knock its target out: the next enemy may join in
-	ld a, [wDoublesAIHits]
-	and d
-	ret z
+; a single-target attack that won't: its damage is added to the planned damage on its target
+	push bc
 	ld hl, wDoublesAIDamage
-	ld e, c
-	ld d, 0
-	add hl, de
+	ld b, 0
+	add hl, bc
 	ld a, [hl]
-	ld [wDoublesAIPlanDamage], a
-	ld a, b
-	ld [wDoublesAIPlanSlot], a
+	pop bc
+	ld c, b
+	ld b, 0
+	ld hl, wDoublesAIPlan
+	add hl, bc
+	add [hl]
+	jr nc, .plan_ok
+	ld a, $ff
+.plan_ok
+	ld [hl], a
 	ret
 
-.ChoiceBit:
-; a = the bit of choice a (0-7: move + 4 * foe) in wDoublesAIHits/KOs; e = the move's bit.
-	push af
-	and NUM_MOVES - 1
-	call .MoveBit
-	ld e, a
-	pop af
-	bit 2, a
-	ld a, e
-	ret z
-	swap a
+DoublesAIChoiceFoe:
+; a = choice -> a = its foe's slot ($ff: none). Preserves bc, de and hl.
+	push hl
+	rrca
+	rrca
+	assert NUM_MOVES == 4
+	and %11
+	add LOW(wDoublesAIFoes)
+	ld l, a
+	adc HIGH(wDoublesAIFoes)
+	sub l
+	ld h, a
+	ld a, [hl]
+	pop hl
 	ret
 
-.MoveBit:
+DoublesAITestChoice:
+; nz if choice c's bit is set in the flags at hl (wDoublesAIHits, KOs, Focus). Preserves bc
+; and de.
+	ld a, c
+	call DoublesAIChoiceBit
+	and [hl]
+	ret
+
+DoublesAIChoiceBit:
+; a = choice, hl = flags -> hl = the byte, a = the bit. Preserves bc and de.
+	cp 8
+	jr c, DoublesAIMoveBit
+	inc hl
+	sub 8
+	; fallthrough
+
+DoublesAIMoveBit:
 ; a = 1 << a (0-7). Preserves bc, de and hl.
 	push bc
 	inc a
@@ -189,16 +209,16 @@ DoublesAIChooseMove:
 	pop bc
 	ret
 
-.SlotMask:
+DoublesAISlotMask:
 ; a = 1 << slot a. Preserves bc, de and hl.
 	slot_bits
-	jr .MoveBit
+	jr DoublesAIMoveBit
 
-.IsSlotEmpty:
+DoublesAIIsSlotEmpty:
 ; nz if slot a has no battler. Preserves a, bc, de and hl.
 	push bc
 	ld c, a
-	call .SlotMask
+	call DoublesAISlotMask
 	ld b, a
 	ld a, [wEmptyBattlerSlots]
 	and b
@@ -206,18 +226,89 @@ DoublesAIChooseMove:
 	pop bc
 	ret
 
+DoublesAICountFoes:
+; a = how many foes' bits are set for move c in the flags at hl (z if none). Preserves bc
+; and de.
+	push bc
+	ld a, c
+	call DoublesAIMoveBit
+	ld b, a ; foe A, foe C
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld c, 0
+	and b
+	jr z, .not_a
+	inc c
+.not_a
+	ld a, h
+	and b
+	jr z, .not_c
+	inc c
+.not_c
+	swap b
+	ld a, l
+	and b
+	jr z, .not_b
+	inc c
+.not_b
+	ld a, c
+	and a
+	pop bc
+	ret
+
+DoublesAIScoreAddr:
+; hl = choice a's score. Preserves bc and de.
+	add LOW(wDoublesAIScores)
+	ld l, a
+	adc HIGH(wDoublesAIScores)
+	sub l
+	ld h, a
+	ret
+
+DoublesAIAdjust:
+; [hl] += d (signed), within 0..$fe; $ff (not a choice) stays. Preserves bc, de and hl.
+	ld a, [hl]
+	cp $ff
+	ret z
+	bit 7, d
+	jr nz, .minus
+	add d
+	jr c, .cap
+	cp $ff
+	jr c, .store
+.cap
+	ld a, $fe
+	jr .store
+.minus
+	add d
+	jr c, .store ; no borrow
+	xor a
+.store
+	ld [hl], a
+	ret
+
+DoublesAIMoveDamage:
+; wCurDamage = the damage of wEnemyMoveStruct's move on the battler in the player's area (a
+; triple battle's spread moves do less); z if none. Clobbers everything.
+; (0 against an ability that makes the target immune or absorbs it: AIDamageCalc)
+	farcall AIDamageCalc
+	farcall AISpreadDamage
+	ld hl, wCurDamage
+	ld a, [hli]
+	or [hl]
+	ret
+
 DoublesAIScoreFoe:
 ; Load the player's battler in slot a and score the loaded enemy's moves against it into
-; wDoublesAIScores + [wDoublesAIBase] ($fe at most), with its bits in wDoublesAIDamaging,
-; wDoublesAIHits, wDoublesAIKOs and wDoublesAIFocus, each move's damage in wDoublesAIDamage,
-; its threat in wDoublesAIThreat and whether it may Protect in wDoublesAIGuarded.
+; wDoublesAIScores + [wDoublesAIBase] ($fe at most), with its bits in wDoublesAIHits,
+; wDoublesAIKOs and wDoublesAIFocus, each move's damage in wDoublesAIDamage, its threat in
+; wDoublesAIThreat and whether it may Protect in wDoublesAIGuarded. wDoublesAIDamaging gets
+; the damaging moves.
 	farcall SwapInBattlerSlot
 	farcall AIScoreMoves
-	ld hl, wDoublesAIBase
-	ld e, [hl]
-	ld d, 0
-	ld hl, wDoublesAIScores
-	add hl, de
+	ld a, [wDoublesAIBase]
+	call DoublesAIScoreAddr
 	ld d, h
 	ld e, l
 	ld hl, wEnemyAIMoveScores
@@ -268,11 +359,9 @@ DoublesAIScoreFoe:
 
 .guarded
 	ld a, [wDoublesAIBase]
-	and a
-	ld a, 1 ; foe A
-	jr z, .guard_bit
-	add a ; foe B
-.guard_bit
+	rrca
+	rrca
+	call DoublesAIMoveBit
 	ld hl, wDoublesAIGuarded
 	or [hl]
 	ld [hl], a
@@ -293,8 +382,12 @@ DoublesAIScoreFoe:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jr z, .next
-	ld de, wDoublesAIDamaging
-	call .SetBit
+	ld hl, sp + 0 ; c of the pushed bc: the move
+	ld a, [hl]
+	call DoublesAIMoveBit
+	ld hl, wDoublesAIDamaging
+	or [hl]
+	ld [hl], a
 	; drawn away by the foe's ally (Lightning Rod, Storm Drain)
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
 	ld e, a
@@ -303,14 +396,9 @@ DoublesAIScoreFoe:
 	farcall RedirectTargetSlot
 	cp d
 	jr nz, .next
-	; (0 against an ability that makes the foe immune or absorbs it: AIDamageCalc)
-	farcall AIDamageCalc
-	ld a, [wCurDamage]
-	ld b, a
-	ld a, [wCurDamage + 1]
-	or b
+	call DoublesAIMoveDamage
 	jr z, .next
-	; its damage, halved and capped, for the next enemy's focus fire
+	; its damage, halved and capped, for the next enemies' focus fire
 	ld hl, sp + 0 ; c of the pushed bc: the move
 	ld a, [wDoublesAIBase]
 	add [hl]
@@ -350,7 +438,7 @@ DoublesAIScoreFoe:
 	jr .next
 
 .not_ko
-	; with an earlier enemy's planned attack on this foe, it should knock it out
+	; with the earlier enemies' planned attacks on this foe, it should knock it out
 	call .FocusKO
 	jr nc, .next
 	ld de, wDoublesAIFocus
@@ -364,19 +452,17 @@ DoublesAIScoreFoe:
 	ret
 
 .FocusKO:
-; Carry if this foe is the one an earlier enemy's attack aims at (wDoublesAIPlanSlot) and
-; wCurDamage plus that attack's damage is at least its HP.
+; Carry if earlier enemies' attacks aim at this foe and wCurDamage plus their damage
+; (wDoublesAIPlan) is at least its HP.
 	ld a, [wDoublesAIBase]
+	call DoublesAIChoiceFoe
+	ld c, a
+	ld b, 0
+	ld hl, wDoublesAIPlan
+	add hl, bc
+	ld a, [hl]
 	and a
-	ld a, [wDoublesAIFoes]
-	jr z, .got_slot
-	ld a, [wDoublesAIFoes + 1]
-.got_slot
-	call DoublesAIChooseMove.SlotMask
-	ld hl, wDoublesAIPlanSlot
-	and [hl]
 	ret z ; no carry
-	ld a, [wDoublesAIPlanDamage]
 	ld l, a
 	ld h, 0
 	add hl, hl
@@ -399,62 +485,61 @@ DoublesAIScoreFoe:
 
 .SetBit:
 ; Set the bit of the move being checked (c of the bc pushed by the loop) against this foe in
-; [de]. Clobbers a and b.
+; the flags at de. Clobbers a and hl.
 	ld hl, sp + 2
 	ld a, [wDoublesAIBase]
 	add [hl]
-	call DoublesAIChooseMove.MoveBit
-	ld b, a
-	ld a, [de]
-	or b
-	ld [de], a
+	ld h, d
+	ld l, e
+	call DoublesAIChoiceBit
+	or [hl]
+	ld [hl], a
 	ret
 
 DoublesAINoEffect:
 ; A damaging move that would do no damage to a foe (type immunity, Levitate...): +10 for
 ; that choice, as AI_Basic dismisses a move.
-	ld hl, wDoublesAIScores
-	ld c, 0
+	lb bc, 0, 0
 .loop
 	ld a, c
-	call DoublesAIChooseMove.ChoiceBit
-	ld b, a
-	ld a, [wDoublesAIDamaging]
-	and b
+	and NUM_MOVES - 1
+	call DoublesAIMoveBit
+	ld hl, wDoublesAIDamaging
+	and [hl]
 	jr z, .next
-	ld a, [wDoublesAIHits]
-	and b
+	ld hl, wDoublesAIHits
+	call DoublesAITestChoice
 	jr nz, .next
-	ld a, [hl]
-	cp $ff
-	jr z, .next
-	add DOUBLES_AI_NO_EFFECT
-	jr c, .cap
-	cp $ff
-	jr c, .store
-.cap
-	ld a, $fe
-.store
-	ld [hl], a
+	ld a, c
+	call DoublesAIScoreAddr
+	ld d, DOUBLES_AI_NO_EFFECT
+	call DoublesAIAdjust
 .next
-	inc hl
 	inc c
 	ld a, c
-	cp 2 * NUM_MOVES
+	cp NUM_DOUBLES_AI_CHOICES
 	jr nz, .loop
 	ret
 
 DoublesAIAllyHits:
-; The moves that hit everyone else (ALL_OTHERS) hit this battler's partner too: one that
-; would damage it gets +DOUBLES_AI_ALLY_HIT, unless it should knock a foe out and leave the
-; partner standing. No damage: its type or ability (AIDamageCalc), Telepathy, or the Protect
-; or Detect it has already chosen this turn (the second enemy knows the first one's move).
+; The moves that hit everyone else (ALL_OTHERS) hit this battler's allies too: one gets
+; +DOUBLES_AI_ALLY_HIT for each ally it would damage, unless it should knock a foe out and
+; leave that ally standing. No damage: its type or ability (AIDamageCalc), Telepathy, or the
+; Protect or Detect it has already chosen this turn (an enemy knows the earlier ones' moves).
 	ld a, [wDoublesAISelf]
-	slot_partner
-	call DoublesAIChooseMove.IsSlotEmpty
+	farcall OtherSideSlots
+	push bc
+	ld a, b
+	call .Ally
+	pop bc
+	ld a, c
+	; fallthrough
+
+.Ally:
+; the ally in slot a
+	call DoublesAIIsSlotEmpty
 	ret nz
-	ld a, [wDoublesAISelf]
-	farcall CrossLoadAlly ; the partner is in the player's area
+	farcall CrossLoadAlly ; it's in the player's area
 	ld c, 0
 .loop
 	push bc
@@ -463,11 +548,11 @@ DoublesAIAllyHits:
 	add hl, bc
 	ld a, [hl]
 	and a
-	jp z, .next
+	jr z, .next
 	ld b, a
 	farcall GetMoveTarget
 	cp MOVE_TARGET_ALL_OTHERS
-	jp nz, .next
+	jr nz, .next
 	ld a, b
 	ld de, wEnemyMoveStruct
 	call GetMoveData
@@ -483,10 +568,11 @@ DoublesAIAllyHits:
 	call HasAbilityAt
 	jr z, .next
 .no_telepathy
-	ld a, [wDoublesAISelf]
-	cp BATTLER_SLOT_E2
-	jr nz, .no_protect
-	ld a, [wCurPlayerMove] ; (the partner's variables are the player area's)
+	ld a, [wAreaSlots] ; the ally: has it chosen already?
+	ld hl, wDoublesAISelf
+	cp [hl]
+	jr nc, .no_protect
+	ld a, [wCurPlayerMove] ; (the ally's variables are the player area's)
 	and a
 	jr z, .no_protect
 	ld l, a
@@ -495,61 +581,41 @@ DoublesAIAllyHits:
 	cp EFFECT_PROTECT
 	jr z, .next
 .no_protect
-	farcall AIDamageCalc
-	ld a, [wCurDamage]
-	ld d, a
-	ld a, [wCurDamage + 1]
-	ld e, a
-	or d
+	call DoublesAIMoveDamage
 	jr z, .next
 	; it knocks a foe out
 	pop bc
 	push bc
-	ld a, c
-	call DoublesAIChooseMove.MoveBit
-	ld b, a
-	swap a
-	or b
 	ld hl, wDoublesAIKOs
-	and [hl]
+	call DoublesAICountFoes
 	jr z, .penalty
-	; and the partner has more HP than the damage
+	; and the ally has more HP than the damage
+	ld hl, wCurDamage + 1
 	ld a, [wBattleMonHP + 1]
-	sub e
+	sub [hl]
 	ld e, a
+	dec hl
 	ld a, [wBattleMonHP]
-	sbc d
+	sbc [hl]
 	jr c, .penalty
 	or e
 	jr nz, .next
 .penalty
-	pop bc
-	push bc
-	ld hl, wDoublesAIScores
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	cp $ff
-	jr z, .next
-	add DOUBLES_AI_ALLY_HIT
-	jr c, .cap
-	cp $ff
-	jr c, .store
-.cap
-	ld a, $fe
-.store
-	ld [hl], a
+	ld d, DOUBLES_AI_ALLY_HIT
+	ld a, c
+	call DoublesAIScoreAddr
+	call DoublesAIAdjust
 .next
 	pop bc
 	inc c
 	ld a, c
 	cp NUM_MOVES
-	jp nz, .loop
+	jr nz, .loop
 	farjp EndCrossLoad
 
 DoublesAITargetTypes:
-; Fold each move's two scores by its target type (spread, single target or none), then
-; apply the KO and overkill adjustments.
+; Fold each move's scores by its target type (spread, single target or none), then apply the
+; KO and overkill adjustments.
 	ld c, 0
 .loop
 	ld hl, wEnemyMonMoves
@@ -566,53 +632,50 @@ DoublesAITargetTypes:
 	cp MOVE_TARGET_ALL_OTHERS
 	jr z, .spread
 	cp MOVE_TARGET_RANDOM_FOE
-	jr z, .random
 ; not aimed at a foe: one choice, scored against foe A
+	jr nz, .one_choice
+; Thrash and the like: the target is random, so the average, as one choice
+	call .Average
+.one_choice
 	call .Untargeted
 	jr .next
 
 .no_move
-	call .ScoreAddrs
-	ld a, $ff
-	ld [hl], a
-	ld [de], a
-	jr .next
-
-.random
-; Thrash and the like: the target is random, so the average, as one choice
-	call .Average
+	ld a, c
+	call DoublesAIScoreAddr
+	ld [hl], $ff
 	call .Untargeted
 	jr .next
 
 .spread
 	call .Average
-	jr nz, .one_foe
-	; both foes out: a bonus if it damages both
+	jr nz, .single ; only foe A is out: it's a single-target move against it
+	; a bonus for each foe after the first that it damages
+	ld hl, wDoublesAIHits
+	call DoublesAICountFoes
+	jr z, .no_bonus
+	cpl
+	add 2 ; 1 - a
+	assert DOUBLES_AI_SPREAD_BONUS == 1
+	ld d, a
 	ld a, c
-	call DoublesAIChooseMove.MoveBit
-	ld b, a
-	swap a
-	or b
-	ld b, a
-	ld a, [wDoublesAIHits]
-	and b
-	cp b
-	jr nz, .no_bonus
-	call .ScoreAddrs
-	ld a, [hl]
-	sub DOUBLES_AI_SPREAD_BONUS
-	jr nc, .bonus_ok
-	xor a
-.bonus_ok
-	ld [hl], a
+	call DoublesAIScoreAddr
+	call DoublesAIAdjust
 .no_bonus
 	call .Untargeted
 	jr .next
 
-.one_foe
-	; only foe A is out: it's a single-target move against it
 .single
-	call .Adjust
+	push bc
+	ld b, BATTLER_SIDE_SLOTS
+.adjust_loop
+	call .AdjustChoice
+	ld a, c
+	add NUM_MOVES
+	ld c, a
+	dec b
+	jr nz, .adjust_loop
+	pop bc
 .next
 	inc c
 	ld a, c
@@ -620,147 +683,126 @@ DoublesAITargetTypes:
 	jr nz, .loop
 	ret
 
-.ScoreAddrs:
-; hl = move c's score against foe A, de = against foe B. Preserves bc.
-	ld hl, wDoublesAIScores
-	ld b, 0
-	add hl, bc
-	ld d, h
-	ld e, l
-	inc de
-	inc de
-	inc de
-	inc de
-	ret
-
 .Untargeted:
-; Move c is one choice: the score against foe B is dropped. Preserves bc.
-	call .ScoreAddrs
-	ld a, $ff
-	ld [de], a
+; Move c is one choice: the scores against foes B and C are dropped. Preserves bc.
 	ld a, c
-	call DoublesAIChooseMove.MoveBit
+	add NUM_MOVES
+	call DoublesAIScoreAddr
+	ld [hl], $ff
+	ld de, NUM_MOVES
+	add hl, de
+	ld [hl], $ff
+	ld a, c
+	call DoublesAIMoveBit
 	ld hl, wDoublesAIUntargeted
 	or [hl]
 	ld [hl], a
 	ret
 
 .Average:
-; Move c's score against foe A = the average of both foes' scores. nz if foe B isn't out.
+; Move c's score against foe A = the average of the foes' scores. nz if only foe A is out.
 ; Preserves bc.
 	ld a, [wDoublesAIFoes + 1]
 	cp $ff
-	jr z, .no_foe_b
-	call .ScoreAddrs
-	ld a, [de]
+	jr nz, .more_foes
+	and a ; nz
+	ret
+
+.more_foes
+	ld a, c
+	call DoublesAIScoreAddr
+	push hl
+	ld a, [hl]
+	ld de, NUM_MOVES
+	add hl, de
 	add [hl]
+	ld e, a
+	ld a, [wDoublesAIFoes + 2]
+	inc a
+	ld a, e
+	jr nz, .three
 	rra ; carry in, so no overflow
+	; (inc doesn't change the carry)
+	jr .got_average
+
+.three
+	push bc
+	ld b, 0
+	jr nc, .no_carry_1
+	inc b
+.no_carry_1
+	ld de, NUM_MOVES
+	add hl, de
+	add [hl]
+	jr nc, .no_carry_2
+	inc b
+.no_carry_2
+	; ba / 3
+	ld e, -1
+.divide
+	inc e
+	sub 3
+	jr nc, .divide
+	dec b
+	bit 7, b
+	jr z, .divide
+	ld a, e
+	pop bc
+.got_average
+	pop hl
 	ld [hl], a
 	xor a ; z
 	ret
 
-.no_foe_b
-	or a ; nz
-	ret
-
-.Adjust:
-; A single-target move c: the KO bonus and the overkill penalty for each foe. Preserves bc.
+.AdjustChoice:
+; Single-target choice c: the KO and focus bonuses, the Protect risk and the overkill
+; penalty. Preserves bc.
+	ld hl, wDoublesAIKOs
+	call DoublesAITestChoice
+	ld d, -DOUBLES_AI_KO_BONUS
+	jr nz, .got_bonus
+	; focus fire: with the earlier enemies' attacks, it should knock the foe out
+	ld hl, wDoublesAIFocus
+	call DoublesAITestChoice
+	ld d, -DOUBLES_AI_FOCUS_BONUS
+	jr nz, .got_bonus
+	ld d, 0
+.got_bonus
 	ld a, c
-	call .AdjustFoe
-	ld a, c
-	add NUM_MOVES
-	; fallthrough
-
-.AdjustFoe:
-; Choice a (move + 4 * foe). Preserves bc.
-	push bc
-	ld c, a
-	ld hl, wDoublesAIScores
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	cp $ff
-	jr z, .adjust_done
-	ld b, a ; score
-	ld a, c
-	call DoublesAIChooseMove.ChoiceBit
-	ld e, a
-	ld a, [wDoublesAIKOs]
-	and e
-	jr z, .no_ko
-	ld a, b
-	sub DOUBLES_AI_KO_BONUS
-	jr nc, .ko_ok
-	xor a
-.ko_ok
-	ld b, a
-	jr .guard
-.no_ko
-	; focus fire: with an earlier enemy's attack, it should knock the foe out
-	ld a, [wDoublesAIFocus]
-	and e
-	jr z, .guard
-	ld a, b
-	sub DOUBLES_AI_FOCUS_BONUS
-	jr nc, .focus_ok
-	xor a
-.focus_ok
-	ld b, a
-.guard
-	; a foe that may Protect, while the other foe is out: the attack may be blocked
+	call DoublesAIScoreAddr
+	call DoublesAIAdjust
+	; a foe that may Protect, while another foe is out: the attack may be blocked
 	ld a, [wDoublesAIFoes + 1]
 	cp $ff
 	jr z, .no_guard
 	ld a, c
-	and NUM_MOVES ; foe B?
+	rrca
+	rrca
+	and %11
+	call DoublesAIMoveBit
+	ld d, a
 	ld a, [wDoublesAIGuarded]
-	jr z, .guard_a
-	rra
-.guard_a
-	rra
-	jr nc, .no_guard
-	ld a, b
-	add DOUBLES_AI_PROTECT_RISK
-	jr c, .guard_cap
-	cp $ff
-	jr c, .guard_ok
-.guard_cap
-	ld a, $fe
-.guard_ok
-	ld b, a
+	and d
+	ld d, DOUBLES_AI_PROTECT_RISK
+	call nz, DoublesAIAdjust
 .no_guard
 	; aimed at a doomed foe?
 	ld a, c
-	and NUM_MOVES ; foe B?
-	ld de, wDoublesAIFoes
-	jr z, .got_foe
-	inc de
-.got_foe
-	ld a, [de]
-	call DoublesAIChooseMove.SlotMask
-	ld e, a
-	ld a, [wDoublesAIDoomed]
-	and e
-	jr z, .store
-	ld a, b
-	add DOUBLES_AI_OVERKILL
-	jr c, .cap
+	call DoublesAIChoiceFoe
 	cp $ff
-	jr c, .store_a
-.cap
-	ld a, $fe
-.store_a
-	ld b, a
-.store
-	ld [hl], b
-.adjust_done
-	pop bc
-	ret
+	ret z
+	call DoublesAISlotMask
+	ld d, a
+	ld a, [wDoublesAIDoomed]
+	and d
+	ret z
+	ld d, DOUBLES_AI_OVERKILL
+	jmp DoublesAIAdjust
 
 DoublesAIOwnProtect:
 ; Protect, Detect and Endure: +DOUBLES_AI_PROTECT_AGAIN right after this battler used one.
 ; Protect and Detect otherwise: -DOUBLES_AI_PROTECT_BONUS when a foe should knock this
-; battler out in one hit (wDoublesAIThreat) and its partner is out to act.
+; battler out in one hit (wDoublesAIThreat) and an ally is out to act.
 	ld c, 0
 .loop
 	ld hl, wEnemyMonMoves
@@ -775,10 +817,6 @@ DoublesAIOwnProtect:
 	ld e, a ; the effect
 	ld hl, wDoublesAIScores
 	add hl, bc
-	ld a, [hl]
-	cp $ff
-	jr z, .next
-	ld d, a ; the score
 	ld a, e
 	cp EFFECT_ENDURE
 	jr z, .protect
@@ -788,14 +826,8 @@ DoublesAIOwnProtect:
 	ld a, [wEnemyProtectCount]
 	and a
 	jr z, .fresh
-	ld a, d
-	add DOUBLES_AI_PROTECT_AGAIN
-	jr c, .cap
-	cp $ff
-	jr c, .store
-.cap
-	ld a, $fe
-	jr .store
+	ld d, DOUBLES_AI_PROTECT_AGAIN
+	jr .adjust
 
 .fresh
 	ld a, e
@@ -805,15 +837,11 @@ DoublesAIOwnProtect:
 	cp 2
 	jr nc, .next
 	ld a, [wDoublesAISelf]
-	slot_partner
-	call DoublesAIChooseMove.IsSlotEmpty
-	jr nz, .next
-	ld a, d
-	sub DOUBLES_AI_PROTECT_BONUS
-	jr nc, .store
-	xor a
-.store
-	ld [hl], a
+	farcall FirstOtherSlot
+	jr c, .next
+	ld d, -DOUBLES_AI_PROTECT_BONUS
+.adjust
+	call DoublesAIAdjust
 .next
 	inc c
 	ld a, c
@@ -823,7 +851,8 @@ DoublesAIOwnProtect:
 
 DoublesAISupport:
 ; The support moves (move_effects/support_moves.asm), on top of the singles layers
-; (AI_Redundant, AI_Smart_FakeOut). Each adjusts its move's scores against both foes:
+; (AI_Redundant, AI_Smart_FakeOut). Each adjusts its move's scores against every foe. "The
+; partner": any ally it fits; Heal Pulse and Follow Me look at the one lowest on HP:
 ; - Fake Out on this battler's first move since it came in: -DOUBLES_AI_FAKE_OUT;
 ; - Helping Hand: +DOUBLES_AI_SUPPORT_BAD if this battler has a move that should knock a foe
 ;   out, else -DOUBLES_AI_HELP if the partner knows a damaging move;
@@ -849,44 +878,24 @@ DoublesAISupport:
 	ld a, d
 	and a
 	jr z, .next
-	ld hl, wDoublesAIScores
-	ld b, 0
-	add hl, bc
-	call .Apply
-	ld de, NUM_MOVES
-	add hl, de
-	ld d, a ; .Apply returns the change in a
-	call .Apply
+	ld a, c
+	call DoublesAIScoreAddr
+	ld b, BATTLER_SIDE_SLOTS
+.foe_loop
+	call DoublesAIAdjust
+	ld a, l
+	add NUM_MOVES
+	ld l, a
+	jr nc, .no_carry
+	inc h
+.no_carry
+	dec b
+	jr nz, .foe_loop
 .next
 	inc c
 	ld a, c
 	cp NUM_MOVES
 	jr nz, .loop
-	ret
-
-.Apply:
-; [hl] += d (signed), within 0..$fe; $ff (not a choice) stays. Returns a = d. Preserves bc, hl.
-	ld a, [hl]
-	cp $ff
-	ld a, d
-	ret z
-	bit 7, d
-	ld a, [hl]
-	jr nz, .minus
-	add d
-	jr c, .cap
-	cp $ff
-	jr c, .store
-.cap
-	ld a, $fe
-	jr .store
-.minus
-	add d
-	jr c, .store ; no borrow
-	xor a
-.store
-	ld [hl], a
-	ld a, d
 	ret
 
 .Delta:
@@ -915,14 +924,14 @@ DoublesAISupport:
 	ret
 
 .coaching
-; for a partner that attacks
+; for an ally that attacks
 	call AISupportPartnerAttacks
 	jr z, .bad
 	ld d, -DOUBLES_AI_HELP
 	ret
 
 .aromatic_mist
-; for a partner that is out
+; for an ally that is out
 	call AISupportPartner
 	jr c, .bad
 	dec d
@@ -936,8 +945,9 @@ DoublesAISupport:
 	ret
 
 .helping_hand
-	ld a, [wDoublesAIKOs]
-	and a
+	ld hl, wDoublesAIKOs
+	ld a, [hli]
+	or [hl]
 	jr nz, .bad
 	call AISupportPartnerAttacks
 	ret z
@@ -981,10 +991,9 @@ DoublesAISupport:
 	ret
 
 DoublesAIPick:
-; c = the choice (move + 4 * foe) with the lowest score, random among ties.
+; c = the choice with the lowest score, random among ties.
 	ld hl, wDoublesAIScores
-	ld b, 2 * NUM_MOVES
-	ld c, $ff
+	lb bc, NUM_DOUBLES_AI_CHOICES, $ff
 .min_loop
 	ld a, [hli]
 	cp c
@@ -994,14 +1003,19 @@ DoublesAIPick:
 	dec b
 	jr nz, .min_loop
 	ld b, c ; the lowest score
+	; d = the random number's mask: 8 choices against one or two foes
+	ld d, 2 * NUM_MOVES - 1
+	ld a, [wDoublesAIFoes + 2]
+	inc a
+	jr z, .random
+	ld d, 4 * NUM_MOVES - 1
 .random
 	call Random
-	and 2 * NUM_MOVES - 1
+	and d
+	cp NUM_DOUBLES_AI_CHOICES
+	jr nc, .random
 	ld c, a
-	ld hl, wDoublesAIScores
-	ld d, 0
-	ld e, a
-	add hl, de
+	call DoublesAIScoreAddr
 	ld a, [hl]
 	cp b
 	jr nz, .random

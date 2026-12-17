@@ -461,22 +461,96 @@ _BattleCommand_FakeOut:
 ; ---------------------------------------------------------------- the AI's helpers
 
 AISupportPartner::
-; The AI (the loaded enemy battler): c = its partner's slot. Carry in a single battle or if
-; the slot is empty. Preserves de and hl.
+; The AI (the loaded enemy battler): c = the slot of its first ally out (in a double battle,
+; its partner). Carry in a single battle or if none is. Preserves de and hl.
 	ld a, [wDoubleBattle]
 	and a
 	scf
 	ret z
 	ld a, [wAreaSlots + 1]
-	slot_partner
+	farcall FirstOtherSlot
 	ld c, a
+	ret
+
+AISupportOtherPartner:
+; The AI: c = the slot of an ally out -> c = the slot of its other ally. Carry if it isn't
+; out. Preserves de and hl.
+	push de
+	ld e, c
+	ld a, [wAreaSlots + 1]
+	farcall OtherSideSlots
+	ld a, e
+	pop de
+	cp c
+	jp nz, SupportSlotEmpty
+	ld c, b
 	jp SupportSlotEmpty
 
-AISupportPartnerHP::
-; The AI: a = 0 if its partner's HP is full, 1 if it's at least half, 2 if it's below half.
-; Carry if there's no partner (a single battle, an empty slot).
+AISupportMoveAlly::
+; The AI chose wCurEnemyMove in a double battle: if it's a move for an ally, c = the ally it's
+; for. Heal Pulse: the one lowest on HP; Coaching, and Helping Hand in a triple battle: one
+; that attacks, else the first. Carry if it isn't or no ally is out.
+	ld a, [wCurEnemyMove]
+	ld l, a
+	ld a, MOVE_EFFECT
+	call GetMoveAttribute
+	cp EFFECT_HEAL_PULSE
+	jr z, AISupportHurtPartner
+	cp EFFECT_AROMATIC_MIST
+	jr z, AISupportPartner
+	cp EFFECT_COACHING
+	jr z, .attacks
+	cp EFFECT_HELPING_HAND
+	scf
+	ret nz
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	scf
+	ret nz
+.attacks
+	call AISupportPartnerAttacks
+	jr z, AISupportPartner
+	ret ; (no carry)
+
+AISupportHurtPartner:
+; The AI: c = the slot of its ally out with the least HP for its max HP (the first one, if
+; they're level). Carry if none is out.
 	call AISupportPartner
 	ret c
+	push bc
+	call AISupportOtherPartner
+	ld a, c
+	pop bc
+	jr c, .done
+	ld b, a ; the other ally
+	push bc
+	call .Pixels
+	pop bc
+	push de
+	push bc
+	ld c, b
+	call .Pixels
+	ld a, e
+	pop bc
+	pop de
+	cp e
+	jr nc, .done
+	ld c, b
+.done
+	and a
+	ret
+
+.Pixels:
+; e = slot c's HP as an HP bar's pixels
+	call AISupportHP
+	push hl
+	ld b, d
+	ld c, e
+	pop de
+	farjp ComputeHPBarPixels
+
+AISupportHP:
+; de = slot c's HP, hl = its max HP. Clobbers everything.
 	ld hl, BSLOT_MON + BATTLEMON_HP
 	farcall BattlerVarAddress
 	ld d, a
@@ -495,6 +569,14 @@ AISupportPartnerHP::
 	ld a, e
 	ldh [rSVBK], a
 	ld e, c ; de = HP
+	ret
+
+AISupportPartnerHP::
+; The AI: a = 0 if the HP of its ally lowest on HP is full, 1 if it's at least half, 2 if it's
+; below half. Carry if no ally is out (or in a single battle).
+	call AISupportHurtPartner
+	ret c
+	call AISupportHP
 	ld a, d
 	cp h
 	jr nz, .not_full
@@ -565,9 +647,19 @@ AISupportSeenSpread::
 	ret
 
 AISupportPartnerAttacks::
-; The AI: nz if its partner is out and knows a damaging move (power > 0).
+; The AI: nz if an ally that is out knows a damaging move (power > 0); c = its slot.
 	call AISupportPartner
-	jr c, .no
+	jr c, .none
+	call .Attacks
+	ret nz
+	call AISupportOtherPartner
+	jr nc, .Attacks
+.none
+	xor a
+	ret
+
+.Attacks:
+; nz if the battler in slot c knows a damaging move. Preserves c.
 	ld b, 0
 .loop
 	push bc

@@ -7,20 +7,20 @@ build with four (0-3), so the two can be compared:
 Slot numbers and slot masks are translated, wBattlerSlots is cut to P1, P2, E1, E2, and the
 wDoubleBattle region is rebuilt label by label. Bytes that can't be compared are zeroed in both
 files: the turn-order keys (they share the screen's scratch bytes now), that scratch union,
-wDoublesRoutines, wDoublesTemp and wTurnStartMons.
+wDoublesRoutines, wDoublesTemp, wTurnStartMons and the AI's scores and flags (laid out by foe
+since the AI weighs three).
 """
 import json, sys
 from gb import Sym
 from battle_test import swap_layout
 
 SLOT = {0: 0, 1: 1, 4: 2, 5: 3}
-SLOT_LABELS = {'wAreaSlots', 'wDoublesSpeedOrder', 'wDoublesAISelf', 'wDoublesAIFoes'}
+SLOT_LABELS = {'wAreaSlots', 'wDoublesSpeedOrder'}
 MASK_LABELS = {'wEmptyBattlerSlots', 'wPlayerBattlerLinks', 'wEnemyBattlerLinks', 'wPlayerFutureSightTarget',
-               'wEnemyFutureSightTarget', 'wDoublesActed', 'wDoublesNewMons', 'wDoublesShown',
-               'wDoublesAIDoomed', 'wDoublesAIPlanSlot'}
+               'wEnemyFutureSightTarget', 'wDoublesActed', 'wDoublesNewMons', 'wDoublesShown'}
 IGNORE = [('wDoublesOrderKeys', 'wDoublesSpeedOrder'), ('wDoublesScratch', 'wDoublesAnimMap'),
           ('wDoublesRoutines', 'wDoublesTemp'), ('wDoublesTemp', 'wDoublesSpread'),
-          ('wTurnStartMons', 'wKnockedOffMons')]
+          ('wTurnStartMons', 'wKnockedOffMons'), ('wDoublesAIScores', 'wKnockedOffMons')]
 BY_SLOT = {'wDoublesActions': [0, 1, 4, 5]}
 
 

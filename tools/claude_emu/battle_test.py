@@ -413,15 +413,15 @@ def check_slots(records, rom_path, sym):
             name = f'P{areas[0] + 1}' if doubles and side == 0 else f'E{areas[1] - 1}' if doubles else ('player' if side == 0 else 'enemy')
             battlers.append((name, side, idx, get))
         if doubles:
-            for slot in range(2):  # the player's slots
+            for slot in range(3):  # the player's slots (the third is marked empty in a double battle)
                 if slot in areas or empty & (1 << slot):
                     continue
-                base = slot * slot_size
+                base = slot_index(slot) * slot_size
                 sl = r['wBattlerSlots'][base:base + slot_size]
-                side = slot >> 1
+                side = 0
                 idx = sl[by_addr[A('wCurBattleMon') if side == 0 else A('wCurOTMon')]]
                 mon = by_addr[A('wBattleMon')]
-                battlers.append((f'{"PE"[side]}{slot % 2 + 1} (stored)', side, idx,
+                battlers.append((f'P{slot + 1} (stored)', side, idx,
                                  lambda f, n, sl=sl, mon=mon: sl[mon + bfield[f]:][:n]))
         for name, side, idx, get in battlers:
             pm, bm = party(side, idx, 'Moves', 4), list(get('Moves', 4))

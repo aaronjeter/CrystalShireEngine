@@ -303,27 +303,8 @@ SwapInBattlerSlot::
 	ld h, a
 	ld b, [hl]
 	ld a, c
-	call CrossLoadSlot
+	call CrossLoadAlly
 	ld a, b
-	ret
-
-GetBattlerPartnerSlot::
-; a = the other slot on the side of the battler loaded in hBattleTurn's area.
-; Carry if a battler is in it (so it's stored, not loaded). Preserves de.
-	ldh a, [hBattleTurn]
-	ld c, a
-	ld b, 0
-	ld hl, wAreaSlots
-	add hl, bc
-	ld a, [hl]
-	slot_partner
-	ld c, a
-	call BattlerSlotMask
-	ld hl, wEmptyBattlerSlots
-	and [hl]
-	ld a, c
-	ret nz
-	scf
 	ret
 
 BattlerSlotArea::
@@ -352,8 +333,8 @@ BattlerSlotArea::
 	ret
 
 CrossLoadAlly::
-; Double battles: load the ally of the battler in slot a (loaded in its side's area) into the
-; other side's area, as its target. The foe loaded there is saved. Until EndCrossLoad,
+; Double battles: load the battler in slot a, an ally of the one loaded in its side's area,
+; into the other side's area, as its target. The foe loaded there is saved. Until EndCrossLoad,
 ; wAreaSideFlip marks that area (GetAreaSide gives the ally's real side) and the ally's
 ; party struct stands in the other party at its own index, so code that writes "the
 ; target's party mon" reaches it. Preserves bc, de and hl.
@@ -361,8 +342,6 @@ CrossLoadAlly::
 	push de
 	push hl
 	call EndCrossLoad
-	slot_partner
-.got_ally
 	ld e, a ; the ally's slot
 	; d = the area it goes to
 	slot_side
@@ -400,15 +379,6 @@ CrossLoadAlly::
 	pop de
 	pop bc
 	ret
-
-CrossLoadSlot::
-; CrossLoadAlly for the ally in slot a itself (a side has two allies in a triple battle).
-; Preserves bc, de and hl.
-	push bc
-	push de
-	push hl
-	call EndCrossLoad
-	jr CrossLoadAlly.got_ally
 
 OtherSideSlots::
 ; a = slot -> b, c = the two other slots on its side: the next one (the first after the
@@ -612,6 +582,28 @@ DoublesSpreadSetup::
 	jr z, .got_move
 	ld a, [wCurEnemyMove]
 .got_move
+	call CountSpreadTargets
+	ld a, e
+	cp 2
+	ret c
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	ld a, 0
+	jr nz, .got_count
+	ld a, e
+	sub 2
+rept 8 - DOUBLES_SPREAD_COUNT_SHIFT
+	rrca
+endr
+.got_count
+	or d
+	ld [wDoublesSpread], a
+	ret
+
+CountSpreadTargets:
+; e = how many battlers move a of the battler in slot c would hit if it's a spread move (the
+; foes out, its allies too for ALL_OTHERS), else 0; d = its DOUBLES_SPREAD_* flags. Preserves
+; bc.
 	push bc
 	farcall GetMoveTarget
 	pop bc
@@ -640,21 +632,6 @@ rept BATTLER_SIDE_SLOTS
 	call .count
 	inc a
 endr
-	ld a, e
-	cp 2
-	ret c
-	ld a, [wDoubleBattle]
-	cp BATTLE_TRIPLES
-	ld a, 0
-	jr nz, .got_count
-	ld a, e
-	sub 2
-rept 8 - DOUBLES_SPREAD_COUNT_SHIFT
-	rrca
-endr
-.got_count
-	or d
-	ld [wDoublesSpread], a
 	ret
 
 .count
@@ -688,6 +665,54 @@ endr
 
 .Percents:
 	db SPREAD_DAMAGE_PERCENT, 65, 55, 50
+
+AISpreadDamage::
+; The AI, in a triple battle: wCurDamage, the estimate for wEnemyMoveStruct's move, as a
+; spread move would do it with the targets out now (at least 1 if it wasn't 0). A double
+; battle's estimates are left alone. Clobbers everything.
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	ret nz
+	ld a, [wAreaSlots + 1]
+	ld c, a
+	ld a, [wEnemyMoveStruct + MOVE_ANIM]
+	call CountSpreadTargets
+	ld a, e
+	sub 2
+	ret c
+	ld e, a
+	ld d, 0
+	ld hl, SpreadDamagePercent.Percents
+	add hl, de
+	ld a, [hl]
+	ldh [hMultiplier], a
+	xor a
+	ldh [hMultiplicand], a
+	ld hl, wCurDamage
+	ld a, [hli]
+	ldh [hMultiplicand + 1], a
+	ld b, a
+	ld a, [hl]
+	ldh [hMultiplicand + 2], a
+	or b
+	ret z
+	call Multiply
+	ld a, 100
+	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	or b
+	jr nz, .store
+	inc c
+.store
+	ld a, c
+	ld [hld], a
+	ld [hl], b
+	ret
 
 GetBattlerAllySlot::
 ; a = 0 or 1 -> a = that one of the two other slots on the side of the battler loaded in

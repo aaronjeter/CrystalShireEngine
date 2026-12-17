@@ -348,6 +348,7 @@ DEF NUM_BATTLER_SLOTS EQU const_value ; slot numbers: a table or array by slot h
 DEF BATTLER_SLOT_ENEMY_F EQU 2 ; set for the enemy's slots
 DEF BATTLER_SLOT_ENEMY EQU 1 << BATTLER_SLOT_ENEMY_F
 DEF BATTLER_SIDE_SLOTS EQU 3 ; slots a side
+DEF NUM_DOUBLES_AI_CHOICES EQU NUM_MOVES * BATTLER_SIDE_SLOTS ; the AI's moves by foe
 DEF NUM_BATTLERS EQU 2 * BATTLER_SIDE_SLOTS ; battlers at most: the stored slots, the action list
 DEF BATTLER_SLOT_ALLY_F EQU 3 ; SwapInBattlerSlot's result: an ally was loaded as a target
 DEF BATTLER_SLOT_MASK EQU %111 ; the bits of a slot number, where flags are packed above it
