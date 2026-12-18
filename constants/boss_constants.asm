@@ -67,6 +67,25 @@ DEF BOSS_PIPS_PER_TILE EQU 2
 	const BOSS_RAID_KYOGRE   ; a raid (Cave of Origin, the Test Room)
 	const BOSS_RAID_GROUDON  ; a raid (Mt. Chimney, the Test Room)
 	const BOSS_RAID_RAYQUAZA ; a raid (Meteor Peak, the Test Room)
+; raids for any species: a style at each rank (data/battle/raid_styles.asm)
+	const BOSS_BRUTE_1
+	const BOSS_BRUTE_2
+	const BOSS_BRUTE_3
+	const BOSS_WALL_1
+	const BOSS_WALL_2
+	const BOSS_WALL_3
+	const BOSS_SPEEDSTER_1
+	const BOSS_SPEEDSTER_2
+	const BOSS_SPEEDSTER_3
+	const BOSS_ELEMENTALIST_1
+	const BOSS_ELEMENTALIST_2
+	const BOSS_ELEMENTALIST_3
+	const BOSS_PACK_LEADER_1
+	const BOSS_PACK_LEADER_2
+	const BOSS_PACK_LEADER_3
+	const BOSS_TRICKSTER_1
+	const BOSS_TRICKSTER_2
+	const BOSS_TRICKSTER_3
 DEF NUM_BOSSES EQU const_value
 
 ; boss record flags
@@ -124,3 +143,47 @@ DEF BOSS_PHASES     rw ; phase table (one command list or 0 per extra bar, in br
 DEF BOSS_AI         rb ; WILDAI_* move-choice profile (engine/battle/ai/wild_ai.asm)
 DEF BOSS_ABILITY    rb ; ABILITY_* it has in the battle (0: its own)
 DEF BOSS_RECORD_SIZE EQU _RS
+
+; Raid styles (data/battle/raid_styles.asm, engine/battle/raid_styles.asm): a raid for any
+; species is a style at a rank, 1 to NUM_RAID_RANKS
+DEF NUM_RAID_RANKS EQU 3
+DEF FIRST_STYLE_BOSS EQU BOSS_BRUTE_1
+	const_def
+	const RAID_STYLE_BRUTE_F
+	const RAID_STYLE_WALL_F
+	const RAID_STYLE_SPEEDSTER_F
+	const RAID_STYLE_ELEMENTALIST_F
+	const RAID_STYLE_PACK_LEADER_F
+	const RAID_STYLE_TRICKSTER_F
+DEF NUM_RAID_STYLES EQU const_value
+DEF NUM_STYLE_BOSSES EQU NUM_RAID_STYLES * NUM_RAID_RANKS
+	assert BOSS_TRICKSTER_3 == FIRST_STYLE_BOSS + NUM_STYLE_BOSSES - 1
+DEF RAID_BRUTE        EQU 1 << RAID_STYLE_BRUTE_F
+DEF RAID_WALL         EQU 1 << RAID_STYLE_WALL_F
+DEF RAID_SPEEDSTER    EQU 1 << RAID_STYLE_SPEEDSTER_F
+DEF RAID_ELEMENTALIST EQU 1 << RAID_STYLE_ELEMENTALIST_F
+DEF RAID_PACK_LEADER  EQU 1 << RAID_STYLE_PACK_LEADER_F
+DEF RAID_TRICKSTER    EQU 1 << RAID_STYLE_TRICKSTER_F
+
+; boss command arguments that depend on the species
+DEF BOSS_OWN_ATTACK      EQU $80 ; boss_stat: the attacking stat most of its moves use
+DEF BOSS_WEAKER_DEFENSE  EQU $81 ; boss_stat: the lower of its defenses
+DEF BOSS_TYPE_FIELD      EQU $80 ; boss_weather: the weather or terrain of its types (RaidTypeFields)
+DEF BOSS_OWN_MOVES       EQU 0   ; boss_moves: its moves in RaidSpecies
+DEF BOSS_OWN_PARTNER     EQU 0   ; boss_call: its partner in RaidSpecies
+DEF BOSS_OWN_BREAK_MOVE  EQU 0   ; boss_move: its break attack in RaidSpecies
+DEF BOSS_OWN_TRICK_1     EQU $ff01 ; boss_move: its status moves in RaidSpecies
+DEF BOSS_OWN_TRICK_2     EQU $ff02
+DEF RAID_PARTNER_GAP     EQU 10 ; levels a boss's partner is below it
+DEF BELOW_BOSS_F         EQU 7  ; in the level of a boss_call's fixed species: levels below the boss
+DEF RAID_FIELD_TERRAIN_F EQU 7  ; in RaidTypeFields: a TERRAIN_*, not a WEATHER_*
+
+; RaidSpecies entries (raid_species)
+rsreset
+DEF RAIDMON_SPECIES rw
+DEF RAIDMON_STYLES  rb ; RAID_* flags
+DEF RAIDMON_PARTNER rw ; the Pokémon a Pack leader calls
+DEF RAIDMON_MOVES   rw NUM_MOVES
+DEF RAIDMON_BREAK   rw ; its break attack
+DEF RAIDMON_TRICKS  rw 2 ; a Trickster's status moves
+DEF RAIDMON_LENGTH EQU _RS

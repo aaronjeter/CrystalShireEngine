@@ -729,6 +729,9 @@ SECTION "Boss Battles", ROMX
 
 INCLUDE "engine/battle/boss.asm"
 INCLUDE "data/battle/bosses.asm"
+INCLUDE "engine/battle/raid_styles.asm"
+INCLUDE "data/battle/raid_styles.asm"
+INCLUDE "engine/events/testroom_raids.asm"
 
 SECTION "Follower Talk", ROMX
 

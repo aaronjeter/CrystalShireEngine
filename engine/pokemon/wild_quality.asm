@@ -4,12 +4,18 @@
 
 GetWildQualityTier::
 ; a = the current map's tier: from WildQualityMaps, else WILDQUALITY_SEASONED in caves
-; and forests (map environment CAVE), else 0; an alpha's always
-; WILDQUALITY_ELITE. Preserves bc, de and hl.
+; and forests (map environment CAVE), else 0; an alpha's, or a raid boss's with a style (and
+; its allies'), always WILDQUALITY_ELITE. Preserves bc, de and hl.
 	ld a, [wWildAlpha]
 	bit WILD_ALPHA_F, a
 	ld a, WILDQUALITY_ELITE
 	ret nz
+; so is a raid boss with a style
+	ld a, [wBossID]
+	sub FIRST_STYLE_BOSS
+	cp NUM_STYLE_BOSSES
+	ld a, WILDQUALITY_ELITE
+	ret c
 	push hl
 	push bc
 	ld a, [wMapGroup]

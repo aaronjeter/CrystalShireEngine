@@ -633,13 +633,33 @@ Testroom_Raid:
 	special CountPartyNoEggs
 	ifless 3, Testroom_NeedThree
 	writetext TestroomRaidText
+	dialogchoice .Kinds
+	ifequal 1, .Legendary
+	ifequal 2, .Other
+.cancel
+	loadboss BOSS_NONE
+	closetext
+	end
+
+.Other:
+	writetext TestroomRaidMonText
+	special TestroomPickRaidMon
+	iffalse .cancel
+	writetext TestroomRaidStyleText
+	special TestroomPickRaidStyle
+	iffalse .Other
+	writetext TestroomRaidRankText
+	dialogchoice .Ranks
+	ifequal NUM_RAID_RANKS + 1, .cancel
+	special LoadRaidRank
+	sjump .battle
+
+.Legendary:
 	dialogchoice .Regions
 	ifequal 1, .mewtwo
 	ifequal 2, .Johto
 	ifequal 3, .Hoenn
-.cancel
-	closetext
-	end
+	sjump .cancel
 
 .Johto:
 	dialogchoice .JohtoBosses
@@ -700,6 +720,13 @@ Testroom_Raid:
 	waitbutton
 	closetext
 	end
+
+.Kinds:
+	choices 0, "Legendary", "Other", "Never mind."
+
+.Ranks:
+	choices 0, "Rank 1", "Rank 2", "Rank 3", "Never mind."
+	assert NUM_RAID_RANKS == 3
 
 .Regions:
 	choices 0, "Mewtwo", "Johto", "Hoenn", "Never mind."
@@ -778,6 +805,20 @@ TestroomRaidText:
 	para "I'll heal you"
 	line "first."
 	cont "Which boss?"
+	done
+
+TestroomRaidMonText:
+	text "Which #mon?"
+	done
+
+TestroomRaidStyleText:
+	text_ram wStringBuffer3
+	text "!"
+	line "Which style?"
+	done
+
+TestroomRaidRankText:
+	text "How strong?"
 	done
 
 TestroomRaidLostText:

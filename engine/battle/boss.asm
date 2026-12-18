@@ -438,6 +438,7 @@ BossRunCommands:
 
 .Stat:
 	ld a, [hli]
+	call RaidStyleStat
 	ld b, a ; stat
 	ld a, [hli]
 	ld c, a ; stages
@@ -471,7 +472,10 @@ BossRunCommands:
 	ld a, [hli]
 	ld c, a ; turns
 	push hl
-	call .SetWeather
+	ld a, b
+	cp BOSS_TYPE_FIELD
+	call z, RaidTypeField
+	call c, .SetWeather ; a WEATHER_*
 	pop hl
 	jr BossRunCommands
 
@@ -544,11 +548,17 @@ BossRunCommands:
 	push hl
 	ld h, d
 	ld l, e
+	or e
+	jr z, .own_partner
 	ld a, [hli]
 	ld c, a
 	ld a, [hli]
 	ld b, a ; species (0: the map's)
 	ld d, [hl] ; level
+	jr .got_ally
+.own_partner
+	call RaidPartner
+.got_ally
 	farcall WildDoubleBossCall
 	pop hl
 	jmp BossRunCommands
@@ -607,6 +617,11 @@ BossRunCommands:
 	ld a, [wRaidFlags]
 	and a
 	jmp z, BossRunCommands
+	ld a, d
+	or e
+	call z, RaidOwnMoves
+	jmp z, BossRunCommands
+	ld a, [wRaidFlags]
 	set RAID_BOSS_REPICKS_F, a
 	ld [wRaidFlags], a
 	push hl
@@ -654,6 +669,7 @@ BossRunCommands:
 	ld a, [wRaidFlags]
 	and a
 	jmp z, BossRunCommands
+	call RaidOwnBreakMove
 	ld a, e
 	ld [wBossBreakMove], a
 	ld a, d

@@ -367,7 +367,8 @@ TakeWildDoublePartnerObject::
 WildDoubleBossCall::
 ; boss_call, in a wild boss double battle or raid (BOSS_DOUBLE, BOSS_RAID): the boss calls an ally. bc = its
 ; species (0: one of the map's wild Pokémon); d = its level (over wWildLevel, as with
-; loadwildmon; for the map's: levels below the boss, 0: the map's own level). It's made
+; loadwildmon, or levels below the boss with BELOW_BOSS_F set; for the map's: levels below the
+; boss, 0: the map's own level). It's made
 ; like any wild Pokémon and added to the OT party; the end of the turn sends it into the
 ; boss's empty spot (or it waits for one).
 ; Nothing in a single battle or with the OT party full.
@@ -414,6 +415,7 @@ WildDoubleBossCall::
 	ld a, d
 	and a
 	jr z, .got_ally ; the map's level
+.below_boss
 	ld a, [wEnemyMonLevel] ; (the boss's)
 	sub d
 	jr z, .min_level
@@ -429,6 +431,9 @@ WildDoubleBossCall::
 	ld l, c
 	call GetPokemonIDFromIndex
 	ld [wTempWildMonSpecies], a
+	bit BELOW_BOSS_F, d
+	res BELOW_BOSS_F, d
+	jr nz, .below_boss
 	ld a, [wWildLevel] ; scaled like loadwildmon's level
 	add d
 	jr c, .max_level

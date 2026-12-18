@@ -183,6 +183,10 @@ SpecialsPointers::
 	add_special JournalOfferDeclined
 	add_special TestroomPickMon
 	add_special TestroomOfferMons
+	add_special TestroomPickRaidMon
+	add_special TestroomPickRaidStyle
+	add_special LoadRaidRandomStyle
+	add_special LoadRaidRank
 	add_special GiveBoon
 	add_special CheckBoonOwnedScript
 	add_special GiveAllBoons

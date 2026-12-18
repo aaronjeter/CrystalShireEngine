@@ -988,6 +988,11 @@ wBoonsListCount:: db ; the owned boons listed (a scrolling menu list: wBoonsList
 wBoonsList:: ds NUM_BOONS + 1 ; the owned boons, -1 after them
 
 NEXTU
+; the Test Room's raid styles menu
+wRaidStyleListCount:: db
+wRaidStyleList:: ds NUM_RAID_STYLES + 2 ; "Random", the styles, -1
+
+NEXTU
 ; pick-one screen
 wPickMode:: db ; PICK_MONS or PICK_ITEMS
 wPickFlags:: db ; PICK_NO_CANCEL, PICK_RETURN_ID, PICK_SHOP

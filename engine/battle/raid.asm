@@ -35,9 +35,10 @@ RaidInitSlots::
 
 RaidExtraAction::
 ; DoublesDetermineOrder, for the empty slot c: if one of a raid boss's extra actions takes its
-; place, add the entry at hl (b = the entries so far) and the slot's order keys: a move of
-; normal priority at 2/3 of the boss's Speed, or 1/3 for the second one. Returns hl and b for
-; the next entry. Preserves c.
+; place, add the entry at hl (b = the entries so far) and the slot's order keys: normal
+; priority, or that of the move the boss chose if it's lower (its own action comes first, in
+; that move's place), at 2/3 of its Speed, or 1/3 for the second one. Returns hl and b for the
+; next entry. Preserves c.
 	ld a, [wRaidFlags]
 	and a
 	ret z
@@ -97,11 +98,20 @@ RaidExtraAction::
 	farcall TrickRoomKey
 	ld d, b
 	ld e, c
+	push de
+	ld a, [wCurEnemyMove]
+	farcall GetMovePriority
+	pop de
+	cp BASE_PRIORITY
+	jr c, .got_priority
+	ld a, BASE_PRIORITY
+.got_priority
 	pop bc
 	push bc
+	push af
 	ld a, c
 	farcall DoublesKeyAddr
-	ld a, BASE_PRIORITY
+	pop af
 	ld [hli], a
 	xor a ; (no Quick Claw)
 	ld [hli], a

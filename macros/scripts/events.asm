@@ -1223,6 +1223,15 @@ MACRO loadboss
 	loadmem wBossID, \1
 ENDM
 
+MACRO loadraid
+; species, rank (1 to NUM_RAID_RANKS): makes the next battle (startbattle) a raid against that
+; Pokémon, in one of the styles that suit it (data/battle/raid_styles.asm). Its level is the
+; map's wild level + the rank's (RaidRankLevels).
+	loadwildmon \1, 0
+	setval \2
+	special LoadRaidRandomStyle
+ENDM
+
 MACRO journalcount
 ; count one on a JCOUNT_SCRIPT journal counter (JournalCounters), if its
 ; mission is in progress

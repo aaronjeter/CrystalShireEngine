@@ -867,7 +867,7 @@ def raid_ally(R):
 
 @case
 def raid_test_room(R):
-    """The Test Room's raids, from their NPC: Mewtwo (the first answer) and Ho-Oh
+    """The Test Room's legendary raids, from their NPC: Mewtwo (the first answer) and Ho-Oh
     (under Johto's); the others are the same records as on their maps (raid_legends)."""
     for boss in os.environ.get('RAID', 'mewtwo ho-oh').split():
         yield from test_room_raid(R, boss)
@@ -887,12 +887,13 @@ def test_room_raid(R, boss):
     g.wr('wOptions', [0x01 | bt.SCENE_OFF])
     g.press('U', hold=4, after=30)  # (a turn, once the warp has settled)
     where = (g.rd('wXCoord'), g.rd('wYCoord'))
-    if boss == 'ho-oh':
+    for word in ('LEGENDARY', 'HOENN') if boss == 'ho-oh' else ():
         g.press('A', after=60)
         for _ in range(8):
-            if 'HOENN' in g.screen_text().upper():
+            if word in g.screen_text().upper():
                 break
             g.press('A', after=40)
+    if boss == 'ho-oh':
         g.press('D', after=20)
     for _ in range(12):
         g.press('A', after=40)

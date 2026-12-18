@@ -117,7 +117,7 @@ finish(g)
 check('item giver: every boon', ok and g.rd('wBoonsOwned', 4) != [0] * 4, g.rd('wBoonsOwned', 4))
 
 # the battles
-for name, where, menu, words in (('raid', RAID, 'Hoenn', 'You need three'), ('triples', TRIPLES, 'Ready?', 'You need three')):
+for name, where, menu, words in (('raid', RAID, 'Legendary', 'You need three'), ('triples', TRIPLES, 'Ready?', 'You need three')):
     g = start(where, ('MEW', 'GENGAR'))
     check(f'{name}: two Pokemon are too few', until(g, words, 4) and finish(g) and not g.in_battle(), g.screen_text())
     g = start(where, ('MEW', 'GENGAR', 'SNORLAX'))
@@ -126,7 +126,7 @@ for name, where, menu, words in (('raid', RAID, 'Hoenn', 'You need three'), ('tr
     g = start(where, ('MEW', 'GENGAR', 'SNORLAX'))
     ok = until(g, menu)
     g.frames(60)
-    pick(g, 3 if name == 'raid' else 1)
+    pick(g, 2 if name == 'raid' else 1)
     check(f'{name}: backing out', ok and finish(g) and not g.in_battle(), g.screen_text())
     g = start(where, ('MEW', 'GENGAR', 'SNORLAX'))
     size = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]

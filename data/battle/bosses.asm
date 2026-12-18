@@ -17,13 +17,14 @@ MACRO boss
 ENDM
 
 MACRO boss_stat
-; stat, stages
+; stat (or BOSS_OWN_ATTACK, BOSS_WEAKER_DEFENSE), stages
 	assert \2 >= 1 && \2 <= 6, "boss_stat raises 1 to 6 stages"
 	db BOSSCMD_STAT, \1, \2
 ENDM
 
 MACRO boss_weather
-; WEATHER_*, turns (255: until replaced)
+; WEATHER_* (or BOSS_TYPE_FIELD: the weather or terrain of its types), turns (255: until
+; replaced)
 	db BOSSCMD_WEATHER, \1, \2
 ENDM
 
@@ -36,6 +37,7 @@ MACRO boss_call
 ; The boss calls for help: the ally (a boss_ally or boss_ally_map record) joins the
 ; battle, in the boss's empty spot (at the end of the turn), or when that spot frees up.
 ; Only for a wild boss with BOSS_DOUBLE or BOSS_RAID; at most PARTY_LENGTH - 1 allies.
+; BOSS_OWN_PARTNER: its partner in RaidSpecies, or one of the map's wild Pokémon.
 	db BOSSCMD_CALL
 	dw \1
 ENDM
@@ -56,7 +58,8 @@ ENDM
 
 MACRO boss_moves
 ; a raid boss's moves from now on, with full PP: the label of a boss_moveset. The one the
-; player catches has its own.
+; player catches has its own. BOSS_OWN_MOVES: its moves in RaidSpecies, or no change if it
+; isn't there.
 	db BOSSCMD_MOVES
 	dw \1
 ENDM
@@ -73,8 +76,8 @@ ENDM
 
 MACRO boss_move
 ; a raid boss's break attack: it uses the move once, besides its actions, as soon as what
-; broke the bar is over. It needn't know the move, and no PP is used. (0 is free for "its
-; strongest move".)
+; broke the bar is over. It needn't know the move, and no PP is used. BOSS_OWN_BREAK_MOVE: its
+; break attack in RaidSpecies, or its strongest move; BOSS_OWN_TRICK_1 and _2: its status moves.
 	db BOSSCMD_MOVE
 	dw \1
 ENDM
@@ -161,6 +164,24 @@ BossRecords:
 	boss 3, BOSS_RAID | BOSS_CATCH, RaidKyogreAura, RaidKyogrePhases, WILDAI_BOSS, ABILITY_DRIZZLE ; BOSS_RAID_KYOGRE
 	boss 3, BOSS_RAID | BOSS_CATCH, RaidGroudonAura, RaidGroudonPhases, WILDAI_BOSS, ABILITY_DROUGHT ; BOSS_RAID_GROUDON
 	boss 2, BOSS_RAID | BOSS_CATCH, RaidRayquazaAura, RaidRayquazaPhases, WILDAI_BOSS, ABILITY_AIR_LOCK ; BOSS_RAID_RAYQUAZA
+	boss 1, BOSS_RAID | BOSS_CATCH, BruteAura, Brute1Phases ; BOSS_BRUTE_1
+	boss 2, BOSS_RAID | BOSS_CATCH, BruteAura, Brute2Phases ; BOSS_BRUTE_2
+	boss 3, BOSS_RAID | BOSS_CATCH, BruteAura, Brute3Phases ; BOSS_BRUTE_3
+	boss 1, BOSS_RAID | BOSS_CATCH, WallAura, Wall1Phases ; BOSS_WALL_1
+	boss 2, BOSS_RAID | BOSS_CATCH, WallAura, Wall2Phases ; BOSS_WALL_2
+	boss 3, BOSS_RAID | BOSS_CATCH, WallAura, Wall3Phases ; BOSS_WALL_3
+	boss 1, BOSS_RAID | BOSS_CATCH, SpeedsterAura, Speedster1Phases ; BOSS_SPEEDSTER_1
+	boss 2, BOSS_RAID | BOSS_CATCH, SpeedsterAura, Speedster2Phases ; BOSS_SPEEDSTER_2
+	boss 3, BOSS_RAID | BOSS_CATCH, SpeedsterAura, Speedster3Phases ; BOSS_SPEEDSTER_3
+	boss 1, BOSS_RAID | BOSS_CATCH, ElementalistAura, Elementalist1Phases ; BOSS_ELEMENTALIST_1
+	boss 2, BOSS_RAID | BOSS_CATCH, ElementalistAura, Elementalist2Phases ; BOSS_ELEMENTALIST_2
+	boss 3, BOSS_RAID | BOSS_CATCH, ElementalistAura, Elementalist3Phases ; BOSS_ELEMENTALIST_3
+	boss 1, BOSS_RAID | BOSS_CATCH, PackLeaderAura, PackLeader1Phases ; BOSS_PACK_LEADER_1
+	boss 2, BOSS_RAID | BOSS_CATCH, PackLeaderAura, PackLeader2Phases ; BOSS_PACK_LEADER_2
+	boss 3, BOSS_RAID | BOSS_CATCH, PackLeaderAura, PackLeader3Phases ; BOSS_PACK_LEADER_3
+	boss 1, BOSS_RAID | BOSS_CATCH, TricksterAura, Trickster1Phases ; BOSS_TRICKSTER_1
+	boss 2, BOSS_RAID | BOSS_CATCH, TricksterAura, Trickster2Phases ; BOSS_TRICKSTER_2
+	boss 3, BOSS_RAID | BOSS_CATCH, TricksterAura, Trickster3Phases ; BOSS_TRICKSTER_3
 	assert_table_length NUM_BOSSES - 1
 
 ; Phase tables: one entry per extra bar in the record, in break order.
