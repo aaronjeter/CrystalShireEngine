@@ -190,7 +190,7 @@ BossBarBreak::
 	jmp nz, BossHoldsOn
 	ld a, [wBossBarsLeft]
 	and a
-	jr z, .last_bar
+	jmp z, .last_bar
 	dec a
 	ld [wBossBarsLeft], a
 	ld hl, wRaidFlags
@@ -204,14 +204,22 @@ BossBarBreak::
 	bit BOSS_KEEP_STATUS_F, [hl]
 	call z, BossClearStatus
 
-	ld a, $f
-	ld [wCryTracks], a
-	ld a, [wEnemyMonSpecies]
-	call PlayStereoCry
+	ld a, [wRaidFlags]
+	and a
+	jr nz, .raid
+	call .Cry
 	call WaitSFX
 	ld de, ANIM_BOSS_BAR_BREAK
 	call BossPlayAnim
+	jr .refill
+.raid
+	ld a, [wBossBarsLeft]
+	inc a
+	ld c, a ; the block after those it has left
+	farcall RaidBarBreakAnim
+	call .Cry
 
+.refill
 ; the HP bar fills from 0 to max HP (wCurHPAnim* are little-endian)
 	ld hl, wEnemyMonMaxHP
 	ld a, [hli]
@@ -239,6 +247,12 @@ BossBarBreak::
 	call BossPhase
 	scf
 	ret
+
+.Cry:
+	ld a, $f
+	ld [wCryTracks], a
+	ld a, [wEnemyMonSpecies]
+	jmp PlayStereoCry2
 
 .last_bar
 	call GetBossRecord
@@ -569,9 +583,13 @@ BossRunCommands:
 	inc hl
 	push hl
 	ld hl, wBossActions
-	cp [hl]
+	ld b, [hl] ; before
 	ld [hl], a
+	cp b
 	jr z, .actions_done
+	push af
+	farcall UpdateEnemyHUD ; (its panel shows them)
+	pop af
 	jr c, .actions_done
 	ld hl, BossActsTwiceText
 	cp 2
@@ -587,8 +605,8 @@ BossRunCommands:
 	jmp BossRunCommands
 
 .Guard:
-; the percentage of damage the boss takes, with a text if it changes; its HP box shows a
-; shield below 100
+; the percentage of damage the boss takes, with a text if it changes (a raid boss's panel
+; shows it)
 	ld a, [hli]
 	inc hl
 	push hl
@@ -808,6 +826,8 @@ BossCatchPhase:
 ; the Pack, which catches it for sure (carry, as BossAutoCatch). Without a ball in the Pack
 ; it's caught in a Poké Ball. If the player leaves it be, or there's no room for it, it faints
 ; as usual (carry clear).
+	ld c, 0 ; its last block
+	farcall RaidBarBreakAnim
 	call BossCatchRoom
 	ret nc
 	call BossExhausted

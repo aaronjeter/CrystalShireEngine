@@ -300,8 +300,8 @@ gggggggg111144445555
 000022223333gggggggg
 00002222333366666666""".split()
 RAID_PALS = """66666666666661111111
-gggggggggg6661111111
 66666666666661111111
+hhhhhhhhhhh661111111
 6666eeeeffff61111111
 6666eeeeffff61111111
 6666eeeeffff61111111
@@ -312,14 +312,15 @@ gggggggggg6661111111
 00002222333366666666
 000022223333gggggggg
 00002222333366666666""".split()
-# cells: slot -> (x, y, first tile, VRAM bank); boxes: slot -> (x, y, width, first tile)
+# cells: slot -> (x, y, first tile, VRAM bank); boxes: slot -> (x, y, width, first tile; in bank 1
+# from $80)
 TRIPLES_CELLS = {0: (0, 9, 0x00, 0), 1: (4, 9, 0x10, 0), 2: (8, 9, 0x20, 0),
                  4: (8, 1, 0x30, 0), 5: (12, 1, 0x40, 0), 6: (16, 1, 0x50, 0)}
 TRIPLES_BOXES = {0: (12, 7, 8, 0xab), 1: (12, 9, 8, 0xb3), 2: (12, 11, 8, 0xbb),
                  4: (0, 0, 8, 0xc3), 5: (0, 2, 8, 0xcb), 6: (0, 4, 8, 0xd3)}
 RAID_CELLS = {0: (0, 9, 0x31, 0), 1: (4, 9, 0x41, 0), 2: (8, 9, 0x51, 0), 4: (4, 3, 0xd5, 1), 6: (8, 3, 0xe5, 1)}
 RAID_BOXES = {0: (12, 7, 8, 0xb5), 1: (12, 9, 8, 0xbd), 2: (12, 11, 8, 0xc5),
-              4: (4, 7, 4, 0xcd), 5: (0, 1, 10, 0xab), 6: (8, 7, 4, 0xd1)}
+              4: (4, 7, 4, 0xcd), 5: (0, 1, 12, 0x61), 6: (8, 7, 4, 0xd1)}
 GREEN, YELLOW, RED = (0, 189, 0), (255, 173, 0), (255, 0, 0)
 
 
@@ -348,7 +349,7 @@ def checks(rom, sym, state, out):
                   and all(a >> 3 & 1 == bank for r in range(4) for a in attrs[y + r][x:x + 4]))
         for slot, (x, y, w, first) in boxes.items():
             want = [0x7f] * w if slot in closed else list(range(first, first + w))
-            check(f'{what}: slot {slot}\'s HP box', tiles[y][x:x + w] == want and all(a & 8 for a in attrs[y][x:x + w]),
+            check(f'{what}: slot {slot}\'s HP box', tiles[y][x:x + w] == want and all(a >> 3 & 1 == first >> 7 for a in attrs[y][x:x + w]),
                   str(tiles[y][x:x + w]))
 
     s = triples(rom, sym, state)
@@ -430,6 +431,8 @@ def checks(rom, sym, state, out):
             s.shot(os.path.join(out, 'raid_allies.png'))
             layout(s, 'raid', RAID_PALS, RAID_CELLS, RAID_BOXES)
             tiles, attrs = s.bg()
+            check('raid: the state row of the boss\'s panel', tiles[2][:11] == list(range(0xf5, 0x100)), str(tiles[2][:11]))
+            check('raid: the boss\'s name in its panel', tiles[0][0] == 0x80 + ord('L') - ord('A') and tiles[0][10] == 0x80 + ord('L') - ord('A'), str(tiles[0][:13]))
             check('raid: the boss\'s pic', [tiles[r][13:20] for r in range(7)] == [[c * 7 + r for c in range(7)] for r in range(7)])
         base = s.pal_map()
         g.wr('wBattleWeather', g.const('WEATHER_SANDSTORM'))

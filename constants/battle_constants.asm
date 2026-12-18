@@ -377,7 +377,7 @@ DEF DOUBLES_LAYOUT_TRIPLES   EQU 1 << 2 ; three half-size pics a side
 DEF DOUBLES_LAYOUT_RAID      EQU 2 << 2 ; three half-size pics against a boss's full-size pic
 DEF RAID_BOSS_SLOT           EQU BATTLER_SLOT_E2 ; the slot with the full-size pic on the raid screen
 DEF SMALL_PIC_SIZE           EQU 4 ; a half-size pic's cell, in tiles a side
-DEF DOUBLES_HUD_MAX_TILES    EQU 10 ; the widest HP box (the raid boss's)
+DEF DOUBLES_HUD_MAX_TILES    EQU 12 ; the widest HP box (the raid boss's)
 DEF DOUBLES_MAX_PIC_TILES    EQU 170 ; a front pic with more tiles (with its frames) isn't animated
 
 ; Per-battler links to other battlers (double battles; wPlayerBattlerLinks/wEnemyBattlerLinks).

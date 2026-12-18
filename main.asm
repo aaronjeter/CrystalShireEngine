@@ -920,6 +920,7 @@ INCLUDE "engine/events/testroom_party.asm"
 SECTION "Half-Size Pics", ROMX
 
 INCLUDE "engine/battle/shrink_pic.asm"
+INCLUDE "engine/battle/fill_pic.asm"
 INCLUDE "engine/battle/small_pics.asm"
 
 
@@ -931,3 +932,13 @@ INCLUDE "data/battle/effect_command_pointers.asm"
 SECTION "Raid Battles", ROMX
 
 INCLUDE "engine/battle/raid.asm"
+
+
+SECTION "Raid Bar Break", ROMX
+
+INCLUDE "engine/battle/raid_break.asm"
+
+
+SECTION "Small Pic Hints", ROMX
+
+INCLUDE "data/pokemon/small_pic_hints.asm"

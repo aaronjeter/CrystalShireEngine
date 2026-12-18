@@ -51,6 +51,15 @@ DEF DSG_HUD_TILE  rb ; its first tile
 DEF DSG_HUD_ATTR  rb ; VRAM_BANK_1, DSG_HUD_BAR_ONLY; its palette (the doubles layout only)
 DEF DSG_LENGTH EQU _RS
 DEF DSG_HUD_BAR_ONLY EQU 1 << 7 ; no name or level, just the bar
+DEF DSG_HUD_PANEL_F  EQU 6 ; the raid boss's panel: the bar of three rows (see DoublesPlaceBossPanel)
+
+DEF RAID_PANEL_WIDTH    EQU 13 ; the raid boss's panel, beside its pic (rows 0-2)
+DEF RAID_BAR_TILES      EQU 12
+DEF RAID_BAR_TILE       EQU $61 ; VRAM bank 0, after the player's cells
+DEF RAID_STATE_TILES    EQU 11
+DEF RAID_STATE_TILE     EQU $f5 ; VRAM bank 1, after the reinforcements' cells
+DEF RAID_ICON_ROWS      EQU 6
+DEF RAID_STATE_KEY_SIZE EQU 4 ; bars (total << 4 | left), damage taken, actions, valid
 DEF TARGET_MENU_ALLIES_F EQU 7 ; in TriplesTargetMenu's default slot: only allies can be picked
 
 DEF DOUBLES_PP_TILE    EQU $71 ; 4 tiles (VRAM bank 0): the move menu's PP
@@ -150,7 +159,8 @@ TriplesSlotGeometry:
 
 RaidSlotGeometry:
 ; The boss's pic where singles has the enemy's (VRAM bank 0 from $00), the player's cells
-; after it; HP boxes in bank 1 from $ab, then the cells of the boss's reinforcements.
+; after it; HP boxes in bank 1 from $b5, then the cells of the boss's reinforcements. The
+; boss's panel has its bar in bank 0 from $61 and its state row in bank 1 from $f5.
 	table_width DSG_LENGTH
 	; BATTLER_SLOT_P1
 	db  0,  9, SMALL_PIC_SIZE, $31, PAL_BATTLE_BG_PLAYER
@@ -168,16 +178,20 @@ RaidSlotGeometry:
 	db  4,  7, 4, $cd, VRAM_BANK_1 | DSG_HUD_BAR_ONLY
 	; BATTLER_SLOT_E2: the boss
 	db 13,  0, 7, $00, PAL_BATTLE_BG_ENEMY
-	db  0,  1, DOUBLES_HUD_MAX_TILES, $ab, VRAM_BANK_1
+	db  0,  1, RAID_BAR_TILES, RAID_BAR_TILE, DSG_HUD_BAR_ONLY | (1 << DSG_HUD_PANEL_F)
 	; BATTLER_SLOT_E3: a reinforcement
 	db  8,  3, SMALL_PIC_SIZE, $e5, PAL_BATTLE_BG_5 | VRAM_BANK_1
 	db  8,  7, 4, $d1, VRAM_BANK_1 | DSG_HUD_BAR_ONLY
 	assert_table_length NUM_BATTLER_SLOTS
 	assert RAID_BOSS_SLOT == BATTLER_SLOT_E2
 	assert $51 + SMALL_PIC_SIZE * SMALL_PIC_SIZE <= DOUBLES_PP_TILE
-	assert $ab + DOUBLES_HUD_MAX_TILES + 3 * 8 + 2 * 4 == $d5
-	assert $e5 + SMALL_PIC_SIZE * SMALL_PIC_SIZE <= $100
-	assert $7f + ($ab - $80) >= DOUBLES_MAX_PIC_TILES ; the boss's frames end below the HP boxes
+	assert $b5 + 3 * 8 + 2 * 4 == $d5
+	assert $e5 + SMALL_PIC_SIZE * SMALL_PIC_SIZE <= RAID_STATE_TILE
+	assert RAID_STATE_TILE + RAID_STATE_TILES == $100
+	assert $51 + SMALL_PIC_SIZE * SMALL_PIC_SIZE <= RAID_BAR_TILE
+	assert RAID_BAR_TILE + RAID_BAR_TILES <= DOUBLES_PP_TILE
+	assert RAID_BAR_TILES <= DOUBLES_HUD_MAX_TILES && RAID_STATE_TILES <= DOUBLES_HUD_MAX_TILES
+	assert $7f + ($b5 - $80) >= DOUBLES_MAX_PIC_TILES ; the boss's frames end below the HP boxes
 
 ; ---------------------------------------------------------------- entering and leaving
 
@@ -284,6 +298,8 @@ DoublesInitCaches:
 	ld [hli], a
 	dec c
 	jr nz, .hp
+	xor a
+	ld [wRaidStateKey + RAID_STATE_KEY_SIZE - 1], a ; not valid
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -298,6 +314,7 @@ DoublesInvalidateKeys:
 	ld bc, NUM_BATTLER_SLOTS * (2 + DOUBLES_HUD_KEY_SIZE)
 	xor a
 	rst ByteFill
+	ld [wRaidStateKey + RAID_STATE_KEY_SIZE - 1], a
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -1308,6 +1325,7 @@ DoublesHUDAttrRow:
 	ld bc, wAttrmap - wTilemap
 	add hl, bc
 	pop af
+	push af
 	push hl
 	call DoublesHUDAttr
 	pop hl
@@ -1315,6 +1333,14 @@ DoublesHUDAttrRow:
 	ld [hli], a
 	dec d
 	jr nz, .col
+	pop af
+	call DoublesSlotHasPanel
+	ret z
+	; the raid boss's state row
+	hlcoord 0, 2, wAttrmap
+	ld bc, RAID_STATE_TILES
+	ld a, PAL_BATTLE_BG_HUD_2 | VRAM_BANK_1
+	rst ByteFill
 	ret
 
 DoublesRefreshScreen:
@@ -1570,12 +1596,6 @@ DoublesHUDKeyMatches:
 	or b
 	ld b, a
 	pop af
-	push af
-	call DoublesSlotBossGuard
-	jr nc, .no_guard
-	set 7, b
-.no_guard
-	pop af
 	call DoublesHUDKeyAddr
 	ldh a, [rSVBK]
 	push af
@@ -1641,29 +1661,6 @@ DoublesSlotBossPips:
 	xor a
 	ret
 
-DoublesSlotBossGuard:
-; Carry if slot a's battler is a wild boss that takes less damage than normal (boss_guard).
-; Preserves bc and de.
-	push bc
-	ld b, a
-	ld a, [wBossGuard]
-	cp BOSS_NO_GUARD
-	jr nc, .no
-	ld a, [wRaidFlags]
-	and a
-	jr z, .no
-	ld a, b
-	cp RAID_BOSS_SLOT
-	jr nz, .no
-	pop bc
-	scf
-	ret
-
-.no
-	pop bc
-	and a
-	ret
-
 DoublesMarkerFlag:
 ; a = 1 if slot a is the player's battler choosing (wDoublesChooser), else 0. Clobbers b.
 	inc a
@@ -1709,7 +1706,12 @@ DoublesClearSlotHUD:
 	ld [hli], a
 	dec e
 	jr nz, .blank
-	ret
+	ld a, [DSCR_HUDSLOT]
+	call DoublesSlotHasPanel
+	ret z
+	hlcoord 0, 0
+	lb bc, 3, RAID_PANEL_WIDTH
+	jmp ClearBox
 
 DoublesDrawSlotHUD:
 ; Slot a's HP box: its tiles if what they show changed, then its place in the tilemap.
@@ -1722,6 +1724,9 @@ DoublesDrawGatheredHUD:
 	call DoublesHUDKeyMatches
 	ld a, [DSCR_HUDSLOT]
 	call nz, DoublesRenderHUD
+	ld a, [DSCR_HUDSLOT]
+	call DoublesSlotHasPanel
+	call nz, RaidDrawBossState
 	call DoublesPlaceHUD
 	ld a, HP_BAR_LENGTH_PX
 	call DoublesHPPixels
@@ -1748,6 +1753,68 @@ DoublesPlaceHUD:
 	inc d
 	dec e
 	jr nz, .tiles
+	ld a, [DSCR_HUDSLOT]
+	call DoublesSlotHasPanel
+	ret z
+	; fallthrough
+
+DoublesPlaceBossPanel:
+; The rest of the raid boss's panel: row 0 its name and level (or status) in the normal font,
+; row 2 its state (RaidDrawBossState). Its bar (row 1) is its HP box.
+	hlcoord 0, 0
+	lb bc, 1, RAID_PANEL_WIDTH
+	call ClearBox
+	ld de, wDoublesHUDName
+	hlcoord 0, 0
+	ld c, RAID_PANEL_WIDTH - 3
+	call .Text
+	ld hl, DSCR_TEXT
+	call DoublesRightText
+	ld d, h
+	ld e, l
+	hlcoord RAID_PANEL_WIDTH - 3, 0
+	ld a, [wDoublesHUDStatus]
+	and a
+	jr nz, .got_right
+	ld a, [wDoublesHUDLevel]
+	cp 100
+	jr nc, .got_right
+	ld a, 'L'
+	ld [hli], a
+.got_right
+	ld c, 3
+	call .Text
+	hlcoord 0, 2
+	ld a, RAID_STATE_TILE
+	ld c, RAID_STATE_TILES
+.state
+	ld [hli], a
+	inc a
+	dec c
+	jr nz, .state
+	ret
+
+.Text:
+; The string at de at hl, at most c letters.
+	ld a, [de]
+	cp '@'
+	ret z
+	ld [hli], a
+	inc de
+	dec c
+	jr nz, .Text
+	ret
+
+DoublesSlotHasPanel:
+; nz if slot a's HP box is the raid boss's panel. Preserves bc, de and hl.
+	push hl
+	push bc
+	call DoublesGetGeometry
+	ld bc, DSG_HUD_ATTR
+	add hl, bc
+	bit DSG_HUD_PANEL_F, [hl]
+	pop bc
+	pop hl
 	ret
 
 DoublesRenderHUD:
@@ -1834,7 +1901,7 @@ DoublesRenderHUD:
 	dec a
 	jr nz, .right_pips
 	pop de
-	jr .pips_done ; (the shield goes before them)
+	jr .pips_done
 .pips
 	and a
 	jr z, .pips_done
@@ -1846,10 +1913,6 @@ DoublesRenderHUD:
 	dec a
 	jr .pips
 .pips_done
-	; a raid boss with its guard up: a shield
-	ld a, [DSCR_HUDSLOT]
-	call DoublesSlotBossGuard
-	jr nc, .guard_done
 	push de
 	ld a, [DSCR_RIGHTX]
 	sub 5
@@ -1878,7 +1941,12 @@ DoublesRenderHUD:
 	sub 2
 	call DoublesHPPixels
 	ld [DSCR_BARPX], a
-	call DoublesDrawBar
+	ld a, [DSCR_HUDSLOT]
+	call DoublesSlotHasPanel
+	push af
+	call z, DoublesDrawBar
+	pop af
+	call nz, RaidDrawBossBar
 	; into VRAM (no tilemap update meanwhile if it's bank 1)
 	ld a, [DSCR_HUDSLOT]
 	call DoublesGetGeometry
@@ -2209,6 +2277,315 @@ DoublesDrawBar:
 	jr nz, .loop
 	ret
 
+RaidDrawBossBar:
+; The raid boss's HP bar: a black frame on pixel rows 1 and 6, DSCR_BARPX pixels of the bar
+; color between them (color 1 if it's green ([DSCR_HPPAL]), else color 2).
+	ld a, [DSCR_BARPX]
+	inc a ; (the left end)
+	ld d, a ; pixels to go
+	ld hl, wDoublesTileBuf
+	ld b, RAID_BAR_TILES
+.tile
+	; e = this tile's bar pixels
+	ld e, $ff
+	ld a, d
+	sub 8
+	jr nc, .got_rest
+	ld c, d
+	inc c
+	ld e, 0
+	jr .next_pixel
+.pixel
+	scf
+	rr e
+.next_pixel
+	dec c
+	jr nz, .pixel
+	xor a
+.got_rest
+	ld d, a
+	; c = the frame's ends
+	ld c, %10000000
+	ld a, b
+	cp RAID_BAR_TILES
+	jr z, .got_end
+	ld c, %00000001
+	dec a
+	jr z, .got_end
+	ld c, 0
+.got_end
+	push de
+	ld d, 0
+	ld a, [DSCR_HPPAL]
+	assert HP_GREEN == 0
+	and a
+	jr nz, .got_color
+	ld d, e
+	ld e, 0
+.got_color
+	ld a, d
+	or c
+	ld d, a
+	ld a, e
+	or c
+	ld e, a
+	xor a
+	ld [hli], a
+	ld [hli], a
+	dec a
+	ld [hli], a
+	ld [hli], a
+rept 4
+	ld a, d
+	ld [hli], a
+	ld a, e
+	ld [hli], a
+endr
+	ld a, $ff
+	ld [hli], a
+	ld [hli], a
+	xor a
+	ld [hli], a
+	ld [hli], a
+	pop de
+	dec b
+	jr nz, .tile
+	ret
+
+RaidDrawBossState:
+; The tiles of the raid boss's state row, if what they show changed: a block per bar (red: left),
+; an arrow per action a turn if it has more than one, and a shield with the percentage of damage it
+; blocks (broken: the percentage it takes on top).
+	; (a broken bar's block goes with RaidBarBreakAnim, which comes after wBossBarsLeft changes)
+	ld a, [wBossBarsLeft]
+	inc a
+	ld b, a
+	dec a
+	jr nz, .got_left
+	; the last one: gone at 0 HP, unless the bar before it just broke and it has yet to fill
+	ld hl, wDoublesHUDHP
+	ld a, [hli]
+	or [hl]
+	jr nz, .got_left
+	ld a, [wRaidFlags]
+	bit RAID_BAR_LOST_F, a
+	jr nz, .got_left
+	dec b
+.got_left
+	ld a, [wBossBarsTotal]
+	inc a
+	swap a
+	or b
+	ld b, a
+	ld a, [wBossGuard]
+	ld c, a
+	push bc
+	farcall RaidBossActions
+	pop bc
+	ld d, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wRaidStateKey)
+	ldh [rSVBK], a
+	ld hl, wRaidStateKey
+	ld a, b
+	cp [hl]
+	jr nz, .changed
+	inc hl
+	ld a, c
+	cp [hl]
+	jr nz, .changed
+	inc hl
+	ld a, d
+	cp [hl]
+	jr nz, .changed
+	inc hl
+	ld a, [hl]
+	and a
+	jmp nz, .done
+.changed
+	ld hl, wRaidStateKey
+	ld a, b
+	ld [hli], a
+	ld a, c
+	ld [hli], a
+	ld a, d
+	ld [hli], a
+	ld [hl], 1 ; valid
+	push bc
+	push de
+	call DoublesClearTileBuf
+	pop de
+	pop bc
+	push de
+	; the bars
+	ld a, b
+	and $f
+	ld h, a ; left
+	ld a, b
+	swap a
+	and $f
+	ld l, a
+	ld d, 1
+.bar
+	call .Block
+	ld a, d
+	add 8
+	ld d, a
+	dec l
+	jr nz, .bar
+	inc d
+	inc d
+	pop hl ; h = actions
+	; the actions
+	ld a, h
+	cp 2
+	jr c, .actions_done
+	push bc
+	ld c, a
+	ld e, 1
+.action
+	push bc
+	ld a, '▶'
+	call DoublesTinyChar
+	pop bc
+	inc d
+	dec c
+	jr nz, .action
+	pop bc
+	inc d
+	inc d
+	inc d
+.actions_done
+	; the guard
+	ld a, BOSS_NO_GUARD
+	sub c
+	jr z, .guard_done
+	ld hl, .ShieldIcon
+	jr nc, .got_shield
+	cpl
+	inc a
+	ld hl, .BrokenShieldIcon
+.got_shield
+	push af
+	call .Icon
+	pop af
+	ld hl, DSCR_TEXT
+	push de
+	call DoublesNumberString
+	ld [hl], '@'
+	pop de
+	ld hl, DSCR_TEXT
+	ld c, 3
+	ld e, 1
+	call DoublesTinyString
+.guard_done
+	ldh a, [hBGMapMode]
+	push af
+	xor a
+	ldh [hBGMapMode], a
+	inc a
+	ldh [rVBK], a
+	ld a, RAID_STATE_TILE
+	call DoublesTileAddress
+	ld de, wDoublesTileBuf
+	lb bc, BANK(@), RAID_STATE_TILES
+	call Request2bpp
+	xor a
+	ldh [rVBK], a
+	pop af
+	ldh [hBGMapMode], a
+.done
+	pop af
+	ldh [rSVBK], a
+	ret
+
+.Block:
+; A bar's block, 7x5 pixels from (d, 1): a black frame, red inside for the first h of them
+; (h counts down). Preserves bc, d and l.
+	push bc
+	ld b, 0
+	ld a, h
+	and a
+	jr z, .got_fill
+	dec h
+	inc b
+.got_fill
+	ld e, 1
+.block_row
+	push de
+	ld c, 7
+.block_col
+	push bc
+	; the frame: the first and last row and column
+	ld a, e
+	cp 1
+	jr z, .frame
+	cp 5
+	jr z, .frame
+	ld a, c
+	cp 7
+	jr z, .frame
+	dec a
+	jr z, .frame
+	ld c, b ; color 1 (red) or nothing
+	inc b
+	dec b
+	jr z, .no_pixel
+	jr .pixel
+.frame
+	ld c, 3
+.pixel
+	ld a, d
+	call DoublesSetPixel
+.no_pixel
+	pop bc
+	inc d
+	dec c
+	jr nz, .block_col
+	pop de
+	inc e
+	ld a, e
+	cp 6
+	jr nz, .block_row
+	pop bc
+	ret
+
+.Icon:
+; The icon at hl (RAID_ICON_ROWS rows of 7 pixels) at (d, 1). d += 9. Preserves bc.
+	push bc
+	ld b, RAID_ICON_ROWS
+	ld e, 1
+	ld c, 3
+.icon_row
+	ld a, [hli]
+	push hl
+	push de
+	ld l, a
+.icon_col
+	sla l
+	ld a, d
+	call c, DoublesSetPixel
+	inc d
+	ld a, l
+	and a
+	jr nz, .icon_col
+	pop de
+	pop hl
+	inc e
+	dec b
+	jr nz, .icon_row
+	ld a, d
+	add 9
+	ld d, a
+	pop bc
+	ret
+
+.ShieldIcon:
+	db %11111110, %11111110, %11111110, %01111100, %00111000, %00010000
+.BrokenShieldIcon:
+	db %11101110, %11011110, %11101110, %01011100, %00101000, %00010000
+
 DoublesSetPixel:
 ; Color c (1-3) at pixel (a, e) of wDoublesTileBuf (rows of 2bpp tiles side by side).
 ; Preserves bc, de and hl.
@@ -2381,7 +2758,6 @@ DoublesTinyGlyph:
 	db "♀", 44
 	db ":", 45
 	db "■", 46
-	db "▼", 47
 	db "é", 4 ; E
 	db -1
 
@@ -3320,7 +3696,7 @@ DoublesPushScreen:
 	jmp CopyTilemapAtOnce
 
 DoublesTinyFont:
-; The 3x5 font of the HP boxes: A-Z, 0-9, / ▶ . - ' ? ! ♂ ♀ : ■ ▼ (a shield). Each row is the top 3 bits.
+; The 3x5 font of the HP boxes: A-Z, 0-9, / ▶ . - ' ? ! ♂ ♀ : ■. Each row is the top 3 bits.
 	db %01000000, %10100000, %11100000, %10100000, %10100000 ; A
 	db %11000000, %10100000, %11000000, %10100000, %11000000 ; B
 	db %01100000, %10000000, %10000000, %10000000, %01100000 ; C
@@ -3368,5 +3744,4 @@ DoublesTinyFont:
 	db %11100000, %10100000, %11100000, %01000000, %11100000 ; ♀
 	db %00000000, %01000000, %00000000, %01000000, %00000000 ; :
 	db %00000000, %01000000, %11100000, %01000000, %00000000 ; ■ (a boss's extra bar)
-	db %11100000, %11100000, %11100000, %11100000, %01000000 ; ▼: a shield (a raid boss's guard)
-	assert @ - DoublesTinyFont == 48 * 5
+	assert @ - DoublesTinyFont == 47 * 5

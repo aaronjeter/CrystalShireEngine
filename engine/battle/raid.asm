@@ -122,7 +122,7 @@ RaidExtraAction::
 	pop hl
 	ret
 
-RaidBossActions:
+RaidBossActions::
 ; a = the raid boss's actions a turn. Preserves bc, de and hl.
 	ld a, [wBossActions]
 	cp BOSS_ACTIONS_PER_FOE

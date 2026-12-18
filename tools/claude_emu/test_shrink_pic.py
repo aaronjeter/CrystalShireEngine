@@ -1,6 +1,6 @@
-"""Half-size pics (engine/battle/shrink_pic.asm): LoadSmallMonPic's 16 tiles for the front
-and back pic of every species and Unown letter against tools/shrink_table.py's, byte for
-byte; GetSmallMonPic's copy into VRAM; a hand-made small pic when the ROM lists one.
+"""Small pics (engine/battle/shrink_pic.asm, fill_pic.asm): LoadSmallMonPic's 16 tiles for the
+front and back pic of every species and Unown letter against tools/small_pic_hints.py's,
+byte for byte; GetSmallMonPic's copy into VRAM; a hand-made small pic when the ROM lists one.
 
 usage: test_shrink_pic.py ROM SYM STATE [--small SPECIES:front|back:FILE.2bpp ...] [--sheet OUT.png]
     --small: the ROM was built with that pic in SmallFrontPics/SmallBackPics
@@ -13,6 +13,7 @@ from scripts import CSE
 
 sys.path.insert(0, CSE + '/tools')
 import shrink_table
+import small_pic_hints
 
 ROM, SYM, STATE = sys.argv[1:4]
 MAP = SYM[:-4] + '.map'
@@ -77,12 +78,12 @@ class Shrinker:
 
     def run(self, index, side, letter=0, vram_copy=False):
         g = self.g
-        g.wr(self.p, [index & 0xff, index >> 8, letter, 1 if side == 'front' else 0, 0])
+        g.wr('wStringBuffer1', [index & 0xff, index >> 8, letter, 1 if side == 'front' else 0, 0])
         org = self.org2 if vram_copy else self.org
         g.run_script(f'\tdb callasm_command\n\tdb ${self.bank:02x}\n\tdw ${org:04x}\n\tend')
         for _ in range(200):
             g.frames(4)
-            if g.rd(self.p + 4):
+            if g.rd('wStringBuffer1+4'):  # by label: another WRAM bank is selected while the pic is made
                 break
         else:
             raise RuntimeError(f'the stub did not finish for {index} {side}')
@@ -110,7 +111,7 @@ def main():
     bad, got = [], {}
     for index, letter, front, back in todo:
         for side, name in (('front', front), ('back', back)):
-            want = small_index.get((index, side)) or shrink_table.small_tiles(CSE, name, side)
+            want = small_index.get((index, side)) or small_pic_hints.small_tiles(CSE, name, side)
             out = sh.run(index, side, letter)
             got[(name, side)] = out
             if out != want:
@@ -123,8 +124,8 @@ def main():
         other = 'back' if side == 'front' else 'front'
         if (index, other) not in small_index:
             name = next(f if other == 'front' else b for i, f, b in mons if i == index)
-            check(f'species {index} {other}: still the halved pic',
-                  sh.run(index, other) == shrink_table.small_tiles(CSE, name, other))
+            check(f'species {index} {other}: still the scaled pic',
+                  sh.run(index, other) == small_pic_hints.small_tiles(CSE, name, other))
     for index, letter, front, back in (todo[0], todo[142], todo[-1]):
         for side, name in (('front', front), ('back', back)):
             check(f'GetSmallMonPic copies {name} {side} into VRAM',

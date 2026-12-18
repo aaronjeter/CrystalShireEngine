@@ -1,13 +1,14 @@
-; Half-size Pokémon pics for the battle screens with three battlers a side.
+; Small Pokémon pics for the battle screens with three battlers a side.
 
 INCLUDE "data/battle/shrink_table.asm"
+INCLUDE "data/battle/fill_tables.asm"
 
 	assert LOW(ShrinkTable) == 0
 	assert LOW(wSmallPic) == 0
 	assert BANK(wSmallPic) == BANK(wDecompressScratch)
 
 GetSmallMonPic::
-; The half-size pic of wCurPartySpecies (wUnownLetter for an Unown) goes into the 16 tiles
+; The small pic of wCurPartySpecies (wUnownLetter for an Unown) goes into the 16 tiles
 ; at de, row by row. c = 0: its back pic, 1: its front pic. Carry if it isn't a Pokémon.
 	push de
 	call LoadSmallMonPic
@@ -26,12 +27,16 @@ GetSmallMonPic::
 	ret
 
 LoadSmallMonPic::
-; The half-size pic of wCurPartySpecies (wUnownLetter for an Unown) goes to wSmallPic: its
-; hand-made one if SmallFrontPics or SmallBackPics lists it, otherwise its pic halved.
-; c = 0: its back pic, 1: its front pic. Carry if it isn't a Pokémon.
+; The small pic of wCurPartySpecies (wUnownLetter for an Unown) goes to wSmallPic: its
+; hand-made one if SmallFrontPics or SmallBackPics lists it, otherwise its pic scaled to
+; fill the cell (FillPic). c = 0: its back pic, 1: its front pic. Carry if it isn't a Pokémon.
 	ld a, [wCurPartySpecies]
 	call IsAPokemon
 	ret c
+	push bc
+	call SmallPicHintsAddress
+	pop bc
+	push hl
 	push bc
 	call FindSmallPic
 	pop de
@@ -65,7 +70,8 @@ LoadSmallMonPic::
 	ld d, 6
 
 .decompress
-; b:hl = the compressed tiles; d = the pic's size in tiles, 0 for a hand-made small pic
+; b:hl = the compressed tiles; d = the pic's size in tiles, 0 for a hand-made small pic.
+; The address of the pic's hints is on the stack.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wSmallPic)
@@ -78,11 +84,22 @@ LoadSmallMonPic::
 	ld de, wDecompressScratch
 	call FarDecompress
 	pop bc
-	ld hl, wDecompressScratch
-	call ShrinkPic
+	pop af
+	pop hl
+	push af
+	push bc
+	ld de, wFillHints
+	ld bc, FILL_HINT_SIZE
+	ld a, BANK(SmallPicHints)
+	call FarCopyBytes
+	pop bc
+	call FillPic
 	jr .done
 
 .small
+	pop af
+	pop de
+	push af
 	ld a, b
 	ld de, wSmallPic
 	call FarDecompress
@@ -90,6 +107,40 @@ LoadSmallMonPic::
 	pop af
 	ldh [rSVBK], a
 	and a
+	ret
+
+SmallPicHintsAddress:
+; hl = the hints of wCurPartySpecies's pic (wUnownLetter for an Unown) in SmallPicHints's
+; bank. c = 0: its back pic, 1: its front pic.
+	push bc
+	ld a, [wCurPartySpecies]
+	call GetPokemonIndexFromID
+	ld de, SmallPicHints
+	ld a, l
+	cp LOW(UNOWN)
+	jr nz, .entry
+	ld a, h
+	cp HIGH(UNOWN)
+	jr nz, .entry
+	ld a, [wUnownLetter]
+	ld l, a
+	ld h, 0
+	ld de, UnownSmallPicHints - 2 * FILL_HINT_SIZE
+.entry
+	; two pics a species
+	ld b, h
+	ld c, l
+	add hl, hl
+	add hl, bc
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, de
+	pop bc
+	dec c
+	ret z
+	ld de, FILL_HINT_SIZE
+	add hl, de
 	ret
 
 ShrinkPic::

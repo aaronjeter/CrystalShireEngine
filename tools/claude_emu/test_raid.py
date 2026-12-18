@@ -618,6 +618,35 @@ def raid_catch(R):
 
 
 @case
+def raid_break_animation(R):
+    """A raid with the battle animations on, through every bar to the catch (RaidBarBreakAnim)."""
+    state = []
+
+    def animations_on(g):
+        g.wr('wOptions', [0x01])
+    hold = {}
+
+    def first(g):
+        hold['p'] = Picker(hold['b'], g, ['ball 0'])
+        animations_on(g)
+        loop = g.frames
+
+        def frames(n=1, *a, **k):  # (the orbs' palette and tile in the sprites: the ring is being drawn)
+            for _ in range(n):
+                loop(1, *a, **k)
+                if g.rd('hLCDCPointer') == 0x43 and g.rd('wShadowOAM+2') == 0 and g.rd('wShadowOAM+3') == 3:
+                    if not state or state[-1][0] != g.rd('wBossBarsLeft') or state[-1][2] != g.rd('wRaidFlags') & 4:
+                        state.append([g.rd('wBossBarsLeft'), g.rd(0xffff) & 2, g.rd('wRaidFlags') & 4])
+        g.frames = frames
+    r = R(HITTERS, [], ['SPLASH'], boss=dict(bars=2, flags=CATCH, phases=((), ())), first=first, hold=hold, level=20, bag=[('GREAT_BALL', 1)])
+    g = r.g
+    yield 'the ring is drawn at each break and at the end', len(state) == 3 and all(s[1] for s in state), (state, r.error)
+    yield 'caught, and the battle is won', r.result() is not None and r.result() & 0xf == 0 and 'Gotcha' in r.log(), (r.log()[-400:], r.error)
+    yield 'the line effects are off afterwards', (g.rd('hLCDCPointer'), g.rd('hSCX'), g.rd(0xffff) & 2) == (0, 0, 0), \
+        (g.rd('hLCDCPointer'), g.rd('hSCX'), g.rd(0xffff))
+
+
+@case
 def raid_catch_last_ball(R):
     r = catch_run(R, ['ball 0'], bag=[('POKE_BALL', 1)])
     yield 'the last ball goes', r.g.rd('wNumBalls') == 0 and r.g.rd('wPartyCount') == 4, (r.bag1, r.error, r.log()[-300:])

@@ -3033,6 +3033,7 @@ wDoublesPicKeys:: ds NUM_BATTLER_SLOTS * 2 ; species, DOUBLES_PIC_* flags of the
 wDoublesHUDKeys:: ds NUM_BATTLER_SLOTS * 6 ; HP (2), status, level, marker, valid of the HP box in VRAM
 wDoublesSlotPals:: ds NUM_BATTLER_SLOTS palettes ; each pic's palette
 wDoublesHPPals:: ds NUM_BATTLER_SLOTS ; HP_* of each HP box
+wRaidStateKey:: ds 4 ; what the raid boss's state row shows (RaidDrawBossState)
 
 
 SECTION "Doubles Anim Window RAM", WRAMX, BANK[5]
@@ -3320,6 +3321,40 @@ wShrinkColumns:: db
 wShrinkRows:: db
 	ds 6
 wSmallPic:: ds 4 * 4 tiles
+
+NEXTU
+; engine/battle/fill_pic.asm: the pic being scaled is at wDecompressScratch
+	ds $40 tiles
+wFillPlanes:: ds $40 tiles
+wFillOut:: ds 34 * 32
+wFillSourcePattern:: ds 64
+wFillLinesA:: ds 32
+wFillLinesB:: ds 32
+wFillHints::
+wFillX0:: db
+wFillY0:: db
+wFillOutW:: db
+wFillOutH:: db
+wFillColBits:: ds 4
+wFillRowBits:: ds 4
+wFillSize:: db
+wFillRows:: db
+wFillStride:: db
+wFillRow:: db
+wFillPicEnd:: dw
+wFillStrips:: db
+wFillPicRow:: dw
+wFillDest:: dw
+wFillLineBase:: db
+wFillLinePtr:: db
+wFillPrevLineBase:: db
+wFillPrevLineEnd:: db
+wFillPrevHigh:: db
+wFillCell:: db
+	ds 99
+wFillRowA:: ds 64
+	ds $c0
+wFillRowB:: ds 64
 
 NEXTU
 ; unidentified uses

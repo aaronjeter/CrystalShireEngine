@@ -34,6 +34,7 @@ CELLS = {'triples': ts.TRIPLES_CELLS, 'raid': ts.RAID_CELLS,
 BOXES = {'triples': ts.TRIPLES_BOXES, 'raid': ts.RAID_BOXES,
          'doubles': {0: (12, 9, 8, 0x61), 1: (12, 11, 8, 0x69), 4: (0, 1, 6, 0x55), 5: (0, 3, 6, 0x5b)}}
 BOSS = (13, 0, 0x00, 0)  # x, y, first tile, bank; 7 x 7
+BOSS_PANEL = (0, 0, 13, 3)  # x, y, width, height
 NAMES = {0: 'P1', 1: 'P2', 2: 'P3', 4: 'E1', 5: 'E2', 6: 'E3'}
 ROWS = 13
 
@@ -144,7 +145,7 @@ class Stage:
         last_buf = [None, []]
         layout = self.layout
         boxes = [(NAMES[s], pic(layout, s)[:2] + (pic(layout, s)[2],) * 2) for s in BOXES[layout] if s not in (user, target)]
-        boxes += [(NAMES[s] + ' box', (BOXES[layout][s][0], BOXES[layout][s][1], BOXES[layout][s][2], 1))
+        boxes += [(NAMES[s] + ' box', BOSS_PANEL if (layout, s) == ('raid', 5) else (BOXES[layout][s][0], BOXES[layout][s][1], BOXES[layout][s][2], 1))
                   for s in BOXES[layout] if s != user]
         shots = []
 
