@@ -441,7 +441,7 @@ PokeBallEffect:
 	call GetItemIndexFromID
 	cphl16 LEVEL_BALL
 	ld a, b
-	jmp z, .skip_hp_calc
+	jr z, .skip_hp_calc
 
 	ld a, b
 	ldh [hMultiplicand + 2], a

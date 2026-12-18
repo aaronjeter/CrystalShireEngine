@@ -123,13 +123,13 @@ FadeInFromBlack:
 	ld c, $0
 	call GetTimePalFade
 	ld b, $4
-	jmp ConvertTimePalsIncHL
+	jr ConvertTimePalsIncHL
 
 FadeOutToBlack:
 	ld c, $9
 	call GetTimePalFade
 	ld b, $4
-	jmp ConvertTimePalsDecHL
+	jr ConvertTimePalsDecHL
 
 ReplaceTimeOfDayPals:
 	ld a, [wMapTimeOfDay]

@@ -76,13 +76,7 @@ _UnownPrinter:
 	jr nz, .pressed_b
 
 	ldh a, [hJoyPressed]
-	vc_patch Forbid_printing_Unown
-if DEF(_CRYSTAL_VC)
-	and NO_INPUT
-else
 	and A_BUTTON
-endc
-	vc_patch_end
 	jr nz, .pressed_a
 
 	call .LeftRight

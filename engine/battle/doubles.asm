@@ -1,5 +1,5 @@
-; Double battles (2v2): the parts that run only when wDoubleBattle is set.
-; See claude/double-battles-plan.md in the project. Included in the "Battle Core" section,
+; Double (2v2) and triple (3v3) battles, and raids: the parts that run only when
+; wDoubleBattle is set (BATTLE_TRIPLES: a triple battle or a raid). In the "Battle Core" section,
 ; so it can call the core routines directly.
 
 InitDoubleBattleSlots:

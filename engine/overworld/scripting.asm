@@ -383,7 +383,6 @@ Script_yesorno:
 	sbc a
 	inc a	
 	ld [wScriptVar], a
-	vc_hook Unknown_yesorno_ret
 	ret
 
 Script_loadmenu:

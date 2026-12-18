@@ -6026,7 +6026,7 @@ ParseEnemyAction:
 	ld c, a
 	ld a, [wEnemySubStatus1]
 	bit SUBSTATUS_ROLLOUT, a
-	jmp nz, .skip_load
+	jr nz, .skip_load
 	ld a, [wEnemySubStatus3]
 	and 1 << SUBSTATUS_CHARGED | 1 << SUBSTATUS_RAMPAGE | 1 << SUBSTATUS_BIDE
 	jp nz, .skip_load
@@ -6050,7 +6050,7 @@ ParseEnemyAction:
 
 .skip_encore
 	call CheckEnemyLockedIn
-	jmp nz, ResetVarsForSubstatusRage
+	jr nz, ResetVarsForSubstatusRage
 	jr .continue
 
 .skip_turn
@@ -6154,7 +6154,6 @@ CheckEnemyLockedIn:
 LinkBattleSendReceiveAction:
 	call .StageForSend
 	ld [wLinkBattleSentAction], a
-	vc_hook Wireless_start_exchange
 	farcall PlaceWaitingText
 	jr .LinkBattle_SendReceiveAction
 
@@ -6206,35 +6205,20 @@ LinkBattleSendReceiveAction:
 	inc a
 	jr z, .waiting
 
-	vc_hook Wireless_end_exchange
-	vc_patch Wireless_net_delay_3
-if DEF(_CRYSTAL_VC)
-	ld b, 26
-else
 	ld b, 10
-endc
-	vc_patch_end
 .receive
 	call DelayFrame
 	call LinkTransfer
 	dec b
 	jr nz, .receive
 
-	vc_hook Wireless_start_send_zero_bytes
-	vc_patch Wireless_net_delay_4
-if DEF(_CRYSTAL_VC)
-	ld b, 26
-else
 	ld b, 10
-endc
-	vc_patch_end
 .acknowledge
 	call DelayFrame
 	call LinkDataReceived
 	dec b
 	jr nz, .acknowledge
 
-	vc_hook Wireless_end_send_zero_bytes
 	ld a, [wOtherPlayerLinkAction]
 	ld [wBattleAction], a
 	ret
@@ -7384,7 +7368,6 @@ InitBattleDisplay:
 	predef PlaceGraphic
 	xor a
 	ldh [hWY], a
-	vc_hook Unknown_InitBattleDisplay
 	ldh [rWY], a
 	call WaitBGMap
 	call HideSprites

@@ -453,7 +453,7 @@ LoadBluePage:
 	ld b, '▼'
 	call .NatureMark
 	pop de
-	jmp StatsScreen_TintNatureRows
+	jr StatsScreen_TintNatureRows
 
 .NatureMark:
 ; b at column 4 of the row of nature stat d

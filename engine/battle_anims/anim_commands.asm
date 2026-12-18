@@ -86,16 +86,12 @@ BattleAnimRunScript:
 	farcall CheckBattleScene
 	jr c, .disabled
 
-; This vc_hook reduces the move animation flashing in the Virtual Console for
-; Fissure, Self-Destruct, Thunder, Flash, Explosion, Horn Drill, and Hyper Beam.
-	vc_hook Reduce_move_anim_flashing
 	call BattleAnimClearHud
 	call RunBattleAnimScript
 
 	call BattleAnimAssignPals
 	call BattleAnimRequestPals
 
-	vc_hook Stop_reducing_move_anim_flashing
 	xor a
 	ldh [hSCX], a
 	ldh [hSCY], a
@@ -679,7 +675,6 @@ BattleAnimCmd_5GFX:
 .loop
 	ld a, [wBattleAnimGFXTempTileID]
 	cp (vTiles1 - vTiles0) / LEN_2BPP_TILE - BATTLEANIM_BASE_TILE
-	vc_hook Reduce_move_anim_flashing_PRESENT
 	ret nc
 	call GetBattleAnimByte
 	ld [hli], a
@@ -892,7 +887,7 @@ BattleAnimCmd_CheckPokeball:
 BattleAnimCmd_Transform:
 	ldh a, [hBattleTurn]
 	farcall DoublesAnimPicWriteOK
-	jmp nz, BattleAnim_StageDoublesPic
+	jr nz, BattleAnim_StageDoublesPic
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wCurPartySpecies)
@@ -980,7 +975,7 @@ BattleAnimCmd_UpdateActorPic:
 BattleAnimCmd_RaiseSub:
 	ldh a, [hBattleTurn]
 	farcall DoublesAnimPicWriteOK
-	jmp nz, BattleAnim_LoadDoublesPic ; double battles: its pic isn't in these tiles
+	jr nz, BattleAnim_LoadDoublesPic ; double battles: its pic isn't in these tiles
 	ldh a, [rSVBK]
 	push af
 	ld a, 1 ; unnecessary bankswitch?

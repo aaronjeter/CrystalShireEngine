@@ -356,7 +356,7 @@ DoublesWindowClearPic::
 	ld a, [wDoublesAnimWindowSize]
 	ld b, a
 	ld c, 0
-	jmp DoublesWindowCopyRect
+	jr DoublesWindowCopyRect
 
 DoublesWindowPicPos:
 ; hl = wTilemap at the held pic (wDoublesAnimWindowX, Y)

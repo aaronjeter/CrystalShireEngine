@@ -144,7 +144,7 @@ _BattleCommand_FollowMe:
 ; (SUBSTATUS_CENTER; FollowMeRedirect). The partner stops being the center if it was.
 ; Fails in a single battle or with no partner.
 	call SupportPartnerSlot
-	jmp c, SupportFail
+	jr c, SupportFail
 	call SupportUserSlot
 	farcall OtherSideSlots
 	push bc
@@ -347,7 +347,7 @@ _BattleCommand_HealPulse:
 	farcall GetHalfMaxHP ; (the target's)
 	farcall BattleCommand_SwitchTurn
 	farcall RestoreHP ; (of the battler opposite hBattleTurn's)
-	farcall UpdateOpponentInParty
+	call UpdateOpponentInParty
 	ld hl, HealPulseText
 	jmp StdBattleTextbox
 

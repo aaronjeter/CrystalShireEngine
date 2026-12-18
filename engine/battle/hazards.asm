@@ -228,7 +228,7 @@ EntryHazards::
 	and a
 	jr nz, .web_blocked
 	farcall BattleCommand_StatDownMessage
-	farcall WhiteHerbOpponent
+	call WhiteHerbOpponent
 	jr .web_done
 .web_blocked
 	farcall BattleCommand_StatDownFailText

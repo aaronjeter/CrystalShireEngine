@@ -2988,7 +2988,7 @@ BillsPC_SwapStorage:
 	ld hl, wNumItems
 	call ReceiveItem
 	ld a, 9
-	jmp nc, .failed
+	jr nc, .failed
 	; fallthrough
 .dest_is_itemless
 	ld a, [wBillsPC_CursorItem]

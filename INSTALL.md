@@ -145,16 +145,17 @@ git clone https://github.com/pret/pokecrystal
 cd pokecrystal
 ```
 
-To build **pokecrystal.gbc**:
+To build **pokecrystal.gbc** and **pokecrystal_debug.gbc**:
 
 ```bash
 make
 ```
 
-To build **pokecrystal11.gbc**:
+To build only **pokecrystal.gbc** or only **pokecrystal_debug.gbc**:
 
 ```bash
-make crystal11
+make crystal
+make crystal_debug
 ```
 
 ### Build with a local rgbds version
@@ -166,5 +167,5 @@ make RGBDS=rgbds-1.0.4/
 ```
 
 ```bash
-make RGBDS=rgbds-1.0.4/ crystal11
+make RGBDS=rgbds-1.0.4/ crystal
 ```

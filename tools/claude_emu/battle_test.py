@@ -365,7 +365,8 @@ DOUBLES_REGIONS = [('wDoubleBattle', 'wBattleStateEnd')]  # flag, area slots, ma
 # wBattlerSlots. It catches a party mon changed while its slot copy wasn't (or the reverse).
 # Only the player's side: the enemy's party struct is written back only when it leaves the
 # field (UpdateEnemyMonInParty), so it lags in singles too. PP is compared only for move slots
-# that hold the party mon's own move (Transform and Mimic change the battle copy only).
+# that hold the party mon's own move (Mimic changes the battle copy only), and not at all for
+# a transformed battler, whose copied move can be the same as its own in that slot.
 SLOT_FIELDS = [('HP', 2), ('Status', 1), ('Level', 1), ('PP', 4)]
 
 
@@ -390,6 +391,10 @@ def check_slots(records, rom_path, sym):
     psize = A('wPartyMon2') - A('wPartyMon1')
     pfield = {f: A(f'wPartyMon1{f}') - A('wPartyMon1') for f, _ in SLOT_FIELDS + [('Moves', 4)]}
     bfield = {f: A(f'wBattleMon{f}') - A('wBattleMon') for f, _ in SLOT_FIELDS + [('Moves', 4)]}
+    sub5 = A('wPlayerSubStatus5')
+    sub5_start = max(a for a in by_addr if a <= sub5)
+    sub5_slot = by_addr[sub5_start] + sub5 - sub5_start  # its offset in a stored slot
+    transformed_bit = 1 << assemble_block('\tdb SUBSTATUS_TRANSFORMED', 0, SCRIPT_ORG)[0]
     problems = []
     for i, r in enumerate(records):
         if 'end' in r:
@@ -398,7 +403,7 @@ def check_slots(records, rom_path, sym):
             mons = r['wPartyMons' if side == 0 else 'wOTPartyMons']
             o = idx * psize + pfield[f]
             return mons[o:o + n] if o + n <= len(mons) else None
-        battlers = []  # (name, side, party index, {field: bytes})
+        battlers = []  # (name, side, party index, getter(field, size), substatus 5)
         wb = r['wBattle']
         live = [(0, r['wCurBattleMon'], lambda f, n: wb[A('wBattleMon') - A('wBattle') + bfield[f]:][:n]),
                 (1, wb[A('wCurOTMon') - A('wBattle')], lambda f, n: r['wEnemyMon'][bfield[f]:][:n])]
@@ -411,7 +416,7 @@ def check_slots(records, rom_path, sym):
             if side == 1:
                 continue  # the enemy's party struct lags (see above)
             name = f'P{areas[0] + 1}' if doubles and side == 0 else f'E{areas[1] - 1}' if doubles else ('player' if side == 0 else 'enemy')
-            battlers.append((name, side, idx, get))
+            battlers.append((name, side, idx, get, wb[sub5 - A('wBattle')]))
         if doubles:
             for slot in range(3):  # the player's slots (the third is marked empty in a double battle)
                 if slot in areas or empty & (1 << slot):
@@ -422,12 +427,14 @@ def check_slots(records, rom_path, sym):
                 idx = sl[by_addr[A('wCurBattleMon') if side == 0 else A('wCurOTMon')]]
                 mon = by_addr[A('wBattleMon')]
                 battlers.append((f'P{slot + 1} (stored)', side, idx,
-                                 lambda f, n, sl=sl, mon=mon: sl[mon + bfield[f]:][:n]))
-        for name, side, idx, get in battlers:
+                                 lambda f, n, sl=sl, mon=mon: sl[mon + bfield[f]:][:n], sl[sub5_slot]))
+        for name, side, idx, get, substatus5 in battlers:
             pm, bm = party(side, idx, 'Moves', 4), list(get('Moves', 4))
             for f, n in SLOT_FIELDS:
                 pv = party(side, idx, f, n)
                 bv = list(get(f, n))
+                if f == 'PP' and substatus5 & transformed_bit:
+                    continue
                 if pv is not None and f == 'PP':
                     keep = [j for j in range(4) if pm[j] == bm[j]]
                     pv, bv = [pv[j] for j in keep], [bv[j] for j in keep]
@@ -1062,6 +1069,7 @@ SHARED = {
     'wBattleLowHealthAlarm': 'HUD', 'wPlayerScreens': 'side (step 6)', 'wEnemyScreens': 'side (step 6)',
     'wPlayerSafeguardCount': 'side', 'wPlayerLightScreenCount': 'side', 'wPlayerReflectCount': 'side',
     'wEnemySafeguardCount': 'side', 'wEnemyLightScreenCount': 'side', 'wEnemyReflectCount': 'side',
+    'wPlayerAuroraVeilCount': 'side', 'wEnemyAuroraVeilCount': 'side',
     'wBattleWeather': 'field', 'wWeatherCount': 'field', 'wLoweredStat': 'per action',
     'wEffectFailed': 'per action', 'wFailedMessage': 'per action', 'wEnemyGoesFirst': 'turn order (step 4)',
     'wTempLevel': 'temp', 'wExpShareShift': 'EXP routine',

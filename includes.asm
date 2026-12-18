@@ -8,7 +8,6 @@ INCLUDE "macros/data.asm"
 INCLUDE "macros/code.asm"
 INCLUDE "macros/gfx.asm"
 INCLUDE "macros/coords.asm"
-INCLUDE "macros/vc.asm"
 INCLUDE "macros/wram_16bit.asm"
 INCLUDE "macros/indirection.asm"
 INCLUDE "macros/lists.asm"
@@ -92,7 +91,3 @@ INCLUDE "constants/dialog_constants.asm"
 INCLUDE "game/constants/standing_constants.asm"
 INCLUDE "constants/16_bit_translation_constants.asm"
 INCLUDE "constants/16_bit_locking_constants.asm" ; MUST come after the translation constants file!
-
-if DEF(_CRYSTAL_VC)
-INCLUDE "vc/pokecrystal.constants.asm"
-endc

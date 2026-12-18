@@ -262,7 +262,7 @@ PlaceMoveIconsAtX::
 	ld e, l
 	inc e
 	call PlaceTypeIconAtX
-	jmp PopAFBCDEHL_TypeIcons
+	jr PopAFBCDEHL_TypeIcons
 
 PlaceStatsMoveIcons::
 ; The stats screen's moves page: each move of wTempMonMoves gets its category
