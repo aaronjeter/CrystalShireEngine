@@ -558,9 +558,9 @@ ShellBellText:
 	prompt
 
 PowerHerbText:
-	text "<USER> is fully"
-	line "charged by its"
-	cont "Power Herb!"
+	text "<USER>"
+	line "is fully charged"
+	cont "by its Power Herb!"
 	prompt
 
 AirBalloonFloatingText:
@@ -1267,9 +1267,10 @@ ShookOffTauntText:
 	prompt
 
 AssaultVestBlocksText:
-	text "<USER> can't use"
-	line "status moves with"
-	cont "its Assault Vest!"
+	text "<USER>"
+	line "can't use status"
+	cont "moves with its"
+	cont "Assault Vest!"
 	prompt
 
 ChoiceLockedText:
@@ -1611,8 +1612,8 @@ ProtectedByAbilityText:
 	prompt
 
 AbilityCuredStatusText:
-	text "<USER>'s status"
-	line "was cured!"
+	text "<USER>'s"
+	line "status was cured!"
 	prompt
 
 AbilityBlocksStatLossText:
@@ -1652,13 +1653,13 @@ AirLockKeptAwayText:
 
 
 SynchronizeParalyzedText:
-	text "<TARGET> is"
-	line "paralyzed!"
+	text "<TARGET>"
+	line "is paralyzed!"
 	prompt
 
 MoldBreakerText:
-	text "<USER> breaks"
-	line "the mold!"
+	text "<USER>"
+	line "breaks the mold!"
 	prompt
 
 SpeedBoostText:
@@ -1719,8 +1720,8 @@ DefogHazardsText:
 	prompt
 
 LuckyChantText:
-	text "<USER>'s team"
-	line "is safe from"
+	text "<USER>'s"
+	line "team is safe from"
 	cont "critical hits!"
 	prompt
 
