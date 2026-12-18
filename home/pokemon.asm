@@ -253,19 +253,9 @@ GetBaseData::
 	jr .end
 
 .egg
-	ld de, UnusedEggPic
-
 ; Sprite dimensions
-	ld b, $55 ; 5x5
-	ld hl, wBasePicSize
-	ld [hl], b
-
-; Beta front sprite
-; (see pokegold-spaceworld's data/pokemon/base_stats/*)
-	ld hl, wBaseUnusedFrontpic
-	ld a, e
-	ld [hli], a
-	ld [hl], d
+	ld a, $55 ; 5x5
+	ld [wBasePicSize], a
 
 .end
 ; Replace Pokedex # with species

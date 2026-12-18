@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/sirfetch_d/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_FLYING, EGG_GROUND ; egg groups
 
 	; tm/hm learnset
-	tmhm HEADBUTT, CURSE, ROCK_SMASH, SUNNY_DAY, IRON_TAIL, MUD_SLAP, SWIFT, THIEF, STEEL_WING, BULK_UP, CUT, FLY
+	tmhm HEADBUTT, CURSE, ROCK_SMASH, SUNNY_DAY, IRON_TAIL, MUD_SLAP, SWIFT, THIEF, STEEL_WING, BULK_UP, CUT, FLY, HELPING_HAND
 	; end

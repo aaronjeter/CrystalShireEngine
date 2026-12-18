@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/seviper/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_SLOW ; growth rate
 	dn EGG_GROUND, EGG_DRAGON ; egg groups
 
 	; tm/hm learnset
-	tmhm SUNNY_DAY, RAIN_DANCE, GIGA_DRAIN, EARTHQUAKE, DIG, FLAMETHROWER, THIEF, STRENGTH, ROCK_SMASH, BRICK_BREAK, TOXIC_SPIKES
+	tmhm SUNNY_DAY, RAIN_DANCE, GIGA_DRAIN, EARTHQUAKE, DIG, FLAMETHROWER, THIEF, STRENGTH, ROCK_SMASH, BRICK_BREAK, TOXIC_SPIKES, HELPING_HAND
 	; end

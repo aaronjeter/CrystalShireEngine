@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/dugtrio/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_GROUND, EGG_GROUND ; egg groups
 
 	; tm/hm learnset
-	tmhm CURSE, ROCK_SMASH, SUNNY_DAY, HYPER_BEAM, DIG, MUD_SLAP, SLUDGE_BOMB, THIEF, ROCK_TOMB, ANCIENTPOWER, SHADOW_CLAW, CUT, STEALTH_ROCK
+	tmhm CURSE, ROCK_SMASH, SUNNY_DAY, HYPER_BEAM, DIG, MUD_SLAP, SLUDGE_BOMB, THIEF, ROCK_TOMB, ANCIENTPOWER, SHADOW_CLAW, CUT, STEALTH_ROCK, HELPING_HAND
 	; end

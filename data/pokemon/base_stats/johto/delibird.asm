@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/delibird/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_FAST ; growth rate
 	dn EGG_WATER_1, EGG_GROUND ; egg groups
 
 	; tm/hm learnset
-	tmhm HEADBUTT, CURSE, RAIN_DANCE, MUD_SLAP, ICE_PUNCH, SWIFT, THIEF, AERIAL_ACE, BUBBLEBEAM, BRICK_BREAK, CUT, FLY, DEFOG
+	tmhm HEADBUTT, CURSE, RAIN_DANCE, MUD_SLAP, ICE_PUNCH, SWIFT, THIEF, AERIAL_ACE, BUBBLEBEAM, BRICK_BREAK, CUT, FLY, DEFOG, HELPING_HAND
 	; end

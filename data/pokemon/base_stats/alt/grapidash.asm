@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/grapidash/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_GROUND, EGG_GROUND ; egg groups
 
 	; tm/hm learnset
-	tmhm HEADBUTT, CURSE, BODY_SLAM, HYPER_BEAM, IRON_TAIL, PSYCHIC_M, CALM_MIND, HEAL_BELL, SAFEGUARD, ENCORE, MISTY_TERRAIN, PSYCHIC_TERRAIN
+	tmhm HEADBUTT, CURSE, BODY_SLAM, HYPER_BEAM, IRON_TAIL, PSYCHIC_M, CALM_MIND, HEAL_BELL, SAFEGUARD, ENCORE, MISTY_TERRAIN, PSYCHIC_TERRAIN, TRICK_ROOM
 	; end

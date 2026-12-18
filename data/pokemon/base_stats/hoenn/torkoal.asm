@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/torkoal/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_GROUND, EGG_GROUND ; egg groups
 
 	; tm/hm learnset
-	tmhm ROCK_SMASH, IRON_TAIL, SLUDGE_BOMB, ROCK_TOMB, ROCK_SLIDE, STRENGTH, STEALTH_ROCK
+	tmhm ROCK_SMASH, IRON_TAIL, SLUDGE_BOMB, ROCK_TOMB, ROCK_SLIDE, STRENGTH, STEALTH_ROCK, HELPING_HAND
 	; end

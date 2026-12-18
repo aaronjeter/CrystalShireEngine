@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/doduo/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_FLYING, EGG_FLYING ; egg groups
 
 	; tm/hm learnset
-	tmhm CURSE, SUNNY_DAY, BODY_SLAM, HYPER_BEAM, MUD_SLAP, SWIFT, THIEF, STEEL_WING, AERIAL_ACE, CUT, FLY, HEAL_BELL, SAFEGUARD, ENCORE, DEFOG
+	tmhm CURSE, SUNNY_DAY, BODY_SLAM, HYPER_BEAM, MUD_SLAP, SWIFT, THIEF, STEEL_WING, AERIAL_ACE, CUT, FLY, HEAL_BELL, SAFEGUARD, ENCORE, DEFOG, HELPING_HAND
 	; end

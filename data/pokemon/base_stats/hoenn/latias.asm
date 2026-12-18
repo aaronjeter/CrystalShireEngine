@@ -11,7 +11,6 @@
 	db GENDER_F100 ; gender ratio
 	db 120 ; step cycles to hatch
 	INCBIN "gfx/pokemon/latias/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_SLOW ; growth rate
 	dn EGG_NONE, EGG_NONE ; egg groups
 

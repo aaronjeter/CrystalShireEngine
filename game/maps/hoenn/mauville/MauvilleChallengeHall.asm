@@ -1,9 +1,12 @@
+DEF MAUVILLE_TUTOR_PRICE EQU 8000
+
 	object_const_def
 	const MAUVILLECHALLENGEHALL_RECEPTIONIST
 	const MAUVILLECHALLENGEHALL_OPPONENT
 	const MAUVILLECHALLENGEHALL_CLERK
 	const MAUVILLECHALLENGEHALL_NPC1
 	const MAUVILLECHALLENGEHALL_COSMETIC_CLERK
+	const MAUVILLECHALLENGEHALL_TUTOR
 
 MauvilleChallengeHall_MapScripts:
 	def_scene_scripts
@@ -133,6 +136,78 @@ MauvilleChallengeHallCosmeticClerkScript:
 	waitbutton
 	closetext
 	end
+
+MauvilleChallengeHallTutorScript:
+	faceplayer
+	opentext
+	writetext MauvilleTutorIntroText
+	yesorno
+	iffalse .Refused
+	checkmoney YOUR_MONEY, MAUVILLE_TUTOR_PRICE
+	ifequal HAVE_LESS, .NoMoney
+	writetext MauvilleTutorWhichText
+	loadmenu .MenuHeader
+	verticalmenu
+	closewindow
+	ifequal 1, .HelpingHand
+	ifequal 2, .TrickRoom
+	ifequal 3, .Tailwind
+	ifequal 4, .Coaching
+	sjump .Refused
+
+.HelpingHand:
+	setval MOVETUTOR_HELPING_HAND
+	sjump .Teach
+
+.TrickRoom:
+	setval MOVETUTOR_TRICK_ROOM
+	sjump .Teach
+
+.Tailwind:
+	setval MOVETUTOR_TAILWIND
+	sjump .Teach
+
+.Coaching:
+	setval MOVETUTOR_COACHING
+.Teach:
+	writetext MauvilleTutorBlankText
+	special MoveTutor
+	ifequal FALSE, .Taught
+.Refused:
+	writetext MauvilleTutorRefusedText
+	waitbutton
+	closetext
+	end
+
+.Taught:
+	takemoney YOUR_MONEY, MAUVILLE_TUTOR_PRICE
+	waitsfx
+	playsound SFX_TRANSACTION
+	writetext MauvilleTutorTaughtText
+	waitbutton
+	closetext
+	end
+
+.NoMoney:
+	writetext MauvilleTutorNoMoneyText
+	waitbutton
+	closetext
+	end
+
+.MenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 0, 0, 14, TEXTBOX_Y - 1
+	dw .MenuData
+	db 1 ; default option
+
+.MenuData:
+	db STATICMENU_CURSOR ; flags
+	db 5 ; items
+	db "Helping Hand@"
+	db "Trick Room@"
+	db "Tailwind@"
+	db "Coaching@"
+	db "Cancel@"
 
 MauvilleChallengeHallEnterFloorMovement:
 	step RIGHT
@@ -321,6 +396,42 @@ MauvilleChallengeHallCosmeticClerkText:
 	cont "Marvel Scales!"
 	done
 
+MauvilleTutorIntroText:
+	text "Two #mon in"
+	line "rhythm beat two"
+	cont "playing solo!"
+
+	para "I teach teamwork"
+	line "moves for ¥{d:MAUVILLE_TUTOR_PRICE}."
+
+	para "Would you like"
+	line "to learn one?"
+	done
+
+MauvilleTutorWhichText:
+	text "Which move?"
+	done
+
+MauvilleTutorBlankText:
+	text_start
+	done
+
+MauvilleTutorRefusedText:
+	text "Come back when you"
+	line "want to jam!"
+	done
+
+MauvilleTutorTaughtText:
+	text "Now go and set the"
+	line "tempo for your"
+	cont "partner!"
+	done
+
+MauvilleTutorNoMoneyText:
+	text "You don't have"
+	line "enough money."
+	done
+
 MauvilleChallengeHall_MapEvents:
 	db 0, 0 ; filler
 
@@ -340,3 +451,4 @@ MauvilleChallengeHall_MapEvents:
 	object_event  9, 10, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, MauvilleChallengeHallClerkScript, -1
 	object_event  2,  8, SPRITE_ROCKER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, MauvilleChallengeHallNpc1Script, -1
 	object_event  9,  8, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_PURPLE, OBJECTTYPE_SCRIPT, 0, MauvilleChallengeHallCosmeticClerkScript, -1
+	object_event 10, 12, SPRITE_COOLTRAINER_F, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, MauvilleChallengeHallTutorScript, -1

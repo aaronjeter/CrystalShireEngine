@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/glalie/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_FAIRY, EGG_MINERAL ; egg groups
 
 	; tm/hm learnset
-	tmhm HYPER_BEAM, RAIN_DANCE, TAUNT, EARTHQUAKE, SHADOW_BALL, ROCK_TOMB, FLASH, ICE_BEAM
+	tmhm HYPER_BEAM, RAIN_DANCE, TAUNT, EARTHQUAKE, SHADOW_BALL, ROCK_TOMB, FLASH, ICE_BEAM, HELPING_HAND
 	; end

@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/camerupt/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_GROUND, EGG_GROUND ; egg groups
 
 	; tm/hm learnset
-	tmhm ROAR, ROCK_SMASH, SUNNY_DAY, BODY_SLAM, HYPER_BEAM, SOLARBEAM, DIG, SANDSTORM, WILLOWISP, ANCIENTPOWER, STRENGTH, STEALTH_ROCK
+	tmhm ROAR, ROCK_SMASH, SUNNY_DAY, BODY_SLAM, HYPER_BEAM, SOLARBEAM, DIG, SANDSTORM, WILLOWISP, ANCIENTPOWER, STRENGTH, STEALTH_ROCK, HELPING_HAND
 	; end

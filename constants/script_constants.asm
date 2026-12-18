@@ -412,6 +412,10 @@ DEF UNOWN_WALL_MENU_HEADER_SIZE EQU 5
 	const MOVETUTOR_SNARL        ; 12
 	const MOVETUTOR_THUNDER_WAVE ; 13
 	const MOVETUTOR_ENCORE       ; 14
+	const MOVETUTOR_HELPING_HAND ; 15
+	const MOVETUTOR_TRICK_ROOM   ; 16
+	const MOVETUTOR_TAILWIND     ; 17
+	const MOVETUTOR_COACHING     ; 18
 
 ; monpaletteservice results (see engine/events/mon_palette_service.asm)
 	const_def

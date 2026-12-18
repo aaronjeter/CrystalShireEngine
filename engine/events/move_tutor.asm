@@ -61,6 +61,10 @@ MoveTutor:
 	dw SNARL
 	dw THUNDER_WAVE
 	dw ENCORE
+	dw HELPING_HAND
+	dw TRICK_ROOM
+	dw TAILWIND
+	dw COACHING
 
 CheckCanLearnMoveTutorMove:
 	ld hl, .MenuHeader

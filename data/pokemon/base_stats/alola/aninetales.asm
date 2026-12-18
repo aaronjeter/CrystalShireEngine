@@ -11,10 +11,9 @@
 	db GENDER_F75 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/aninetales/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_GROUND, EGG_GROUND ; egg groups
 
 	; tm/hm learnset
-	tmhm HEADBUTT, CURSE, ROAR, DARK_PULSE, HYPER_BEAM, IRON_TAIL, DIG, SHADOW_BALL, SWIFT, LIGHT_SCREEN, REFLECT, HEAL_BELL, SAFEGUARD, ENCORE, MISTY_TERRAIN
+	tmhm HEADBUTT, CURSE, ROAR, DARK_PULSE, HYPER_BEAM, IRON_TAIL, DIG, SHADOW_BALL, SWIFT, LIGHT_SCREEN, REFLECT, HEAL_BELL, SAFEGUARD, ENCORE, MISTY_TERRAIN, HELPING_HAND
 	; end

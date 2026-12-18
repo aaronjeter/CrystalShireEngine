@@ -11,7 +11,6 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/kirlia/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_SLOW ; growth rate
 	dn EGG_HUMANSHAPE, EGG_INDETERMINATE ; egg groups
 

@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/spoink/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_FAST ; growth rate
 	dn EGG_GROUND, EGG_GROUND ; egg groups
 
 	; tm/hm learnset
-	tmhm SUNNY_DAY, HYPER_BEAM, RAIN_DANCE, TAUNT, IRON_TAIL, ICE_PUNCH, THIEF, FIRE_PUNCH, SHOCK_WAVE, BRICK_BREAK, FLASH, SAFEGUARD, ENCORE, PSYCHIC_TERRAIN
+	tmhm SUNNY_DAY, HYPER_BEAM, RAIN_DANCE, TAUNT, IRON_TAIL, ICE_PUNCH, THIEF, FIRE_PUNCH, SHOCK_WAVE, BRICK_BREAK, FLASH, SAFEGUARD, ENCORE, PSYCHIC_TERRAIN, HELPING_HAND
 	; end

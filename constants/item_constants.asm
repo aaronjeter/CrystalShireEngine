@@ -447,6 +447,10 @@ DEF MT01 EQU const_value
 	add_mt SNARL
 	add_mt THUNDER_WAVE
 	add_mt ENCORE
+	add_mt HELPING_HAND
+	add_mt TRICK_ROOM
+	add_mt TAILWIND
+	add_mt COACHING
 DEF NUM_TUTORS = __tmhm_value__ - NUM_TMS - NUM_HMS - 1
 
 DEF NUM_TM_HM_TUTOR EQU NUM_TMS + NUM_HMS + NUM_TUTORS

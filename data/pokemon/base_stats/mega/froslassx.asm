@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/froslassx/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_FAIRY, EGG_MINERAL ; egg groups
 
 	; tm/hm learnset
-	tmhm HYPER_BEAM, RAIN_DANCE, PSYCHIC_M, ICE_PUNCH, DREAM_EATER, FLASH, THUNDERBOLT
+	tmhm HYPER_BEAM, RAIN_DANCE, PSYCHIC_M, ICE_PUNCH, DREAM_EATER, FLASH, THUNDERBOLT, HELPING_HAND
 	; end

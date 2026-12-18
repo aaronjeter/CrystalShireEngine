@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 25 ; step cycles to hatch
 	INCBIN "gfx/pokemon/banette/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_FAST ; growth rate
 	dn EGG_INDETERMINATE, EGG_INDETERMINATE ; egg groups
 
 	; tm/hm learnset
-	tmhm SUNNY_DAY, HYPER_BEAM, RAIN_DANCE, TAUNT, THUNDER, PSYCHIC_M, THIEF, SHOCK_WAVE, BRICK_BREAK, FLASH, THUNDERBOLT
+	tmhm SUNNY_DAY, HYPER_BEAM, RAIN_DANCE, TAUNT, THUNDER, PSYCHIC_M, THIEF, SHOCK_WAVE, BRICK_BREAK, FLASH, THUNDERBOLT, HELPING_HAND
 	; end

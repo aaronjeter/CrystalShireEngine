@@ -11,10 +11,9 @@
 	db GENDER_UNKNOWN ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/voltorb2/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_MINERAL, EGG_MINERAL ; egg groups
 
 	; tm/hm learnset
-	tmhm HEADBUTT, CURSE, RAIN_DANCE, THUNDER, SWIFT, FLASH, SHOCK_WAVE, ELECTRO_WEB, THUNDER_WAVE, ELECTRIC_TERRAIN
+	tmhm HEADBUTT, CURSE, RAIN_DANCE, THUNDER, SWIFT, FLASH, SHOCK_WAVE, ELECTRO_WEB, THUNDER_WAVE, ELECTRIC_TERRAIN, HELPING_HAND
 	; end

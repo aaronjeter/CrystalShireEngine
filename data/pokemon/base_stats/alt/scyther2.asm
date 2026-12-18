@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 25 ; step cycles to hatch
 	INCBIN "gfx/pokemon/scyther2/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_BUG, EGG_BUG ; egg groups
 
 	; tm/hm learnset
-	tmhm HEADBUTT, CURSE, ROCK_SMASH, SUNNY_DAY, HYPER_BEAM, SWIFT, THIEF, STEEL_WING, BRICK_BREAK, CUT, HEAL_BELL, SAFEGUARD, ELECTRO_WEB, ENCORE, STICKY_WEB
+	tmhm HEADBUTT, CURSE, ROCK_SMASH, SUNNY_DAY, HYPER_BEAM, SWIFT, THIEF, STEEL_WING, BRICK_BREAK, CUT, HEAL_BELL, SAFEGUARD, ELECTRO_WEB, ENCORE, STICKY_WEB, HELPING_HAND
 	; end

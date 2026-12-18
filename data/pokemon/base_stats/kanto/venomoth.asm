@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 20 ; step cycles to hatch
 	INCBIN "gfx/pokemon/venomoth/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_BUG, EGG_BUG ; egg groups
 
 	; tm/hm learnset
-	tmhm CURSE, SUNNY_DAY, HYPER_BEAM, SOLARBEAM, SHADOW_BALL, SLUDGE_BOMB, SWIFT, THIEF, POISON_FANG, FLASH, ELECTRO_WEB, TOXIC_SPIKES, DEFOG, STICKY_WEB
+	tmhm CURSE, SUNNY_DAY, HYPER_BEAM, SOLARBEAM, SHADOW_BALL, SLUDGE_BOMB, SWIFT, THIEF, POISON_FANG, FLASH, ELECTRO_WEB, TOXIC_SPIKES, DEFOG, STICKY_WEB, TAILWIND
 	; end

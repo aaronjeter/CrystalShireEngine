@@ -688,6 +688,8 @@ WildQualityMoves::
 	dw SKY_ATTACK
 	dw DYNAMICPUNCH ; 50% accuracy
 	dw ZAP_CANNON
+	dw HELPING_HAND ; (partner only)
+	dw COACHING
 	dw 0
 
 INCLUDE "game/data/wild/build_quality_maps.asm"

@@ -11,10 +11,9 @@
 	db GENDER_F50 ; gender ratio
 	db 15 ; step cycles to hatch
 	INCBIN "gfx/pokemon/beedrill/front.dimensions"
-	dw NULL ; unused (beta front pic)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_BUG, EGG_BUG ; egg groups
 
 	; tm/hm learnset
-	tmhm CURSE, SUNNY_DAY, HYPER_BEAM, GIGA_DRAIN, SLUDGE_BOMB, SWIFT, FURY_CUTTER, AERIAL_ACE, CUT, ELECTRO_WEB, DEFOG, STICKY_WEB
+	tmhm CURSE, SUNNY_DAY, HYPER_BEAM, GIGA_DRAIN, SLUDGE_BOMB, SWIFT, FURY_CUTTER, AERIAL_ACE, CUT, ELECTRO_WEB, DEFOG, STICKY_WEB, TAILWIND
 	; end
