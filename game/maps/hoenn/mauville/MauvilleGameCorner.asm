@@ -1,8 +1,3 @@
-DEF MAUVILLE_500_COINS		EQU 500
-DEF MAUVILLE_1000_COINS		EQU 1000
-DEF MAUVILLE_1500_COINS		EQU 1500
-DEF MAUVILLE_2000_COINS		EQU 2000
-
 	object_const_def
 	const MAUVILLE_GC_CLERK
 	const MAUVILLE_GC_ITEM_VENDOR
@@ -51,320 +46,64 @@ MauvilleGameCornerCardFlipMachineScript:
 MauvilleGameCornerTMVendorScript:
 	faceplayer
 	opentext
-	writetext MauvilleGameCornerPrizeVendorIntroText
-	waitbutton
-	checkitem COIN_CASE
+	scall MauvilleGameCornerPrizeVendor_IntroScript
 	iffalse MauvilleGameCornerPrizeVendor_NoCoinCaseScript
-	writetext MauvilleGameCornerPrizeVendorWhichPrizeText
-MauvilleGameCornerTMVendor_LoopScript:
-	special DisplayCoinCaseBalance
-	loadmenu MauvilleGameCornerTMVendorMenuHeader
-	verticalmenu
-	closewindow
-	ifequal 1, .RareCandy
-	ifequal 2, .PpUp
-	ifequal 3, .FireFang
-	ifequal 4, .IceFang
-	ifequal 5, .ThunderFang
-	sjump MauvilleGameCornerPrizeVendor_CancelPurchaseScript
+	itemshop .Stock
+	sjump MauvilleGameCornerPrizeVendor_QuitScript
 
-
-.RareCandy:
-	checkcoins MAUVILLE_500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, RARE_CANDY
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem RARE_CANDY
-	iffalse MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins MAUVILLE_500_COINS
-	sjump MauvilleGameCornerTMVendor_FinishScript
-
-.PpUp:
-	checkcoins MAUVILLE_500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, PP_UP
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem PP_UP
-	iffalse MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins MAUVILLE_500_COINS
-	sjump MauvilleGameCornerTMVendor_FinishScript
-
-.ThunderFang:
-	checkcoins MAUVILLE_500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, TM_THUNDER_FANG
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem TM_THUNDER_FANG
-	iffalse MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins MAUVILLE_500_COINS
-	sjump MauvilleGameCornerTMVendor_FinishScript
-
-.IceFang:
-	checkcoins MAUVILLE_500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, TM_ICE_FANG
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem TM_ICE_FANG
-	iffalse MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins MAUVILLE_500_COINS
-	sjump MauvilleGameCornerTMVendor_FinishScript
-
-.FireFang:
-	checkcoins MAUVILLE_500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, TM_FIRE_FANG
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem TM_FIRE_FANG
-	iffalse MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins MAUVILLE_500_COINS
-	sjump MauvilleGameCornerTMVendor_FinishScript
-
-
+.Stock:
+	itemshop_header MONSHOP_COINS
+	itemshop_item RARE_CANDY, 500
+	itemshop_item PP_UP, 500
+	itemshop_item TM_FIRE_FANG, 500
+	itemshop_item TM_ICE_FANG, 500
+	itemshop_item TM_THUNDER_FANG, 500
+	monshop_end
 
 MauvilleGameCornerPrizeMonVendorScript:
 	faceplayer
 	opentext
-	writetext MauvilleGameCornerPrizeVendorIntroText
-	waitbutton
-	checkitem COIN_CASE
+	scall MauvilleGameCornerPrizeVendor_IntroScript
 	iffalse MauvilleGameCornerPrizeVendor_NoCoinCaseScript
-.loop
-	writetext MauvilleGameCornerPrizeVendorWhichPrizeText
-	special DisplayCoinCaseBalance
-	loadmenu .MenuHeader
-	verticalmenu
-	closewindow
-	ifequal 1, .Porygon
-	ifequal 2, .Sneasel	
-	ifequal 3, .Teddiursa
-	ifequal 4, .Eevee
-	sjump MauvilleGameCornerPrizeVendor_CancelPurchaseScript
+	monshop .Stock
+	sjump MauvilleGameCornerPrizeVendor_QuitScript
 
-.Porygon:
-	checkcoins MAUVILLE_500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, PORYGON
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext MauvilleGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 1, PORYGON
-	special GameCornerPrizeMonCheckDex
-	givepoke PORYGON, 15
-	takecoins MAUVILLE_500_COINS
-	sjump .loop
-
-.Sneasel:
-	checkcoins MAUVILLE_500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, SNEASEL
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext MauvilleGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 2, SNEASEL
-	special GameCornerPrizeMonCheckDex
-	givepoke SNEASEL, 15
-	takecoins MAUVILLE_500_COINS
-	sjump .loop
-
-.Eevee:
-	checkcoins MAUVILLE_1000_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, EEVEE
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext MauvilleGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, EEVEE
-	special GameCornerPrizeMonCheckDex
-	givepoke EEVEE, 15
-	takecoins MAUVILLE_1000_COINS
-	sjump .loop
-
-.Teddiursa:
-	checkcoins MAUVILLE_500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, TEDDIURSA
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext MauvilleGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, TEDDIURSA
-	special GameCornerPrizeMonCheckDex
-	givepoke TEDDIURSA, 5
-	takecoins MAUVILLE_500_COINS
-	sjump .loop
-
-.MenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 2, 17, TEXTBOX_Y - 1
-	dw .MenuData
-	db 1 ; default option
-
-.MenuData:
-	db STATICMENU_CURSOR ; flags
-	db 4 ; items
-	db "Porygon    {d:MAUVILLE_500_COINS}@"
-	db "Sneasel    {d:MAUVILLE_500_COINS}@"
-	db "Teddiursa  {d:MAUVILLE_500_COINS}@"
-	db "Eevee      {d:MAUVILLE_1000_COINS}@"
-
+.Stock:
+	monshop_header MONSHOP_COINS
+	monshop_mon TEDDIURSA, 0, 500
+	monshop_mon SNEASEL, 0, 500
+	monshop_mon HOUNDOUR, 0, 500
+	monshop_mon ELEKID, 0, 1000
+	monshop_mon MAGBY, 0, 1000
+	monshop_mon PORYGON, 0, 1000
+	monshop_end
 
 MauvilleGameCornerPrizeMonVendorScript2:
 	faceplayer
 	opentext
+	scall MauvilleGameCornerPrizeVendor_IntroScript
+	iffalse MauvilleGameCornerPrizeVendor_NoCoinCaseScript
+	monshop .Stock
+	sjump MauvilleGameCornerPrizeVendor_QuitScript
+
+.Stock:
+	monshop_header MONSHOP_COINS
+	monshop_mon MUNCHLAX, 0, 1500
+	monshop_mon MILTANK, 0, 2000
+	monshop_mon PINSIR, 0, 2000
+	monshop_mon LAPRAS, 0, 3000
+	monshop_mon BAGON, 0, 3000
+	monshop_mon BELDUM, 0, 3000
+	monshop_end
+
+MauvilleGameCornerPrizeVendor_IntroScript:
+; wScriptVar = FALSE without a Coin Case
 	writetext MauvilleGameCornerPrizeVendorIntroText
 	waitbutton
 	checkitem COIN_CASE
-	iffalse MauvilleGameCornerPrizeVendor_NoCoinCaseScript
-.loop
-	writetext MauvilleGameCornerPrizeVendorWhichPrizeText
-	special DisplayCoinCaseBalance
-	loadmenu .MenuHeader
-	verticalmenu
-	closewindow
-	ifequal 1, .Munchlax
-	ifequal 2, .Corsola	
-	ifequal 3, .Delibird
-	ifequal 4, .Beldum
-	sjump MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-
-.Munchlax:
-	checkcoins MAUVILLE_1000_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, MUNCHLAX
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext MauvilleGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 1, MUNCHLAX
-	special GameCornerPrizeMonCheckDex
-	givepoke MUNCHLAX, 15
-	takecoins MAUVILLE_1000_COINS
-	sjump .loop
-
-.Corsola:
-	checkcoins MAUVILLE_1500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, CORSOLA
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext MauvilleGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 2, CORSOLA
-	special GameCornerPrizeMonCheckDex
-	givepoke CORSOLA, 15
-	takecoins MAUVILLE_1500_COINS
-	sjump .loop
-
-.Delibird:
-	checkcoins MAUVILLE_1500_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, DELIBIRD
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext MauvilleGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, DELIBIRD
-	special GameCornerPrizeMonCheckDex
-	givepoke DELIBIRD, 15
-	takecoins MAUVILLE_1500_COINS
-	sjump .loop
-
-.Beldum:
-	checkcoins MAUVILLE_2000_COINS
-	ifequal HAVE_LESS, MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, BELDUM
-	scall MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse MauvilleGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext MauvilleGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, BELDUM
-	special GameCornerPrizeMonCheckDex
-	givepoke BELDUM, 5
-	takecoins MAUVILLE_2000_COINS
-	sjump .loop
-
-.MenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 2, 17, TEXTBOX_Y - 1
-	dw .MenuData
-	db 1 ; default option
-
-.MenuData:
-	db STATICMENU_CURSOR ; flags
-	db 4 ; items
-	db "Munchlax  {d:MAUVILLE_1000_COINS}@"
-	db "Corsola   {d:MAUVILLE_1500_COINS}@"
-	db "Delibird  {d:MAUVILLE_1500_COINS}@"
-	db "Beldum    {d:MAUVILLE_2000_COINS}@"
-
-
-MauvilleGameCornerPrizeVendor_ConfirmPurchaseScript:
-	writetext MauvilleGameCornerPrizeVendorConfirmPrizeText
-	yesorno
 	end
 
-MauvilleGameCornerTMVendor_FinishScript:
-	showitempicture
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext MauvilleGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	hideitempicture
-	sjump MauvilleGameCornerTMVendor_LoopScript
-
-MauvilleGameCornerPrizeVendor_NotEnoughCoinsScript:
-	writetext MauvilleGameCornerPrizeVendorNeedMoreCoinsText
-	waitbutton
-	closetext
-	end
-
-MauvilleGameCornerPrizeMonVendor_NoRoomForPrizeScript:
-	writetext MauvilleGameCornerPrizeVendorNoMoreRoomText
-	waitbutton
-	closetext
-	end
-
-MauvilleGameCornerPrizeVendor_CancelPurchaseScript:
+MauvilleGameCornerPrizeVendor_QuitScript:
 	writetext MauvilleGameCornerPrizeVendorQuitText
 	waitbutton
 	closetext
@@ -376,53 +115,12 @@ MauvilleGameCornerPrizeVendor_NoCoinCaseScript:
 	closetext
 	end
 
-MauvilleGameCornerTMVendorMenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 0, 17, TEXTBOX_Y - 1
-	dw .MenuData
-	db 1 ; default option
-
-.MenuData:
-	db STATICMENU_CURSOR ; flags
-	db 5 ; items
-	db "Rarecandy   {d:MAUVILLE_500_COINS}@"
-	db "PP Up       {d:MAUVILLE_500_COINS}@"
-	db "Fire Fang   {d:MAUVILLE_500_COINS}@"
-	db "Ice Fang    {d:MAUVILLE_500_COINS}@"
-	db "Thunder Fang{d:MAUVILLE_500_COINS}@"
-
-
 MauvilleGameCornerPrizeVendorIntroText:
 	text "Welcome!"
 
 	para "We exchange your"
 	line "game coins for"
 	cont "fabulous prizes!"
-	done
-
-MauvilleGameCornerPrizeVendorWhichPrizeText:
-	text "Which prize would"
-	line "you like?"
-	done
-
-MauvilleGameCornerPrizeVendorConfirmPrizeText:
-	text_ram wStringBuffer3
-	text "."
-	line "Is that right?"
-	done
-
-MauvilleGameCornerPrizeVendorHereYouGoText:
-	text "Here you go!"
-	done
-
-MauvilleGameCornerPrizeVendorNeedMoreCoinsText:
-	text "Sorry! You need"
-	line "more coins."
-	done
-
-MauvilleGameCornerPrizeVendorNoMoreRoomText:
-	text "Sorry. You can't"
-	line "carry any more."
 	done
 
 MauvilleGameCornerPrizeVendorQuitText:

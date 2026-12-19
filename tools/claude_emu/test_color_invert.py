@@ -1,4 +1,4 @@
-"""Inverted colors (MON_COLOR_INVERT_F) and the Lilycove paintress's Mirror Scale service.
+"""Inverted colors (MON_COLOR_INVERT_F) and the paintresses' Mirror Scale service.
 
 usage: test_color_invert.py ROM SYM STATE [--shots DIR]
 """
@@ -21,8 +21,14 @@ def setcolor(g, v):
 GLOW, SWAP, WASH, CANCEL = range(4)
 
 
-def visit(choice, scales=(), color=0, shiny=False, refuse=False, shot_name=None):
-    """Talk to Clea holding the given scales and pick a menu row; the lead Pokémon's
+# map and the player's spot below her
+CLEA = ('LILYCOVE_PAINT_HOUSE', 2, 5)
+ALINE = ('CELADON_MANSION_2F', 2, 6)
+MAELLE = ('RUINS_OF_ALPH_OUTSIDE', 13, 15)
+
+
+def visit(choice, scales=(), color=0, shiny=False, refuse=False, shot_name=None, who=CLEA):
+    """Talk to a paintress holding the given scales and pick a menu row; the lead Pokémon's
     MON_COLOR = color, shiny or not. refuse: answer No to the wash question."""
     g = R.setup(badges=8)
     g.wr('wStatusFlags', g.rd('wStatusFlags') | 1 << g.const('STATUSFLAGS_NO_WILD_ENCOUNTERS_F'))
@@ -38,7 +44,7 @@ def visit(choice, scales=(), color=0, shiny=False, refuse=False, shot_name=None)
     setcolor(g, color)
     g.wr(f'wPartyMon1+{g.const("MON_DVS")}', [0x12, 0x34])
     g.before = dict(ability=mon(g, 'MON_ABILITY_SLOT'), stats=mon(g, 'MON_MAXHP', 14))
-    R.warp(g, 'LILYCOVE_PAINT_HOUSE', 2, 5, face='U')
+    R.warp(g, *who, face='U')
     texts = []
     for _ in range(5):
         g.press('U', hold=2, after=20)
@@ -137,6 +143,19 @@ def main():
           f'{t[-3:]} {mon(g, "MON_COLOR"):#x}')
     g, t = visit(WASH)
     check('Wash off, nothing to wash: she says so, no question', R.said(t, 'no paint on') and not R.said(t, 'or recolored'), t[-3:])
+
+    # the other paintresses: their own greeting, the same services
+    for name, who, hello in (('Aline', ALINE, 'to my studio'), ('Maelle', MAELLE, 'the ruins, but')):
+        g, t = visit(CANCEL, SCALES, shot_name=f'{name.lower()}_menu.png', who=who)
+        check(f'{name}: her greeting; Cancel changes nothing', R.said(t, hello) and not R.said(t, 'Paint Shop') and
+              mon(g, 'MON_COLOR') == 0 and not g.shiny and g.left == {'MARVEL_SCALE': 1, 'MIRROR_SCALE': 1}, f'{t} {g.left}')
+        g, t = visit(GLOW, SCALES, who=who)
+        check(f'{name}: Make it glow', g.shiny and g.left == {'MARVEL_SCALE': 0, 'MIRROR_SCALE': 1}, f'{t[-3:]} {g.left}')
+        g, t = visit(SWAP, SCALES, who=who)
+        check(f'{name}: Swap colors', mon(g, 'MON_COLOR') == INV and g.left == {'MARVEL_SCALE': 1, 'MIRROR_SCALE': 0},
+              f'{t[-3:]} {g.left}')
+        g, t = visit(WASH, color=c | INV, shiny=True, who=who)
+        check(f'{name}: Wash off', R.said(t, 'natural colors') and mon(g, 'MON_COLOR') == 0 and not g.shiny, t[-3:])
 
     # the item balls
     for mapc, x, y, face, flag in (('UNION_CAVE_B1F', 4, 18, 'R', 'EVENT_UNION_CAVE_B1F_MIRROR_SCALE'),

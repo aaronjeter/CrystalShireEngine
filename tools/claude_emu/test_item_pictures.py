@@ -846,15 +846,8 @@ GIFT_SCRIPTS = [
     ('RageCandyBarMerchantScript', ['clearevent EVENT_CLEARED_ROCKET_HIDEOUT'], 'RAGECANDYBAR'),
     ('PokefanM_DairyFarmer', ['setevent EVENT_HEALED_MOOMOO'], 'MOOMOO_MILK'),
     ('AideScript_GiveYouBalls', [], 'POKE_BALL'),
-    # counters and machines: the first entry of their menu; the box goes before the menu is back
-    ('GoldenrodGameCornerTMVendorScript', ['giveitem COIN_CASE', 'givecoins 5000'], 'RARE_CANDY'),
-    ('MauvilleGameCornerTMVendorScript', ['giveitem COIN_CASE', 'givecoins 5000'], 'RARE_CANDY'),
-    ('CeladonGameCornerPrizeRoomTMVendor', ['giveitem COIN_CASE', 'givecoins 5000'], 'TM_SUBSTITUTE'),
-    ('CeladonDeptStore6FVendingMachine', [], 'FRESH_WATER'),
-    ('GoldenrodVendingMachine', [], 'FRESH_WATER'),
-    ('LilycoveDeptStore6FVendingMachine', [], 'FRESH_WATER'),
 ]
-GIFT_LINES = 23  # showitempicture lines in the map scripts
+GIFT_LINES = 17  # showitempicture lines in the map scripts
 
 
 def expected(rows, item):

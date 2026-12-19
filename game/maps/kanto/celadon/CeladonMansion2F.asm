@@ -1,20 +1,40 @@
+	object_const_def
+	const CELADONMANSION2F_ALINE
+
 CeladonMansion2F_MapScripts:
 	def_scene_scripts
 
 	def_callbacks
 
+CeladonMansion2FAlineScript:
+	faceplayer
+	opentext
+	writetext CeladonMansion2FAlineText
+	farsjump PaintressMenuScript
+
 CeladonMansion2FComputer:
 	jumptext CeladonMansion2FComputerText
 
-CeladonMansion2FMeetingRoomSign:
-	jumptext CeladonMansion2FMeetingRoomSignText
+CeladonMansion2FStudioSign:
+	jumptext CeladonMansion2FStudioSignText
 
 CeladonMansion2FBookshelf:
 	jumpstd DifficultBookshelfScript
 
+CeladonMansion2FAlineText:
+	text "I'm Aline. Welcome"
+	line "to my studio!"
+
+	para "A #mon is the"
+	line "finest canvas"
+	cont "there is."
+
+	para "What'll it be?"
+	done
+
 CeladonMansion2FComputerText:
-	text "<PLAYER> turned on"
-	line "the PC."
+	text "<PLAYER> turned"
+	line "on the PC."
 
 	para "…"
 
@@ -27,24 +47,19 @@ CeladonMansion2FComputerText:
 
 	para "I think you'll be"
 	line "surprised at how"
-
-	para "much things have"
-	line "changed here."
+	cont "much things have"
+	cont "changed here."
 
 	para "You'll also see"
 	line "many #mon that"
+	cont "aren't native to"
+	cont "Johto."
 
-	para "aren't native to"
-	line "Johto."
-
-	para "To the Producer"
-
-	para "…"
+	para "To the Producer …"
 	done
 
-CeladonMansion2FMeetingRoomSignText:
-	text "Game Freak"
-	line "Meeting Room"
+CeladonMansion2FStudioSignText:
+	text "Aline's Studio"
 	done
 
 CeladonMansion2F_MapEvents:
@@ -60,7 +75,8 @@ CeladonMansion2F_MapEvents:
 
 	def_bg_events
 	bg_event  0,  3, BGEVENT_READ, CeladonMansion2FComputer
-	bg_event  5,  8, BGEVENT_UP, CeladonMansion2FMeetingRoomSign
+	bg_event  5,  8, BGEVENT_UP, CeladonMansion2FStudioSign
 	bg_event  2,  3, BGEVENT_READ, CeladonMansion2FBookshelf
 
 	def_object_events
+	object_event  2,  5, SPRITE_TEACHER, SPRITEMOVEDATA_SPINRANDOM_SLOW, 0, 0, -1, -1, PAL_NPC_PURPLE, OBJECTTYPE_SCRIPT, 0, CeladonMansion2FAlineScript, -1

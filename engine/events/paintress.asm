@@ -1,11 +1,13 @@
 PaintressScript::
-; A paintress (after faceplayer and opentext), with a menu:
+; The Lilycove paintress (after faceplayer and opentext).
+	writetext PaintressWelcomeText
+PaintressMenuScript::
+; A paintress's services (after faceplayer, opentext and her greeting), with a menu:
 ; - for a Marvel Scale she makes a Pokémon shiny;
 ; - she exchanges a Pokémon's light and dark colors (MON_COLOR_INVERT_F), or
 ;   puts them back: free for a shiny, recolored or inverted Pokémon, else for
 ;   a Mirror Scale;
 ; - she washes a Pokémon back to its species' normal colors for free.
-	writetext PaintressWelcomeText
 	loadmenu .MenuHeader
 	verticalmenu
 	closewindow

@@ -1,8 +1,3 @@
-DEF GOLDENROD_500_COINS			EQU 500
-DEF GOLDENROD_1000_COINS		EQU 1000
-DEF GOLDENROD_1500_COINS		EQU 1500
-DEF GOLDENROD_2000_COINS		EQU 2000
-
 	object_const_def
 	const GOLDENRODGAMECORNER_CLERK
 	const GOLDENRODGAMECORNER_RECEPTIONIST1
@@ -58,106 +53,64 @@ GoldenrodGameCornerCoinVendorScript:
 GoldenrodGameCornerTMVendorScript:
 	faceplayer
 	opentext
+	scall GoldenrodGameCornerPrizeVendor_IntroScript
+	iffalse GoldenrodGameCornerPrizeVendor_NoCoinCaseScript
+	itemshop .Stock
+	sjump GoldenrodGameCornerPrizeVendor_QuitScript
+
+.Stock:
+	itemshop_header MONSHOP_COINS
+	itemshop_item RARE_CANDY, 500
+	itemshop_item PP_UP, 500
+	itemshop_item TM_THUNDER, 2000
+	itemshop_item TM_BLIZZARD, 2000
+	itemshop_item TM_FIRE_BLAST, 2000
+	monshop_end
+
+GoldenrodGameCornerPrizeMonVendorScript:
+	faceplayer
+	opentext
+	scall GoldenrodGameCornerPrizeVendor_IntroScript
+	iffalse GoldenrodGameCornerPrizeVendor_NoCoinCaseScript
+	monshop .Stock
+	sjump GoldenrodGameCornerPrizeVendor_QuitScript
+
+.Stock:
+	monshop_header MONSHOP_COINS
+	monshop_mon SHROOMISH, 0, 500
+	monshop_mon TRAPINCH, 0, 500
+	monshop_mon SWABLU, 0, 500
+	monshop_mon RALTS, 0, 1000
+	monshop_mon FEEBAS, 0, 1000
+	monshop_mon PORYGON, 0, 1000
+	monshop_end
+
+GoldenrodGameCornerPrizeMonVendor3Script:
+	faceplayer
+	opentext
+	scall GoldenrodGameCornerPrizeVendor_IntroScript
+	iffalse GoldenrodGameCornerPrizeVendor_NoCoinCaseScript
+	monshop .Stock
+	sjump GoldenrodGameCornerPrizeVendor_QuitScript
+
+.Stock:
+	monshop_header MONSHOP_COINS
+	monshop_mon TROPIUS, 0, 1500
+	monshop_mon CHIMECHO, 0, 1500
+	monshop_mon ABSOL, 0, 1500
+	monshop_mon MAWILE, 0, 1500
+	monshop_mon KANGASKHAN, 0, 2000
+	monshop_mon LARVITAR, 0, 3000
+	monshop_end
+
+GoldenrodGameCornerPrizeVendor_IntroScript:
+; wScriptVar = FALSE without a Coin Case
 	writetext GoldenrodGameCornerPrizeVendorIntroText
 	waitbutton
 	checkitem COIN_CASE
-	iffalse GoldenrodGameCornerPrizeVendor_NoCoinCaseScript
-	writetext GoldenrodGameCornerPrizeVendorWhichPrizeText
-GoldenrodGameCornerTMVendor_LoopScript:
-	special DisplayCoinCaseBalance
-	loadmenu GoldenrodGameCornerTMVendorMenuHeader
-	verticalmenu
-	closewindow
-	ifequal 1, .RareCandy
-	ifequal 2, .PpUp
-	ifequal 3, .Thunder
-	ifequal 4, .Blizzard
-	ifequal 5, .FireBlast
-	sjump GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-
-
-.RareCandy:
-	checkcoins GOLDENROD_500_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, RARE_CANDY
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem RARE_CANDY
-	iffalse GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins GOLDENROD_500_COINS
-	sjump GoldenrodGameCornerTMVendor_FinishScript
-
-.PpUp:
-	checkcoins GOLDENROD_500_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, PP_UP
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem PP_UP
-	iffalse GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins GOLDENROD_500_COINS
-	sjump GoldenrodGameCornerTMVendor_FinishScript
-
-.Thunder:
-	checkcoins GOLDENROD_2000_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, TM_THUNDER
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem TM_THUNDER
-	iffalse GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins GOLDENROD_2000_COINS
-	sjump GoldenrodGameCornerTMVendor_FinishScript
-
-.Blizzard:
-	checkcoins GOLDENROD_2000_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, TM_BLIZZARD
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem TM_BLIZZARD
-	iffalse GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins GOLDENROD_2000_COINS
-	sjump GoldenrodGameCornerTMVendor_FinishScript
-
-.FireBlast:
-	checkcoins GOLDENROD_2000_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	getitemname STRING_BUFFER_3, TM_FIRE_BLAST
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	giveitem TM_FIRE_BLAST
-	iffalse GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	takecoins GOLDENROD_2000_COINS
-	sjump GoldenrodGameCornerTMVendor_FinishScript
-
-GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript:
-	writetext GoldenrodGameCornerPrizeVendorConfirmPrizeText
-	yesorno
 	end
 
-GoldenrodGameCornerTMVendor_FinishScript:
-	showitempicture
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	hideitempicture
-	sjump GoldenrodGameCornerTMVendor_LoopScript
-
-GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript:
-	writetext GoldenrodGameCornerPrizeVendorNeedMoreCoinsText
-	waitbutton
-	closetext
-	end
-
-GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript:
-	writetext GoldenrodGameCornerPrizeVendorNoMoreRoomText
-	waitbutton
-	closetext
-	end
-
-GoldenrodGameCornerPrizeVendor_CancelPurchaseScript:
+GoldenrodGameCornerPrizeVendor_QuitScript:
 	writetext GoldenrodGameCornerPrizeVendorQuitText
 	waitbutton
 	closetext
@@ -168,232 +121,6 @@ GoldenrodGameCornerPrizeVendor_NoCoinCaseScript:
 	waitbutton
 	closetext
 	end
-
-GoldenrodGameCornerTMVendorMenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 0, 17, TEXTBOX_Y - 1
-	dw .MenuData
-	db 1 ; default option
-
-.MenuData:
-	db STATICMENU_CURSOR ; flags
-	db 5 ; items
-	db "Rarecndy {d:GOLDENROD_500_COINS}@"
-	db "PP Up    {d:GOLDENROD_500_COINS}@"
-	db "TM25    {d:GOLDENROD_2000_COINS}@"
-	db "TM14    {d:GOLDENROD_2000_COINS}@"
-	db "TM38    {d:GOLDENROD_2000_COINS}@"
-
-GoldenrodGameCornerPrizeMonVendorScript:
-	faceplayer
-	opentext
-	writetext GoldenrodGameCornerPrizeVendorIntroText
-	waitbutton
-	checkitem COIN_CASE
-	iffalse GoldenrodGameCornerPrizeVendor_NoCoinCaseScript
-.loop
-	writetext GoldenrodGameCornerPrizeVendorWhichPrizeText
-	special DisplayCoinCaseBalance
-	loadmenu .MenuHeader
-	verticalmenu
-	closewindow
-	ifequal 1, .Porygon
-	ifequal 2, .Shroomish
-	ifequal 3, .Staryu
-	ifequal 4, .Feebas
-	sjump GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-
-.Porygon:
-	checkcoins GOLDENROD_500_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, PORYGON
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 1, PORYGON
-	special GameCornerPrizeMonCheckDex
-	givepoke PORYGON, 15
-	takecoins GOLDENROD_500_COINS
-	sjump .loop
-
-.Shroomish:
-	checkcoins GOLDENROD_500_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, SHROOMISH
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 2, SHROOMISH
-	special GameCornerPrizeMonCheckDex
-	givepoke SHROOMISH, 15
-	takecoins GOLDENROD_500_COINS
-	sjump .loop
-
-.Staryu:
-	checkcoins GOLDENROD_500_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, STARYU
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, STARYU
-	special GameCornerPrizeMonCheckDex
-	givepoke STARYU, 15
-	takecoins GOLDENROD_500_COINS
-	sjump .loop
-
-.Feebas:
-	checkcoins GOLDENROD_1000_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, FEEBAS
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, FEEBAS
-	special GameCornerPrizeMonCheckDex
-	givepoke FEEBAS, 5
-	takecoins GOLDENROD_1000_COINS
-	sjump .loop
-
-.MenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 2, 17, TEXTBOX_Y - 1
-	dw .MenuData
-	db 1 ; default option
-
-.MenuData:
-	db STATICMENU_CURSOR ; flags
-	db 4 ; items
-	db "Porygon    {d:GOLDENROD_500_COINS}@"
-	db "Shroomish  {d:GOLDENROD_500_COINS}@"
-	db "Staryu     {d:GOLDENROD_500_COINS}@"
-	db "Feebas     {d:GOLDENROD_1000_COINS}@"
-
-GoldenrodGameCornerPrizeMonVendor3Script:
-	faceplayer
-	opentext
-	writetext GoldenrodGameCornerPrizeVendorIntroText
-	waitbutton
-	checkitem COIN_CASE
-	iffalse GoldenrodGameCornerPrizeVendor_NoCoinCaseScript
-.loop
-	writetext GoldenrodGameCornerPrizeVendorWhichPrizeText
-	special DisplayCoinCaseBalance
-	loadmenu .MenuHeader3
-	verticalmenu
-	closewindow	
-	ifequal 1, .Tropius
-	ifequal 2, .Chimecho
-	ifequal 3, .Absol
-	ifequal 4, .Larvitar
-	sjump GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-
-
-.Larvitar:
-	checkcoins GOLDENROD_2000_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, LARVITAR
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, LARVITAR
-	special GameCornerPrizeMonCheckDex
-	givepoke LARVITAR, 15
-	takecoins GOLDENROD_2000_COINS
-	sjump .loop
-
-.Tropius:
-	checkcoins GOLDENROD_1500_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, TROPIUS
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, TROPIUS
-	special GameCornerPrizeMonCheckDex
-	givepoke TROPIUS, 15
-	takecoins GOLDENROD_1500_COINS
-	sjump .loop
-
-.Chimecho:
-	checkcoins GOLDENROD_1500_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, CHIMECHO
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, CHIMECHO
-	special GameCornerPrizeMonCheckDex
-	givepoke CHIMECHO, 15
-	takecoins GOLDENROD_1500_COINS
-	sjump .loop
-
-.Absol:
-	checkcoins GOLDENROD_1500_COINS
-	ifequal HAVE_LESS, GoldenrodGameCornerPrizeVendor_NotEnoughCoinsScript
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, GoldenrodGameCornerPrizeMonVendor_NoRoomForPrizeScript
-	getmonname STRING_BUFFER_3, ABSOL
-	scall GoldenrodGameCornerPrizeVendor_ConfirmPurchaseScript
-	iffalse GoldenrodGameCornerPrizeVendor_CancelPurchaseScript
-	waitsfx
-	playsound SFX_TRANSACTION
-	writetext GoldenrodGameCornerPrizeVendorHereYouGoText
-	waitbutton
-	loadmonindex 3, ABSOL
-	special GameCornerPrizeMonCheckDex
-	givepoke ABSOL, 15
-	takecoins GOLDENROD_1500_COINS
-	sjump .loop
-
-.MenuHeader3:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 2, 17, TEXTBOX_Y - 1
-	dw .MenuData3
-	db 1 ; default option
-
-.MenuData3:
-	db STATICMENU_CURSOR ; flags
-	db 4 ; items
-	db "Tropius   {d:GOLDENROD_1500_COINS}@"
-	db "Chimecho  {d:GOLDENROD_1500_COINS}@"
-	db "Absol     {d:GOLDENROD_1500_COINS}@"
-	db "Larvitar  {d:GOLDENROD_2000_COINS}@"
 
 GoldenrodGameCornerPharmacistScript:
 	faceplayer
@@ -477,31 +204,6 @@ GoldenrodGameCornerPrizeVendorIntroText:
 	para "We exchange your"
 	line "game coins for"
 	cont "fabulous prizes!"
-	done
-
-GoldenrodGameCornerPrizeVendorWhichPrizeText:
-	text "Which prize would"
-	line "you like?"
-	done
-
-GoldenrodGameCornerPrizeVendorConfirmPrizeText:
-	text_ram wStringBuffer3
-	text "."
-	line "Is that right?"
-	done
-
-GoldenrodGameCornerPrizeVendorHereYouGoText:
-	text "Here you go!"
-	done
-
-GoldenrodGameCornerPrizeVendorNeedMoreCoinsText:
-	text "Sorry! You need"
-	line "more coins."
-	done
-
-GoldenrodGameCornerPrizeVendorNoMoreRoomText:
-	text "Sorry. You can't"
-	line "carry any more."
 	done
 
 GoldenrodGameCornerPrizeVendorQuitText:

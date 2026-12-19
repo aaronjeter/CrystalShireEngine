@@ -59,6 +59,7 @@ StdScripts::
 	add_stdscript UpdateWorldLevelsScript
 	add_stdscript JohtoRivalMeetScript
 	add_stdscript RaidReadyScript
+	add_stdscript VendingMachineScript
 
 PokecenterNurseScript:
 ; EVENT_WELCOMED_TO_POKECOM_CENTER is never set
@@ -941,4 +942,25 @@ RaidReadyScript:
 	cont "it together."
 
 	para "Are you ready?"
+	done
+
+VendingMachineScript:
+; The drink machines of the Department Stores.
+	opentext
+	writetext .Text
+	waitbutton
+	itemshop .Stock
+	closetext
+	end
+
+.Stock:
+	itemshop_header MONSHOP_MONEY | MONSHOP_VENDING
+	itemshop_item FRESH_WATER, 200
+	itemshop_item SODA_POP, 300
+	itemshop_item LEMONADE, 350
+	monshop_end
+
+.Text:
+	text "A vending machine!"
+	line "Here's the menu."
 	done

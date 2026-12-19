@@ -958,7 +958,7 @@ class Scripts:
             return frozenset([('fl', args[0], cmd == 'setflag')]), last
         if cmd in ('giveitem', 'verbosegiveitem'):
             return frozenset([('item', args[0])]), None
-        if cmd in ('givepoke', 'giveegg', 'givepokemail'):
+        if cmd in ('givepoke', 'giveegg', 'givepokemail', 'monshop'):
             return frozenset([('poke',)]), None
         if cmd == 'setscene':
             v = w.scene_value(args[0])

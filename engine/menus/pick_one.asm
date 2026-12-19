@@ -13,7 +13,7 @@
 ; past that), the highlighted item's name and description below.
 ; A asks to confirm; B cancels unless PICK_NO_CANCEL.
 ; Code can fill the wPick* options itself and farcall PickOneShow.
-; PICK_SHOP makes it a Pokemon shop (engine/events/mon_shop.asm, the monshop macro).
+; PICK_SHOP makes it a shop (engine/events/mon_shop.asm, the monshop and itemshop macros).
 
 ; BG palettes: 0 text, 1 the big picture (PICK_MONS), then one per option
 DEF PAL_PICK_BIG     EQU 1
@@ -35,6 +35,9 @@ DEF PICK_CARD_Y      EQU 1 ; cards: rows 1-5, the picture at rows 2-4
 DEF PICK_ITEMPIC_Y   EQU 2
 DEF PICK_ITEM_TILE   EQU $30 ; vTiles5 (VRAM bank 1): 9 tiles per picture
 DEF PICK_ITEM_NAME_Y EQU 8
+DEF PICK_SHOP_NAME_Y EQU 7 ; PICK_SHOP: the name, the price, the balance
+DEF PICK_SHOP_PRICE_Y EQU 9
+DEF PICK_SHOP_BALANCE_Y EQU 11
 
 PickOne::
 ; special (the pickone macro): the options pointer follows the special command
@@ -779,11 +782,19 @@ PickItems_Update:
 	hlcoord 1, PICK_ITEM_NAME_Y
 	lb bc, 1, SCREEN_WIDTH - 2
 	call ClearBox
+	ld a, [wPickFlags]
+	bit PICK_SHOP_F, a
+	jr z, .name
+	call MonShop_DrawItemInfo
+	jr .description
+
+.name
 	call Pick_CursorID
 	ld [wNamedObjectIndex], a
 	call GetItemName
 	hlcoord 2, PICK_ITEM_NAME_Y
 	rst PlaceString
+.description
 	hlcoord 0, 12
 	lb bc, 4, SCREEN_WIDTH - 2
 	call Textbox

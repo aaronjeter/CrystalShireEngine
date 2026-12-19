@@ -229,6 +229,9 @@ for path, s in script_files.items():
                 report('item script that nothing points at', f'{path}:{i + 1} {lab}: {t}')
                 continue
             sources.add(m.group(2))
+        m = re.match(r'itemshop_item\s+(\w+)', t)
+        if m:
+            sources.add(m.group(1))
         m = re.match(r'(verbosegiveitem|giveitem)\s+(\w+)', t)
         if m:
             sources.add(m.group(2))

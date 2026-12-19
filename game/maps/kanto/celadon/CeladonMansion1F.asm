@@ -58,6 +58,12 @@ CeladonMansionManagerText:
 
 	para "Meowth even brings"
 	line "money home."
+
+	para "A painter rents"
+	line "the room upstairs."
+
+	para "Her canvases are"
+	line "#mon!"
 	done
 
 CeladonMansion1FMeowthText:

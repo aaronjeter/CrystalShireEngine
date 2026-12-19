@@ -1350,6 +1350,23 @@ MACRO monshop_end
 	dw -1
 ENDM
 
+MACRO itemshop
+; stock -> an item shop on the pick-one screen: the player buys until B
+	special MonShop
+	dw \1 ; stock (itemshop_header, itemshop_item..., monshop_end), in the same bank
+ENDM
+
+MACRO itemshop_header
+; MONSHOP_MONEY, MONSHOP_COINS or MONSHOP_BP (or'd with MONSHOP_VENDING: a vending machine)
+	db (\1) | MONSHOP_ITEMS
+	DEF _MONSHOP_CURRENCY = (\1) & ~MONSHOP_VENDING
+ENDM
+
+MACRO itemshop_item
+; item, price (up to MAX_PICK_OPTIONS items)
+	monshop_mon \1, 1, \2
+ENDM
+
 MACRO recruit
 ; A recruit's whole script: species, level (0: GIFT_CAP_GAP under the level cap),
 ; held item, event flag (set when it joins: its object's hide flag), object (it

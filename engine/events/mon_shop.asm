@@ -7,11 +7,19 @@
 ;	monshop_mon EEVEE, 15, 8000, EVENT_SOLD_EEVEE ; one-time: Sold out once the flag is set
 ;	monshop_end
 ; The player buys until B; each Pokemon goes to the party, or the PC when it's full.
+; Item shops are the same with PICK_ITEMS (the itemshop macro):
+;	itemshop .Stock
+; .Stock:
+;	itemshop_header MONSHOP_COINS
+;	itemshop_item RARE_CANDY, 500
+;	monshop_end
+; or'd with MONSHOP_VENDING in the header, what's bought falls out of a machine.
+; A TM, HM or key item the player has shows Owned and can't be bought again.
 
 DEF PICK_PRICE_Y EQU PICK_TYPE_Y + 2 ; the price, under the type icons
 
 MonShop::
-; special (the monshop macro): the stock's pointer follows the special command
+; special (the monshop and itemshop macros): the stock's pointer follows the special command
 	rst GetScriptByte
 	ld e, a
 	rst GetScriptByte
@@ -47,16 +55,35 @@ MonShop_Byte:
 	inc hl
 	ret
 
+MonShop_ReadHeader:
+; reads the header at wScriptBank:hl into wPickShopCurrency, wPickFlags and wPickMode,
+; hl past it
+	call MonShop_Byte
+	push af
+	and ~(MONSHOP_ITEMS | MONSHOP_VENDING)
+	ld [wPickShopCurrency], a
+	pop af
+	push af
+	and MONSHOP_VENDING
+	ld a, PICK_SHOP
+	jr z, .got_flags
+	ld a, PICK_SHOP | PICK_VENDING
+.got_flags
+	ld [wPickFlags], a
+	pop af
+	and MONSHOP_ITEMS
+	assert PICK_MONS == 0
+	jr z, .got_mode
+	ld a, PICK_ITEMS
+.got_mode
+	ld [wPickMode], a
+	ret
+
 MonShop_Load:
 ; the pick-one options for stock de: IDs, levels, prices, sold-out bits, the balance
 	ld h, d
 	ld l, e
-	call MonShop_Byte
-	ld [wPickShopCurrency], a
-	ld a, PICK_MONS
-	ld [wPickMode], a
-	ld a, PICK_SHOP
-	ld [wPickFlags], a
+	call MonShop_ReadHeader
 	xor a
 	ld [wPickSoldOut], a
 	ld c, 0
@@ -69,7 +96,12 @@ MonShop_Load:
 	pop bc
 	jr c, .done
 	push de
+	ld a, [wPickMode]
+	and a
 	ld a, [wCurPartySpecies]
+	jr z, .got_id
+	ld a, [wCurItem]
+.got_id
 	ld d, a
 	ld a, [wCurPartyLevel]
 	ld e, a
@@ -87,15 +119,35 @@ MonShop_Load:
 	ld [hli], a
 	ldh a, [hMoneyTemp + 2]
 	ld [hl], a
-	; a one-time entry whose flag is set is sold out
+	; a one-time entry whose flag is set is sold out, and a TM the player has
 	ld a, d
 	or e
-	jr z, .next
+	jr z, .no_flag
 	push bc
 	ld b, CHECK_FLAG
 	call EventFlagAction
 	pop bc
 	jr z, .next
+	call MonShop_MarkSoldOut
+	jr .next
+
+.no_flag
+	ld a, [wPickMode]
+	and a
+	call nz, MonShop_CheckOwned
+	call c, MonShop_MarkSoldOut
+.next
+	pop hl
+	inc c
+	jr .entry
+
+.done
+	ld a, c
+	ld [wPickCount], a
+	jr MonShop_GetBalance
+
+MonShop_MarkSoldOut:
+; entry c can't be bought (its bit of wPickSoldOut); preserves c
 	ld b, c
 	inc b
 	xor a
@@ -107,19 +159,27 @@ MonShop_Load:
 	ld hl, wPickSoldOut
 	or [hl]
 	ld [hl], a
-.next
-	pop hl
-	inc c
-	jr .entry
+	ret
 
-.done
-	ld a, c
-	ld [wPickCount], a
-	jr MonShop_GetBalance
+MonShop_CheckOwned:
+; c if wCurItem is a TM, HM or key item and the player has it; preserves bc
+	push bc
+	farcall CheckItemPocket
+	pop bc
+	ld a, [wItemAttributeValue]
+	cp TM_HM
+	jr z, .check
+	cp KEY_ITEM
+	jr z, .check
+	and a
+	ret
+.check
+	ld hl, wNumItems
+	jmp CheckItem
 
 MonShop_ReadEntry:
-; reads the entry at wScriptBank:hl: c if it's monshop_end; else wCurPartySpecies,
-; wCurPartyLevel, hMoneyTemp = the price, de = the one-time flag (0: none), hl past it
+; reads the entry at wScriptBank:hl: c if it's monshop_end; else wCurPartySpecies (or
+; wCurItem in an item shop), wCurPartyLevel, hMoneyTemp = the price, de = the one-time flag (0: none), hl past it
 	call MonShop_Byte
 	ld e, a
 	call MonShop_Byte
@@ -131,8 +191,16 @@ MonShop_ReadEntry:
 	push hl
 	ld h, d
 	ld l, e
+	ld a, [wPickMode]
+	and a
+	jr nz, .item
 	call GetPokemonIDFromIndex
 	ld [wCurPartySpecies], a
+	jr .got_id
+.item
+	call GetItemIDFromIndex
+	ld [wCurItem], a
+.got_id
 	pop hl
 	call MonShop_Byte
 	and a
@@ -241,12 +309,11 @@ MonShop_SetBalance:
 	ret
 
 MonShop_Buy:
-; buys entry c of stock de and gives it (the shop screen checked the stock, the
+; buys Pokemon c of stock de and gives it (the shop screen checked the stock, the
 ; room and the price): pays, sets its one-time flag, then the gift card and nickname
 	ld h, d
 	ld l, e
-	call MonShop_Byte
-	ld [wPickShopCurrency], a
+	call MonShop_ReadHeader
 	ld a, c
 	and a
 	jr z, .got_entry
@@ -297,6 +364,67 @@ MonShop_DrawInfo:
 	call MonShop_CursorPrice
 	call MonShop_PlacePrice
 .balance
+	hlcoord 1, 14
+	call MonShop_PlaceBalance
+	hlcoord 1, 16
+	ld de, .BuyQuit
+	rst PlaceString
+	ret
+
+.BuyQuit: db "A: Buy  B: Quit@"
+
+MonShop_DrawItemInfo:
+; an item shop's lines for the highlighted item: its name (a TM's move too), its price
+; (or "Owned") and the balance below
+	hlcoord 1, PICK_SHOP_NAME_Y
+	lb bc, PICK_SHOP_BALANCE_Y - PICK_SHOP_NAME_Y + 1, SCREEN_WIDTH - 2
+	call ClearBox
+	hlcoord 2, PICK_SHOP_NAME_Y
+	call MonShop_PlaceItemName
+	hlcoord 2, PICK_SHOP_PRICE_Y
+	call MonShop_CursorSoldOut
+	jr z, .price
+	ld de, .Owned
+	rst PlaceString
+	jr .balance
+
+.price
+	call MonShop_CursorPrice
+	call MonShop_PlacePrice
+.balance
+	hlcoord 2, PICK_SHOP_BALANCE_Y
+	jr MonShop_PlaceBalance
+
+.Owned: db "Owned@"
+
+MonShop_PlaceItemName:
+; the highlighted item's name at hl, with the move if it's a TM or HM; wCurItem = the item
+	push hl
+	call Pick_CursorID
+	ld [wCurItem], a
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	pop hl
+	rst PlaceString
+	push bc
+	farcall CheckItemPocket
+	pop hl
+	ld a, [wItemAttributeValue]
+	cp TM_HM
+	ret nz
+	push hl
+	farcall GetTMHMItemMove
+	ld a, [wTempTMHM]
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	pop hl
+	inc hl
+	rst PlaceString
+	ret
+
+MonShop_PlaceBalance:
+; "Money: ", "Coins: " or "BP: " and what the player has, at hl
+	push hl
 	ld a, [wPickShopCurrency]
 	ld e, a
 	ld d, 0
@@ -306,16 +434,12 @@ MonShop_DrawInfo:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	hlcoord 1, 14
+	pop hl
 	rst PlaceString
 	ld h, b
 	ld l, c
 	ld de, wPickBalance
-	call MonShop_PlaceAmount
-	hlcoord 1, 16
-	ld de, .BuyQuit
-	rst PlaceString
-	ret
+	jmp MonShop_PlaceAmount
 
 .BalanceLabels:
 	table_width 2
@@ -327,20 +451,28 @@ MonShop_DrawInfo:
 .Money: db "Money: @"
 .Coins: db "Coins: @"
 .BP: db "BP: @"
-.BuyQuit: db "A: Buy  B: Quit@"
 
 MonShop_SoldOutString: db "Sold out@"
 
 MonShop_Confirm:
 ; A on a Pokemon in the shop: nc to buy it. "Sold out", no room in the party or
 ; the PC, "No" to "<name> for <price>?" or not enough to pay give c.
+; A on an item buys it here and always gives c: the screen stays open.
 	call MonShop_CursorSoldOut
 	jr z, .in_stock
 	ld de, .SoldOut
 	ld hl, .Empty
-	jr .say
+	ld a, [wPickMode]
+	and a
+	jmp z, .say
+	ld de, .Owned1
+	ld hl, .Owned2
+	jmp .say
 
 .in_stock
+	ld a, [wPickMode]
+	and a
+	jr nz, .room
 	ld a, [wPartyCount]
 	cp PARTY_LENGTH
 	jr c, .room
@@ -348,17 +480,25 @@ MonShop_Confirm:
 	jr nc, .room
 	ld de, .NoRoom1
 	ld hl, .NoRoom2
-	jr .say
+	jmp .say
 
 .room
 	hlcoord 0, 12
 	lb bc, 4, SCREEN_WIDTH - 2
 	call Textbox
+	ld a, [wPickMode]
+	and a
+	jr nz, .item_name
 	call Pick_CursorID
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
 	hlcoord 1, 14
 	rst PlaceString
+	jr .got_name
+.item_name
+	hlcoord 1, 14
+	call MonShop_PlaceItemName
+.got_name
 	hlcoord 1, 16
 	ld de, .For
 	rst PlaceString
@@ -372,7 +512,55 @@ MonShop_Confirm:
 	ret c ; no
 	call MonShop_CursorPrice
 	call MonShop_ComparePrice ; c: the balance is less than the price
-	ret nc
+	jr c, .cant_pay
+	ld a, [wPickMode]
+	and a
+	ret z
+	; an item: into the Pack, then pay
+	call Pick_CursorID
+	ld [wCurItem], a
+	ld a, 1
+	ld [wItemQuantityChange], a
+	ld hl, wNumItems
+	call ReceiveItem
+	ld de, .NoRoom1
+	ld hl, .NoRoomItem2
+	jr nc, .say
+	call MonShop_CursorPrice
+	call MonShop_SubtractPrice
+	call MonShop_SetBalance
+	call MonShop_CheckOwned
+	ld a, [wPickCursor]
+	ld c, a
+	call c, MonShop_MarkSoldOut
+	ld a, [wPickFlags]
+	bit PICK_VENDING_F, a
+	jr nz, .vend
+	ld de, SFX_TRANSACTION
+	call PlaySFX
+	ld de, .HereYouGo
+	ld hl, .Empty
+	jr .say
+
+.vend
+; "Clang! <item>" / "popped out!"
+	ld de, SFX_ENTER_DOOR
+	call PlaySFX
+	hlcoord 0, 12
+	lb bc, 4, SCREEN_WIDTH - 2
+	call Textbox
+	hlcoord 1, 14
+	ld de, .Clang
+	rst PlaceString
+	ld h, b
+	ld l, c
+	call MonShop_PlaceItemName
+	hlcoord 1, 16
+	ld de, .PoppedOut
+	rst PlaceString
+	jr .wait
+
+.cant_pay
 	ld a, [wPickShopCurrency]
 	ld e, a
 	ld d, 0
@@ -395,6 +583,7 @@ MonShop_Confirm:
 	pop de
 	hlcoord 1, 16
 	rst PlaceString
+.wait
 	call WaitBGMap
 	call JoyWaitAorB
 	scf
@@ -410,6 +599,12 @@ MonShop_Confirm:
 .SoldOut: db "Sold out.@"
 .NoRoom1: db "No room for more@"
 .NoRoom2: db "#mon.@"
+.NoRoomItem2: db "of this item.@"
+.Owned1: db "You already have@"
+.Owned2: db "this one.@"
+.HereYouGo: db "Here you go!@"
+.Clang: db "Clang! @"
+.PoppedOut: db "popped out!@"
 .For: db "for @"
 .NoMoney: db "Not enough money.@"
 .NoCoins: db "Not enough coins.@"

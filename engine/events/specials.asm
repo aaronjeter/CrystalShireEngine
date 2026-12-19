@@ -14,18 +14,6 @@ Special::
 
 INCLUDE "data/events/special_pointers.asm"
 
-GameCornerPrizeMonCheckDex:
-	ld a, [wScriptVar]
-	call CheckCaughtMon
-	ret nz
-	ld a, [wScriptVar]
-	call SetSeenAndCaughtMon
-	call FadeToMenu
-	ld a, [wScriptVar]
-	ld [wNamedObjectIndex], a
-	farcall NewPokedexEntry
-	jmp ExitAllMenus
-
 UnusedSetSeenMon:
 	ld a, [wScriptVar]
 	jmp SetSeenMon
