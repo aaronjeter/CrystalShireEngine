@@ -18,9 +18,12 @@ GOLDENROD, CELADON, MAUVILLE = 'GOLDENROD_GAME_CORNER', 'CELADON_GAME_CORNER_PRI
 # map, where the player stands (facing up), the stock: (item or species, price); every Pokemon's
 # level is scaled (MONSHOP_CAP_GAP, 3, under the level cap)
 ITEMS = [
-    (GOLDENROD, 16, 4, [('RARE_CANDY', 500), ('PP_UP', 500), ('TM_THUNDER', 2000), ('TM_BLIZZARD', 2000), ('TM_FIRE_BLAST', 2000)]),
-    (CELADON, 2, 2, [('TM_SUBSTITUTE', 500), ('TM_GIGA_DRAIN', 1500), ('TM_HYPER_BEAM', 1500)]),
-    (MAUVILLE, 13, 20, [('RARE_CANDY', 500), ('PP_UP', 500), ('TM_FIRE_FANG', 500), ('TM_ICE_FANG', 500), ('TM_THUNDER_FANG', 500)]),
+    (GOLDENROD, 16, 4, [('RARE_CANDY', 500), ('PP_UP', 500), ('TM_THIEF', 500),
+                         ('TM_THUNDER', 2000), ('TM_BLIZZARD', 2000), ('TM_FIRE_BLAST', 2000)]),
+    (CELADON, 2, 2, [('RARE_CANDY', 500), ('PP_UP', 500), ('TM_THIEF', 500),
+                      ('TM_SUBSTITUTE', 500), ('TM_GIGA_DRAIN', 1500), ('TM_HYPER_BEAM', 1500)]),
+    (MAUVILLE, 13, 20, [('RARE_CANDY', 500), ('FOCUS_BAND', 1000), ('TM_THIEF', 500),
+                         ('TM_FIRE_FANG', 500), ('TM_ICE_FANG', 500), ('TM_THUNDER_FANG', 500)]),
 ]
 MONS = [
     (GOLDENROD, 18, 4, [('SHROOMISH', 500), ('TRAPINCH', 500), ('SWABLU', 500),

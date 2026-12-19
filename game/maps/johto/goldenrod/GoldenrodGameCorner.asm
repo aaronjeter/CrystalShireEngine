@@ -62,6 +62,7 @@ GoldenrodGameCornerTMVendorScript:
 	itemshop_header MONSHOP_COINS
 	itemshop_item RARE_CANDY, 500
 	itemshop_item PP_UP, 500
+	itemshop_item TM_THIEF, 500
 	itemshop_item TM_THUNDER, 2000
 	itemshop_item TM_BLIZZARD, 2000
 	itemshop_item TM_FIRE_BLAST, 2000

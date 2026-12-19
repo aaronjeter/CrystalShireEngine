@@ -23,6 +23,9 @@ CeladonGameCornerPrizeRoomTMVendor:
 
 .Stock:
 	itemshop_header MONSHOP_COINS
+	itemshop_item RARE_CANDY, 500
+	itemshop_item PP_UP, 500
+	itemshop_item TM_THIEF, 500
 	itemshop_item TM_SUBSTITUTE, 500
 	itemshop_item TM_GIGA_DRAIN, 1500
 	itemshop_item TM_HYPER_BEAM, 1500

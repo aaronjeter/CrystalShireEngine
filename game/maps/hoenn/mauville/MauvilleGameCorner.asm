@@ -54,7 +54,8 @@ MauvilleGameCornerTMVendorScript:
 .Stock:
 	itemshop_header MONSHOP_COINS
 	itemshop_item RARE_CANDY, 500
-	itemshop_item PP_UP, 500
+	itemshop_item FOCUS_BAND, 1000
+	itemshop_item TM_THIEF, 500
 	itemshop_item TM_FIRE_FANG, 500
 	itemshop_item TM_ICE_FANG, 500
 	itemshop_item TM_THUNDER_FANG, 500
