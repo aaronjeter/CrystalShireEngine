@@ -1832,10 +1832,76 @@ DoublesDrawAreaHUD:
 ; HP_BAR_LENGTH_PX, for SetHPPal.
 	call DoublesAreaSlot
 	call DoublesSlotOnScreen
-	jr nz, DoublesDrawSlotHUD
+	jmp nz, DoublesDrawSlotHUD
 	call DoublesClearSlotHUD
 	ld e, HP_BAR_LENGTH_PX
 	ret
+
+DoublesHideHUDs::
+; Before a move's animation: every HP box (and the raid boss's panel) off the screen, all at
+; once. Only their places in the tilemap: their tiles stay as they are.
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	jr nz, .small_pics
+	hlcoord 0, 1
+	lb bc, 3, 6
+	call ClearBox
+	hlcoord 12, 9
+	lb bc, 3, 8
+	jr .last
+
+.small_pics
+	cp DOUBLES_LAYOUT_TRIPLES
+	hlcoord 0, 0
+	lb bc, 6, 8
+	jr z, .enemies
+	hlcoord 4, 7 ; the reinforcements'
+	lb bc, 1, 8
+	call ClearBox
+	hlcoord 0, 0
+	lb bc, 3, RAID_PANEL_WIDTH
+.enemies
+	call ClearBox
+	hlcoord 12, 7
+	lb bc, 5, 8
+.last
+	call ClearBox
+	farcall AbilityPopupAttrs ; (it can cover some of them)
+	jmp CopyTilemapAtOnce
+
+DoublesShowHUDs::
+; After a move's animation: the HP boxes of the battlers on the screen again, with the battle's
+; palettes, all at once.
+	ld c, 0
+.loop
+	ld a, c
+	call DoublesSlotOnScreen
+	jr z, .next
+	push bc
+	call DoublesDrawSlotHUD
+	pop bc
+.next
+	inc c
+	ld a, c
+	cp NUM_BATTLER_SLOTS
+	jr nz, .loop
+	ldh a, [hLCDCPointer]
+	and a
+	jr nz, .by_thirds ; an effect on the screen's lines is still on
+	ldh a, [hDoublesScreen]
+	set DOUBLES_NO_WAIT_F, a
+	ldh [hDoublesScreen], a
+	farcall FinishBattleAnim
+	ldh a, [hDoublesScreen]
+	res DOUBLES_NO_WAIT_F, a
+	ldh [hDoublesScreen], a
+	jmp CopyTilemapAtOnce
+
+.by_thirds
+	farcall FinishBattleAnim
+	ld a, 1
+	ldh [hBGMapMode], a
+	jmp Delay3
 
 DoublesClearAreaHUD:
 ; Clear the HP box of the battler loaded in area a.

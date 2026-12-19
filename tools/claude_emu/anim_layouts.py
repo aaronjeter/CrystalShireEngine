@@ -11,7 +11,7 @@ target pairs, always from the same state. Without names: all of them. Checks:
   left     - the field isn't back as it was at the end: tiles, attributes, the pics' tile data,
              scroll, window, palettes (the user's HP box may be cleared: the engine redraws it; "gone":
              its pic is, "newpic": its tiles changed, for Substitute and the like)
-  moved    - another battler's pic or HP box changed on the background (no sprites) while the
+  moved    - another battler's pic or HP box (while it is shown) changed on the background (no sprites) while the
              palettes were normal: how many frames (screen-wide effects are listed apart)
 Options: --pairs raid:0-5,triples:4-1,doubles:1-5 ; --param N (wBattleAnimParam) ; --part I/N (a share of
 the animations) ; --sheet DIR (a contact sheet per animation, a row per pair) ; --spread (as a spread move) ; --out FILE.json
@@ -153,6 +153,10 @@ class Stage:
         def crop(buf, x, y, w, h):
             return b''.join(buf[((y + r) * 160 + x) * 4:((y + r) * 160 + x + w) * 4] for r in range(h))
 
+        def hidden(f, x, y, w, h):
+            # the box isn't in the tilemap (a move's animation hides them all)
+            return all(f[(y + h - 2) // 8 * 40 + i] == 0x7f for i in range(x // 8, (x + w) // 8))
+
         def check():
             buf = bytes(g.buf)
             f = self.field()
@@ -181,7 +185,8 @@ class Stage:
                         rec['tiles'].setdefault(f'{x},{y}', f'{t:02x}/{a:02x}')
             if pal == first['pal']:
                 if buf != last_buf[0]:
-                    last_buf[:] = buf, [n for n, b in boxes if buf != first['buf'] and crop(buf, *b) != first['crops'][n]]
+                    last_buf[:] = buf, [n for n, b in boxes if buf != first['buf'] and crop(buf, *b) != first['crops'][n]
+                                         and not (n.endswith(' box') and hidden(f, *b))]
                 ch = last_buf[1]
                 if len(ch) == len(boxes):
                     rec['wide'] += 1

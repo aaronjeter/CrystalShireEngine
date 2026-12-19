@@ -96,6 +96,16 @@ BattleAnimRunScript:
 	ldh [hSCX], a
 	ldh [hSCY], a
 	call DelayFrame
+	; on the double battle screen the HP boxes stay hidden through a stat drop's effect
+	ldh a, [hDoublesScreen]
+	rra ; DOUBLES_SCREEN_F
+	jr nc, .restore_huds
+	ld a, [wNumHits]
+	cp BATTLEANIM_ENEMY_STAT_DOWN
+	jr z, .disabled
+	cp BATTLEANIM_PLAYER_STAT_DOWN
+	jr z, .disabled
+.restore_huds
 	call BattleAnimRestoreHuds
 
 .disabled
@@ -118,6 +128,25 @@ BattleAnimRunScript:
 	call WaitSFX
 .play
 	call PlayHitSound
+	ldh a, [hDoublesScreen]
+	rra ; DOUBLES_SCREEN_F
+	jr nc, .play_script
+	; a stat drop's effect bends the screen's lines: without the HP boxes
+	ld a, [wFXAnimID + 1]
+	inc a
+	jr nz, .play_script
+	ld a, [wFXAnimID]
+	cp LOW(ANIM_ENEMY_STAT_DOWN)
+	jr z, .no_huds
+	cp LOW(ANIM_PLAYER_STAT_DOWN)
+	jr nz, .play_script
+.no_huds
+	call BattleAnimClearHud
+	call RunBattleAnimScript
+	call BattleAnimRestoreHuds
+	jr .done
+
+.play_script
 	call RunBattleAnimScript
 
 .done
@@ -169,8 +198,17 @@ RunBattleAnimScript:
 	jr BattleAnim_ClearOAM
 
 BattleAnimClearHud:
+; A move's animation plays without the user's HUD; on the double battle screen without any HP
+; box (an effect on the screen's lines would bend the boxes on them).
 	call DelayFrame
 	call WaitTop
+	ldh a, [hDoublesScreen]
+	rra ; DOUBLES_SCREEN_F
+	jr nc, .singles
+	farcall DoublesHideHUDs
+	jmp WaitTop
+
+.singles
 	call ClearActorHud
 	ld a, $1
 	ldh [hBGMapMode], a
@@ -187,6 +225,15 @@ BattleAnimRestoreHuds:
 	ldh [rSVBK], a
 
 	call UpdateBattleHuds
+	ldh a, [hDoublesScreen]
+	rra ; DOUBLES_SCREEN_F
+	jr nc, .singles
+	farcall DoublesShowHUDs
+	pop af
+	ldh [rSVBK], a
+	jmp WaitTop
+
+.singles
 	farcall FinishBattleAnim
 
 	pop af
@@ -216,13 +263,6 @@ BattleAnimRequestPals:
 	ret
 
 ClearActorHud:
-	ldh a, [hDoublesScreen]
-	rra ; DOUBLES_SCREEN_F
-	jr nc, .singles
-	ldh a, [hBattleTurn] ; the user's area: its HP box only
-	farjp DoublesClearAreaHUD
-
-.singles
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .player
