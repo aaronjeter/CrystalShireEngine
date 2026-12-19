@@ -9,6 +9,9 @@ LoadBattleMenu:
 	jr z, .got_header
 	ld hl, DoublesBackBattleMenuHeader ; B allowed: back to P1's choice
 .got_header
+	push hl
+	farcall DoublesDrawMenuHP
+	pop hl
 	call LoadMenuHeader
 	ld a, [wBattleMenuCursorPosition]
 	ld [wMenuCursorPosition], a
@@ -24,6 +27,7 @@ LoadBattleMenu:
 	ld a, %10000001
 	ld [wDoublesMenuBack], a
 .done
+	farcall DoublesClearMenuHP
 	jmp ExitMenu
 
 ContestBattleMenu:

@@ -287,16 +287,16 @@ def scenes(rom, sym, state, out, names):
 
 
 TRIPLES_PALS = """gggggggg666666666666
-66666666111144445555
 gggggggg111144445555
-66666666111144445555
 gggggggg111144445555
-66666666666666666666
+gggggggg111144445555
+gggggggg111144445555
+gggggggg666666666666
 66666666666666666666
 666666666666gggggggg
-66666666666666666666
+666666666666gggggggg
 000022223333gggggggg
-00002222333366666666
+000022223333gggggggg
 000022223333gggggggg
 00002222333366666666""".split()
 RAID_PALS = """66666666666661111111
@@ -307,26 +307,27 @@ hhhhhhhhhhh661111111
 6666eeeeffff61111111
 6666eeeeffff61111111
 6666gggggggggggggggg
-66666666666666666666
+666666666666gggggggg
 000022223333gggggggg
-00002222333366666666
+000022223333gggggggg
 000022223333gggggggg
 00002222333366666666""".split()
-# cells: slot -> (x, y, first tile, VRAM bank); boxes: slot -> (x, y, width, first tile; in bank 1
-# from $80)
+# cells: slot -> (x, y, first tile, VRAM bank); boxes: slot -> (x, its first own row, width, the tile
+# there, its VRAM bank, how many rows are its own, the step to the next column's tile, the pixel row
+# of its top, its height in pixels)
 TRIPLES_CELLS = {0: (0, 9, 0x00, 0), 1: (4, 9, 0x10, 0), 2: (8, 9, 0x20, 0),
                  4: (8, 1, 0x30, 0), 5: (12, 1, 0x40, 0), 6: (16, 1, 0x50, 0)}
-TRIPLES_BOXES = {0: (12, 7, 8, 0xab), 1: (12, 9, 8, 0xb3), 2: (12, 11, 8, 0xbb),
-                 4: (0, 0, 8, 0xc3), 5: (0, 2, 8, 0xcb), 6: (0, 4, 8, 0xd3)}
+TRIPLES_BOXES = {0: (12, 7, 8, 0x57, 1, 2, 5, 57, 11), 1: (12, 9, 8, 0x59, 1, 2, 5, 70, 11), 2: (12, 11, 8, 0x5b, 1, 1, 5, 83, 11),
+                 4: (0, 0, 8, 0x27, 1, 2, 6, 1, 11), 5: (0, 2, 8, 0x29, 1, 2, 6, 17, 11), 6: (0, 4, 8, 0x2b, 1, 2, 6, 33, 11)}
 RAID_CELLS = {0: (0, 9, 0x31, 0), 1: (4, 9, 0x41, 0), 2: (8, 9, 0x51, 0), 4: (4, 3, 0xd5, 1), 6: (8, 3, 0xe5, 1)}
-RAID_BOXES = {0: (12, 7, 8, 0xb5), 1: (12, 9, 8, 0xbd), 2: (12, 11, 8, 0xc5),
-              4: (4, 7, 4, 0xcd), 5: (0, 1, 12, 0x61), 6: (8, 7, 4, 0xd1)}
+RAID_BOXES = {0: (12, 7, 8, 0x57, 1, 2, 5, 57, 11), 1: (12, 9, 8, 0x59, 1, 2, 5, 70, 11), 2: (12, 11, 8, 0x5b, 1, 1, 5, 83, 11),
+              4: (4, 7, 4, 0xcd, 1, 1, 1, 57, 5), 5: (0, 1, 12, 0x61, 0, 1, 1, 8, 8), 6: (8, 7, 4, 0xd1, 1, 1, 1, 57, 5)}
 GREEN, YELLOW, RED = (0, 189, 0), (255, 173, 0), (255, 0, 0)
 
 
-def bar_color(s, x, y):
-    """The color of the first pixel of the bar of the HP box at tile (x, y), from the picture."""
-    p = s.g.buf[(y * 8 + 6) * 160 + x * 8 + 1]
+def bar_color(s, box):
+    """The color of the first pixel of the bar of an HP box, from the picture."""
+    p = s.g.buf[(box[7] + box[8] - 3) * 160 + box[0] * 8 + 2]
     return (p >> 16 & 255, p >> 8 & 255, p & 255)
 
 
@@ -347,15 +348,23 @@ def checks(rom, sym, state, out):
             want = [[0x7f] * 4] * 4 if slot in closed else [[first + r * 4 + c for c in range(4)] for r in range(4)]
             check(f'{what}: slot {slot}\'s cell', [tiles[y + r][x:x + 4] for r in range(4)] == want
                   and all(a >> 3 & 1 == bank for r in range(4) for a in attrs[y + r][x:x + 4]))
-        for slot, (x, y, w, first) in boxes.items():
-            want = [0x7f] * w if slot in closed else list(range(first, first + w))
-            check(f'{what}: slot {slot}\'s HP box', tiles[y][x:x + w] == want and all(a >> 3 & 1 == first >> 7 for a in attrs[y][x:x + w]),
-                  str(tiles[y][x:x + w]))
+        for slot, (x, y, w, first, bank, rows, step, top, height) in boxes.items():
+            for r in range(rows):
+                want = [first + r + c * step for c in range(w)]
+                if slot in closed:  # (the top of the next box can be in its tiles)
+                    ok = all(t in (0x7f, v) for t, v in zip(tiles[y + r][x:x + w], want))
+                else:
+                    ok = tiles[y + r][x:x + w] == want
+                check(f'{what}: slot {slot}\'s HP box, row {r}', ok and all(a >> 3 & 1 == bank for a in attrs[y + r][x:x + w]),
+                      str(tiles[y + r][x:x + w]))
+            if slot in closed:
+                check(f'{what}: slot {slot}\'s HP box is blank', all(s.g.buf[j * 160 + i] & 0xffffff == 0xffffff
+                      for j in range(top, top + height) for i in range(x * 8, (x + w) * 8)))
 
     s = triples(rom, sym, state)
     s.shot(os.path.join(out, 'triples.png'))
     layout(s, 'triples', TRIPLES_PALS, TRIPLES_CELLS, TRIPLES_BOXES)
-    check('triples: every bar is green', all(bar_color(s, x, y) == GREEN for x, y, w, t in TRIPLES_BOXES.values()))
+    check('triples: every bar is green', all(bar_color(s, b) == GREEN for b in TRIPLES_BOXES.values()))
     base = s.pal_map()
     s.g.save(os.path.join(out, 'triples.state'))
 
@@ -370,10 +379,11 @@ def checks(rom, sym, state, out):
     s.shot(os.path.join(out, 'triples_mix.png'))
     pals = list(TRIPLES_PALS)
     pals[4] = 'hhhhhhhh' + pals[4][8:]
+    pals[5] = 'hhhhhhhh' + pals[5][8:]
     pals[11] = pals[11][:12] + 'hhhhhhhh'
     layout(s, 'mixed bars', pals, TRIPLES_CELLS, TRIPLES_BOXES, closed=(bt.SLOT_E2,))
     want = {0: GREEN, 1: YELLOW, 2: RED, 4: YELLOW, 6: RED}
-    got = {slot: bar_color(s, *TRIPLES_BOXES[slot][:2]) for slot in want}
+    got = {slot: bar_color(s, TRIPLES_BOXES[slot]) for slot in want}
     check('mixed bars: green, yellow and red where they belong', got == want, str(got))
 
     # the HP bar's animation: no frame with a wrong color, nothing else on the screen changes
@@ -389,8 +399,8 @@ def checks(rom, sym, state, out):
     seen, rest, odd = [], None, 0
     for f in sorted(f for f in os.listdir(out) if f.startswith('hp_')):
         im = Image.open(os.path.join(out, f)).convert('RGB')
-        cols = set(im.crop((96, 62, 160, 64)).getdata()) - {(255, 255, 255), (0, 0, 0)}
-        other = im.crop((0, 0, 160, 56)).tobytes() + im.crop((0, 64, 160, 144)).tobytes()
+        cols = set(im.crop((96, 63, 160, 68)).getdata()) - {(255, 255, 255), (0, 0, 0)}
+        other = im.crop((0, 0, 160, 63)).tobytes() + im.crop((0, 68, 160, 144)).tobytes()
         odd += len(cols) != 1 or (rest is not None and other != rest)
         rest = other
         if cols and (not seen or seen[-1] != min(cols)):
@@ -398,7 +408,7 @@ def checks(rom, sym, state, out):
         os.remove(os.path.join(out, f))
     check('HP bar animation: green, then yellow, then red, one color a frame', seen == [GREEN, YELLOW, RED] and not odd,
           f'{seen}, {odd} odd frames')
-    check('HP bar animation: the box ends on the red palette', s.pal_map().split()[7] == '666666666666hhhhhhhh')
+    check('HP bar animation: the box ends on the red palette', s.pal_map().split()[7:9] == ['666666666666hhhhhhhh'] * 2)
 
     # the target menu
     def target(s, keys, start=bt.SLOT_E2):
@@ -439,10 +449,11 @@ def checks(rom, sym, state, out):
         g.wr('wWeatherCount', 5)
         g.press('A', hold=4, after=60)
         s.shot(os.path.join(out, f'{name}_moves.png'))
-        row = 5 if name == 'triples' else 4
+        row, wide = (5, 6) if name == 'triples' else (4, 4)
         tiles, attrs = s.bg()
         check(f'{name}: the weather box is on rows {row}-{row + 3} at the left',
-              all(a & 15 == 7 for r in range(row, row + 4) for a in attrs[r][:6]) and tiles[row][1] == tiles[row][4] != 0x7f)
+              all(a & 15 == 7 for r in range(row, row + 4) for a in attrs[r][:wide]) and tiles[row][1] == tiles[row][wide - 2] != 0x7f)
+        check(f'{name}: the weather box covers no Pokemon', all(tiles[y][x] == 0xd5 + y * 4 - 12 for x in (4,) for y in range(3, 7)) if name == 'raid' else True)
         g.press('B', hold=4, after=60)
         check(f'{name}: the attributes are back after the move menu', s.pal_map() == base)
         if name == 'raid':

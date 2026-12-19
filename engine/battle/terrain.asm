@@ -606,12 +606,9 @@ FieldImages::
 	or d
 	ret z
 
-	; the box's x (doubles: it can be further right)
+	; the pictures' x (doubles: the box can be further right; raids: it can be narrower)
 	push de
-	farcall MoveMenuWeatherColumn
-	add a
-	add a
-	add a ; * TILE_WIDTH
+	farcall MoveMenuWeatherX
 	pop de
 	push af
 

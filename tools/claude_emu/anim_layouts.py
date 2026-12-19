@@ -32,9 +32,10 @@ PAIRS = ['raid:0-5', 'raid:1-4', 'raid:2-6', 'raid:5-1', 'raid:4-2', 'raid:6-0',
 CELLS = {'triples': ts.TRIPLES_CELLS, 'raid': ts.RAID_CELLS,
          'doubles': {0: (0, 7, 0x31, 0), 1: (6, 7, 0xdc, 1), 4: (6, 0, 0x00, 0), 5: (13, 0, 0xab, 1)}}
 BOXES = {'triples': ts.TRIPLES_BOXES, 'raid': ts.RAID_BOXES,
-         'doubles': {0: (12, 9, 8, 0x61), 1: (12, 11, 8, 0x69), 4: (0, 1, 6, 0x55), 5: (0, 3, 6, 0x5b)}}
+         'doubles': {0: (12, 9, 8, 0x55, 0, 2, 3, 72, 11), 1: (12, 11, 8, 0x57, 0, 1, 3, 85, 11),
+                     4: (0, 1, 6, 0x6d, 1, 2, 3, 8, 11), 5: (0, 3, 6, 0x6f, 1, 1, 3, 21, 11)}}
 BOSS = (13, 0, 0x00, 0)  # x, y, first tile, bank; 7 x 7
-BOSS_PANEL = (0, 0, 13, 3)  # x, y, width, height
+BOSS_PANEL = (0, 0, 104, 24)  # x, y, width, height in pixels
 NAMES = {0: 'P1', 1: 'P2', 2: 'P3', 4: 'E1', 5: 'E2', 6: 'E3'}
 ROWS = 13
 
@@ -144,13 +145,13 @@ class Stage:
         last_field = [None]
         last_buf = [None, []]
         layout = self.layout
-        boxes = [(NAMES[s], pic(layout, s)[:2] + (pic(layout, s)[2],) * 2) for s in BOXES[layout] if s not in (user, target)]
-        boxes += [(NAMES[s] + ' box', BOSS_PANEL if (layout, s) == ('raid', 5) else (BOXES[layout][s][0], BOXES[layout][s][1], BOXES[layout][s][2], 1))
+        boxes = [(NAMES[s], tuple(v * 8 for v in pic(layout, s)[:2] + (pic(layout, s)[2],) * 2)) for s in BOXES[layout] if s not in (user, target)]
+        boxes += [(NAMES[s] + ' box', BOSS_PANEL if (layout, s) == ('raid', 5) else (BOXES[layout][s][0] * 8, BOXES[layout][s][7], BOXES[layout][s][2] * 8, BOXES[layout][s][8]))
                   for s in BOXES[layout] if s != user]
         shots = []
 
         def crop(buf, x, y, w, h):
-            return b''.join(buf[((y * 8 + r) * 160 + x * 8) * 4:((y * 8 + r) * 160 + (x + w) * 8) * 4] for r in range(h * 8))
+            return b''.join(buf[((y + r) * 160 + x) * 4:((y + r) * 160 + x + w) * 4] for r in range(h))
 
         def check():
             buf = bytes(g.buf)
@@ -210,10 +211,9 @@ class Stage:
         g.frames = orig
         left = []
         f = self.field()
-        bx = BOXES[layout][user]
         for i in range(ROWS * 40):
             y, x = divmod(i, 40)
-            if x >= 20 or (bx[1] == y and bx[0] <= x < bx[0] + bx[2]):
+            if x >= 20:
                 continue
             if f[i] != first['field'][i]:
                 left.append(f'{x},{y}:{f[i]:02x}')
