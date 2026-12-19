@@ -106,6 +106,8 @@ MrPokemonsHouse_OakScript:
 	playsound SFX_ITEM
 	waitsfx
 	setflag ENGINE_POKEDEX
+	promptbutton
+	farscall FieldGuideNewScript
 	writetext MrPokemonsHouse_OakText2
 	waitbutton
 	closetext

@@ -50,6 +50,7 @@ ItemPictureFiles:
 	item_picture_file EXP_CANDY_S,   INCBIN "gfx/items/exp_candy_s.2bpp.lz"
 	item_picture_file EXPERT_BELT,   INCBIN "gfx/items/expert_belt.2bpp.lz"
 	item_picture_file FAST_BALL,     INCBIN "gfx/items/fast_ball.2bpp.lz"
+	item_picture_file FIELD_GUIDE,   INCBIN "gfx/items/field_guide.2bpp.lz"
 	item_picture_file FIRE_STONE,    INCBIN "gfx/items/fire_stone.2bpp.lz"
 	item_picture_file FLAME_ORB,     INCBIN "gfx/items/flame_orb.2bpp.lz"
 	item_picture_file FLIPPERS,      INCBIN "gfx/items/flippers.2bpp.lz"

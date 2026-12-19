@@ -92,6 +92,7 @@ endc
 ProfElmScript:
 	faceplayer
 	opendialog ELM
+	farscall FieldGuideLateScript
 	farscall ElmTravelScript
 	iftrue ElmTravelDoneScript
 	checkevent EVENT_GOT_SS_TICKET_FROM_ELM

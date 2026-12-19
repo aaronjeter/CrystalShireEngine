@@ -521,6 +521,18 @@ _GrassWildmonLookup:
 	ld bc, GRASS_WILDDATA_LENGTH
 	jp _NormalWildmonOK
 
+GrassWildmonsForGuide::
+; The current map's grass table, without swarms: hl = its first byte, carry if there is one.
+	call _GrassmonCheck
+	ld bc, GRASS_WILDDATA_LENGTH
+	jp _NormalWildmonOK
+
+WaterWildmonsForGuide::
+; The same for its water table.
+	call _WatermonCheck
+	ld bc, WATER_WILDDATA_LENGTH
+	jp _NormalWildmonOK
+
 _WaterWildmonLookup:
 	ld hl, SwarmWaterWildMons
 	ld bc, WATER_WILDDATA_LENGTH

@@ -303,6 +303,39 @@ TravelNothing:
 	setval FALSE
 	end
 
+; The Field Guide goes with the Pokedex.
+
+FieldGuideLateScript::
+; farscall at the start of each professor's script: hand one over to a player who has the
+; Pokedex but no Field Guide
+	checkflag ENGINE_POKEDEX
+	iffalse .nothing
+	checkitem FIELD_GUIDE
+	iftrue .nothing
+	writetext FieldGuideLateText
+	promptbutton
+	sjump FieldGuideScript
+.nothing
+	end
+
+FieldGuideNewScript::
+; farscall with the text box open, once the player has the Pokedex
+	checkitem FIELD_GUIDE
+	iftrue .nothing
+	writetext FieldGuideNewText
+	promptbutton
+	sjump FieldGuideScript
+.nothing
+	end
+
+FieldGuideScript:
+	verbosegiveitem FIELD_GUIDE
+	iffalse .done
+	writetext FieldGuideText
+	promptbutton
+.done
+	end
+
 ; The Fast Ship's destination, picked at the port (farscall after the ticket).
 ; wScriptVar = FALSE if the player didn't pick one.
 
@@ -687,6 +720,27 @@ TravelParcelsTakenText:
 	text "Thank you! The"
 	line "Fast Ship will get"
 	cont "you there."
+	done
+
+FieldGuideNewText:
+	text "And this goes with"
+	line "your #dex."
+	done
+
+FieldGuideLateText:
+	text "Say, you don't"
+	line "have one of these"
+	cont "yet, do you?"
+	done
+
+FieldGuideText:
+	text "The Field Guide"
+	line "lists the wild"
+	cont "#mon near you."
+
+	para "Register it, and"
+	line "press Select to"
+	cont "look at it."
 	done
 
 TravelVsSeekerLateText:

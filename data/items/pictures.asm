@@ -269,6 +269,7 @@ ItemPicturesKeyItems:
 	item_picture WING_CASE,    27, 24, 16,  12, 18, 10 ; OAK_PARCEL
 	item_picture WING_CASE,    23, 26, 28,  10, 16, 22 ; BIRCH_PARCEL
 	item_picture POKEGEAR,     31, 26, 07,  20, 21, 23 ; VS_SEEKER
+	item_picture FIELD_GUIDE,  12, 23, 10,  04, 13, 06 ; FIELD_GUIDE
 .IndirectEnd::
 
 ItemPicturesBalls:

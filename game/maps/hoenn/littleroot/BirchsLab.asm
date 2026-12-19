@@ -44,6 +44,7 @@ BirchsLab_StepUpMovement:
 ProfBirchScript:
 	faceplayer
 	opendialog BIRCH
+	farscall FieldGuideLateScript
 	farscall BirchTravelScript
 	iftrue .done
 
@@ -74,7 +75,9 @@ ProfBirchScript:
 
 .BirchGivePokedex
 	writetext BirchGivePokedexText
+	promptbutton
 	setflag ENGINE_POKEDEX
+	farscall FieldGuideNewScript
 
 .done
 	closedialog

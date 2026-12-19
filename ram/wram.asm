@@ -853,6 +853,21 @@ wDexEvoTempSpecies:: dw
 	ds 213
 
 NEXTU
+; the Field Guide (engine/pokedex/field_guide.asm)
+wGuideCounts:: ds NUM_GUIDE_METHODS ; how many entries each method has
+wGuideNumEntries:: db
+wGuideMethod:: db ; the method shown
+wGuideFirst:: db ; its first entry (while the lists are made, of the method being listed)
+wGuideCursor:: db ; the selected cell
+wGuideCaught:: db ; of the map's species, how many are caught
+wGuideTotal:: db ; how many there are
+wGuideGroup:: db ; the group slots are added to (GUIDE_ENTRY_GROUPS)
+wGuidePercent:: db
+wGuideLast:: db
+wGuideColors:: ds 2 * PAL_COLOR_SIZE
+wGuideEntries:: ds MAX_GUIDE_ENTRIES * GUIDE_ENTRY_LENGTH
+
+NEXTU
 ; pokegear
 wPokegearPhoneDisplayPosition:: db
 wPokegearPhoneCursorPosition:: db

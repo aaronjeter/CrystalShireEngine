@@ -827,6 +827,12 @@ DexList_LoadIcon:
 ; Load the menu icon of species index de (its first frame) into the four tiles at hl in
 ; VRAM bank 1.
 	push hl
+	call DexList_UnpackIcon
+	pop hl
+	jr DexList_TransferIcon
+
+DexList_UnpackIcon:
+; The menu icon of species index de (its first frame) to wDecompressScratch.
 	ld h, d
 	ld l, e
 	farcall GetIconPointer
@@ -850,11 +856,14 @@ DexList_LoadIcon:
 .unpacked
 	pop af
 	ldh [rSVBK], a
-	pop hl
-	; fallthrough
+	ret
+
 DexList_TransferIcon:
 ; GDMA four tiles from wDecompressScratch to hl in VRAM bank 1, on a line away from the
 ; colour changes.
+	ld de, wDecompressScratch
+DexList_TransferTiles:
+; ... from de, in wDecompressScratch
 .wait_line
 	ldh a, [rLY]
 	cp DEX_LIST_SAFE_LY
@@ -869,9 +878,9 @@ DexList_TransferIcon:
 	ldh [rSVBK], a
 	ld a, BANK(vTiles4)
 	ldh [rVBK], a
-	ld a, HIGH(wDecompressScratch)
+	ld a, d
 	ldh [rHDMA1], a
-	ld a, LOW(wDecompressScratch)
+	ld a, e
 	ldh [rHDMA2], a
 	ld a, h
 	ldh [rHDMA3], a
@@ -1350,6 +1359,17 @@ DexList_DrawPanelText:
 	ld de, .NotSeen
 	jmp PlaceString
 .name
+	ld bc, wPokedexNameBuffer
+	call DexList_GetName
+	hlcoord 8, 3
+	jmp PlaceString
+
+.NotSeen:
+	db "-----@"
+
+DexList_GetName:
+; The name of species index de to bc (MON_NAME_LENGTH bytes). Returns de = where it is.
+	push bc
 	; hl = index * 10 (the length of a name)
 	ld h, d
 	ld l, e
@@ -1361,16 +1381,13 @@ DexList_DrawPanelText:
 	add hl, de
 	ld a, BANK(PokemonNames)
 	ld bc, MON_NAME_LENGTH - 1
-	ld de, wPokedexNameBuffer
+	pop de
+	push de
 	call FarCopyBytes
 	ld a, '@'
-	ld [wPokedexNameBuffer + MON_NAME_LENGTH - 1], a
-	ld de, wPokedexNameBuffer
-	hlcoord 8, 3
-	jmp PlaceString
-
-.NotSeen:
-	db "-----@"
+	ld [de], a
+	pop de
+	ret
 
 DexList_BlankPic:
 ; The picture's palette all white, until the picture of the Pokemon the cursor rests on loads.
@@ -1532,6 +1549,9 @@ DexList_MaxTopRow:
 	ret nc
 	xor a
 	ret
+
+
+INCLUDE "engine/pokedex/field_guide.asm"
 
 
 SECTION "Pokedex List Graphics", ROMX, ALIGN[4]

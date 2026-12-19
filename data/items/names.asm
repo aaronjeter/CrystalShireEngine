@@ -252,6 +252,7 @@ KeyItemNames::
 	li "Oak Parcel"
 	li "Birch Parcel"
 	li "Vs Seeker"
+	li "Field Guide"
 	assert_list_length NUM_KEY_ITEM_POCKET
 
 BallNames::

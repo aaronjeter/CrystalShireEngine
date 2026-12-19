@@ -290,6 +290,7 @@ ItemEffectsKeyItems:
 	dw NoEffect            ; OAK_PARCEL
 	dw NoEffect            ; BIRCH_PARCEL
 	dw VsSeekerEffect      ; VS_SEEKER
+	dw FieldGuideEffect    ; FIELD_GUIDE
 .IndirectEnd:
 
 ItemEffectsBalls:
@@ -2854,6 +2855,9 @@ SquirtbottleEffect:
 
 VsSeekerEffect:
 	farjp VsSeekerItem
+
+FieldGuideEffect:
+	farjp FieldGuide
 
 CardKeyEffect:
 	farjp _CardKey

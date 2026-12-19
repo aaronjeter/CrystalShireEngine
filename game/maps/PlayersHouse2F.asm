@@ -57,6 +57,7 @@ if DEF(_DEBUG)
 	setflag ENGINE_EXPN_CARD
 	; pokedex
 	setflag ENGINE_POKEDEX
+	giveitem FIELD_GUIDE
 	; useful items
 	giveitem RARE_CANDY, 99
 	giveitem PROTEIN, 99

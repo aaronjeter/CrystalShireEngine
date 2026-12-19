@@ -15,6 +15,7 @@ OaksLab_MapScripts:
 Oak:
 	faceplayer
 	opendialog OAK
+	farscall FieldGuideLateScript
 	farscall OakTravelScript
 	iftrue .TravelDone
 
@@ -99,8 +100,9 @@ Oak:
 
 .OakGivePokedex
 	writetext OakGivePokedexText
-	waitbutton
+	promptbutton
 	setflag ENGINE_POKEDEX
+	farscall FieldGuideNewScript
 	sjump .done
 
 .ComplainKanto:

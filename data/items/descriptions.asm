@@ -267,6 +267,7 @@ ItemDescriptionsKeyItems:
 	dw OakParcelDesc
 	dw BirchParcelDesc
 	dw VsSeekerDesc
+	dw FieldGuideDesc
 .IndirectEnd:
 
 ItemDescriptionsBalls:
@@ -1144,6 +1145,10 @@ BirchParcelDesc:
 VsSeekerDesc:
 	desc "Calls trainers in"
 	next "view to a rematch.@"
+
+FieldGuideDesc:
+	desc "Lists the #mon"
+	next "that live nearby.@"
 
 KantoiteXDesc:
 	desc "Empowers certain"
