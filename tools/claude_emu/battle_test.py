@@ -515,7 +515,7 @@ class Battle:
        `shift` lists answers (True/False) for the "Will you switch?" prompt (default False)."""
 
     text_rows = TEXT_ROWS  # the text box (the double battle screen's starts a row lower)
-    STABLE = 24  # frames the screen must stay unchanged before an input
+    STABLE = 40  # frames the screen must stay unchanged before an input (a standard battle message goes on by itself after 24)
 
     def __init__(self, g, actions, replace=(), shift=()):
         self.g, self.actions, self.replace, self.shift = g, list(actions), list(replace), list(shift)
@@ -656,11 +656,13 @@ class Battle:
             self.settle()
             g.wr('wMenuCursorY', act[1] + 1); g.press('A', after=4)
             self.settle()
+            n0 = max(0, len(self.log) - 1)
             g.press('A', after=4)       # "Switch"
             t = self.settle()
-            if t and any('recalled' in x for x in t):  # trapped (Shadow Tag etc.): back to the battle menu
-                g.press('A', after=4)
-                self.settle()
+            if any('recalled' in x for x in self.log[n0:]):  # trapped (Shadow Tag etc.): back to the battle menu
+                if t and any('recalled' in x for x in t):    # (the message goes on by itself, unless it is still up)
+                    g.press('A', after=4)
+                    self.settle()
                 g.press('B', after=4)
         elif kind == 'item':
             self.pack_item(act[1], act[2] if len(act) > 2 else None)

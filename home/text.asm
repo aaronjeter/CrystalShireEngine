@@ -769,6 +769,9 @@ Text_WaitBGMap::
 	ret
 
 LoadBlinkingCursor::
+	ld a, [wTextboxFlags]
+	bit AUTO_PROMPT_F, a
+	ret nz
 	ld a, '▼'
 	ldcoord_a 18, 17
 	ret

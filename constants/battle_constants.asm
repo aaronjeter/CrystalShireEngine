@@ -375,6 +375,9 @@ DEF DOUBLES_LAYOUT_MASK      EQU %1100 ; which screen DOUBLES_SCREEN_F shows (Do
 DEF DOUBLES_LAYOUT_DOUBLES   EQU 0 << 2 ; two full-size pics a side
 DEF DOUBLES_LAYOUT_TRIPLES   EQU 1 << 2 ; three half-size pics a side
 DEF DOUBLES_LAYOUT_RAID      EQU 2 << 2 ; three half-size pics against a boss's full-size pic
+DEF BATTLE_MESSAGE_FRAMES EQU 20 ; how long a standard battle message stays once printed
+
+DEF DOUBLES_NO_WAIT_F        EQU 7 ; FinishBattleAnim leaves showing its colors to its caller (DoublesRefreshScreen)
 DEF RAID_BOSS_SLOT           EQU BATTLER_SLOT_E2 ; the slot with the full-size pic on the raid screen
 DEF SMALL_PIC_SIZE           EQU 4 ; a half-size pic's cell, in tiles a side
 DEF DOUBLES_HUD_MAX_TILES    EQU 12 ; the widest HP box (the raid boss's)

@@ -1384,7 +1384,14 @@ DoublesRefreshScreen:
 	ld a, c
 	cp NUM_BATTLER_SLOTS
 	jr nz, .huds
+	; the palettes and attributes, shown with the tilemap
+	ldh a, [hDoublesScreen]
+	set DOUBLES_NO_WAIT_F, a
+	ldh [hDoublesScreen], a
 	farcall FinishBattleAnim
+	ldh a, [hDoublesScreen]
+	res DOUBLES_NO_WAIT_F, a
+	ldh [hDoublesScreen], a
 	call CopyTilemapAtOnce
 	call LoadTilemapToTempTilemap ; (BattleMenu and others restore it)
 	ld a, 1
@@ -2763,7 +2770,8 @@ DoublesTinyGlyph:
 
 DoublesAnimateAreaHPBar:
 ; AnimateAreaHPBar on the double battle screen: the HP box of the battler loaded in area a
-; goes from wHPBuffer2 to wHPBuffer3 (max HP wHPBuffer1), a pixel a frame. Preserves bc.
+; goes from wHPBuffer2 to wHPBuffer3 (max HP wHPBuffer1), a pixel a frame, two on a bar longer
+; than singles' (the raid boss's). Preserves bc.
 	push bc
 	call DoublesAreaSlot
 	call DoublesSlotOnScreen
@@ -2806,11 +2814,27 @@ DoublesAnimateAreaHPBar:
 	ld a, [DSCR_CURPX]
 	cp b
 	jr z, .last
+	ld a, [DSCR_LEN]
+	cp HP_BAR_LENGTH_PX + 1
+	ld c, 1
+	jr c, .got_step
+	inc c
+.got_step
+	ld a, [DSCR_CURPX]
+	cp b
 	jr c, .up
-	dec a
+	sub c
+	jr c, .to_target
+	cp b
+	jr nc, .step
+.to_target
+	ld a, b
 	jr .step
 .up
-	inc a
+	add c
+	cp b
+	jr c, .step
+	ld a, b
 .step
 	ld [DSCR_CURPX], a
 	cp b
@@ -2832,8 +2856,14 @@ DoublesAnimateAreaHPBar:
 	ld [wDoublesHUDHP], a
 	ldh a, [hQuotient + 3]
 	ld [wDoublesHUDHP + 1], a
+	; a frame a step: drawing the box takes one when its tiles change
+	ldh a, [hVBlankCounter]
+	push af
 	call DoublesDrawGatheredHUD
-	call DelayFrame
+	pop bc
+	ldh a, [hVBlankCounter]
+	cp b
+	call z, DelayFrame
 	jr .loop
 
 .last

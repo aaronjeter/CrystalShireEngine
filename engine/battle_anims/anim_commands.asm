@@ -810,8 +810,8 @@ BattleAnimCmd_BattlerGFX_1Row:
 	push af
 	push hl
 	push de
-	lb bc, BANK(@), 1
-	call Request2bpp
+	ld c, 1
+	call BattleAnim_CopyVRAMTiles
 	pop de
 	ld a, [wBattleAnimGFXTempPicHeight]
 	ld l, a
@@ -861,8 +861,8 @@ BattleAnimCmd_BattlerGFX_2Row:
 	push af
 	push hl
 	push de
-	lb bc, BANK(@), 2
-	call Request2bpp
+	ld c, 2
+	call BattleAnim_CopyVRAMTiles
 	pop de
 	ld a, [wBattleAnimGFXTempPicHeight]
 	ld l, a
@@ -876,6 +876,30 @@ BattleAnimCmd_BattlerGFX_2Row:
 	pop af
 	dec a
 	jr nz, .LoadHead
+	ret
+
+BattleAnim_CopyVRAMTiles:
+; Copy c tiles (1 or 2) from de to hl, both in VRAM, a byte at a time while the LCD
+; isn't reading it.
+	swap c
+.byte
+	di
+.wait_read
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2 ; set in modes 2 and 3
+	jr nz, .wait_read
+	ld a, [de]
+	ld b, a
+.wait_write
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2
+	jr nz, .wait_write
+	ld a, b
+	ld [hli], a
+	ei
+	inc de
+	dec c
+	jr nz, .byte
 	ret
 
 BattleAnimCmd_CheckPokeball:

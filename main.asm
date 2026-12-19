@@ -924,6 +924,12 @@ INCLUDE "engine/battle/fill_pic.asm"
 INCLUDE "engine/battle/small_pics.asm"
 
 
+SECTION "Battle Text Flow", ROMX
+
+INCLUDE "engine/battle/text_flow.asm"
+INCLUDE "engine/battle/doubles_end_turn.asm"
+
+
 SECTION "Battle Command Pointers", ROMX
 
 INCLUDE "data/battle/effect_command_pointers.asm"

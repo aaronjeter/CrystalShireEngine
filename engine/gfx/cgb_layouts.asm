@@ -221,6 +221,9 @@ _CGB_FinishBattleScreenLayout:
 	ld a, BANK(wOBPals1)
 	call FarCopyWRAM
 	farcall AbilityPopupAttrs
+	ldh a, [hDoublesScreen]
+	add a ; DOUBLES_NO_WAIT_F
+	ret c
 	jmp ApplyAttrmap
 
 ; Double battles: the four pics, four HP boxes and their palettes, see engine/battle/doubles_screen.asm.

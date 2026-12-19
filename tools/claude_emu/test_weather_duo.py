@@ -221,7 +221,7 @@ def case_wild(mapname, x, y, species, d=('L', 'R')):
                 g.frames(8)
                 t = ' '.join(g.screen_text().split())
                 if 'appeared' in t:
-                    name = t.split('Wild ')[1].split(' appeared')[0]
+                    name = t.split('Wild ' if 'Wild ' in t else 'and ')[1].split(' appeared')[0]  # ("and <name> appeared!": a wild double battle's second line)
                     break
             if name:
                 seen.add(name)

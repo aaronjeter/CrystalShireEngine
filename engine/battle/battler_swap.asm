@@ -17,11 +17,51 @@
 
 DEF BATTLER_SWAP_TOTAL = 0
 
+; What swap_entry makes: 0 = BattlerSwapList, 1 = BattlerCopyListPlayer, 2 = BattlerCopyListEnemy.
+DEF SWAP_MODE = 0
+
+; BattlerCopyList*: one side's fields in slot order, for BattlerSlotCopy.
+; db size, dw live address; size | COPY_BANKED: the live variable is in WRAMX;
+; db size | COPY_SKIP: the side has no such variable; COPY_PAIRS_END before the first field
+; only one side has; 0 ends the list.
+DEF COPY_BANKED_F EQU 6
+DEF COPY_SKIP_F   EQU 7
+DEF COPY_BANKED   EQU 1 << COPY_BANKED_F
+DEF COPY_SKIP     EQU 1 << COPY_SKIP_F
+DEF COPY_PAIRS_END EQU $ff
+
+MACRO copy_entry ; size, live address or 0
+	assert (\1) < COPY_BANKED
+	if !STRCMP("\2", "0")
+		db (\1) | COPY_SKIP
+	else
+		assert HIGH(\2) < $d0 || BANK(\2) == BANK(wEnemyMon), "\2 must be in WRAM0 or wEnemyMon's bank"
+		db (\1) | ((HIGH(\2) & $10) << 2) ; COPY_BANKED from $d000 on
+		dw \2
+	endc
+ENDM
+
 MACRO swap_entry ; BSLOT_* field, size, player address, enemy address
+if SWAP_MODE == 0
 	assert BATTLER_SWAP_TOTAL == \1, "BattlerSwapList: \1 is out of order or the size before it is wrong"
 	db \2
 	dw \3, \4
 	DEF BATTLER_SWAP_TOTAL += \2
+else
+	if !STRCMP("\3", "0") || !STRCMP("\4", "0")
+		if !SWAP_ONE_SIDED
+			db COPY_PAIRS_END
+			DEF SWAP_ONE_SIDED = 1
+		endc
+	else
+		assert !SWAP_ONE_SIDED, "BattlerSwapList: \1 must come before the fields only one side has"
+	endc
+	if SWAP_MODE == 1
+		copy_entry \2, \3
+	else
+		copy_entry \2, \4
+	endc
+endc
 ENDM
 
 MACRO swap_pair ; BSLOT_* field, player, enemy, size
@@ -38,7 +78,7 @@ ENDM
 
 DEF BATTLER_SWAP_ENTRY_LENGTH EQU 5
 
-BattlerSwapList:
+MACRO battler_swap_fields
 	swap_pair BSLOT_MOVE_STRUCT,         wPlayerMoveStruct,        wEnemyMoveStruct,        MOVE_LENGTH
 	swap_pair BSLOT_NICKNAME,            wBattleMonNickname,       wEnemyMonNickname,       MON_NAME_LENGTH
 	swap_pair BSLOT_MON,                 wBattleMon,               wEnemyMon,               BATTLE_STRUCT_LENGTH
@@ -85,6 +125,22 @@ BattlerSwapList:
 	swap_enemy BSLOT_WILD_MOVES,          wWildMonMoves, NUM_MOVES ; a wild foe's own moves and PP
 	swap_enemy BSLOT_WILD_PP,             wWildMonPP, NUM_MOVES
 	swap_enemy BSLOT_WILD_MON,            wWildMonEVs, NUM_STATS + 7 ; its EVs, ability slot, marks, color, DVs, Nuzlocke rule
+ENDM
+
+BattlerSwapList:
+	battler_swap_fields
+	db 0 ; end
+
+DEF SWAP_MODE = 1
+DEF SWAP_ONE_SIDED = 0
+BattlerCopyListPlayer:
+	battler_swap_fields
+	db 0 ; end
+
+DEF SWAP_MODE = 2
+DEF SWAP_ONE_SIDED = 0
+BattlerCopyListEnemy:
+	battler_swap_fields
 	db 0 ; end
 
 	assert BATTLER_SWAP_TOTAL == BATTLER_SLOT_SIZE, \
@@ -1638,41 +1694,70 @@ endr
 .got_slot
 	ld d, h
 	ld e, l
-	ld hl, BattlerSwapList
+	ld a, BANK(wBattlerSlots)
+	ldh [rSVBK], a
+	ld hl, BattlerCopyListPlayer
+	bit 4, c
+	jr z, .entry
+	ld hl, BattlerCopyListEnemy
 .entry
-	ld a, [hl]
+	ld a, [hli]
 	and a
 	jr z, .done
 	ld b, a
+	and COPY_SKIP | COPY_BANKED
+	jr nz, .special
+	ld a, [hli]
 	push hl
-	inc hl
-	bit 5, c
-	jr z, .side
-	; a field only one side has: skipped
-	push hl
-	ld a, [hli]
-	or [hl]
-	jr z, .one_sided
-	inc hl
-	ld a, [hli]
-	or [hl]
-.one_sided
-	pop hl
-	jr z, .skip
-.side
-	bit 4, c
-	jr z, .got_side
-	inc hl
-	inc hl
-.got_side
-	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	or h
-	jr z, .skip
 	bit 7, c
 	jr nz, .load
 .save
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .save
+.next
+	pop hl
+	inc hl
+	jr .entry
+
+.load
+	ld a, [de]
+	inc de
+if DEF(SWAP_TEST)
+	bit 6, c
+	jr z, .not_wipe
+	ld a, $a5
+.not_wipe
+endc
+	ld [hli], a
+	dec b
+	jr nz, .load
+	jr .next
+
+.special
+	ld a, b
+	cp COPY_PAIRS_END
+	jr nz, .not_pairs_end
+	bit 5, c
+	jr z, .entry
+	jr .done
+
+.not_pairs_end
+	add a
+	jr c, .skip
+	; a live WRAMX variable: a bank switch for each byte
+	res COPY_BANKED_F, b
+	ld a, [hli]
+	push hl
+	ld h, [hl]
+	ld l, a
+	bit 7, c
+	jr nz, .banked_load
+.banked_save
 	ld a, BANK(wEnemyMon)
 	ldh [rSVBK], a
 	ld a, [hli]
@@ -1683,19 +1768,19 @@ endr
 	ld [de], a
 	inc de
 	dec b
-	jr nz, .save
+	jr nz, .banked_save
 	jr .next
 
-.load
+.banked_load
 	ld a, BANK(wBattlerSlots)
 	ldh [rSVBK], a
 	ld a, [de]
 	inc de
 if DEF(SWAP_TEST)
 	bit 6, c
-	jr z, .not_wipe
+	jr z, .banked_not_wipe
 	ld a, $a5
-.not_wipe
+.banked_not_wipe
 endc
 	push af
 	ld a, BANK(wEnemyMon)
@@ -1703,22 +1788,18 @@ endc
 	pop af
 	ld [hli], a
 	dec b
-	jr nz, .load
+	jr nz, .banked_load
+	ld a, BANK(wBattlerSlots)
+	ldh [rSVBK], a
 	jr .next
 
 .skip
+	res COPY_SKIP_F, b
 	ld a, e
 	add b
 	ld e, a
-	jr nc, .next
-	inc d
-.next
-	pop hl
-	ld a, l
-	add BATTLER_SWAP_ENTRY_LENGTH
-	ld l, a
 	jr nc, .entry
-	inc h
+	inc d
 	jr .entry
 
 .done

@@ -2599,7 +2599,7 @@ BattleCommand_BideFailText:
 BattleCommand_CriticalText:
 ; Prints the message for critical hits or one-hit KOs.
 
-; If there is no message to be printed, wait 8 frames.
+; Then wait 4 frames.
 	ld a, [wCriticalHit]
 	and a
 	jr z, .wait
@@ -2619,7 +2619,7 @@ BattleCommand_CriticalText:
 	ld [wCriticalHit], a
 
 .wait
-	ld c, 8
+	ld c, 4
 	jmp DelayFrames
 
 .texts
@@ -3866,8 +3866,6 @@ PlayFXAnimID:
 	ld a, d
 	ld [wFXAnimID + 1], a
 PlaySelectedFXAnim:
-	ld c, 3
-	call DelayFrames
 	farjp PlayBattleAnim
 
 DoEnemyDamage:

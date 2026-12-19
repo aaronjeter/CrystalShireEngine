@@ -359,6 +359,13 @@ class SeenBattle(Battle):
             self.seen.append(' '.join(' '.join(t[12:18]).split()))
         return t
 
+    def note(self, t):
+        # (a standard battle message goes on by itself: keep the ones that pass between settles too)
+        super().note(t)
+        m = ' '.join(' '.join(t[12:18]).split())
+        if m and 'Fight' not in t[14] and hasattr(self, 'seen') and (not self.seen or self.seen[-1] != m):
+            self.seen.append(m)
+
 
 def ball_count(g):
     """The quantity of the ball pocket's only entry (the test's bag holds Poke Balls only)."""

@@ -580,6 +580,7 @@ class Picker:
                 if 'YES' in g.screen_text().upper():
                     break
                 g.frames(10)
+            g.frames(10)  # (the menu takes input a few frames after it is drawn)
             self.seen.append(g.screen_text())
             if step.endswith('no'):
                 g.press('D', after=10)

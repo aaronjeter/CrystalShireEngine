@@ -5075,6 +5075,10 @@ UpdateHPPal:
 	ld a, [hl]
 	cp b
 	ret z
+	; the double battle screen's HP boxes color themselves (DoublesRenderHUD)
+	ldh a, [hDoublesScreen]
+	rra ; DOUBLES_SCREEN_F
+	ret c
 	jmp FinishBattleAnim
 
 BattleMenu:
@@ -6636,7 +6640,9 @@ FinishBattleAnim:
 	ld b, SCGB_BATTLE_COLORS
 	call GetSGBLayout
 	call SetDefaultBGPAndOBP
-	call DelayFrame
+	ldh a, [hDoublesScreen]
+	add a ; DOUBLES_NO_WAIT_F
+	call nc, DelayFrame
 	pop hl
 	pop de
 	pop bc

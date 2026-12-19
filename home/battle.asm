@@ -227,9 +227,18 @@ UpdateEnemyMonInParty::
 
 RefreshBattleHuds::
 	call UpdateBattleHuds
+	; the double battle screen's HP boxes are tile graphics, shown as they are drawn
+	ldh a, [hDoublesScreen]
+	rra ; DOUBLES_SCREEN_F
+	jr c, .shown
 	ld c, 3
 	call DelayFrames
 	jmp WaitBGMap
+
+.shown
+	ld a, 1
+	ldh [hBGMapMode], a
+	ret
 
 UpdateBattleHuds::
 	farcall UpdatePlayerHUD
@@ -280,7 +289,7 @@ BattleTextbox::
 	call SpeechTextbox
 	call MobileTextBorder
 	call UpdateSprites
-	call ApplyTilemap
+	farcall BattleTextbox_Show
 	pop hl
 	jmp PrintTextboxText
 
@@ -293,7 +302,14 @@ StdBattleTextbox::
 	ld a, BANK(BattleText)
 	rst Bankswitch
 
+	; its prompts go on by themselves (PromptButton)
+	push hl
+	ld hl, wTextboxFlags
+	set AUTO_PROMPT_F, [hl]
+	pop hl
 	call BattleTextbox
+	ld hl, wTextboxFlags
+	res AUTO_PROMPT_F, [hl]
 
 	pop af
 	rst Bankswitch

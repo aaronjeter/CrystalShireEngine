@@ -387,6 +387,16 @@ DoublesCallRoutine:
 	call DoublesSetTurn
 	jp hl
 
+DoublesCallForSlot::
+; Call hl (the player's side) or de (the enemy's) for the battler in slot c, if there is one,
+; loaded with a foe and with hBattleTurn set.
+	ld a, c
+	call DoublesIsSlotEmpty
+	ret nz
+	call DoublesSetRoutines
+	ld a, c
+	jr DoublesCallRoutine
+
 DoublesSetRoutines:
 	ld a, l
 	ld [wDoublesRoutines], a
@@ -1474,24 +1484,14 @@ DoublesBetweenTurnEffects:
 	call HandlePerishSong
 	call .faints
 	ret c
-	call HandleLeftovers
-	call HandleGrassyTerrain
-	call HandleRootRing
-	call HandleHealAbilities
-	call HandleWeatherHealAbilities
-	call HandleShedSkin
-	call HandleSpeedBoost
-	call HandleMysteryberry
+	farcall DoublesHealEffects ; Leftovers to Mysteryberry, battler by battler
 	call HandleSafeguard
 	call HandleScreens
 	farcall HandleFieldMoves ; Tailwind, Trick Room, the terrain
-	call HandleHealingItems
-	call HandleStatusOrbs
+	farcall DoublesItemEffects ; healing items, status orbs
 	call DoublesUpdatePlayersInParty
 	call LoadTilemapToTempTilemap
-	call HandleEncore
-	call HandleTaunt
-	call HandleYawn
+	farcall DoublesCountEffects ; Encore, Taunt, Yawn
 	and a
 	ret
 

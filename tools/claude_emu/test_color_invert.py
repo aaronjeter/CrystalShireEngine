@@ -72,9 +72,9 @@ def battle_pal(color):
     g.run_script('\tloadwildmon RATTATA, 5\n\tstartbattle\n\treloadmapafterbattle\n\tend')
     for _ in range(200):
         g.frames(10)
-        g.press('A', after=10)
         if g.rd('wBattleMode') and 'Fight' in g.screen_text():
             break
+        g.press('A', after=10)
     pal = g.const('PAL_BATTLE_BG_PLAYER')
     b = g.rd(f'wBGPals1+{pal * 8 + 2}', 4)
     return (b[0] | b[1] << 8, b[2] | b[3] << 8)

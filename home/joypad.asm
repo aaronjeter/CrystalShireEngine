@@ -359,6 +359,9 @@ PromptButton::
 	ld a, [wLinkMode]
 	and a
 	jr nz, .link
+	ld a, [wTextboxFlags]
+	bit AUTO_PROMPT_F, a
+	jr nz, .auto
 	call .wait_input
 	push de
 	ld de, SFX_READ_TEXT_2
@@ -369,6 +372,9 @@ PromptButton::
 .link
 	ld c, 65
 	jmp DelayFrames
+
+.auto
+	farjp BattleMessagePause
 
 .wait_input
 	ldh a, [hOAMUpdate]

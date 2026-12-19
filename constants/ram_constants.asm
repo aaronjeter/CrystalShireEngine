@@ -76,6 +76,7 @@ DEF NUM_FRAMES EQU const_value
 	const_def
 	const FAST_TEXT_DELAY_F ; 0
 	const TEXT_DELAY_F      ; 1
+	const AUTO_PROMPT_F     ; 2 ; a prompt waits BATTLE_MESSAGE_FRAMES, not for a button (StdBattleTextbox)
 
 ; wGBPrinterBrightness::
 DEF GBPRINTER_LIGHTEST EQU $00
