@@ -19,6 +19,26 @@ def objects(g):
     return {i: g.rd(base + SIZE * i, SIZE) for i in range(1, g.const('NUM_OBJECTS'))}
 
 
+def case_follower():
+    """The following Pokemon's script address, as a build with other code before
+    FollowerScript left it in the save: talking to the follower ran garbage."""
+    g = T.G(ROM, None, SYM)
+    g.load(STATE)
+    g.frames(30)
+    g.run_script('TestScript:\n\twarp ROUTE_29, 48, 5\n\tend\n')
+    g.frames(300)
+    n = g.const('FOLLOWER_OBJECT')
+    base = g.sym['wMapObjects'][1] + SIZE * n
+    script = g.sym['FollowerScript'][1]
+    o = objects(g)[n]
+    check('a Pokemon follows on Route 29', o[1] == g.const('SPRITE_FOLLOWER') and o[10] | o[11] << 8 == script, o)
+    g.wr(base + 10, [(script - 0x11) & 0xff, (script - 0x11) >> 8])
+    g2 = save_and_continue(g)
+    o2 = objects(g2)[n]
+    check("the follower's script is the ROM's again", o2[10] | o2[11] << 8 == script, hex(o2[10] | o2[11] << 8))
+    check('the follower is otherwise as saved', o2[1] == o[1] and o2[4:10] == o[4:10], (o, o2))
+
+
 def main():
     g = T.G(ROM, None, SYM)
     g.load(STATE)
@@ -56,6 +76,7 @@ def main():
         g2.press('A', hold=2, after=2)
     check('picking it up gives the Potion', 'Potion' in text and 'HM' not in text, text[:160])
     check('one Potion', g2.rd('wItemBallQuantity') == 1, g2.rd('wItemBallQuantity'))
+    case_follower()
     bad = [x for x, ok in T.RESULTS if not ok]
     print(f'{len(T.RESULTS) - len(bad)}/{len(T.RESULTS)} passed')
     sys.exit(1 if bad else 0)

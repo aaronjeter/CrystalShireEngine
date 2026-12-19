@@ -157,6 +157,19 @@ PlaceFollowerObject:
 	ld [wObjectMasks + FOLLOWER_OBJECT], a
 	ret
 
+RefreshFollowerScript::
+; Continue: the saved follower gets its script's address again. A save made with
+; another build of the ROM has the address FollowerScript had there.
+	ld hl, wMapObjects + FOLLOWER_OBJECT * MAPOBJECT_LENGTH + MAPOBJECT_SPRITE
+	ld a, [hl]
+	cp SPRITE_FOLLOWER
+	ret nz
+	ld hl, wMapObjects + FOLLOWER_OBJECT * MAPOBJECT_LENGTH + MAPOBJECT_SCRIPT_POINTER
+	ld a, LOW(FollowerScript)
+	ld [hli], a
+	ld [hl], HIGH(FollowerScript)
+	ret
+
 RemoveFollowerSlotStructs:
 ; On maps with 15 object_events, the slot's NPC can already have an object
 ; struct when the follower replaces it: the map's MAPCALLBACK_OBJECTS runs

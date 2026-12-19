@@ -121,6 +121,7 @@ endc
 ContinueWildSpawns::
 ; Continue: the saved spawns were removed (LoadMonSpriteSlots), so spawn new
 ; ones, as on arrival
+	farcall RefreshFollowerScript
 	call SpawnWildMons
 	farjp InitializeVisibleSprites
 
