@@ -541,7 +541,7 @@ BattleAnim_BossStatUp:
 	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $28
 	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $30
 	anim_obj BATTLE_ANIM_OBJ_GROWTH, 48, 108, $38
-	anim_wait 64
+	anim_wait 32
 	anim_incbgeffect BATTLE_BG_EFFECT_FADE_MON_TO_LIGHT
 	anim_call BattleAnim_ShowMon_0
 	anim_ret

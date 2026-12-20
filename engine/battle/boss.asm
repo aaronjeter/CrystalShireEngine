@@ -207,8 +207,6 @@ BossBarBreak::
 	ld a, [wRaidFlags]
 	and a
 	jr nz, .raid
-	call .Cry
-	call WaitSFX
 	ld de, ANIM_BOSS_BAR_BREAK
 	call BossPlayAnim
 	jr .refill
@@ -217,10 +215,11 @@ BossBarBreak::
 	inc a
 	ld c, a ; the block after those it has left
 	farcall RaidBarBreakAnim
-	call .Cry
 
 .refill
-; the HP bar fills from 0 to max HP (wCurHPAnim* are little-endian)
+; its cry sounds while the HP bar fills from 0 to max HP, and goes on under the text
+; (wCurHPAnim* are little-endian)
+	call .Cry
 	ld hl, wEnemyMonMaxHP
 	ld a, [hli]
 	ld [wEnemyMonHP], a
@@ -238,12 +237,11 @@ BossBarBreak::
 	farcall UpdateEnemyHUD
 	ld a, 1
 	ldh [hBGMapMode], a
-	call WaitSFX
 
 	ld hl, BossNewBarText
 	ld de, BossTrainerNewBarText
 	call BossText
-	call BattleTextbox
+	call BossAutoTextbox
 	call BossPhase
 	scf
 	ret
@@ -278,8 +276,19 @@ BossHoldsOn:
 	ldh [hBGMapMode], a
 	pop af
 	ld hl, BossHoldingOnText
-	call z, BattleTextbox
+	call z, BossAutoTextbox
 	scf
+	ret
+
+BossAutoTextbox:
+; BattleTextbox, but the text goes on by itself, as a standard battle message does.
+	push hl
+	ld hl, wTextboxFlags
+	set AUTO_PROMPT_F, [hl]
+	pop hl
+	call BattleTextbox
+	ld hl, wTextboxFlags
+	res AUTO_PROMPT_F, [hl]
 	ret
 
 BossResetStatLevels:
@@ -466,7 +475,11 @@ BossRunCommands:
 	jr c, .raise
 	set 4, b ; two stages
 .raise
+	ld hl, wTextboxFlags
+	set AUTO_PROMPT_F, [hl] ; the stat's text goes on by itself
 	farcall HeldItemRaiseStat
+	ld hl, wTextboxFlags
+	res AUTO_PROMPT_F, [hl]
 	farcall BattleCommand_StatUpFailText ; "won't rise anymore!" at +6
 	pop bc
 	ld a, c
