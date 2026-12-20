@@ -2,6 +2,7 @@
 	const MAPPETALBURGWOODS_LYLE
 	const MAPPETALBURGWOODS_JAMES
 	const PETALBURGWOODS_IVY
+	const PETALBURGWOODS_HEADBUTT_GUY
 
 PetalburgWoods_MapScripts:
 	def_scene_scripts
@@ -58,6 +59,46 @@ PetalburgWoodsJamesBattleText:
 	cont "popular."
 	done
 
+PetalburgWoodsHeadbuttGuyScript:
+; Hoenn's TM Headbutt (shares EVENT_GOT_TM02_HEADBUTT with Ilex Forest and Viridian City).
+	faceplayer
+	opentext
+	checkevent EVENT_GOT_TM02_HEADBUTT
+	iftrue .GotHeadbutt
+	writetext PetalburgWoodsHeadbuttIntroText
+	promptbutton
+	verbosegiveitem TM_HEADBUTT
+	iffalse .NoRoom
+	setevent EVENT_GOT_TM02_HEADBUTT
+.GotHeadbutt:
+	writetext PetalburgWoodsHeadbuttOutroText
+	waitbutton
+.NoRoom:
+	closetext
+	end
+
+PetalburgWoodsHeadbuttIntroText:
+	text "Come on, tree!"
+	line "Drop something!"
+
+	para "Oh, hi! I'm using"
+	line "Headbutt on the"
+	cont "trees."
+
+	para "If you're lucky,"
+	line "a #mon falls"
+	cont "out. Try it!"
+	done
+
+PetalburgWoodsHeadbuttOutroText:
+	text "Nothing fell out?"
+	line "Hit it again!"
+
+	para "The forest around"
+	line "Fortree City is"
+	cont "full of #mon."
+	done
+
 Djinn_IvyScript:
 	recruit VENUS, 0, SOFT_SAND, EVENT_GOT_IVY, PETALBURGWOODS_IVY, RECRUIT_ASK | RECRUIT_PORTRAIT, 0, Djinn_Ivy, Djinn_IvyName, Djinn_IvyOTName
 
@@ -108,4 +149,5 @@ PetalburgWoods_MapEvents:
 	object_event  09, 24, SPRITE_BUG_CATCHER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_TRAINER, 3, PetalburgWoodsLyleScript, -1
 	object_event  10, 15, SPRITE_BUG_CATCHER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_TRAINER, 3, PetalburgWoodsJamesScript, -1
 	object_event  39, 04, SPRITE_MON_1, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Djinn_IvyScript, EVENT_GOT_IVY
+	object_event  15, 35, SPRITE_YOUNGSTER, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, PetalburgWoodsHeadbuttGuyScript, -1
 	

@@ -26,9 +26,17 @@ ShakeHeadbuttTree:
 	ld hl, vTiles0 tile FIELDMOVE_GRASS
 	lb bc, BANK(CutGrassGFX), 4
 	call Request2bpp
+	ld a, [wMapTileset]
+	cp TILESET_HOENN_JUNGLE
+	jr z, .leaves
 	ld de, HeadbuttTreeGFX
+	cp TILESET_KANTO
+	jr nz, .got_tree
+	ld de, HeadbuttTreeKantoGFX
+.got_tree
 	ld hl, vTiles0 tile FIELDMOVE_TREE
 	lb bc, BANK(HeadbuttTreeGFX), 8
+	assert BANK(HeadbuttTreeGFX) == BANK(HeadbuttTreeKantoGFX)
 	call Request2bpp
 	call Cut_Headbutt_GetPixelFacing
 	ld a, SPRITE_ANIM_OBJ_HEADBUTT
@@ -40,6 +48,7 @@ ShakeHeadbuttTree:
 	ld [wCurSpriteOAMAddr], a
 	call DoNextFrameForAllSprites
 	call HideHeadbuttTree
+.shake
 	ld a, 32
 	ld [wFrameCounter], a
 	call WaitSFX
@@ -74,8 +83,24 @@ ShakeHeadbuttTree:
 	call Get1bpp
 	jmp UpdatePlayerSprite
 
+.leaves
+; The trees of a continuous forest stay as they are: leaves come off instead.
+	call Cut_Headbutt_GetPixelFacing
+	xor a
+	call Cut_SpawnLeaf
+	ld a, $10
+	call Cut_SpawnLeaf
+	ld a, $20
+	call Cut_SpawnLeaf
+	ld a, $30
+	call Cut_SpawnLeaf
+	jr .shake
+
 HeadbuttTreeGFX:
 INCBIN "gfx/overworld/headbutt_tree.2bpp"
+
+HeadbuttTreeKantoGFX:
+INCBIN "gfx/overworld/headbutt_tree_kanto.2bpp"
 
 HideHeadbuttTree:
 	; Replaces the four headbutted tree tiles with the tileset's grass
@@ -160,6 +185,7 @@ HeadbuttGrassTiles:
 ; tileset, top-left, top-right, bottom-left, bottom-right tile, attribute (-1: unchanged)
 	db TILESET_JOHTO,        $4e, $4f, $5e, $5f, PAL_BG_GREEN | VRAM_BANK_1
 DEF HEADBUTT_GRASS_ENTRY_LENGTH EQU @ - HeadbuttGrassTiles
+	db TILESET_KANTO,        $52, $53, $62, $63, PAL_BG_GREEN | VRAM_BANK_1
 	db TILESET_JOHTO_MODERN, $62, $63, $72, $73, PAL_BG_GREEN
 	db -1,                   $05, $05, $05, $05, -1 ; any other tileset
 

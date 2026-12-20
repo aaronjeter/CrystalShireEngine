@@ -16,6 +16,9 @@ TreeMons:
 	dw TreeMonSet_Hoenn
 	dw TreeMonSet_Safari
 	dw TreeMonSet_Mountain
+	dw TreeMonSet_KantoTown
+	dw TreeMonSet_KantoRoute
+	dw TreeMonSet_Jungle
 	assert_table_length NUM_TREEMON_SETS
 	dw TreeMonSet_City ; unused
 
@@ -125,4 +128,28 @@ TreeMonSet_Mountain:
 	dbbw 45, 2, SPEAROW
 	dbbw 35, 2, NATU
 	dbbw 20, 2, MURKROW
+	db -1
+
+TreeMonSet_KantoTown:
+	dbbw 45, 2, SPEAROW
+	dbbw 25, 2, EXEGGCUTE
+	dbbw 20, 2, AIPOM
+	dbbw 10, 2, PINECO
+	db -1
+
+TreeMonSet_KantoRoute:
+	dbbw 35, 2, HOOTHOOT
+	dbbw 25, 2, EXEGGCUTE
+	dbbw 15, 2, EKANS
+	dbbw 15, 2, PINECO
+	dbbw 10, 2, HERACROSS
+	db -1
+
+TreeMonSet_Jungle:
+	dbbw 30, 2, SEEDOT
+	dbbw 20, 2, NUZLEAF
+	dbbw 20, 2, AIPOM
+	dbbw 15, 2, KECLEON
+	dbbw 10, 2, HERACROSS
+	dbbw  5, 2, TROPIUS
 	db -1

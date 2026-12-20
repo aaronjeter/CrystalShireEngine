@@ -36,6 +36,23 @@ TreeMonMaps:
 	treemon_map SAFARI_ZONE_NORTH,         TREEMON_SET_SAFARI
 	treemon_map SAFARI_ZONE_WEST,          TREEMON_SET_SAFARI
 	treemon_map MOLTRES_LAIR,              TREEMON_SET_MOUNTAIN
+	treemon_map ROUTE_2,                   TREEMON_SET_KANTO_TOWN
+	treemon_map ROUTE_25,                  TREEMON_SET_KANTO_TOWN
+	treemon_map VIRIDIAN_CITY,             TREEMON_SET_KANTO_TOWN
+	treemon_map CELADON_CITY,              TREEMON_SET_KANTO_TOWN
+	treemon_map FUCHSIA_CITY,              TREEMON_SET_KANTO_TOWN
+	treemon_map ROUTE_8,                   TREEMON_SET_KANTO_ROUTE
+	treemon_map ROUTE_9,                   TREEMON_SET_KANTO_ROUTE
+	treemon_map ROUTE_10,                  TREEMON_SET_KANTO_ROUTE
+	treemon_map ROUTE_11,                  TREEMON_SET_KANTO_ROUTE
+	treemon_map ROUTE_12,                  TREEMON_SET_KANTO_ROUTE
+	treemon_map ROUTE_13,                  TREEMON_SET_KANTO_ROUTE
+	treemon_map ROUTE_14,                  TREEMON_SET_KANTO_ROUTE
+	treemon_map ROUTE_18,                  TREEMON_SET_KANTO_ROUTE
+	treemon_map FORTREE_CITY,              TREEMON_SET_JUNGLE
+	treemon_map ROUTE_119_NORTH,           TREEMON_SET_JUNGLE
+	treemon_map ROUTE_119_SOUTH,           TREEMON_SET_JUNGLE
+	treemon_map ROUTE_120,                 TREEMON_SET_JUNGLE
 	db -1
 
 RockMonMaps:

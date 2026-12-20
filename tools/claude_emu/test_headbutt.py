@@ -5,7 +5,8 @@ same odds, whatever the player's ID.
 
 - The tables: each adds up to 100; every map with a headbutt tree the player can reach has a
   table (but NO_TABLE), and every map with a table has such a tree.
-- In the game: TreeMonEncounter called CALLS times for each of three player IDs.
+- In the game: TreeMonEncounter called CALLS times for each of three player IDs; Petalburg
+  Woods' TM giver; a headbutt on a tree of Kanto's and of the Hoenn jungle's.
 """
 import os
 import re
@@ -127,7 +128,47 @@ def case_odds():
     check('the level: the wild level + 2', level in (0, g.rd('wWildLevel') + 2), level)
 
 
+def game(body):
+    g = Game(ROM, SYM, STATE)
+    g.frames(30)
+    g.run_script('TestScript:\n' + body + '\tend\n')
+    g.frames(300)
+    return g
+
+
+def case_giver():
+    g = game('\tclearevent EVENT_GOT_TM02_HEADBUTT\n\twarp PETALBURG_WOODS, 16, 35\n')
+    g.wr('wTMsHMs', [0] * 14)
+    g.press('L', hold=3, after=20)
+    log = ''
+    for _ in range(30):
+        g.press('A', hold=2, after=40)
+        log += g.screen_text()
+        if 'Hit it again' in log:
+            break
+    for _ in range(6):
+        g.press('B', hold=2, after=30)
+    check('Petalburg Woods: the TM', any(g.rd('wTMsHMs', 14)) and 'drop something' in log.lower())
+    g.press('A', hold=2, after=90)
+    check('... once', 'Nothing fell' in g.screen_text())
+
+
+def case_trees():
+    for where, d in (('VIRIDIAN_CITY, 13, 17', 'U'), ('ROUTE_120, 8, 33', 'D')):
+        g = game(f'\tgiveitem TM_HEADBUTT\n\twarp {where}\n')
+        g.press(d, hold=3, after=20)
+        log = ''
+        for _ in range(60):
+            g.press('A', hold=2, after=40)
+            log += g.screen_text()
+            if g.in_battle():
+                break
+        check(f'{where}: asks, then a Pokemon falls out', 'in this tree' in log.replace('\n', ' ') and g.in_battle())
+
+
 case_tables()
 case_odds()
+case_giver()
+case_trees()
 print(f'{sum(RESULTS)}/{len(RESULTS)} passed')
 sys.exit(0 if all(RESULTS) else 1)

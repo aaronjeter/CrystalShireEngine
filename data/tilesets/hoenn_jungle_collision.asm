@@ -42,28 +42,28 @@
 	tilecoll 01, 01, 01, 01 ; 29
 	tilecoll 01, 01, 01, 01 ; 2a
 	tilecoll 01, 01, 01, 01 ; 2b
-	tilecoll FLOOR, FLOOR, WALL, WALL ; 2c
+	tilecoll FLOOR, FLOOR, HEADBUTT_TREE, HEADBUTT_TREE ; 2c
 	tilecoll 01, 01, 01, 01 ; 2d
 	tilecoll 01, 01, 01, 01 ; 2e
 	tilecoll 01, 01, 01, 01 ; 2f
-	tilecoll WALL, WALL, WALL, WALL ; 30
+	tilecoll HEADBUTT_TREE, HEADBUTT_TREE, HEADBUTT_TREE, HEADBUTT_TREE ; 30
 	tilecoll BUOY, BUOY, WATER, WATER ; 31
 	tilecoll BUOY, BUOY, WATER, BUOY ; 32
 	tilecoll 01, 01, 01, 01 ; 33
-	tilecoll WALL, FLOOR, WALL, FLOOR ; 34
+	tilecoll HEADBUTT_TREE, FLOOR, HEADBUTT_TREE, FLOOR ; 34
 	tilecoll WATER, WATER, WATER, WATER ; 35
 	tilecoll WATER, BUOY, WATER, BUOY ; 36
 	tilecoll 01, 01, 01, 01 ; 37
-	tilecoll WALL, FLOOR, WALL, FLOOR ; 38
+	tilecoll HEADBUTT_TREE, FLOOR, HEADBUTT_TREE, FLOOR ; 38
 	tilecoll WATER, WATER, BUOY, BUOY ; 39
 	tilecoll WATER, BUOY, BUOY, BUOY ; 3a
 	tilecoll 01, 01, 01, 01 ; 3b
 	tilecoll 01, 01, 01, 01 ; 3c
-	tilecoll WALL, WALL, WALL, WALL ; 3d
-	tilecoll WALL, FLOOR, WALL, FLOOR ; 3e
-	tilecoll FLOOR, WALL, FLOOR, WALL ; 3f
-	tilecoll WALL, WALL, WALL, WALL ; 40
-	tilecoll WALL, WALL, WALL, WALL ; 41
+	tilecoll HEADBUTT_TREE, HEADBUTT_TREE, HEADBUTT_TREE, HEADBUTT_TREE ; 3d
+	tilecoll HEADBUTT_TREE, FLOOR, HEADBUTT_TREE, FLOOR ; 3e
+	tilecoll FLOOR, HEADBUTT_TREE, FLOOR, HEADBUTT_TREE ; 3f
+	tilecoll HEADBUTT_TREE, HEADBUTT_TREE, WALL, WALL ; 40
+	tilecoll HEADBUTT_TREE, HEADBUTT_TREE, WALL, WALL ; 41
 	tilecoll 01, 01, 01, 01 ; 42
 	tilecoll WATER, WATER, WATER, WATER ; 43
 	tilecoll WALL, WALL, WALL, WALL ; 44
@@ -90,8 +90,8 @@
 	tilecoll WATER, WATER, WATER, WATER ; 59
 	tilecoll 01, 01, 01, 01 ; 5a
 	tilecoll 01, 01, 01, 01 ; 5b
-	tilecoll WALL, WALL, WALL, WALL ; 5c
-	tilecoll WALL, WALL, WALL, WALL ; 5d
+	tilecoll HEADBUTT_TREE, WALL, HEADBUTT_TREE, WALL ; 5c
+	tilecoll WALL, HEADBUTT_TREE, WALL, HEADBUTT_TREE ; 5d
 	tilecoll 01, 01, 01, 01 ; 5e
 	tilecoll 01, 01, 01, 01 ; 5f
 	tilecoll 01, 01, 01, 01 ; 60

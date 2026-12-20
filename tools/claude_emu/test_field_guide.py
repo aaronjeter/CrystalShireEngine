@@ -91,7 +91,9 @@ def fish_tables():
             groups.append(m.groups())
         m = re.match(r'(\.\w+):', x)
         if m:
-            cur = slots.setdefault(m[1], [])
+            if cur is None or cur:
+                cur = []  # labels right after one another share their slots
+            slots[m[1]] = cur
         m = re.match(r'\s*dbbw\s+(\d+) percent(?: \+ 1)?,\s*(\w+),\s*(\w+)', x)
         if m:
             cur.append((int(m[1]), m[2], m[3]))
@@ -304,7 +306,8 @@ def case_lists():
 
 LIST_MAPS = ['ROUTE_31', 'ROUTE_29', 'DARK_CAVE_VIOLET_ENTRANCE', 'CIANWOOD_CITY', 'ILEX_FOREST', 'SPROUT_TOWER_2F',
              'CHERRYGROVE_CITY', 'ROUTE_41', 'VIRIDIAN_FOREST', 'ROUTE_119_SOUTH', 'METEOR_FALLS', 'ROUTE_101',
-             'PETALBURG_WOODS', 'SAFARI_ZONE_WEST', 'MOLTRES_LAIR']
+             'PETALBURG_WOODS', 'SAFARI_ZONE_WEST', 'MOLTRES_LAIR', 'VIRIDIAN_CITY', 'ROUTE_12',
+             'FORTREE_CITY', 'ROUTE_120']
 
 
 def case_screen():
