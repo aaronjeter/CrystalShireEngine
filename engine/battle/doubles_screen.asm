@@ -1320,12 +1320,7 @@ DoublesBuildAttrmap:
 ; palette 7 isn't flashed) and the text palette on the text box.
 	hlcoord 0, 0, wAttrmap
 	ld bc, (TEXTBOX_Y + 1) * SCREEN_WIDTH ; rows 0-12 (the text box is a row lower)
-	ldh a, [hDoublesScreen]
-	and DOUBLES_LAYOUT_MASK
-	ld a, PAL_BATTLE_BG_ENEMY_HP
-	jr z, .got_field
-	ld a, PAL_BATTLE_BG_HUD_1
-.got_field
+	call DoublesFieldAttr
 	rst ByteFill
 	ld bc, (SCREEN_HEIGHT - TEXTBOX_Y - 1) * SCREEN_WIDTH
 	ld a, PAL_BATTLE_BG_TEXT
@@ -1353,7 +1348,7 @@ DoublesBuildAttrmap:
 	ld b, d
 	ld c, d
 	ld a, e
-	call .FillBox
+	call DoublesFillBox
 	pop hl
 	; the HP box
 	pop af
@@ -1366,8 +1361,8 @@ DoublesBuildAttrmap:
 	jr nz, .loop
 	farjp AbilityPopupAttrs
 
-.FillBox:
-; Fill c x b at hl with a.
+DoublesFillBox:
+; Fill c x b cells at hl with a.
 	push bc
 	push hl
 .col
@@ -1379,7 +1374,7 @@ DoublesBuildAttrmap:
 	add hl, bc
 	pop bc
 	dec b
-	jr nz, .FillBox
+	jr nz, DoublesFillBox
 	ret
 
 DoublesHUDAttrRow:
@@ -1839,16 +1834,30 @@ DoublesDrawAreaHUD:
 
 DoublesHideHUDs::
 ; Before a move's animation: every HP box (and the raid boss's panel) off the screen, all at
-; once. Only their places in the tilemap: their tiles stay as they are.
+; once. Only their places in the tilemap: their tiles stay as they are. Then, once they are
+; blank (CopyTilemapAtOnce shows the attributes a moment before the tiles), the places take the
+; field's palette: an effect that darkens the screen doesn't change the text's palette, which
+; some boxes have.
+	ld d, FALSE
+	call .Areas
+	farcall AbilityPopupAttrs ; (it can cover some of them)
+	call CopyTilemapAtOnce
+	ld d, TRUE
+	call .Areas
+	farcall AbilityPopupAttrs
+	jmp CopyTilemapAtOnce
+
+.Areas:
+; The HP boxes' places: blank them (d = FALSE) or give them the field's palette (d = TRUE).
 	ldh a, [hDoublesScreen]
 	and DOUBLES_LAYOUT_MASK
 	jr nz, .small_pics
 	hlcoord 0, 1
 	lb bc, 3, 6
-	call ClearBox
+	call .Area
 	hlcoord 12, 9
 	lb bc, 3, 8
-	jr .last
+	jr .Area
 
 .small_pics
 	cp DOUBLES_LAYOUT_TRIPLES
@@ -1857,17 +1866,35 @@ DoublesHideHUDs::
 	jr z, .enemies
 	hlcoord 4, 7 ; the reinforcements'
 	lb bc, 1, 8
-	call ClearBox
+	call .Area
 	hlcoord 0, 0
 	lb bc, 3, RAID_PANEL_WIDTH
 .enemies
-	call ClearBox
+	call .Area
 	hlcoord 12, 7
 	lb bc, 5, 8
-.last
-	call ClearBox
-	farcall AbilityPopupAttrs ; (it can cover some of them)
-	jmp CopyTilemapAtOnce
+.Area:
+	push de
+	ld a, d
+	and a
+	ld a, ' '
+	jr z, .fill
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	call DoublesFieldAttr
+.fill
+	call DoublesFillBox
+	pop de
+	ret
+
+DoublesFieldAttr:
+; a = the attributes of the empty field. Preserves bc, de and hl.
+	ldh a, [hDoublesScreen]
+	and DOUBLES_LAYOUT_MASK
+	ld a, PAL_BATTLE_BG_ENEMY_HP
+	ret z
+	ld a, PAL_BATTLE_BG_HUD_1
+	ret
 
 DoublesShowHUDs::
 ; After a move's animation: the HP boxes of the battlers on the screen again, with the battle's
