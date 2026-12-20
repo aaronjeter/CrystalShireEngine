@@ -112,7 +112,7 @@ def fish_tables():
 
 
 def tree_tables():
-    """{set name: entries}, with the Rock Smash sets' first table only"""
+    """({map: entries}, {map: entries}): the Headbutt maps, the Rock Smash maps"""
     sets, body, names = [], {}, []
     labels = []
     for x in lines('game/data/wild/treemons.asm'):
@@ -151,10 +151,8 @@ def tree_tables():
         if m and m[1] != '\\1':
             n = const.index(m[2])
             e = maps[which][m[1]] = {}
-            if n:
-                for t, table in enumerate(body[sets[n]]['t'][:2 - which]):
-                    for percent, sp in table:
-                        add(e, sp, percent, 1 << t)
+            for percent, sp in body[sets[n]]['t'][0]:
+                add(e, sp, percent, 7)
     return maps
 
 
@@ -305,7 +303,8 @@ def case_lists():
 
 
 LIST_MAPS = ['ROUTE_31', 'ROUTE_29', 'DARK_CAVE_VIOLET_ENTRANCE', 'CIANWOOD_CITY', 'ILEX_FOREST', 'SPROUT_TOWER_2F',
-             'CHERRYGROVE_CITY', 'ROUTE_41', 'VIRIDIAN_FOREST', 'ROUTE_119_SOUTH', 'METEOR_FALLS', 'ROUTE_101']
+             'CHERRYGROVE_CITY', 'ROUTE_41', 'VIRIDIAN_FOREST', 'ROUTE_119_SOUTH', 'METEOR_FALLS', 'ROUTE_101',
+             'PETALBURG_WOODS', 'SAFARI_ZONE_WEST', 'MOLTRES_LAIR']
 
 
 def case_screen():

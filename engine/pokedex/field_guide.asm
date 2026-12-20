@@ -153,12 +153,10 @@ Guide_BuildLists:
 	call .EndMethod
 .no_water
 	ld hl, TreeMonMaps
-	ld c, 2 ; common and rare trees
 	call Guide_AddTrees
 	ld a, GUIDE_TREE
 	call .EndMethod
 	ld hl, RockMonMaps
-	ld c, 1
 	call Guide_AddTrees
 	ld a, GUIDE_ROCK
 	call .EndMethod
@@ -387,28 +385,21 @@ Guide_AddFish:
 	jr .next
 
 Guide_AddTrees:
-; The Headbutt or Rock Smash Pokemon: hl = TreeMonMaps or RockMonMaps, c = how many of the
-; set's tables count.
-	push bc
+; The Headbutt or Rock Smash Pokemon: hl = TreeMonMaps or RockMonMaps
 	farcall GetTreeMonSet
-	pop bc
 	ret nc
-	push bc
 	farcall GetTreeMons
-	pop bc
 	ret nc
-	ld a, 1 << 0
-.table
+	ld a, GUIDE_ALL_GROUPS
 	ld [wGuideGroup], a
 .slot
 	ld a, BANK(TreeMons)
 	call GetFarByte
 	inc hl
 	cp -1
-	jr z, .end_table
+	ret z
 	ld [wGuidePercent], a
 	inc hl ; the level
-	push bc
 	push hl
 	ld a, BANK(TreeMons)
 	call GetFarWord
@@ -416,16 +407,9 @@ Guide_AddTrees:
 	ld e, l
 	call Guide_Add
 	pop hl
-	pop bc
 	inc hl
 	inc hl
 	jr .slot
-.end_table
-	ld a, [wGuideGroup]
-	add a
-	dec c
-	jr nz, .table
-	ret
 
 Guide_Add:
 ; Add wGuidePercent percent in group wGuideGroup for species index de to the method's entries
