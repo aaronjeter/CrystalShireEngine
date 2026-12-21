@@ -111,7 +111,7 @@ CreditsPages:
 	credits_page 3
 	credits_heading "Documentation site"
 	credits_line "CrystalDex"
-	credits_line "by Snorelaxe"
+	credits_line "by Snorlaxe"
 	db CREDITS_GAP
 	db CREDITS_GAP
 	credits_line "crystaldex."
