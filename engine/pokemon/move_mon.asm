@@ -235,10 +235,7 @@ endr
 	and a
 	jr nz, .copywildmonDVs
 
-	call Random
-	ld b, a
-	call Random
-	ld c, a
+	call GiftDVs
 .initializeDVs
 	ld a, b
 	ld [de], a
@@ -1307,6 +1304,20 @@ CalcMonStatC:
 	farcall ApplyNatureToStat
 	jmp PopBCDEHL
 
+GiftDVs:
+; bc = the DVs of a new Pokémon from outside a battle: random, or all 15 after a
+; setnextability with PERFECT_DVS
+	ld a, [wAbilitySlotOverride]
+	assert PERFECT_DVS == 1 << 7
+	add a
+	ld bc, $ffff
+	ret c
+	call Random
+	ld b, a
+	call Random
+	ld c, a
+	ret
+
 GivePoke::
 	push de
 	push bc
@@ -1344,9 +1355,10 @@ GivePoke::
 	farcall LoadEnemyMon
 	; outside a battle LoadEnemyMon takes its trainer branch for the DVs: the empty
 	; enemy party's zeros. Random DVs instead, as a gift to the party gets.
-	call Random
+	call GiftDVs
+	ld a, b
 	ld [wEnemyMonDVs], a
-	call Random
+	ld a, c
 	ld [wEnemyMonDVs + 1], a
 	call SendMonIntoBox
 	jmp nc, .FailedToGiveMon

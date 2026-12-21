@@ -4914,7 +4914,7 @@ BattleCommand_StatUpMessage:
 	inc b
 	call GetStatName
 	ld hl, .stat
-	jmp BattleTextbox
+	jr StatMessageTextbox
 
 .stat
 	text_far Text_BattleEffectActivate
@@ -4934,6 +4934,17 @@ BattleCommand_StatUpMessage:
 	text_far _BattleStatWentUpText
 	text_end
 
+StatMessageTextbox:
+; BattleTextbox, but the text goes on by itself, as a standard battle message does.
+	push hl
+	ld hl, wTextboxFlags
+	set AUTO_PROMPT_F, [hl]
+	pop hl
+	call BattleTextbox
+	ld hl, wTextboxFlags
+	res AUTO_PROMPT_F, [hl]
+	ret
+
 BattleCommand_StatDownMessage:
 	ld a, [wFailedMessage]
 	and a
@@ -4944,7 +4955,7 @@ BattleCommand_StatDownMessage:
 	inc b
 	call GetStatName
 	ld hl, .stat
-	call BattleTextbox
+	call StatMessageTextbox
 	farjp WhiteHerbOpponent
 
 .stat

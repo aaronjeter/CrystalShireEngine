@@ -2,11 +2,54 @@
 	const ICEPATHB3F_POKE_BALL
 	const ICEPATHB3F_ROCK
 	const ICEPATHB3F_HIKER
+	const ICEPATHB3F_DELIBIRD
 
 IcePathB3F_MapScripts:
 	def_scene_scripts
 
 	def_callbacks
+	callback MAPCALLBACK_SPRITES, IcePathB3FMonSpritesCallback
+
+IcePathB3FMonSpritesCallback:
+	setmonsprite SPRITE_MON_1, DELIBIRD
+	endcallback
+
+IcePathB3FDelibird:
+	faceplayer
+	opentext
+	writetext IcePathB3FDelibirdText
+	cry DELIBIRD
+	pause 15
+	callstd RaidReadyScript
+	iffalse .NotYet
+	closetext
+	loadwildmon DELIBIRD, 12
+	loadboss BOSS_RAID_DELIBIRD
+	startbattle
+	reloadmapafterbattle
+	setevent EVENT_FOUGHT_DELIBIRD
+	disappear ICEPATHB3F_DELIBIRD
+	opentext
+	writetext IcePathB3FPresentsText
+	promptbutton
+	verbosegiveitem RARE_CANDY
+	verbosegiveitem PP_UP
+	verbosegiveitem STAR_PIECE
+.NotYet
+	closetext
+	end
+
+IcePathB3FDelibirdText:
+	text "Delibird is guard-"
+	line "ing a huge pile of"
+	cont "presents!"
+	prompt
+
+IcePathB3FPresentsText:
+	text "Some of the pre-"
+	line "sents were left"
+	cont "behind!"
+	done
 
 IcePathB3FNevermeltice:
 	itemball NEVERMELTICE
@@ -94,3 +137,4 @@ IcePathB3F_MapEvents:
 	object_event  5,  7, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, IcePathB3FNevermeltice, EVENT_ICE_PATH_B3F_NEVERMELTICE
 	object_event  6,  6, SPRITE_ROCK, SPRITEMOVEDATA_SMASHABLE_ROCK, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, IcePathB3FRock, -1
 	object_event 10,  3, SPRITE_POKEFAN_M, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, IcePathHikerScript, -1
+	object_event 13,  9, SPRITE_MON_1, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, IcePathB3FDelibird, EVENT_FOUGHT_DELIBIRD

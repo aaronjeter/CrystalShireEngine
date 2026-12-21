@@ -46,6 +46,7 @@ HallOfFameLevelcap:
 	clearevent EVENT_GOT_MEWTWO
 	clearevent EVENT_GOT_MEW
 	clearevent EVENT_GOT_CELEBI_EGG
+	clearevent EVENT_GOT_IRON_BUNDLE
 	callasm ResetKantoAlphaSpots
 
 	jumpstd UpdateWorldLevelsScript

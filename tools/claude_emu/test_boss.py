@@ -628,8 +628,8 @@ ENCOUNTERS = [
     ('REGICE_LAIR', 10, 8, 'RegiceScript', 'BOSS_REGICE', 'BATTLETYPE_TRAP', []),
     ('REGISTEEL_LAIR', 11, 6, 'RegisteelScript', 'BOSS_REGISTEEL', 'BATTLETYPE_TRAP', []),
     ('METEOR_PEAK', 42, 19, 'RayquazaScript', 'BOSS_RAID_RAYQUAZA', 'BATTLETYPE_TRAP', []),
-    ('DESERT_SHRINE', 13, 3, 'DesertShrineUnown', 'BOSS_UNOWN_X', 'BATTLETYPE_FORCESHINY', []),
-    ('LAKE_OF_RAGE', 18, 23, 'RedGyarados', 'BOSS_RED_GYARADOS', 'BATTLETYPE_FORCESHINY', []),
+    ('DESERT_SHRINE', 13, 3, 'DesertShrineUnown', 'BOSS_RAID_UNOWN_X', 'BATTLETYPE_FORCESHINY', []),
+    ('LAKE_OF_RAGE', 18, 23, 'RedGyarados', 'BOSS_RAID_GYARADOS', 'BATTLETYPE_FORCESHINY', []),
     ('TIN_TOWER_ROOF', 9, 6, 'TinTowerHoOh', 'BOSS_RAID_HO_OH', 'BATTLETYPE_TRAP', []),
     ('WHIRL_ISLAND_LUGIA_CHAMBER', 9, 6, 'Lugia', 'BOSS_RAID_LUGIA', 'BATTLETYPE_TRAP', []),
     ('ZAPDOS_ROOST', 13, 7, 'ZapdosRoostZapdosScript', 'BOSS_ZAPDOS', 'BATTLETYPE_TRAP', []),
@@ -691,32 +691,6 @@ def event_set(g, name):
     return bool(g.rd(f'wEventFlags+{ev // 8}') >> (ev % 8) & 1)
 
 
-def case_red_gyarados_script():
-    """Lake of Rage end to end: the boss is beaten, caught automatically, and the script hides it."""
-    mapc, x, y, label, boss_c, btype, events = ENCOUNTERS[5]
-    g = setup()
-    g.set_party(BOLT, [('POKE_BALL', 5)])
-    g.run_script(f'\twarp {mapc}, {x}, {y}\n\tend')
-    g.frames(240)
-    flag0 = event_set(g, 'EVENT_LAKE_OF_RAGE_RED_GYARADOS')
-    bank, addr = g.sym[label]
-    g.run_script(f'TestScript:\n\tdb farsjump_command\n\tdb {bank}\n\tdw ${addr:04x}')
-    for _ in range(400):
-        if g.in_battle():
-            break
-        g.frames(6)
-        g.press('B', hold=2, after=2)
-    to_menu(g)
-    r = HookBattle(g, [('move', 0)] * 6).run()
-    log = [m for rec in r for m in rec.get('log', [])]
-    for _ in range(60):
-        g.frames(10); g.press('B', hold=2, after=4)
-    check('Lake of Rage: beaten, caught automatically (party +1), the script hides the Gyarados',
-          not flag0 and event_set(g, 'EVENT_LAKE_OF_RAGE_RED_GYARADOS') and g.rd('wPartyCount') == 2
-          and any('exhausted' in x for x in log), f'flag {flag0}->{event_set(g, "EVENT_LAKE_OF_RAGE_RED_GYARADOS")} '
-          f'party={g.rd("wPartyCount")} log={log[-5:]}')
-
-
 def case_encounters():
     for i in range(len(ENCOUNTERS)):
         case_encounter(i)
@@ -773,7 +747,6 @@ def main():
     case_nuzlocke()
     case_map_rain_kept()
     case_encounters()
-    case_red_gyarados_script()
     bad = [n for n, ok in RESULTS if not ok]
     print(f'{len(RESULTS) - len(bad)}/{len(RESULTS)} passed' + (f'; failed: {bad}' if bad else ''))
 

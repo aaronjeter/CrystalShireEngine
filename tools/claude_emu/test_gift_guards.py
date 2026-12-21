@@ -62,6 +62,7 @@ def main():
     # Birch's delivery (a Johto start): the parcel stays until the Shell Bell fits
     g = R.setup(badges=8, start='JOHTO')
     g.script('\tgiveitem BIRCH_PARCEL', 20)
+    g.script('\tgiveitem FIELD_GUIDE', 20)  # (without one, the professor hands it over first)
     R.set_flag(g, 'EVENT_DELIVERED_BIRCH_PARCEL', False)
     fill_held(g, keep=['SHELL_BELL'])
     R.warp(g, 'BIRCHS_LAB', 5, 3, 'U')

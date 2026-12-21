@@ -86,6 +86,13 @@ DEF BOSS_PIPS_PER_TILE EQU 2
 	const BOSS_TRICKSTER_1
 	const BOSS_TRICKSTER_2
 	const BOSS_TRICKSTER_3
+; more raids, one each (also in the Test Room)
+	const BOSS_RAID_GYARADOS   ; the Red Gyarados (Lake of Rage)
+	const BOSS_RAID_SNORLAX    ; Route 11
+	const BOSS_RAID_UNOWN_X    ; Desert Shrine
+	const BOSS_RAID_RATTATA    ; Joey's (Route 30)
+	const BOSS_RAID_DELIBIRD   ; Ice Path B3F
+	const BOSS_RAID_IRONBUNDLE ; Mossdeep Space Center
 DEF NUM_BOSSES EQU const_value
 
 ; boss record flags
@@ -114,6 +121,7 @@ DEF BOSS_CATCH       EQU 1 << BOSS_CATCH_F
 	const BOSSCMD_GUARD   ; boss_guard percent
 	const BOSSCMD_MOVES   ; boss_moves MovesLabel (BOSS_RAID bosses)
 	const BOSSCMD_MOVE    ; boss_move MOVE (BOSS_RAID bosses)
+	const BOSSCMD_SLEEP   ; boss_sleep turns
 
 DEF BOSS_NO_GUARD EQU 100 ; wBossGuard: the boss takes normal damage
 

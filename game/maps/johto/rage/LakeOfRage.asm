@@ -95,10 +95,12 @@ RedGyarados:
 	writetext LakeOfRageGyaradosCryText
 	pause 15
 	cry GYARADOS
+	callstd RaidReadyScript
+	iffalse .NotYet
 	closetext
-	loadwildmon GYARADOS, 15
+	loadwildmon GYARADOS, 12
 	loadvar VAR_BATTLETYPE, BATTLETYPE_FORCESHINY
-	loadboss BOSS_RED_GYARADOS
+	loadboss BOSS_RAID_GYARADOS
 	startbattle
 	ifequal LOSE, .NotBeaten
 	disappear LAKEOFRAGE_GYARADOS
@@ -115,6 +117,10 @@ RedGyarados:
 	closetext
 	setscene 0 ; Lake of Rage does not have a scene variable
 	appear LAKEOFRAGE_LANCE
+	end
+
+.NotYet:
+	closetext
 	end
 
 LakeOfRageGrampsScript:

@@ -413,7 +413,7 @@ BossAuraCommands:
 	ld hl, BossAuraText
 	ld de, BossTrainerAuraText
 	call BossText
-	call BattleTextbox
+	call BossAutoTextbox
 	call WaitSFX
 	pop hl
 BossRunCommandsAsEnemy:
@@ -458,6 +458,7 @@ BossRunCommands:
 	dw .Guard
 	dw .Moves
 	dw .Move
+	dw .Sleep
 
 .Stat:
 	ld a, [hli]
@@ -475,11 +476,7 @@ BossRunCommands:
 	jr c, .raise
 	set 4, b ; two stages
 .raise
-	ld hl, wTextboxFlags
-	set AUTO_PROMPT_F, [hl] ; the stat's text goes on by itself
 	farcall HeldItemRaiseStat
-	ld hl, wTextboxFlags
-	res AUTO_PROMPT_F, [hl]
 	farcall BattleCommand_StatUpFailText ; "won't rise anymore!" at +6
 	pop bc
 	ld a, c
@@ -546,7 +543,7 @@ BossRunCommands:
 	ld [wBattleWeather], a
 	ld [wWeatherCount], a
 	ld hl, BossWeatherClearedText
-	jmp BattleTextbox
+	jmp BossAutoTextbox
 
 .weather_texts
 	assert WEATHER_RAIN == 1 && WEATHER_SUN == 2 && WEATHER_SANDSTORM == 3 && WEATHER_SNOW == 4
@@ -563,7 +560,12 @@ BossRunCommands:
 	push hl
 	ld h, d
 	ld l, e
-	call BattleTextbox
+	ld a, [wOtherTrainerClass]
+	and a
+	push af
+	call z, BossAutoTextbox
+	pop af
+	call nz, BattleTextbox ; a trainer speaks: it waits for a button
 	pop hl
 	jmp BossRunCommands
 
@@ -612,7 +614,7 @@ BossRunCommands:
 	jr z, .got_actions_text
 	ld hl, BossActsNonstopText
 .got_actions_text
-	call BattleTextbox
+	call BossAutoTextbox
 .actions_done
 	pop hl
 	jmp BossRunCommands
@@ -634,7 +636,7 @@ BossRunCommands:
 	push hl
 	farcall UpdateEnemyHUD
 	pop hl
-	call BattleTextbox
+	call BossAutoTextbox
 .guard_done
 	pop hl
 	jmp BossRunCommands
@@ -705,6 +707,16 @@ BossRunCommands:
 	ld [wBossBreakMove], a
 	ld a, d
 	ld [wBossBreakMove + 1], a
+	jmp BossRunCommands
+
+.Sleep:
+; the boss is asleep (a bar break wakes it: BossClearStatus)
+	ld a, [hli]
+	inc hl
+	ld [wEnemyMonStatus], a
+	push hl
+	farcall UpdateEnemyHUD
+	pop hl
 	jmp BossRunCommands
 
 BossBallBounces::

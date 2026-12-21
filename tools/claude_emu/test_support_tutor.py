@@ -77,8 +77,8 @@ def talk(species, level, move, cash=10000, yes=True, shots=None):
     for _ in range(4):
         g.press('B', after=60)
     x = g.rd('wXCoord')
-    for _ in range(8):  # (a short press may only turn the player)
-        g.press('L', after=30)
+    for _ in range(8):  # (a press under 6 frames may only turn the player)
+        g.press('L', hold=8, after=30)
         if g.rd('wXCoord') != x:
             break
     return moves(g), money(g), g.rd('wXCoord') != x

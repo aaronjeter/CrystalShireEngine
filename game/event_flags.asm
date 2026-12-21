@@ -587,7 +587,10 @@
 	const EVENT_GOT_GROUDON
 	const EVENT_GOT_RAYQUAZA ; Meteor Peak: Rayquaza battled (cleared after the Hoenn League)
 	const EVENT_GOT_JIRACHI 
-	const_skip 62 ; unused (were Nuzlocke area flags; cleared by the save-breaking batch)
+	const EVENT_BEAT_JOEYS_RATTATA ; Route 30: Joey's Rattata beaten in its raid
+	const EVENT_GOT_JOEYS_RATTATA ; Route 30: the Rattata Joey bred
+	const EVENT_FOUGHT_DELIBIRD ; Ice Path B3F: the Delibird battled (cleared after the Johto League)
+	const_skip 59 ; unused (were Nuzlocke area flags; cleared by the save-breaking batch)
 	const EVENT_NUZLOCKE_CONTEST_USED ; Nuzlocke mode: a Bug-Catching Contest was played
 
 	const_next 600
@@ -1025,7 +1028,7 @@
 	const EVENT_BEAT_SWIMMERF_DENISE
 	const EVENT_BEAT_SWIMMERF_KARA
 	const EVENT_BEAT_SWIMMERF_WENDY
-	const EVENT_GOT_IRON_BUNDLE ; Mossdeep Space Center: Iron Bundle gift
+	const EVENT_GOT_IRON_BUNDLE ; Mossdeep Space Center: Iron Bundle battled (cleared after every League)
 	const EVENT_GOT_STEVENS_BELDUM ; Steven's house, Mossdeep (same)
 	const EVENT_MOSSDEEP_STEVEN_AWAY ; set = Steven isn't home (before the Hoenn League)
 	const EVENT_GOT_SOOTOPOLIS_LUM_BERRY ; Sootopolis berry house: Lum Berry

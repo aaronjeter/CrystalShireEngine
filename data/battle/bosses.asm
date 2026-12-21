@@ -82,6 +82,12 @@ MACRO boss_move
 	dw \1
 ENDM
 
+MACRO boss_sleep
+; the boss falls asleep for this many turns (1 to 7); losing a bar wakes it
+	assert \1 >= 1 && \1 <= SLP_MASK, "boss_sleep is 1 to {d:SLP_MASK} turns"
+	db BOSSCMD_SLEEP, \1, 0
+ENDM
+
 MACRO boss_ally
 ; species, level: a boss_call's ally (the level is scaled like loadwildmon's)
 	dw \1
@@ -182,6 +188,12 @@ BossRecords:
 	boss 1, BOSS_RAID | BOSS_CATCH, TricksterAura, Trickster1Phases ; BOSS_TRICKSTER_1
 	boss 2, BOSS_RAID | BOSS_CATCH, TricksterAura, Trickster2Phases ; BOSS_TRICKSTER_2
 	boss 3, BOSS_RAID | BOSS_CATCH, TricksterAura, Trickster3Phases ; BOSS_TRICKSTER_3
+	boss 2, BOSS_RAID | BOSS_CATCH, RaidGyaradosAura, RaidGyaradosPhases, WILDAI_FERAL ; BOSS_RAID_GYARADOS
+	boss 2, BOSS_RAID | BOSS_CATCH, RaidSnorlaxAura, RaidSnorlaxPhases, WILDAI_BOSS, ABILITY_THICK_FAT ; BOSS_RAID_SNORLAX
+	boss 2, BOSS_RAID | BOSS_CATCH, RaidUnownXAura, RaidUnownXPhases, WILDAI_CUNNING ; BOSS_RAID_UNOWN_X
+	boss 3, BOSS_RAID, RaidRattataAura, RaidRattataPhases, WILDAI_BOSS, ABILITY_STRONG_JAW ; BOSS_RAID_RATTATA
+	boss 2, BOSS_RAID | BOSS_CATCH, RaidDelibirdAura, RaidDelibirdPhases, WILDAI_BOSS, ABILITY_SNOW_WARNING ; BOSS_RAID_DELIBIRD
+	boss 3, BOSS_RAID | BOSS_CATCH, RaidIronbundleAura, RaidIronbundlePhases ; BOSS_RAID_IRONBUNDLE
 	assert_table_length NUM_BOSSES - 1
 
 ; Phase tables: one entry per extra bar in the record, in break order.
@@ -451,6 +463,230 @@ RaidRayquazaPhases:
 	boss_end
 .Moves2
 	boss_moveset OUTRAGE
+
+RaidGyaradosAura:
+	boss_moves .Moves
+	boss_end
+.Moves
+	boss_moveset AQUA_TAIL, BITE, ICE_FANG, TWISTER
+RaidGyaradosPhases:
+	dw .bar1, .bar2
+.bar1
+	boss_text RaidGyaradosAngryText
+	boss_moves .Moves1
+	boss_weather WEATHER_RAIN, 255
+	boss_move SURF
+	boss_end
+.Moves1
+	boss_moveset WATERFALL, CRUNCH, ICE_FANG, DRAGON_CLAW
+.bar2
+	boss_text RaidGyaradosFuryText
+	boss_moves .Moves2
+	boss_stat ATTACK, 1
+	boss_guard 130
+	boss_actions 2
+	boss_end
+.Moves2
+	boss_moveset AQUA_TAIL, CRUNCH, THUNDER_FANG, DRAGON_CLAW
+
+RaidSnorlaxAura:
+	boss_moves .Moves
+	boss_guard 50
+	boss_sleep 7
+	boss_text RaidSnorlaxAsleepText
+	boss_end
+.Moves
+	boss_moveset SNORE, SLEEP_TALK, BODY_SLAM, CRUNCH
+RaidSnorlaxPhases:
+	dw .bar1, .bar2
+.bar1
+	boss_text RaidSnorlaxAwakeText
+	boss_moves .Moves1
+	boss_guard 100
+	boss_actions 2
+	boss_end
+.Moves1
+	boss_moveset BODY_SLAM, CRUNCH, EARTHQUAKE, ICE_PUNCH
+.bar2
+	boss_moves .Moves2
+	boss_actions 1
+	boss_move BELLY_DRUM
+	boss_end
+.Moves2
+	boss_moveset BODY_SLAM, CRUNCH, EARTHQUAKE, HEAVY_SLAM
+
+RaidUnownXAura:
+	boss_moves .Moves
+	boss_call .Unown
+	boss_end
+.Moves
+	boss_moveset CONFUSE_RAY, WILLOWISP, HEX, DARK_PULSE
+.Unown:
+	boss_ally UNOWN, 0
+RaidUnownXPhases:
+	dw .bar1, .bar2
+.bar1
+	boss_text BossRuinsText
+	boss_moves .Moves1
+	boss_guard 65
+	boss_call RaidUnownXAura.Unown
+	boss_call RaidUnownXAura.Unown
+	boss_end
+.Moves1
+	boss_moveset SHADOW_BALL, DARK_PULSE, PSYCHIC_M, POWER_GEM
+.bar2
+	boss_moves .Moves2
+	boss_guard 100
+	boss_actions 2
+	boss_move SHADOW_FORCE
+	boss_end
+.Moves2
+	boss_moveset SHADOW_BALL, NIGHT_SLASH, PSYCHIC_M, SHADOW_CLAW
+
+RaidRattataAura:
+	boss_moves .Moves
+	boss_guard 25
+	boss_end
+.Moves
+	boss_moveset TACKLE, TAIL_WHIP
+RaidRattataPhases:
+	dw .bar1, .bar2, .bar3
+.bar1
+	boss_text RaidRattataTopText
+	boss_moves .Moves1
+	boss_stat ATTACK, 1
+	boss_guard 35
+	boss_actions 2
+	boss_end
+.Moves1
+	boss_moveset HYPER_FANG, CRUNCH, SUCKER_PUNCH, QUICK_ATTACK
+.bar2
+	boss_moves .Moves2
+	boss_stat ATTACK, 1
+	boss_actions 3
+	boss_move SUPER_FANG
+	boss_end
+.Moves2
+	boss_moveset FIRE_FANG, ICE_FANG, THUNDER_FANG, POISON_FANG
+.bar3
+	boss_text RaidRattataLastText
+	boss_moves .Moves3
+	boss_stat ATTACK, 2
+	boss_guard 75
+	boss_actions 2
+	boss_end
+.Moves3
+	boss_moveset EXTREMESPEED, HYPER_FANG, CRUNCH, DOUBLE_EDGE
+
+RaidDelibirdAura:
+	boss_moves .Moves
+	boss_weather WEATHER_SNOW, 255
+	boss_guard 75
+	boss_end
+.Moves
+	boss_moveset PRESENT
+RaidDelibirdPhases:
+	dw .bar1, .bar2
+.bar1
+	boss_text RaidDelibirdScatterText
+	boss_moves .Moves1
+	boss_guard 60
+	boss_call .Helper
+	boss_move SPIKES
+	boss_end
+.Moves1
+	boss_moveset PRESENT, ICY_WIND, AURORA_BEAM, WING_ATTACK
+.Helper
+	boss_ally DELIBIRD, 2
+.bar2
+	boss_moves .Moves2
+	boss_stat ATTACK, 1
+	boss_guard 90
+	boss_actions 2
+	boss_move BLIZZARD
+	boss_end
+.Moves2
+	boss_moveset ICICLE_CRASH, DRILL_PECK, ICE_BEAM, PRESENT
+
+RaidIronbundleAura:
+	boss_text RaidIronbundleBootText
+	boss_moves .Moves
+	boss_guard 60
+	boss_end
+.Moves
+	boss_moveset POWDER_SNOW, WHIRLPOOL, AURORA_BEAM, DRILL_PECK
+RaidIronbundlePhases:
+	dw .bar1, .bar2, .bar3
+.bar1
+	boss_moves .Moves1
+	boss_guard 75
+	boss_actions 2
+	boss_move ELECTRIC_TERRAIN
+	boss_end
+.Moves1
+	boss_moveset FREEZE_DRY, SCALD, TRI_ATTACK, DRILL_PECK
+.bar2
+	boss_moves .Moves2
+	boss_stat SPEED, 1
+	boss_guard 100
+	boss_actions 3
+	boss_move HYDRO_PUMP
+	boss_end
+.Moves2
+	boss_moveset FREEZE_DRY, SCALD, AURORA_BEAM, TRI_ATTACK
+.bar3
+	boss_text RaidIronbundleHotText
+	boss_moves .Moves3
+	boss_stat SP_ATTACK, 1
+	boss_guard 130
+	boss_actions 2
+	boss_end
+.Moves3
+	boss_moveset BLIZZARD, HYDRO_PUMP, FREEZE_DRY, HYPER_VOICE
+
+RaidGyaradosAngryText:
+	text "It's lashing out"
+	line "in a rage!"
+	prompt
+
+RaidGyaradosFuryText:
+	text "It's lost control"
+	line "of itself!"
+	prompt
+
+RaidSnorlaxAsleepText:
+	text "It's still fast"
+	line "asleep…"
+	prompt
+
+RaidSnorlaxAwakeText:
+	text "Now it's wide"
+	line "awake!"
+	prompt
+
+RaidRattataTopText:
+	text "Joey: See? Top"
+	line "percentage!"
+	prompt
+
+RaidRattataLastText:
+	text "Joey: It's giving"
+	line "it everything!"
+	prompt
+
+RaidDelibirdScatterText:
+	text "It's scattering"
+	line "presents!"
+	prompt
+
+RaidIronbundleBootText:
+	text "It's booting up…"
+	prompt
+
+RaidIronbundleHotText:
+	text "It's starting to"
+	line "overheat!"
+	prompt
 
 KyogreAura:
 	boss_weather WEATHER_RAIN, 255

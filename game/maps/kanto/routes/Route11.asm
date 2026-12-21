@@ -48,14 +48,20 @@ Route11Snorlax:
 	writetext Route11RadioNearSnorlaxText
 	pause 15
 	cry SNORLAX
+	callstd RaidReadyScript
+	iffalse .NotYet
 	closetext
 	loadvar VAR_BATTLETYPE, BATTLETYPE_FORCEITEM
 	loadwildmon SNORLAX, 10
-	loadmem wNuzlockeEncounter, NUZLOCKE_FORCED
+	loadboss BOSS_RAID_SNORLAX
 	startbattle
-	disappear ROUTE11_BIG_SNORLAX
-	setevent EVENT_FOUGHT_SNORLAX
 	reloadmapafterbattle
+	setevent EVENT_FOUGHT_SNORLAX
+	disappear ROUTE11_BIG_SNORLAX
+	end
+
+.NotYet:
+	closetext
 	end
 
 Route11SnorlaxSleepingText:

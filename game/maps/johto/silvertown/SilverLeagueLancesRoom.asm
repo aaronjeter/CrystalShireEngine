@@ -70,6 +70,8 @@ SilverLeagueLancesRoomLanceScript:
 	clearevent EVENT_GOT_ENTEI
 	clearevent EVENT_FOUGHT_HO_OH
 	clearevent EVENT_FOUGHT_LUGIA
+	clearevent EVENT_FOUGHT_DELIBIRD
+	clearevent EVENT_GOT_IRON_BUNDLE
 	callasm ResetJohtoAlphaSpots
 	checkevent EVENT_RELEASED_THE_BEASTS
 	iffalse .BeastsNotReleased

@@ -22,21 +22,25 @@ MossdeepSpaceCenterDirectorScript:
 
 .Offer:
 	writetext MossdeepSpaceCenterOfferText
-	promptbutton
-	readvar VAR_PARTYCOUNT
-	ifequal PARTY_LENGTH, .NoRoom
-	writetext MossdeepSpaceCenterReceivedText
-	playsound SFX_CAUGHT_MON
+	cry IRONBUNDLE
 	waitsfx
-	givepoke IRONBUNDLE, 50
+	callstd RaidReadyScript
+	iffalse .NotYet
+	closetext
+	loadwildmon IRONBUNDLE, 15
+	loadboss BOSS_RAID_IRONBUNDLE
+	startbattle
+	reloadmapafterbattle
 	setevent EVENT_GOT_IRON_BUNDLE
-	writetext MossdeepSpaceCenterTakeCareText
+	faceplayer
+	opentext
+	writetext MossdeepSpaceCenterThanksText
 	waitbutton
 	closetext
 	end
 
-.NoRoom:
-	writetext MossdeepSpaceCenterNoRoomText
+.NotYet:
+	writetext MossdeepSpaceCenterNotYetText
 	waitbutton
 	closetext
 	end
@@ -81,46 +85,38 @@ MossdeepSpaceCenterOfferText:
 	cont "inside a capsule."
 
 	para "Its body is made"
-	line "of metal parts..."
+	line "of metal parts…"
 
-	para "Is it from the"
-	line "future? We can't"
-	cont "tell!"
+	para "Wait, the capsule"
+	line "is opening! It's"
+	cont "breaking loose!"
+	prompt
 
-	para "We think it would"
-	line "be happier with a"
-	cont "strong trainer."
-
-	para "Please, take it!"
+MossdeepSpaceCenterNotYetText:
+	text "We'll hold it as"
+	line "long as we can."
+	cont "Please hurry!"
 	done
 
-MossdeepSpaceCenterReceivedText:
-	text "<PLAYER> received"
-	line "Iron Bundle!"
-	done
+MossdeepSpaceCenterThanksText:
+	text "Phew! You saved"
+	line "our center."
 
-MossdeepSpaceCenterTakeCareText:
-	text "Take good care of"
-	line "it. And tell us"
-
-	para "if it ever says"
-	line "where it came"
-	cont "from!"
-	done
-
-MossdeepSpaceCenterNoRoomText:
-	text "Oh, your party is"
-	line "full. Come back"
-	cont "with room for it."
+	para "Was it from the"
+	line "future? We still"
+	cont "can't tell!"
 	done
 
 MossdeepSpaceCenterAfterText:
-	text "How's Iron Bundle"
-	line "doing?"
+	text "The signal has"
+	line "stopped for now."
 
-	para "The signal has"
-	line "stopped since it"
-	cont "left with you."
+	para "It gets stronger"
+	line "each time someone"
+	cont "wins at a League."
+
+	para "Another capsule"
+	line "may fall then!"
 	done
 
 MossdeepSpaceCenterTelescopeText:

@@ -20,10 +20,12 @@ DesertShrineUnown:
 	writetext DesertShrineUnownAttacksText
 	pause 15
 	cry UNOWNX
+	callstd RaidReadyScript
+	iffalse .NotBeaten
 	closetext
 	loadwildmon UNOWNX, 16
 	loadvar VAR_BATTLETYPE, BATTLETYPE_FORCESHINY
-	loadboss BOSS_UNOWN_X
+	loadboss BOSS_RAID_UNOWN_X
 	startbattle
 	reloadmapafterbattle
 	ifequal LOSE, .NotBeaten

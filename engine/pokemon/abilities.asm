@@ -213,11 +213,12 @@ RollAbilitySlot::
 	push bc
 	ld c, a
 	ld a, [wAbilitySlotOverride]
-	and a
+	and ~PERFECT_DVS & $ff
 	jr z, .roll
 	dec a
 	ld b, a
-	xor a
+	ld a, [wAbilitySlotOverride]
+	and PERFECT_DVS ; (kept for GiftDVs)
 	ld [wAbilitySlotOverride], a
 	ld a, b
 	jr .done

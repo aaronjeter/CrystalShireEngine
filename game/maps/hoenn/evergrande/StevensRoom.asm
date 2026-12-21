@@ -75,6 +75,7 @@ StevensRoomLevelcap:
 	clearevent EVENT_GOT_GROUDON
 	clearevent EVENT_GOT_RAYQUAZA
 	clearevent EVENT_GOT_JIRACHI
+	clearevent EVENT_GOT_IRON_BUNDLE
 	callasm ResetHoennAlphaSpots
 
 	jumpstd UpdateWorldLevelsScript

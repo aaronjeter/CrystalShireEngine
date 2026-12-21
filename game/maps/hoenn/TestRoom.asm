@@ -636,6 +636,7 @@ Testroom_Raid:
 	dialogchoice .Kinds
 	ifequal 1, .Legendary
 	ifequal 2, .Other
+	ifequal 3, .Special
 .cancel
 	loadboss BOSS_NONE
 	closetext
@@ -673,6 +674,51 @@ Testroom_Raid:
 	ifequal 2, .groudon
 	ifequal 3, .rayquaza
 	sjump .cancel
+
+.Special:
+	dialogchoice .SpecialBosses
+	ifequal 1, .gyarados
+	ifequal 2, .snorlax
+	ifequal 3, .unown_x
+	ifequal 4, .MoreSpecial
+	sjump .cancel
+
+.MoreSpecial:
+	dialogchoice .MoreSpecialBosses
+	ifequal 1, .rattata
+	ifequal 2, .delibird
+	ifequal 3, .ironbundle
+	sjump .cancel
+
+.gyarados
+	loadwildmon GYARADOS, 5
+	loadboss BOSS_RAID_GYARADOS
+	sjump .battle
+
+.snorlax
+	loadwildmon SNORLAX, 5
+	loadboss BOSS_RAID_SNORLAX
+	sjump .battle
+
+.unown_x
+	loadwildmon UNOWNX, 5
+	loadboss BOSS_RAID_UNOWN_X
+	sjump .battle
+
+.rattata
+	loadwildmon RATTATA, 5
+	loadboss BOSS_RAID_RATTATA
+	sjump .battle
+
+.delibird
+	loadwildmon DELIBIRD, 5
+	loadboss BOSS_RAID_DELIBIRD
+	sjump .battle
+
+.ironbundle
+	loadwildmon IRONBUNDLE, 5
+	loadboss BOSS_RAID_IRONBUNDLE
+	sjump .battle
 
 .mewtwo
 	loadwildmon MEWTWO, 5
@@ -722,7 +768,13 @@ Testroom_Raid:
 	end
 
 .Kinds:
-	choices 0, "Legendary", "Other", "Never mind."
+	choices 0, "Legendary", "Other", "Special", "Never mind."
+
+.SpecialBosses:
+	choices 0, "Red Gyarados", "Snorlax", "Unown X", "More"
+
+.MoreSpecialBosses:
+	choices 0, "Joey's Rattata", "Delibird", "Iron Bundle", "Never mind."
 
 .Ranks:
 	choices 0, "Rank 1", "Rank 2", "Rank 3", "Never mind."

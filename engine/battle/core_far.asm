@@ -633,9 +633,12 @@ CheckSleepingTreeMon:
 INCLUDE "game/data/wild/treemons_asleep.asm"
 
 CheckUnownLetter:
-; Return carry if the Unown letter hasn't been unlocked yet
+; Return carry if the Unown letter hasn't been unlocked yet. With none unlocked, only a script's
+; battle can have an Unown: any letter will do.
 
 	ld a, [wUnlockedUnowns]
+	and a
+	ret z ; nc
 	ld c, a
 	ld de, 0
 

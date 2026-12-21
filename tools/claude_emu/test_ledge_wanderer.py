@@ -12,14 +12,20 @@ check = S.check
 SPOT = (10, 12)
 
 
-def main():
-    g = S.setup('MOUNT_MORTAR_1F_OUTSIDE', 13, 16, follower=False)
-    g.run_script(warp_script('MOUNT_MORTAR_1F_OUTSIDE', *SPOT))
+def arrive(g, x, y):
+    """Warp there and take the map's own Magmar away (Aggressive: it charges a player it sees)."""
+    g.run_script(warp_script('MOUNT_MORTAR_1F_OUTSIDE', x, y))
+    g.frames(40)
+    g.run_script('\tdisappear 4\n\tend')  # MOUNTMORTAR1FOUTSIDE_MAGMAR
     g.frames(120)
+
+
+def main():
+    g = S.setup('MOUNT_MORTAR_1F_OUTSIDE', 17, 32, follower=False)
+    arrive(g, *SPOT)
     coll = g.rd('wPlayerTileCollision')
     check(f'{SPOT} is a COLL_UP_WALL tile', coll == g.const('COLL_UP_WALL'), hex(coll))
-    g.run_script(warp_script('MOUNT_MORTAR_1F_OUTSIDE', 14, 16))
-    g.frames(120)
+    arrive(g, 14, 16)
     S.calm(g)
     t = S.free_spawn(g)
     b = S.addr(g, 'wMapObjects') + t['obj'] * S.MOLEN

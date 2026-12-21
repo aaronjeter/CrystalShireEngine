@@ -53,7 +53,76 @@ TrainerYoungsterJoey:
 	trainer YOUNGSTER, JOEY, EVENT_BEAT_YOUNGSTER_JOEY, YoungsterJoey1SeenText, YoungsterJoey1BeatenText, 0, .Script
 
 .Script:
+	endifjustbattled
+	checkevent EVENT_GOT_JOEYS_RATTATA
+	iftrue .Again
+	checkevent EVENT_BEAT_JOHTO_LEAGUE
+	iftrue .Rattata
+	checkevent EVENT_BEAT_INDIGO_LEAGUE
+	iftrue .Rattata
+	checkevent EVENT_BEAT_HOENN_LEAGUE
+	iftrue .Rattata
 	trainerafter YoungsterJoey1AfterText
+
+.Again:
+	opendialog YOUNGSTER
+	writetext JoeyRattataAgainText
+	yesorno
+	iffalse .NotNow
+	scall .Battle
+	opendialog YOUNGSTER
+	writetext JoeyRattataAgainWonText
+	waitbutton
+	closedialog
+	end
+
+.Rattata:
+	checkevent EVENT_BEAT_JOEYS_RATTATA
+	iftrue .Gift
+	opendialog YOUNGSTER
+	writetext JoeyRattataHelpText
+	cry RATTATA
+	waitsfx
+	callstd RaidReadyScript
+	iffalse .NotNow
+	scall .Battle
+	setevent EVENT_BEAT_JOEYS_RATTATA
+.Gift:
+	opendialog YOUNGSTER
+	writetext JoeyRattataGiftText
+	waitbutton
+	closedialog
+	opentext
+	setnextability ABILITY_SLOT_1, PERFECT_DVS
+	givepoke RATTATA, 5, QUICK_CLAW, JoeyRattataName, JoeyRattataOTName
+	ifequal 2, .NoRoom
+	setevent EVENT_GOT_JOEYS_RATTATA
+	closetext
+	opendialog YOUNGSTER
+	writetext JoeyRattataGaveText
+	waitbutton
+	closedialog
+	end
+
+.NoRoom:
+	writetext JoeyRattataNoRoomText
+	waitbutton
+	closetext
+	end
+
+.NotNow:
+	writetext JoeyRattataNotNowText
+	waitbutton
+	closedialog
+	end
+
+.Battle:
+	closedialog
+	loadwildmon RATTATA, 20
+	loadboss BOSS_RAID_RATTATA
+	startbattle
+	reloadmapafterbattle
+	end
 
 TrainerYoungsterMikey:
 	trainer YOUNGSTER, MIKEY, EVENT_BEAT_YOUNGSTER_MIKEY, YoungsterMikeySeenText, YoungsterMikeyBeatenText, 0, .Script
@@ -134,6 +203,70 @@ Text_ThisIsABigBattle:
 	text "What? This is a"
 	line "big battle!"
 	cont "Leave me alone!"
+	done
+
+JoeyRattataName:
+	db "TopPercent@"
+
+JoeyRattataOTName:
+	db "Joey@"
+	db 0
+
+JoeyRattataHelpText:
+	text "Hey, it's you!"
+
+	para "Remember my"
+	line "Rattata? It's in"
+	cont "the top percentage"
+	cont "of Rattata!"
+
+	para "But it got so"
+	line "strong that even I"
+	cont "can't control it!"
+
+	para "Can you help me"
+	line "calm it down?"
+	prompt
+
+JoeyRattataNotNowText:
+	text "Aw. It needs a"
+	line "real challenge…"
+	done
+
+JoeyRattataGiftText:
+	text "Whoa! You really"
+	line "calmed it down!"
+
+	para "I hatched another"
+	line "Rattata, and it's"
+	cont "just as special."
+
+	para "I want you to have"
+	line "it!"
+	done
+
+JoeyRattataGaveText:
+	text "Train it well."
+	line "It's going to the"
+	cont "top percentage!"
+	done
+
+JoeyRattataNoRoomText:
+	text "You don't have any"
+	line "room for it! Come"
+	cont "back later."
+	done
+
+JoeyRattataAgainText:
+	text "My Rattata wants"
+	line "another go! Send"
+	cont "your first three?"
+	done
+
+JoeyRattataAgainWonText:
+	text "Still the top"
+	line "percentage! Isn't"
+	cont "it amazing?"
 	done
 
 YoungsterJoey1SeenText:
