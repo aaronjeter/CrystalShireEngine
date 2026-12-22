@@ -1202,7 +1202,7 @@ SECTION "Map Blocks LZ 3", ROMX
 
 	ViridianForest_Blocks:
 	DEF ViridianForest_BLOCKS_LZ EQU 1
-	INCBIN "game/maps/hoenn/ViridianForest.ablk.lz"
+	INCBIN "game/maps/kanto/dungeons/ViridianForest.ablk.lz"
 
 	DarkCaveVioletEntrance_Blocks:
 	DEF DarkCaveVioletEntrance_BLOCKS_LZ EQU 1

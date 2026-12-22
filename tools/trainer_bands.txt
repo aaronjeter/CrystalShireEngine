@@ -57,7 +57,7 @@ maps/johto/silver             16
 
 # ---- Kanto
 maps/kanto/routes/Route22     0
-maps/hoenn/ViridianForest     0
+maps/kanto/dungeons/ViridianForest 0
 maps/kanto/pewter             0
 maps/kanto/routes/Route3      1
 maps/kanto/dungeons/MtMoon    1

@@ -93,7 +93,7 @@ INCLUDE "game/maps/johto/mahogany/TeamRocketBaseB1F.asm"
 INCLUDE "game/maps/johto/mahogany/TeamRocketBaseB2F.asm"
 INCLUDE "game/maps/johto/mahogany/TeamRocketBaseB3F.asm"
 INCLUDE "game/maps/johto/dungeons/MountMortarSummit.asm"
-INCLUDE "game/maps/hoenn/ViridianForest.asm"
+INCLUDE "game/maps/kanto/dungeons/ViridianForest.asm"
 
 
 SECTION "Map Scripts Ilex Forest", ROMX
