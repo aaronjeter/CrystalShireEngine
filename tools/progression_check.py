@@ -1244,7 +1244,10 @@ class Solver:
                 if e[0] in ('ev', 'fl'):
                     self.flags[e[1]] = {e[2]}
         # flags the engine sets or clears outside scripts can take either value
+        # (a badge or fly point named there is only read: scripts set those)
         for f in self.s.engine_managed:
+            if 'BADGE' in f or 'FLYPOINT' in f:
+                continue
             self.flags[f] |= {False, True}
         # engine flags (daily timers, radio shows...) that no script sets
         set_by_script = set()
