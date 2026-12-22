@@ -35,7 +35,7 @@ TreeMonMaps:
 	treemon_map PETALBURG_WOODS,           TREEMON_SET_HOENN
 	treemon_map SAFARI_ZONE_NORTH,         TREEMON_SET_SAFARI
 	treemon_map SAFARI_ZONE_WEST,          TREEMON_SET_SAFARI
-	treemon_map MOLTRES_LAIR,              TREEMON_SET_MOUNTAIN
+	treemon_map MOUNT_MORTAR_SUMMIT,       TREEMON_SET_MOUNTAIN
 	treemon_map ROUTE_2,                   TREEMON_SET_KANTO_TOWN
 	treemon_map ROUTE_25,                  TREEMON_SET_KANTO_TOWN
 	treemon_map VIRIDIAN_CITY,             TREEMON_SET_KANTO_TOWN

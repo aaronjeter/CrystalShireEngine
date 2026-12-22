@@ -695,7 +695,7 @@ ENDM
 	map_attributes Route31VioletGate, ROUTE_31_VIOLET_GATE, $00, 0
 	map_attributes IlexWest, ILEX_WEST, $05, 0
 	map_attributes IlexEast, ILEX_EAST, $05, 0
-	map_attributes MoltresLair, MOLTRES_LAIR, $b6, 0
+	map_attributes MountMortarSummit, MOUNT_MORTAR_SUMMIT, $b6, 0
 	map_attributes ViridianForest, VIRIDIAN_FOREST, $50, 0
 	map_attributes PetalburgWoods, PETALBURG_WOODS, $4c, 0
 	map_attributes RusturfTunnel, RUSTURF_TUNNEL, $2e, 0

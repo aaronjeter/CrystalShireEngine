@@ -1019,9 +1019,9 @@ SECTION "Map Blocks LZ 2", ROMX
 	DEF IcePathB3F_BLOCKS_LZ EQU 1
 	INCBIN "game/maps/johto/dungeons/IcePathB3F.ablk.lz"
 
-	MoltresLair_Blocks:
-	DEF MoltresLair_BLOCKS_LZ EQU 1
-	INCBIN "game/maps/johto/dungeons/MoltresLair.ablk.lz"
+	MountMortarSummit_Blocks:
+	DEF MountMortarSummit_BLOCKS_LZ EQU 1
+	INCBIN "game/maps/johto/dungeons/MountMortarSummit.ablk.lz"
 
 	WhirlIslandNW_Blocks:
 	DEF WhirlIslandNW_BLOCKS_LZ EQU 1

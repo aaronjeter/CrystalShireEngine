@@ -152,7 +152,7 @@ ENDM
 	map_const VICTORY_ROAD,                                10, 36 ; 91
 	map_const ILEX_WEST,								   20, 20 ; 92
 	map_const ILEX_EAST,                                   20, 20 ; 93
-	map_const MOLTRES_LAIR,                                20, 20 ; 95
+	map_const MOUNT_MORTAR_SUMMIT,                         20, 20 ; 95
 	map_const VIRIDIAN_FOREST,							   20, 25 ; 96
 	map_const PETALBURG_WOODS,							   20, 20 ; 97	
 	map_const RUSTURF_TUNNEL,							   20, 12 ; 98

@@ -37,7 +37,7 @@ DEF BOSS_PIPS_PER_TILE EQU 2
 	const BOSS_RED          ; Pikachu (Mt. Silver, title defense)
 	const BOSS_ARCHER       ; Mega Houndoom (title defense)
 	const BOSS_JANE         ; Latias (title defense)
-	const BOSS_ENTEI        ; Entei (Mt. Mortar, the old Moltres Lair)
+	const BOSS_ENTEI        ; Entei (Mt. Mortar, the summit)
 	const BOSS_TOWER_HEAD   ; Mew (Battle Tower head)
 	const BOSS_TD_GIOVANNI  ; Mewtwo (title defense)
 	const BOSS_PETRA        ; Absol-X (title defense)

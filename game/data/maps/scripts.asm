@@ -92,7 +92,7 @@ INCLUDE "game/maps/johto/mahogany/MahoganyMart1F.asm"
 INCLUDE "game/maps/johto/mahogany/TeamRocketBaseB1F.asm"
 INCLUDE "game/maps/johto/mahogany/TeamRocketBaseB2F.asm"
 INCLUDE "game/maps/johto/mahogany/TeamRocketBaseB3F.asm"
-INCLUDE "game/maps/johto/dungeons/MoltresLair.asm"
+INCLUDE "game/maps/johto/dungeons/MountMortarSummit.asm"
 INCLUDE "game/maps/hoenn/ViridianForest.asm"
 
 

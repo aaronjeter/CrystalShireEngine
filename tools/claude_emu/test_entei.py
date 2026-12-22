@@ -1,4 +1,4 @@
-"""The Mt. Mortar Entei (maps/johto/dungeons/MoltresLair.asm).
+"""The Mt. Mortar Entei (maps/johto/dungeons/MountMortarSummit.asm).
 
 A second, static Entei where Moltres used to stand; the roaming Entei stays.
 It appears once the beasts are released (EVENT_RELEASED_THE_BEASTS; the Burned
@@ -12,7 +12,7 @@ import test_kanto_legends as K
 import test_boss as B
 from test_boss import check, event_set
 
-LAIR = 'MOLTRES_LAIR'
+LAIR = 'MOUNT_MORTAR_SUMMIT'
 X, Y = 20, 0
 
 
