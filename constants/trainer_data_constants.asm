@@ -55,10 +55,10 @@ DEF NUM_SAI_TIERS EQU const_value - 1
 
 ; Party flags byte, after a trainer party's name (see data/trainers/parties.asm)
 	const_def 4
-	const TRAINERTYPE_DOUBLE_F ; 4: a double battle (claude/double-battles-plan.md)
+	const TRAINERTYPE_DOUBLE_F ; 4: a double battle (double-battles-plan.md)
 	const TRAINERTYPE_HARD_F   ; 5: a Hard mode team follows the Normal one
 	const TRAINERTYPE_SCALED_F ; 6: the party grows with progress (engine/battle/scaled_trainers.asm)
-	const TRAINERTYPE_TRIPLE_F ; 7: a triple battle (claude/triple-raid-implementation-plan.md)
+	const TRAINERTYPE_TRIPLE_F ; 7: a triple battle (triple-raid-implementation-plan.md)
 
 ; A trainer Pokemon's level byte: the level (added to wBaseLevel) in the low bits,
 ; and the badge tier it joins from (`tier` in the party macros) in the top two:

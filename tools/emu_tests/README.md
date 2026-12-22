@@ -1,6 +1,6 @@
-# Claude's emulator harness
+# Emulator test harness
 
-Python scripts that drive SameBoy (libsameboy) to boot the ROM, warp, press buttons, read RAM by symbol name and take screenshots. They're used to test changes without playing by hand. See `claude/session-handover.md` in the project for the full workflow.
+Python scripts that drive SameBoy (libsameboy) to boot the ROM, warp, press buttons, read RAM by symbol name and take screenshots. They're used to test changes without playing by hand. See `session-handover.md` in the project for the full workflow.
 
 ## Needs
 - `~/SameBoy/build/lib/libsameboy.so` and `~/SameBoy/build/bin/BootROMs/cgb_boot.bin`. Build them from https://github.com/LIJI32/SameBoy with `make lib bootroms` (commit c458e7c was used).
@@ -13,7 +13,7 @@ Python scripts that drive SameBoy (libsameboy) to boot the ROM, warp, press butt
 cd /root/cse_pc && export PATH=/root/rgbds:$PATH && make -j8 pokecrystal.gbc
 mkdir -p ~/emu && cd ~/emu
 cp /root/cse_pc/pokecrystal.gbc fol.gbc && cp /root/cse_pc/pokecrystal.sym fol.sym
-export CSE=/root/cse_pc PYTHONPATH=/root/cse_pc/tools/claude_emu
+export CSE=/root/cse_pc PYTHONPATH=/root/cse_pc/tools/emu_tests
 python3 $PYTHONPATH/boot.py fol.gbc fol.sym ow_fol.state   # Continue from start_save.bin into the overworld
 ```
 Re-run `boot.py` after every build. Save states only work with the ROM they were made from.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trainer party audit tool (claude/trainer-audit.md in the project).
+"""Trainer party audit tool (trainer-audit.md in the project).
 
     python3 tools/trainer_audit.py summary              counts of every finding
     python3 tools/trainer_audit.py area REGION[/AREA]   parties used in maps/REGION/AREA

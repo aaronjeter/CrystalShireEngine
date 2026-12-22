@@ -1,5 +1,5 @@
 """Rampage moves (Thrash, Petal Dance, Outrage, Uproar) no longer confuse the user when they
-end, and Petal Dance and Uproar hit both foes (Dec 9, 2026; claude/rampage-moves.md).
+end, and Petal Dance and Uproar hit both foes (Dec 9, 2026; rampage-moves.md).
     python3 test_rampage.py ROM.gbc ROM.sym STATE [case ...]
 """
 import os

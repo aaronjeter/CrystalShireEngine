@@ -12,7 +12,7 @@
 ; slot stay unused). Every slot has the same layout, BATTLER_SLOT_SIZE bytes.
 ; Everything else in wBattle is shared: per-action and per-turn temporaries, side state
 ; (screens, Spikes, Safeguard), field state (weather), trainer and reward data.
-; tools/claude_emu/battle_test.py (`check`) verifies that every wBattle byte is either listed
+; tools/emu_tests/battle_test.py (`check`) verifies that every wBattle byte is either listed
 ; here or named in its SHARED list, and that each pair's bytes match by name.
 
 DEF BATTLER_SWAP_TOTAL = 0

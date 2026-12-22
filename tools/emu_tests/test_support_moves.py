@@ -1,4 +1,4 @@
-"""The support moves (Dec 6, 2026; claude/support-moves.md): Helping Hand, Follow Me, Rage Powder,
+"""The support moves (Dec 6, 2026; support-moves.md): Helping Hand, Follow Me, Rage Powder,
 Wide Guard, Heal Pulse and Fake Out, in double and single battles, for the player and the AI.
 Runs through test_doubles.py's runner:
     python3 test_support_moves.py ROM.gbc ROM.sym STATE [case ...]

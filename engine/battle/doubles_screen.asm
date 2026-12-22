@@ -1,4 +1,4 @@
-; The double battle screen (double battles phase 4; see claude/double-battles-phase4.md).
+; The double battle screen (double battles phase 4; see double-battles-phase4.md).
 ;
 ; Layout (tile coordinates), one entry per battler slot in DoublesSlotGeometry:
 ;   E1's pic 7x7 at (6, 0), E2's at (13, 0); P1's back pic 6x6 at (0, 7), P2's at (6, 7).

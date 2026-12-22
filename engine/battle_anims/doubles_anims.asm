@@ -1,5 +1,5 @@
 ; Battle animations on the double battle screen (double battles phase 5; see
-; claude/double-battles-phase5.md).
+; double-battles-phase5.md).
 ;
 ; Animation objects are placed and moved in singles coordinates, as before. When an object
 ; is drawn, DoublesRemapAnimObj moves it to the real slots: it's shifted by the user's

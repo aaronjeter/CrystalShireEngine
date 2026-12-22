@@ -1,4 +1,4 @@
-"""The journal's offers and pin (claude/journal-extensions.md, part 1).
+"""The journal's offers and pin (journal-extensions.md, part 1).
 
 Offers: the Aides (each region's aides ask first), A Togepi Egg (turning the aide down) and
 Parcels (the professor's errand: turning the parcels down still gives the ticket and the Vs

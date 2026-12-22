@@ -1,4 +1,4 @@
-; The cheap group of support moves (Dec 10, 2026; claude/support-moves-3.md in the project):
+; The cheap group of support moves (Dec 10, 2026; support-moves-3.md in the project):
 ; Coaching, Aromatic Mist, Howl, Life Dew, Jungle Healing, Lucky Chant, Feint and Memento.
 ; (Struggle Bug and Parting Shot are data and script only.) One command, `supportmove`,
 ; behind the BattleCommand_SupportMove stub; the move's effect picks the routine.

@@ -1,4 +1,4 @@
-; Terrains (claude/terrains.md): Electric, Grassy, Misty and Psychic Terrain, set by the four
+; Terrains (terrains.md): Electric, Grassy, Misty and Psychic Terrain, set by the four
 ; Terrain moves and the four Surge abilities for TERRAIN_TURNS turns. They only affect
 ; battlers on the ground (UserGrounded).
 ;   wBattleTerrain = TERRAIN_* (0: none), wTerrainCount = the turns it has left.

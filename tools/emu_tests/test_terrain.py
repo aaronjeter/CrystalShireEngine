@@ -1,4 +1,4 @@
-"""Terrains (Dec 9, 2026; claude/terrains.md): the four Terrain moves, their effects on the
+"""Terrains (Dec 9, 2026; terrains.md): the four Terrain moves, their effects on the
 ground, the Surge abilities, Nature Power, the AI. Runs through test_doubles.py's runner:
     python3 test_terrain.py ROM.gbc ROM.sym STATE [case ...]
 """

@@ -68,7 +68,7 @@ RGBASM/zlib1.dll
 *.bin
 !data/tilesets/*_metatiles.bin
 !data/tilesets/*_attributes.bin
-!tools/claude_emu/start_save.bin
+!tools/emu_tests/start_save.bin
 .vs/VSWorkspaceState.json
 
 

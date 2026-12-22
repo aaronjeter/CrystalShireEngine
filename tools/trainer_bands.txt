@@ -1,4 +1,4 @@
-# Distance bands for tools/trainer_audit.py (claude/trainer-audit.md).
+# Distance bands for tools/trainer_audit.py (trainer-audit.md).
 # MAP-PATH-PREFIX  BAND. Band N = a player who started in that region has N badges
 # there (band 0 = start town to Gym 1 ... band 8 = Victory Road / League). The
 # longest matching prefix wins. DRAFT (Nov 1): standard Gym orders; to be approved.

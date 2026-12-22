@@ -1,4 +1,4 @@
-; Support moves for double battles (Dec 6, 2026; claude/support-moves.md in the project):
+; Support moves for double battles (Dec 6, 2026; support-moves.md in the project):
 ; Helping Hand, Follow Me, Rage Powder, Wide Guard, Heal Pulse, and Fake Out.
 ; In "Effect Commands 2" (bank $7e), behind the BattleCommand_* stubs in effect_commands.asm.
 ;

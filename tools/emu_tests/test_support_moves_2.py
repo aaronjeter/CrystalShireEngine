@@ -1,4 +1,4 @@
-"""Quick Guard, Tailwind and Trick Room (Dec 8, 2026; claude/ally-hits.md), in single and
+"""Quick Guard, Tailwind and Trick Room (Dec 8, 2026; ally-hits.md), in single and
 double battles, for the player and the AI. Runs through test_doubles.py's runner:
     python3 test_support_moves_2.py ROM.gbc ROM.sym STATE [case ...]
 """

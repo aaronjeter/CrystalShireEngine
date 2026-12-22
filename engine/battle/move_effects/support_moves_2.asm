@@ -1,4 +1,4 @@
-; Support moves, second batch (Dec 8, 2026; claude/ally-hits.md in the project): Quick Guard,
+; Support moves, second batch (Dec 8, 2026; ally-hits.md in the project): Quick Guard,
 ; Tailwind, Trick Room and Aurora Veil.
 ; In "Effect Commands 2" (bank $7e), behind the BattleCommand_* stubs in effect_commands.asm.
 ; They work in single battles too.

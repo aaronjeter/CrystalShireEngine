@@ -15,7 +15,7 @@ DEF CHARM_ENTRY_LENGTH EQU 3 ; kind, two parameters
 ; charm constants (0: none)
 	const_def 1
 if DEF(_CHARM_TEST)
-; test builds only (tools/claude_emu/test_charms.py)
+; test builds only (tools/emu_tests/test_charms.py)
 	const CHARM_TEST_LEFTOVERS
 	const CHARM_TEST_MACHO_BRACE
 	const CHARM_TEST_ASSAULT_VEST

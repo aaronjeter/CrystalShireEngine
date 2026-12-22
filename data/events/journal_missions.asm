@@ -757,7 +757,7 @@ JournalMission_TitleDefense:
 
 if DEF(_DEBUG)
 JournalMission_DebugCounters:
-; the counters' test (tools/claude_emu/test_journal_rewards.py): counter 7
+; the counters' test (tools/emu_tests/test_journal_rewards.py): counter 7
 ; starts it
 	mission MREGION_WORLD, .title, .desc, .summary
 	mstart MC_COUNTER, 1 << 8 | 7

@@ -1,4 +1,4 @@
-"""The cheap group of support moves (Dec 10, 2026; claude/support-moves-3.md): Coaching,
+"""The cheap group of support moves (Dec 10, 2026; support-moves-3.md): Coaching,
 Aromatic Mist, Howl, Life Dew, Jungle Healing, Lucky Chant, Feint, Struggle Bug, Parting Shot,
 Memento. Through test_doubles.py's runner:
     python3 test_support_moves_3.py ROM.gbc ROM.sym STATE [case ...]

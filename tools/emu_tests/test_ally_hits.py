@@ -1,4 +1,4 @@
-"""Ally hits and ally targets in double battles (Dec 8, 2026; claude/ally-hits.md): the moves
+"""Ally hits and ally targets in double battles (Dec 8, 2026; ally-hits.md): the moves
 that hit everyone else (Earthquake, Surf...) hit the user's partner too, and a single-target
 move can be aimed at the partner. Runs through test_doubles.py's runner:
     python3 test_ally_hits.py ROM.gbc ROM.sym STATE [case ...]

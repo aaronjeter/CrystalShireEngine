@@ -1,4 +1,4 @@
-"""Overworld item audit (claude/overworld-item-audit.md): real pickups and shop lists.
+"""Overworld item audit (overworld-item-audit.md): real pickups and shop lists.
 
 Pickups: warp next to the item (below it), turn up with a short tap, press A through the
 "found" text, then `checkitem` the new item. Shops: open the mart / BP list with a script
@@ -110,7 +110,7 @@ def case_bp_tier1():
 
 
 def case_distribution():
-    """The Dec 10 move distribution's sources (claude/move-distribution.md, "Pickups")."""
+    """The Dec 10 move distribution's sources (move-distribution.md, "Pickups")."""
     pickup('Union Cave B2F item ball (was Hyper Potion)', 'UNION_CAVE_B2F', 12, 19, 'TM_STEALTH_ROCK')
     pickup('Ilex Forest item ball (was Ether)', 'ILEX_FOREST', 27, 1, 'TM_STICKY_WEB')
     pickup('Route 119 North item ball (was PP Up)', 'ROUTE_119_NORTH', 7, 9, 'TM_DEFOG')

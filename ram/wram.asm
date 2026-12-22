@@ -341,7 +341,7 @@ wBattle::
 ; Per-battler variables (the player's and enemy's copies of each) must be listed in
 ; BattlerSwapList (engine/battle/battler_swap.asm), or double battles mix them up between slots.
 ; That includes per-battler variables added outside this block. Shared ones go in SHARED in
-; tools/claude_emu/battle_test.py, which checks that every byte here is one or the other.
+; tools/emu_tests/battle_test.py, which checks that every byte here is one or the other.
 wEnemyMoveStruct::  move_struct wEnemyMoveStruct
 wPlayerMoveStruct:: move_struct wPlayerMoveStruct
 
@@ -3417,7 +3417,7 @@ SECTION "TM Pocket RAM", WRAMX, BANK[1]
 wTMHMPocketList:: ds NUM_TMS + NUM_HMS ; nonzero for each TM/HM owned (BuildTMHMPocketList)
 
 
-if DEF(ANIM_LOG) ; test builds only (tools/claude_emu): each PlayBattleAnim call's wFXAnimID
+if DEF(ANIM_LOG) ; test builds only (tools/emu_tests): each PlayBattleAnim call's wFXAnimID
 SECTION "Anim Log", WRAMX
 wAnimLogCount:: db
 wAnimLog:: ds 2 * 16

@@ -1,5 +1,5 @@
 """Snow (the old hail without its damage), Snowscape and Aurora Veil (Dec 8, 2026;
-claude/snow.md), for the player and the AI. Runs through test_doubles.py's runner:
+snow.md), for the player and the AI. Runs through test_doubles.py's runner:
     python3 test_snow.py ROM.gbc ROM.sym STATE [case ...]
 """
 import os

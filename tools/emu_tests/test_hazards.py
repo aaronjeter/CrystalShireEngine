@@ -1,4 +1,4 @@
-"""Entry hazards (Dec 10, 2026; claude/hazards.md): Spikes in layers, Toxic Spikes, Stealth
+"""Entry hazards (Dec 10, 2026; hazards.md): Spikes in layers, Toxic Spikes, Stealth
 Rock, Sticky Web, Heavy-Duty Boots, Rapid Spin, Defog, the AI. Through test_doubles.py's runner:
     python3 test_hazards.py ROM.gbc ROM.sym STATE [case ...]
 """

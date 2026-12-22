@@ -1,4 +1,4 @@
-"""The journal's rewards and counters (claude/journal-extensions.md, parts 2 and 3).
+"""The journal's rewards and counters (journal-extensions.md, parts 2 and 3).
 
 Rewards: the battle halls' 5 BP, paid by themselves with the banner (also on an old save
 where the halls were cleared before rewards existed); A Togepi Egg's 3 Rare Candies from
