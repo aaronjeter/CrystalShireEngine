@@ -668,7 +668,7 @@ ENDSECTION
 
 SECTION "Map Scripts 28", ROMX
 
-INCLUDE "game/maps/hoenn/TestRoom.asm"
+INCLUDE "game/maps/TestRoom.asm"
 
 INCLUDE "game/maps/hoenn/fallarbor/FallarborTown.asm"
 INCLUDE "game/maps/hoenn/fallarbor/FallarborPokecenter.asm"

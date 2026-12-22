@@ -1642,7 +1642,7 @@ SECTION "Map Blocks LZ 5", ROMX
 
 	TestRoom_Blocks:
 	DEF TestRoom_BLOCKS_LZ EQU 1
-	INCBIN "game/maps/hoenn/TestRoom.ablk.lz"
+	INCBIN "game/maps/TestRoom.ablk.lz"
 
 	NewMauville_Blocks:
 	DEF NewMauville_BLOCKS_LZ EQU 1

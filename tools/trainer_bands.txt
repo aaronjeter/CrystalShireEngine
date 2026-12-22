@@ -6,7 +6,7 @@
 # Kanto: Pewter, Cerulean, Vermilion, Celadon, Fuchsia, Saffron, Seafoam, Viridian
 # Hoenn: Rustboro, Dewford, Mauville, Lavaridge, Petalburg, Fortree, Mossdeep, Sootopolis
 # Not banded (levels not by distance, or unknown): hoenn/battle (World Cup, Ashen
-# Gauntlet, Treetop Trial), johto/JohtoGames, PlayersHouse2F (test), hoenn/TestRoom.
+# Gauntlet, Treetop Trial), johto/JohtoGames, PlayersHouse2F (test), TestRoom.
 
 # ---- Johto
 maps/johto/cherrygrove        0
