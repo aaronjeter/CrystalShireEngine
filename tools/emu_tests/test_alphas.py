@@ -636,8 +636,8 @@ def case_drops():
     tiers = {
         'common': ['CHARCOAL', 'HP_UP', 'PROTEIN', 'IRON', 'CALCIUM', 'ZINC', 'CARBOS', 'BIG_MUSHROOM', 'PEARL'],
         'uncommon': ['PP_UP', 'STAR_PIECE', 'BIG_PEARL', 'MINT'],
-        'rare': ['RARE_CANDY', 'ABILITY_CAPSULE', 'LEFTOVERS', 'LIFE_ORB', 'CHOICE_BAND', 'CHOICE_SPECS',
-                 'CHOICE_SCARF', 'ASSAULT_VEST', 'FOCUS_SASH', 'EXPERT_BELT'],
+        'rare': ['RARE_CANDY', 'ABILITY_CAPSULE', 'LEFTOVERS', 'LIFE_ORB', 'FLAME_ORB', 'TOXIC_ORB',
+                 'BLACK_SLUDGE', 'ROCKY_HELMET', 'FOCUS_SASH', 'EXPERT_BELT'],
         'veryrare': ['ABILITY_PATCH'],
     }
     ids = {t: {idx(i) for i in items} for t, items in tiers.items()}

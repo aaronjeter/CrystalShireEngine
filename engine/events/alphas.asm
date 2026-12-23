@@ -482,10 +482,10 @@ AlphaUncommonDrops:
 AlphaHeldDrops:
 	dw LEFTOVERS
 	dw LIFE_ORB
-	dw CHOICE_BAND
-	dw CHOICE_SPECS
-	dw CHOICE_SCARF
-	dw ASSAULT_VEST
+	dw FLAME_ORB
+	dw TOXIC_ORB
+	dw BLACK_SLUDGE
+	dw ROCKY_HELMET
 	dw FOCUS_SASH
 	dw EXPERT_BELT
 	assert NUM_ALPHA_HELD_DROPS == (@ - AlphaHeldDrops) / 2
