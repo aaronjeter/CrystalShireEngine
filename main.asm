@@ -948,3 +948,8 @@ INCLUDE "engine/battle/raid_break.asm"
 SECTION "Small Pic Hints", ROMX
 
 INCLUDE "data/pokemon/small_pic_hints.asm"
+
+
+SECTION "Starter Pick", ROMX
+
+INCLUDE "game/starter_pick.asm"

@@ -393,444 +393,40 @@ OaksLabPCText:
 
 
 OakLeftPokeBallScript:
-	checkevent EVENT_GOT_A_POKEMON
-	iftrue LookAtOakPokeBallScript
-
-	turnobject OAKSLAB_OAK, DOWN
-	reanchormap
-
-	checkevent EVENT_ORIGIN_KANTO
-	iftrue OakCharmanderPokeBallScript
-	
-	checkevent EVENT_ORIGIN_JOHTO
-	iftrue OakCyndaquilPokeBallScript
-
-	checkevent EVENT_ORIGIN_HOENN
-	iftrue OakTorchicPokeBallScript
-
-	checkevent EVENT_ORIGIN_ALOLA
-	iftrue OakLittenPokeBallScript
-
-	checkevent EVENT_ORIGIN_REDDIT
-	iftrue OakCyndaquil2PokeBallScript
-
-	checkevent EVENT_ORIGIN_BETA
-	iftrue OakHonobeaPokeBallScript
-
 OakMiddlePokeBallScript:
-	checkevent EVENT_GOT_A_POKEMON
-	iftrue LookAtOakPokeBallScript
-
-	turnobject OAKSLAB_OAK, DOWN
-	reanchormap
-
-	checkevent EVENT_ORIGIN_KANTO
-	iftrue OakSquirtlePokeBallScript
-	
-	checkevent EVENT_ORIGIN_JOHTO
-	iftrue OakTotodilePokeBallScript
-
-	checkevent EVENT_ORIGIN_HOENN
-	iftrue OakMudkipPokeBallScript
-
-	checkevent EVENT_ORIGIN_ALOLA
-	iftrue OakPopplioPokeBallScript
-
-	checkevent EVENT_ORIGIN_REDDIT
-	iftrue OakTotodile2PokeBallScript
-
-	checkevent EVENT_ORIGIN_BETA
-	iftrue OakKurusuPokeBallScript
-
 OakRightPokeBallScript:
 	checkevent EVENT_GOT_A_POKEMON
 	iftrue LookAtOakPokeBallScript
+	scall OaksLabChooseStarterScript
+	iffalse .Done
+	sjump OakDirectionsScript
 
+.Done:
+	end
+
+OaksLabChooseStarterScript:
+; The starter pick. wScriptVar = TRUE if the player took one; the dialog is then left open
+; for OakDirectionsScript.
 	turnobject OAKSLAB_OAK, DOWN
 	reanchormap
-
-	checkevent EVENT_ORIGIN_KANTO
-	iftrue OakBulbasaurPokeBallScript
-	
-	checkevent EVENT_ORIGIN_JOHTO
-	iftrue OakChikoritaPokeBallScript
-
-	checkevent EVENT_ORIGIN_HOENN
-	iftrue OakTreeckoPokeBallScript
-
-	checkevent EVENT_ORIGIN_ALOLA
-	iftrue OakRowletPokeBallScript
-
-	checkevent EVENT_ORIGIN_REDDIT
-	iftrue OakChikorita2PokeBallScript
-
-	checkevent EVENT_ORIGIN_BETA
-	iftrue OakKotoraPokeBallScript
-
-
-OakCharmanderPokeBallScript:
-	openpokedialog CHARMANDER
-	cry CHARMANDER	
-	writetext OakTakeCharmanderText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
+	farscall StarterPickScript
+	iffalse .DidntChoose
+	trainerpic OAK
 	writetext OakChoseStarterText
 	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CHARMANDER
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CHARMANDER, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
+	setval TRUE
+	end
 
-OakCyndaquilPokeBallScript:	
-	openpokedialog CYNDAQUIL
-	cry CYNDAQUIL	
-	writetext OakTakeCyndaquilText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CYNDAQUIL
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CYNDAQUIL, 5, ORAN_BERRY
+.DidntChoose:
+	opendialog OAK
+	writetext OakDidntChooseStarterText
+	waitbutton
 	closedialog
-	sjump OakDirectionsScript
-
-OakTorchicPokeBallScript:
-	openpokedialog TORCHIC
-	cry TORCHIC
-	writetext OakTakeTorchicText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TORCHIC
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TORCHIC, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakLittenPokeBallScript:
-	openpokedialog LITTEN
-	cry LITTEN
-	writetext OakTakeLittenText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, LITTEN
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke LITTEN, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakCyndaquil2PokeBallScript:	
-	openpokedialog CYNDAQUIL2
-	cry CYNDAQUIL2
-	writetext OakTakeCyndaquilText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CYNDAQUIL2
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CYNDAQUIL2, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakHonobeaPokeBallScript:	
-	openpokedialog HONOBEA
-	cry HONOBEA
-	writetext OakTakeHonobeaText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, HONOBEA
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke HONOBEA, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakSquirtlePokeBallScript:		
-	openpokedialog SQUIRTLE
-	cry SQUIRTLE
-	writetext OakTakeSquirtleText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, SQUIRTLE
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke SQUIRTLE, 5, ORAN_BERRY	
-	closedialog
-	sjump OakDirectionsScript
-
-OakTotodilePokeBallScript:	
-	openpokedialog TOTODILE
-	cry TOTODILE
-	writetext OakTakeTotodileText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TOTODILE
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TOTODILE, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakMudkipPokeBallScript:	
-	openpokedialog MUDKIP
-	cry MUDKIP
-	writetext OakTakeMudkipText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, MUDKIP
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke MUDKIP, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakPopplioPokeBallScript:	
-	openpokedialog POPPLIO
-	cry POPPLIO
-	writetext OakTakePopplioText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, POPPLIO
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke POPPLIO, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakTotodile2PokeBallScript:	
-	openpokedialog TOTODILE2
-	cry TOTODILE2
-	writetext OakTakeTotodileText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TOTODILE2
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TOTODILE2, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakKotoraPokeBallScript:
-	openpokedialog KOTORA
-	cry KOTORA
-	writetext OakTakeKotoraText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, KOTORA
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke KOTORA, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakBulbasaurPokeBallScript:	
-	openpokedialog BULBASAUR
-	cry BULBASAUR
-	writetext OakTakeBulbasaurText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, BULBASAUR
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke BULBASAUR, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakChikoritaPokeBallScript:	
-	openpokedialog CHIKORITA
-	cry CHIKORITA
-	writetext OakTakeChikoritaText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CHIKORITA
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CHIKORITA, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakTreeckoPokeBallScript:	
-	openpokedialog TREECKO
-	cry TREECKO
-	writetext OakTakeTreeckoText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TREECKO
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TREECKO, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakRowletPokeBallScript:	
-	openpokedialog ROWLET
-	cry ROWLET
-	writetext OakTakeRowletText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, ROWLET
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke ROWLET, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakChikorita2PokeBallScript:	
-	openpokedialog CHIKORITA2
-	cry CHIKORITA2
-	writetext OakTakeChikoritaText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CHIKORITA2
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CHIKORITA2, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
-OakKurusuPokeBallScript:	
-	openpokedialog KURUSU
-	cry KURUSU
-	writetext OakTakeKurusuText
-	yesorno
-	iffalse OakDidntChooseStarterScript
-	disappear OAKSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext OakChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, KURUSU
-	writetext OakReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke KURUSU, 5, ORAN_BERRY
-	closedialog
-	sjump OakDirectionsScript
-
+	setval FALSE
+	end
 
 OakDirectionsScript:
-	opendialog OAK
+; the dialog is open
 	writetext OakDirectionsText
 	waitbutton
 	verbosegiveitem BIRD_WHISTLE
@@ -843,12 +439,6 @@ OakDirectionsScript:
 	setmapscene NEW_BARK_TOWN, SCENE_NEWBARKTOWN_NOOP
 	end
 
-
-OakDidntChooseStarterScript:
-	writetext OakDidntChooseStarterText
-	waitbutton
-	closedialog
-	end
 
 
 LookAtOakPokeBallScript:
@@ -872,107 +462,10 @@ OakChoseStarterText:
 	cont "#mon too!"
 	done
 
-OakReceivedStarterText:
-	text "<PLAYER> received"
-	line "@"
-	text_ram wStringBuffer3
-	text "!"
-	done
-
 OakPokeBallText:
 	text "It contains a"
 	line "#mon caught by"
 	cont "Prof.Oak."
-	done
-
-OakTakeCharmanderText:
-	text "Oak: Take"
-	line "Charmander, the"
-	cont "fire #mon?"
-	done
-
-OakTakeCyndaquilText:
-	text "Oak: Take"
-	line "Cyndaquil, the"
-	cont "fire #mon?"
-	done
-
-OakTakeTorchicText:
-	text "Oak: Take"
-	line "Torchic, the"
-	cont "fire #mon?"
-	done
-
-OakTakeLittenText:
-	text "Oak: Take"
-	line "Litten, the"
-	cont "fire #mon?"
-	done
-
-OakTakeHonobeaText:
-	text "Oak: Take"
-	line "Honobea, the"
-	cont "fire #mon?"
-	done
-
-OakTakeSquirtleText:
-	text "Oak: Take"
-	line "Squirtle, the"
-	cont "water #mon?"
-	done
-
-OakTakeTotodileText:
-	text "Oak: Take"
-	line "Totodile, the"
-	cont "water #mon?"
-	done
-
-OakTakeMudkipText:
-	text "Oak: Take"
-	line "Mudkip, the"
-	cont "mud #mon?"
-	done
-
-OakTakePopplioText:
-	text "Oak: Take"
-	line "Popplio, the"
-	cont "water #mon?"
-	done
-
-OakTakeKotoraText:
-	text "Oak: Take"
-	line "Kotora, the"
-	cont "tiger #mon?"
-	done
-
-OakTakeBulbasaurText:	
-	text "Oak: Take"
-	line "Bulbasaur, the"
-	cont "grass #mon?"
-	done
-
-OakTakeChikoritaText:	
-	text "Oak: Take"
-	line "Chikorita, the"
-	cont "grass #mon?"
-	done
-
-OakTakeTreeckoText:
-	text "Oak: Take"
-	line "Treecko, the"
-	cont "grass #mon?"
-	done
-
-OakTakeRowletText:
-	text "Oak: Take"
-	line "Rowlet, the"
-	cont "grass #mon?"
-	done
-
-OakTakeKurusuText:	
-	text "Oak: Take"
-	line "Kurusu, the"
-	cont "water #mon?"
 	done
 
 OaksLab_WelcomeScript:

@@ -92,445 +92,40 @@ BirchNormalText:
 
 
 BirchLeftPokeBallScript:
-	checkevent EVENT_GOT_A_POKEMON
-	iftrue LookAtBirchPokeBallScript
-
-	turnobject BIRCHSLAB_BIRCH, DOWN
-	reanchormap
-
-	checkevent EVENT_ORIGIN_KANTO
-	iftrue BirchCharmanderPokeBallScript
-	
-	checkevent EVENT_ORIGIN_JOHTO
-	iftrue BirchCyndaquilPokeBallScript
-
-	checkevent EVENT_ORIGIN_HOENN
-	iftrue BirchTorchicPokeBallScript
-
-	checkevent EVENT_ORIGIN_ALOLA
-	iftrue BirchLittenPokeBallScript
-
-	checkevent EVENT_ORIGIN_REDDIT
-	iftrue BirchCyndaquil2PokeBallScript
-
-	checkevent EVENT_ORIGIN_BETA
-	iftrue BirchHonobeaPokeBallScript
-
 BirchMiddlePokeBallScript:
-	checkevent EVENT_GOT_A_POKEMON
-	iftrue LookAtBirchPokeBallScript
-
-	turnobject BIRCHSLAB_BIRCH, DOWN
-	reanchormap
-
-	checkevent EVENT_ORIGIN_KANTO
-	iftrue BirchSquirtlePokeBallScript
-	
-	checkevent EVENT_ORIGIN_JOHTO
-	iftrue BirchTotodilePokeBallScript
-
-	checkevent EVENT_ORIGIN_HOENN
-	iftrue BirchMudkipPokeBallScript
-
-	checkevent EVENT_ORIGIN_ALOLA
-	iftrue BirchPopplioPokeBallScript
-
-	checkevent EVENT_ORIGIN_REDDIT
-	iftrue BirchTotodile2PokeBallScript
-
-	checkevent EVENT_ORIGIN_BETA
-	iftrue BirchKurusuPokeBallScript
-
 BirchRightPokeBallScript:
 	checkevent EVENT_GOT_A_POKEMON
 	iftrue LookAtBirchPokeBallScript
+	scall BirchsLabChooseStarterScript
+	iffalse .Done
+	sjump BirchDirectionsScript
 
+.Done:
+	end
+
+BirchsLabChooseStarterScript:
+; The starter pick. wScriptVar = TRUE if the player took one; the dialog is then left open
+; for BirchDirectionsScript.
 	turnobject BIRCHSLAB_BIRCH, DOWN
 	reanchormap
-
-	checkevent EVENT_ORIGIN_KANTO
-	iftrue BirchBulbasaurPokeBallScript
-	
-	checkevent EVENT_ORIGIN_JOHTO
-	iftrue BirchChikoritaPokeBallScript
-
-	checkevent EVENT_ORIGIN_HOENN
-	iftrue BirchTreeckoPokeBallScript
-
-	checkevent EVENT_ORIGIN_ALOLA
-	iftrue BirchRowletPokeBallScript
-
-	checkevent EVENT_ORIGIN_REDDIT
-	iftrue BirchChikorita2PokeBallScript
-
-	checkevent EVENT_ORIGIN_BETA
-	iftrue BirchKotoraPokeBallScript
-
-
-BirchCharmanderPokeBallScript:
-	openpokedialog CHARMANDER
-	cry CHARMANDER
-	writetext BirchTakeCharmanderText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
+	farscall StarterPickScript
+	iffalse .DidntChoose
+	trainerpic BIRCH
 	writetext BirchChoseStarterText
 	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CHARMANDER
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CHARMANDER, 5, ORAN_BERRY
-	closedialog	
-	sjump BirchDirectionsScript
+	setval TRUE
+	end
 
-BirchCyndaquilPokeBallScript:	
-	openpokedialog CYNDAQUIL
-	cry CYNDAQUIL
-	writetext BirchTakeCyndaquilText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CYNDAQUIL
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CYNDAQUIL, 5, ORAN_BERRY
+.DidntChoose:
+	opendialog BIRCH
+	writetext BirchDidntChooseStarterText
+	waitbutton
 	closedialog
-	sjump BirchDirectionsScript
-
-BirchTorchicPokeBallScript:
-	openpokedialog TORCHIC
-	cry TORCHIC
-	writetext BirchTakeTorchicText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TORCHIC
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TORCHIC, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchLittenPokeBallScript:
-	openpokedialog LITTEN
-	cry LITTEN
-	writetext BirchTakeLittenText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, LITTEN
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke LITTEN, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchCyndaquil2PokeBallScript:	
-	openpokedialog CYNDAQUIL2
-	cry CYNDAQUIL2
-	writetext BirchTakeCyndaquilText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CYNDAQUIL2
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CYNDAQUIL2, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchHonobeaPokeBallScript:	
-	openpokedialog HONOBEA
-	cry HONOBEA
-	writetext BirchTakeHonobeaText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, HONOBEA
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke HONOBEA, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchSquirtlePokeBallScript:	
-	openpokedialog SQUIRTLE
-	cry SQUIRTLE
-	writetext BirchTakeSquirtleText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, SQUIRTLE
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke SQUIRTLE, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchTotodilePokeBallScript:	
-	openpokedialog TOTODILE
-	cry TOTODILE
-	writetext BirchTakeTotodileText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TOTODILE
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TOTODILE, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchMudkipPokeBallScript:	
-	openpokedialog MUDKIP
-	cry MUDKIP
-	writetext BirchTakeMudkipText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, MUDKIP
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke MUDKIP, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchPopplioPokeBallScript:	
-	openpokedialog POPPLIO
-	cry POPPLIO
-	writetext BirchTakePopplioText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, POPPLIO
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke POPPLIO, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchTotodile2PokeBallScript:	
-	openpokedialog TOTODILE2
-	cry TOTODILE2
-	writetext BirchTakeTotodileText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TOTODILE2
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TOTODILE2, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchKotoraPokeBallScript:
-	openpokedialog KOTORA
-	cry KOTORA
-	writetext BirchTakeKotoraText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, KOTORA
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke KOTORA, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchBulbasaurPokeBallScript:	
-	openpokedialog BULBASAUR
-	cry BULBASAUR
-	writetext BirchTakeBulbasaurText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, BULBASAUR
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke BULBASAUR, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchChikoritaPokeBallScript:	
-	openpokedialog CHIKORITA
-	cry CHIKORITA
-	writetext BirchTakeChikoritaText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CHIKORITA
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CHIKORITA, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchTreeckoPokeBallScript:	
-	openpokedialog TREECKO
-	cry TREECKO
-	writetext BirchTakeTreeckoText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TREECKO
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TREECKO, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchRowletPokeBallScript:	
-	openpokedialog ROWLET
-	cry ROWLET
-	writetext BirchTakeRowletText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, ROWLET
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke ROWLET, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchChikorita2PokeBallScript:	
-	openpokedialog CHIKORITA2
-	cry CHIKORITA2
-	writetext BirchTakeChikoritaText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CHIKORITA2
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CHIKORITA2, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-BirchKurusuPokeBallScript:	
-	openpokedialog KURUSU
-	cry KURUSU
-	writetext BirchTakeKurusuText
-	yesorno
-	iffalse BirchDidntChooseStarterScript
-	disappear BIRCHSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext BirchChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, KURUSU
-	writetext BirchReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke KURUSU, 5, ORAN_BERRY
-	closedialog
-	sjump BirchDirectionsScript
-
-
+	setval FALSE
+	end
 
 BirchDirectionsScript:
-	opendialog BIRCH
+; the dialog is open
 	writetext BirchDirectionsText
 	waitbutton
 	verbosegiveitem BIRD_WHISTLE
@@ -543,12 +138,6 @@ BirchDirectionsScript:
 	setmapscene NEW_BARK_TOWN, SCENE_NEWBARKTOWN_NOOP
 	end
 
-
-BirchDidntChooseStarterScript:
-	writetext BirchDidntChooseStarterText
-	waitbutton
-	closedialog
-	end
 
 
 LookAtBirchPokeBallScript:
@@ -572,109 +161,11 @@ BirchChoseStarterText:
 	cont "#mon too!"
 	done
 
-BirchReceivedStarterText:
-	text "<PLAYER> received"
-	line "@"
-	text_ram wStringBuffer3
-	text "!"
-	done
-
 BirchPokeBallText:
 	text "It contains a"
 	line "#mon caught by"
 	cont "Prof.Birch."
 	done
-
-BirchTakeCharmanderText:
-	text "Birch: Take"
-	line "Charmander, the"
-	cont "fire #mon?"
-	done
-
-BirchTakeCyndaquilText:
-	text "Birch: Take"
-	line "Cyndaquil, the"
-	cont "fire #mon?"
-	done
-
-BirchTakeTorchicText:
-	text "Birch: Take"
-	line "Torchic, the"
-	cont "fire #mon?"
-	done
-
-BirchTakeLittenText:
-	text "Birch: Take"
-	line "Litten, the"
-	cont "fire #mon?"
-	done
-
-BirchTakeHonobeaText:
-	text "Birch: Take"
-	line "Honobea, the"
-	cont "fire #mon?"
-	done
-
-BirchTakeSquirtleText:
-	text "Birch: Take"
-	line "Squirtle, the"
-	cont "water #mon?"
-	done
-
-BirchTakeTotodileText:
-	text "Birch: Take"
-	line "Totodile, the"
-	cont "water #mon?"
-	done
-
-BirchTakeMudkipText:
-	text "Birch: Take"
-	line "Mudkip, the"
-	cont "mud #mon?"
-	done
-
-BirchTakePopplioText:
-	text "Birch: Take"
-	line "Popplio, the"
-	cont "water #mon?"
-	done
-
-BirchTakeKotoraText:
-	text "Birch: Take"
-	line "Kotora, the"
-	cont "tiger #mon?"
-	done
-
-BirchTakeBulbasaurText:	
-	text "Birch: Take"
-	line "Bulbasaur, the"
-	cont "grass #mon?"
-	done
-
-BirchTakeChikoritaText:	
-	text "Birch: Take"
-	line "Chikorita, the"
-	cont "grass #mon?"
-	done
-
-BirchTakeTreeckoText:
-	text "Birch: Take"
-	line "Treecko, the"
-	cont "grass #mon?"
-	done
-
-BirchTakeRowletText:
-	text "Birch: Take"
-	line "Rowlet, the"
-	cont "grass #mon?"
-	done
-
-BirchTakeKurusuText:	
-	text "Birch: Take"
-	line "Kurusu, the"
-	cont "water #mon?"
-	done
-
 
 BirchDirectionsText:
 	text "Alright, now head"

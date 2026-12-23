@@ -166,469 +166,60 @@ LabTryToLeaveScript:
 LeftPokeBallScript:
 	checkevent EVENT_GOT_A_POKEMON
 	iftrue LookAtElmPokeBallScript
-	turnobject ELMSLAB_ELM, DOWN
-	reanchormap
+	scall ElmsLabChooseStarterScript
+	iffalse .Done
+	readvar VAR_FACING
+	ifequal RIGHT, ElmDirectionsScript
+	applymovement PLAYER, AfterCyndaquilMovement
+	sjump ElmDirectionsScript
 
-	checkevent EVENT_ORIGIN_KANTO
-	iftrue CharmanderPokeBallScript
-	
-	checkevent EVENT_ORIGIN_JOHTO
-	iftrue CyndaquilPokeBallScript
-
-	checkevent EVENT_ORIGIN_HOENN
-	iftrue TorchicPokeBallScript
-
-	checkevent EVENT_ORIGIN_ALOLA
-	iftrue LittenPokeBallScript
-
-	checkevent EVENT_ORIGIN_REDDIT
-	iftrue Cyndaquil2PokeBallScript
-
-	checkevent EVENT_ORIGIN_BETA
-	iftrue HonobeaPokeBallScript
+.Done:
+	end
 
 MiddlePokeBallScript:
 	checkevent EVENT_GOT_A_POKEMON
 	iftrue LookAtElmPokeBallScript
-	turnobject ELMSLAB_ELM, DOWN
-	reanchormap
+	scall ElmsLabChooseStarterScript
+	iffalse .Done
+	applymovement PLAYER, AfterTotodileMovement
+	sjump ElmDirectionsScript
 
-	checkevent EVENT_ORIGIN_KANTO
-	iftrue SquirtlePokeBallScript
-	
-	checkevent EVENT_ORIGIN_JOHTO
-	iftrue TotodilePokeBallScript
-
-	checkevent EVENT_ORIGIN_HOENN
-	iftrue MudkipPokeBallScript
-
-	checkevent EVENT_ORIGIN_ALOLA
-	iftrue PopplioPokeBallScript
-
-	checkevent EVENT_ORIGIN_REDDIT
-	iftrue Totodile2PokeBallScript
-
-	checkevent EVENT_ORIGIN_BETA
-	iftrue KurusuPokeBallScript
+.Done:
+	end
 
 RightPokeBallScript:
 	checkevent EVENT_GOT_A_POKEMON
 	iftrue LookAtElmPokeBallScript
+	scall ElmsLabChooseStarterScript
+	iffalse .Done
+	applymovement PLAYER, AfterChikoritaMovement
+	sjump ElmDirectionsScript
+
+.Done:
+	end
+
+ElmsLabChooseStarterScript:
+; The starter pick. wScriptVar = TRUE if the player took one.
 	turnobject ELMSLAB_ELM, DOWN
 	reanchormap
-
-	checkevent EVENT_ORIGIN_KANTO
-	iftrue BulbasaurPokeBallScript
-	
-	checkevent EVENT_ORIGIN_JOHTO
-	iftrue ChikoritaPokeBallScript
-
-	checkevent EVENT_ORIGIN_HOENN
-	iftrue TreeckoPokeBallScript
-
-	checkevent EVENT_ORIGIN_ALOLA
-	iftrue RowletPokeBallScript
-
-	checkevent EVENT_ORIGIN_REDDIT
-	iftrue Chikorita2PokeBallScript
-
-	checkevent EVENT_ORIGIN_BETA
-	iftrue KotoraPokeBallScript
-
-CharmanderPokeBallScript:
-	openpokedialog CHARMANDER
-	cry CHARMANDER
-	writetext TakeCharmanderText
-	yesorno
-	iffalse DidntChooseStarterScript
+	farscall StarterPickScript
+	iffalse .DidntChoose
 	disappear ELMSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CHARMANDER
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CHARMANDER, 5, ORAN_BERRY
-	closedialog
-	readvar VAR_FACING
-	ifequal RIGHT, ElmDirectionsScript
-	applymovement PLAYER, AfterCyndaquilMovement
-	sjump ElmDirectionsScript
-
-CyndaquilPokeBallScript:	
-	openpokedialog CYNDAQUIL
-	cry CYNDAQUIL
-	writetext TakeCyndaquilText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CYNDAQUIL
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CYNDAQUIL, 5, ORAN_BERRY
-	closedialog
-	readvar VAR_FACING
-	ifequal RIGHT, ElmDirectionsScript
-	applymovement PLAYER, AfterCyndaquilMovement
-	sjump ElmDirectionsScript
-
-TorchicPokeBallScript:
-	openpokedialog TORCHIC
-	cry TORCHIC
-	writetext TakeTorchicText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TORCHIC
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TORCHIC, 5, ORAN_BERRY
-	closedialog
-	readvar VAR_FACING
-	ifequal RIGHT, ElmDirectionsScript
-	applymovement PLAYER, AfterCyndaquilMovement
-	sjump ElmDirectionsScript
-
-LittenPokeBallScript:
-	openpokedialog LITTEN
-	cry LITTEN
-	writetext TakeLittenText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, LITTEN
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke LITTEN, 5, ORAN_BERRY
-	closedialog
-	readvar VAR_FACING
-	ifequal RIGHT, ElmDirectionsScript
-	applymovement PLAYER, AfterCyndaquilMovement
-	sjump ElmDirectionsScript
-
-Cyndaquil2PokeBallScript:	
-	openpokedialog CYNDAQUIL2
-	cry CYNDAQUIL2
-	writetext TakeCyndaquilText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CYNDAQUIL2
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CYNDAQUIL2, 5, ORAN_BERRY
-	closedialog
-	readvar VAR_FACING
-	ifequal RIGHT, ElmDirectionsScript
-	applymovement PLAYER, AfterCyndaquilMovement
-	sjump ElmDirectionsScript
-
-HonobeaPokeBallScript:	
-	openpokedialog HONOBEA
-	cry HONOBEA
-	writetext TakeHonobeaText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL1
-	setevent EVENT_GOT_CYNDAQUIL_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, HONOBEA
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke HONOBEA, 5, ORAN_BERRY
-	closedialog
-	readvar VAR_FACING
-	ifequal RIGHT, ElmDirectionsScript
-	applymovement PLAYER, AfterCyndaquilMovement
-	sjump ElmDirectionsScript
-
-SquirtlePokeBallScript:	
-	openpokedialog SQUIRTLE
-	cry SQUIRTLE
-	writetext TakeSquirtleText
-	yesorno
-	iffalse DidntChooseStarterScript
 	disappear ELMSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, SQUIRTLE
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke SQUIRTLE, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterTotodileMovement
-	sjump ElmDirectionsScript
-
-TotodilePokeBallScript:	
-	openpokedialog TOTODILE
-	cry TOTODILE
-	writetext TakeTotodileText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TOTODILE
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TOTODILE, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterTotodileMovement
-	sjump ElmDirectionsScript
-
-MudkipPokeBallScript:	
-	openpokedialog MUDKIP
-	cry MUDKIP
-	writetext TakeMudkipText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, MUDKIP
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke MUDKIP, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterTotodileMovement
-	sjump ElmDirectionsScript
-
-PopplioPokeBallScript:	
-	openpokedialog POPPLIO
-	cry POPPLIO
-	writetext TakePopplioText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, POPPLIO
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke POPPLIO, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterTotodileMovement
-	sjump ElmDirectionsScript
-
-Totodile2PokeBallScript:	
-	openpokedialog TOTODILE2
-	cry TOTODILE2
-	writetext TakeTotodileText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TOTODILE2
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TOTODILE2, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterTotodileMovement
-	sjump ElmDirectionsScript
-
-KotoraPokeBallScript:
-	openpokedialog KOTORA
-	cry KOTORA
-	writetext TakeKotoraText
-	yesorno
-	iffalse DidntChooseStarterScript
 	disappear ELMSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
+	trainerpic ELM
 	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, KOTORA
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke KOTORA, 5, ORAN_BERRY
+	waitbutton
 	closedialog
-	applymovement PLAYER, AfterChikoritaMovement
-	sjump ElmDirectionsScript
+	setval TRUE
+	end
 
-BulbasaurPokeBallScript:	
-	openpokedialog BULBASAUR
-	cry BULBASAUR
-	writetext TakeBulbasaurText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, BULBASAUR
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke BULBASAUR, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterChikoritaMovement
-	sjump ElmDirectionsScript
-
-ChikoritaPokeBallScript:	
-	openpokedialog CHIKORITA
-	cry CHIKORITA
-	writetext TakeChikoritaText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CHIKORITA
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CHIKORITA, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterChikoritaMovement
-	sjump ElmDirectionsScript
-
-TreeckoPokeBallScript:	
-	openpokedialog TREECKO
-	cry TREECKO
-	writetext TakeTreeckoText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, TREECKO
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke TREECKO, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterChikoritaMovement
-	sjump ElmDirectionsScript
-
-RowletPokeBallScript:	
-	openpokedialog ROWLET
-	cry ROWLET
-	writetext TakeRowletText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, ROWLET
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke ROWLET, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterChikoritaMovement
-	sjump ElmDirectionsScript
-
-Chikorita2PokeBallScript:	
-	openpokedialog CHIKORITA2
-	cry CHIKORITA2
-	writetext TakeChikoritaText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL3
-	setevent EVENT_GOT_CHIKORITA_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, CHIKORITA2
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke CHIKORITA2, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterChikoritaMovement
-	sjump ElmDirectionsScript
-
-KurusuPokeBallScript:	
-	openpokedialog KURUSU
-	cry KURUSU
-	writetext TakeKurusuText
-	yesorno
-	iffalse DidntChooseStarterScript
-	disappear ELMSLAB_POKE_BALL2
-	setevent EVENT_GOT_TOTODILE_FROM_ELM
-	writetext ChoseStarterText
-	promptbutton
-	waitsfx
-	getmonname STRING_BUFFER_3, KURUSU
-	writetext ReceivedStarterText
-	playsound SFX_CAUGHT_MON
-	waitsfx
-	promptbutton
-	givepoke KURUSU, 5, ORAN_BERRY
-	closedialog
-	applymovement PLAYER, AfterTotodileMovement
-	sjump ElmDirectionsScript
-
-DidntChooseStarterScript:
+.DidntChoose:
+	opendialog ELM
 	writetext DidntChooseStarterText
 	waitbutton
 	closedialog
+	setval FALSE
 	end
 
 ElmDirectionsScript:
@@ -1258,96 +849,6 @@ LabWhereGoingText:
 	line "are you going?"
 	done
 
-TakeCharmanderText:
-	text "Elm: You'll take"
-	line "Charmander, the"
-	cont "fire #mon?"
-	done
-
-TakeCyndaquilText:
-	text "Elm: You'll take"
-	line "Cyndaquil, the"
-	cont "fire #mon?"
-	done
-
-TakeTorchicText:
-	text "Elm: You'll take"
-	line "Torchic, the"
-	cont "fire #mon?"
-	done
-
-TakeSquirtleText:
-	text "Elm: Do you want"
-	line "Squirtle, the"
-	cont "water #mon?"
-	done
-
-TakeTotodileText:
-	text "Elm: Do you want"
-	line "Totodile, the"
-	cont "water #mon?"
-	done
-
-TakeMudkipText:
-	text "Elm: You'll take"
-	line "Mudkip, the"
-	cont "mud #mon?"
-	done
-
-TakeLittenText:
-	text "Elm: You'll take"
-	line "Litten, the"
-	cont "Fire #mon?"
-	done
-
-TakePopplioText:
-	text "Elm: You'll take"
-	line "Popplio, the"
-	cont "Water #mon?"
-	done
-
-TakeBulbasaurText:	
-	text "Elm: So, you like"
-	line "Bulbasaur, the"
-	cont "grass #mon?"
-	done
-
-TakeChikoritaText:	
-	text "Elm: So, you like"
-	line "Chikorita, the"
-	cont "grass #mon?"
-	done
-
-TakeTreeckoText:
-	text "Elm: You'll take"
-	line "Treecko, the"
-	cont "grass #mon?"
-	done
-
-TakeRowletText:
-	text "Elm: You'll take"
-	line "Rowlet, the"
-	cont "Grass #mon?"
-	done
-
-TakeKurusuText:	
-	text "Elm: So, you like"
-	line "Kurusu, the"
-	cont "water #mon?"
-	done
-
-TakeKotoraText:
-	text "Elm: Do you want"
-	line "Kotora, the"
-	cont "tiger #mon?"
-	done
-
-TakeHonobeaText:
-	text "Elm: Do you want"
-	line "Honobea, the"
-	cont "fire #mon?"
-	done
-
 DidntChooseStarterText:
 	text "Elm: Think it over"
 	line "carefully."
@@ -1360,13 +861,6 @@ ChoseStarterText:
 	text "Elm: I think"
 	line "that's a great"
 	cont "#mon too!"
-	done
-
-ReceivedStarterText:
-	text "<PLAYER> received"
-	line "@"
-	text_ram wStringBuffer3
-	text "!"
 	done
 
 ElmDirectionsText1:

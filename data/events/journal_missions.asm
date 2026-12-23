@@ -917,7 +917,7 @@ Journal_GotElmStarter:
 	scf
 	ret
 .flags
-	dw EVENT_GOT_CYNDAQUIL_FROM_ELM, EVENT_GOT_TOTODILE_FROM_ELM, EVENT_GOT_CHIKORITA_FROM_ELM, -1
+	dw EVENT_GOT_A_POKEMON, -1
 
 Journal_GotTogepiEgg:
 	ld hl, .flags
