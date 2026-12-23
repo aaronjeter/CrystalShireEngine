@@ -1,5 +1,7 @@
 """Held-item gifts with a full Held pocket (it has fewer slots than there are held items):
 the gift waits, and nothing is marked as given.
+The Mt. Moon Feebas and the Safari Zone Mew with a full party and a storage that refuses:
+not given, not paid for, not marked; with room they go to the box.
 
 usage: test_gift_guards.py ROM SYM STATE
 """
@@ -47,7 +49,50 @@ def run_label(g, label, presses=14):
     return ' | '.join(texts)
 
 
+def money(g):
+    b = g.rd('wMoney', 3)
+    return b[0] << 16 | b[1] << 8 | b[2]
+
+
+def full_party(g):
+    while g.rd('wPartyCount') < 6:
+        g.script('\tgivepoke RATTATA, 5', 40)
+
+
+def refuse_storage(g):
+    """NewStorageBoxPointer returns carry at once: scf / ret."""
+    bank, addr = g.sym['NewStorageBoxPointer']
+    g.poke_rom(bank * 0x4000 + (addr - 0x4000), [0x37, 0xc9])
+
+
+def mon_gifts():
+    for refuse in (True, False):
+        how = 'no room anywhere' if refuse else 'a full party, room in the box'
+        g = R.setup(badges=8)
+        full_party(g)
+        if refuse:
+            refuse_storage(g)
+        R.set_flag(g, 'EVENT_BOUGHT_MT_MOON_FEEBAS', False)
+        g.wr('wMoney', [0x00, 0x27, 0x10])  # 10000
+        t = run_label(g, 'MtMoonFisherScript')
+        bought = R.flag(g, 'EVENT_BOUGHT_MT_MOON_FEEBAS')
+        check(f'Feebas, {how}: ' + ('not sold, no money taken' if refuse else 'sold for 1000'),
+              (bought, money(g)) == ((False, 10000) if refuse else (True, 9000)),
+              f'bought {bought}, money {money(g)}: {t[-160:]}')
+
+        g = R.setup(badges=8)
+        full_party(g)
+        if refuse:
+            refuse_storage(g)
+        R.set_flag(g, 'EVENT_GOT_MEW', False)
+        R.warp(g, 'SAFARI_ZONE_NORTH', 10, 10)
+        t = run_label(g, 'SafariZoneNorthMew')
+        check(f'Mew, {how}: ' + ('stays, not marked as given' if refuse else 'given and marked'),
+              R.flag(g, 'EVENT_GOT_MEW') == (not refuse), t[-160:])
+
+
 def main():
+    mon_gifts()
     for label, item, flag in NPCS:
         g = R.setup(badges=8)
         R.set_flag(g, flag, False)

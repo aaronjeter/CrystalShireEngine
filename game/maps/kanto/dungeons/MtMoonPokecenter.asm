@@ -33,6 +33,7 @@ MtMoonFisherScript:
 	checkmoney YOUR_MONEY, 1000
 	ifequal HAVE_LESS, .NotEnoughMoney
 	givepoke FEEBAS, 5
+	ifequal 2, .NoRoom
 	setevent EVENT_BOUGHT_MT_MOON_FEEBAS
 	waitsfx
 	playsound SFX_TRANSACTION
@@ -45,6 +46,12 @@ MtMoonFisherScript:
 
 .NotEnoughMoney:
 	writetext MtMoonFisher_NotEnoughMoneyText
+	waitbutton
+	closetext
+	end
+
+.NoRoom:
+	writetext MtMoonFisher_NoRoomText
 	waitbutton
 	closetext
 	end
@@ -73,6 +80,11 @@ MtMoonFisherBuyAFishText:
 MtMoonFisher_AfterBuyingText:
 	text "No takebacks,"
 	line "sucker!" 
+	done
+
+MtMoonFisher_NoRoomText:
+	text "You've got no room"
+	line "for it right now!"
 	done
 
 MtMoonFisher_NotEnoughMoneyText:

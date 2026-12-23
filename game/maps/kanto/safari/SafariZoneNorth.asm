@@ -203,13 +203,25 @@ SafariZoneNorthMew:
 	yesorno
 	iffalse .done
 
-	givepoke MEW, 10, AMULET_COIN	
+	givepoke MEW, 10, AMULET_COIN
+	ifequal 2, .NoRoom
 	setevent EVENT_GOT_MEW
 	disappear SAFARINORTH_MEW
 
- .done
+.done
 	closetext
 	end
+
+.NoRoom:
+	writetext SafariZoneNorthMewNoRoomText
+	waitbutton
+	closetext
+	end
+
+SafariZoneNorthMewNoRoomText:
+	text "But there's no"
+	line "room for it…"
+	done
 
 
 SafariZoneNorthMewMewText:
