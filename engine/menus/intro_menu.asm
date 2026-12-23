@@ -990,6 +990,7 @@ StartTitleScreen:
 	call RunTitleScreen
 	jr nc, .loop
 
+	farcall TitleSky_Off
 	call ClearSprites
 	call ClearBGPalettes
 
@@ -1103,10 +1104,6 @@ TitleScreenEntrance:
 ; Next scene
 	ld hl, wJumptableIndex
 	inc [hl]
-	ld hl, rIE
-	res LCD_STAT, [hl]
-	xor a
-	ldh [hLCDCPointer], a
 
 ; Play the title screen music.
 	ld de, MUSIC_TITLE

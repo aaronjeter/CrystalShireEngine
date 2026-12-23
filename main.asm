@@ -953,3 +953,8 @@ INCLUDE "data/pokemon/small_pic_hints.asm"
 SECTION "Starter Pick", ROMX
 
 INCLUDE "game/starter_pick.asm"
+
+
+SECTION "Title Sky", ROMX
+
+INCLUDE "engine/movie/title_sky.asm"

@@ -46,7 +46,8 @@ _TitleScreen:
 
 ; BG Map 0:
 
-; Apply logo gradient (an evening sky: the stripes are each palette's color 0):
+; Apply logo gradient (an evening sky: each palette's color 0, rewritten line by line by
+; TitleSkyLCD, engine/movie/title_sky.asm):
 
 ; lines 0-2: the darkest stripe up to the top of the screen
 	hlbgcoord 0, 0
@@ -213,14 +214,13 @@ _TitleScreen:
 	ld bc, wLYOverridesEnd - wLYOverrides
 	rst ByteFill
 
-; Let LCD Stat know we're messing around with SCX
-	ld hl, rIE
-	set LCD_STAT, [hl]
-	ld a, LOW(rSCX)
-	ldh [hLCDCPointer], a
-
 	pop af
 	ldh [rSVBK], a
+
+; The sky's gradient: its handler also scrolls the lines by wLYOverrides
+	farcall TitleSky_On
+	ld hl, rIE
+	set LCD_STAT, [hl]
 
 ; Reset audio
 	call ChannelsOff
