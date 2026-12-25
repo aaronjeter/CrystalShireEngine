@@ -389,13 +389,10 @@ DoublesBlankTiles:
 .tile
 	ld b, 1 tiles / 2
 .pair
-	di
+	vram_wait_di
 	ld a, d
 	ldh [rVBK], a
-.wait
-	ldh a, [rSTAT]
-	and rSTAT_MODE_2 ; set in modes 2 and 3
-	jr nz, .wait
+	xor a
 	ld [hli], a
 	ld [hli], a
 	ldh [rVBK], a
@@ -2638,13 +2635,9 @@ DoublesCopyHUD:
 	ld a, [de]
 	inc de
 	ld b, a
-	di
+	vram_wait_di
 	ld a, [DSCR_HUDBANK]
 	ldh [rVBK], a
-.wait
-	ldh a, [rSTAT]
-	and rSTAT_MODE_2 ; set in modes 2 and 3
-	jr nz, .wait
 	ld a, b
 	ld [hli], a
 	ld a, [de]

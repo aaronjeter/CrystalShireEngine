@@ -924,17 +924,11 @@ BattleAnim_CopyVRAMTiles:
 ; isn't reading it.
 	swap c
 .byte
-	di
-.wait_read
-	ldh a, [rSTAT]
-	and rSTAT_MODE_2 ; set in modes 2 and 3
-	jr nz, .wait_read
+	vram_wait_di
 	ld a, [de]
 	ld b, a
-.wait_write
-	ldh a, [rSTAT]
-	and rSTAT_MODE_2
-	jr nz, .wait_write
+	ei
+	vram_wait_di
 	ld a, b
 	ld [hli], a
 	ei

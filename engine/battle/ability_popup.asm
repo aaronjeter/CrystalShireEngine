@@ -472,13 +472,9 @@ AP_PushRows:
 .row
 	ld c, SCREEN_WIDTH
 .byte
-	di
+	vram_wait_di
 	ld a, b
 	ldh [rVBK], a
-.wait
-	ldh a, [rSTAT]
-	and %10 ; modes 2 and 3 (VRAM busy in mode 3)
-	jr nz, .wait
 	ld a, [hli]
 	ld [de], a
 	xor a

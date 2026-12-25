@@ -103,3 +103,20 @@ MACRO slot_same_side_c
 	xor c
 	and BATTLER_SLOT_ENEMY
 ENDM
+
+MACRO vram_wait_di
+; Wait until the LCD isn't reading VRAM (modes 0 and 1), with interrupts on while it is; then
+; interrupts are off. For a write of a few bytes, followed by ei: a wait with interrupts off
+; could hold an LCD interrupt for a whole line. Returns a = 0, z.
+.wait\@
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2 ; set in modes 2 and 3
+	jr nz, .wait\@
+	di
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2
+	jr z, .ok\@
+	ei
+	jr .wait\@
+.ok\@
+ENDM

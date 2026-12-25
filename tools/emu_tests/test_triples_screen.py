@@ -416,8 +416,15 @@ def checks(rom, sym, state, out):
     from PIL import Image
     seen, rest, odd = [], None, 0
     field = field_colors(g)
+    bands, slips = None, 0
     for f in sorted(f for f in os.listdir(out) if f.startswith('hp_')):
         im = Image.open(os.path.join(out, f)).convert('RGB')
+        # the field's bands as drawn, the bar's lines aside: every frame has them on the
+        # same lines
+        drawn = [p if p in field and not 63 * 160 <= i < 68 * 160 else None for i, p in enumerate(im.getdata())]
+        if bands is None:
+            bands = drawn
+        slips += drawn != bands
         # (the field's bands count as white: a band's edge can be a line off for a frame)
         im.putdata([(255, 255, 255) if p in field else p for p in im.getdata()])
         cols = set(im.crop((96, 63, 160, 68)).getdata()) - {(255, 255, 255), (0, 0, 0)}
@@ -429,6 +436,7 @@ def checks(rom, sym, state, out):
         os.remove(os.path.join(out, f))
     check('HP bar animation: green, then yellow, then red, one color a frame', seen == [GREEN, YELLOW, RED] and not odd,
           f'{seen}, {odd} odd frames')
+    check('HP bar animation: the field\'s bands stay on their lines', not slips, f'{slips} frames')
     check('HP bar animation: the box ends on the red palette', s.pal_map().split()[7:9] == ['666666666666hhhhhhhh'] * 2)
 
     # the target menu

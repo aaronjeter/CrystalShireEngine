@@ -281,15 +281,7 @@ HPBarAnim_BGMapUpdate:
 	push af
 	ld a, BANK(wBGPals2)
 	ldh [rSVBK], a
-	di
-.waitnohb3
-	ldh a, [rSTAT]
-	and rSTAT_MODE_MASK ; wait until mode 1-3
-	jr z, .waitnohb3
-.waithb3
-	ldh a, [rSTAT]
-	and rSTAT_MODE_MASK ; wait until mode 0
-	jr nz, .waithb3
+	vram_wait_di
 	ld a, b
 	ldh [rBGPI], a
 	ld a, [hli]

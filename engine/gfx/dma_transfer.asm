@@ -199,12 +199,32 @@ _continue_HDMATransfer:
 	ld a, b
 	sub c
 	ld d, a
+	; With an LYC interrupt on (the battle field's gradient: one on every fourth line at
+	; most, lines 4n + 3), the transfer starts up to three lines sooner, on a line that
+	; makes the line it is stopped on a 4n + 3 one: see .got_lcd_line.
+	ldh a, [rSTAT]
+	bit rSTAT_INT_LYC, a
+	jr z, .ly_loop
+	ld a, d
+	sub 3
+	cp 4
+	jr c, .ly_loop
+	ld d, a
+.align_loop
+	ldh a, [rLY]
+	cp d
+	jr nc, .align_loop
+	add c
+	and %11
+	dec a
+	jr nz, .align_loop
+	jr .start
 	; while [rLY] >= d: pass
 .ly_loop
 	ldh a, [rLY]
 	cp d
 	jr nc, .ly_loop
-
+.start
 	di
 	; while [rSTAT] & 3: pass
 .rstat_loop_1
@@ -226,7 +246,15 @@ _continue_HDMATransfer:
 	ld b, a
 	; Until four lines before that one, the LCD interrupt alone is let in (the battle
 	; field's gradient needs it: _LCDFieldGradient.hdma; it can take three lines, and the
-	; transfer must be stopped on its line exactly).
+	; transfer must be stopped on its line exactly). Three lines before it, if that one is
+	; a 4n + 3 line: the gradient's interrupt four lines before it is let in then, and
+	; the one on the line itself comes as the transfer is stopped.
+	and %11
+	cp %11
+	ld a, b
+	jr nz, .four_lines
+	inc a
+.four_lines
 	sub 4
 	jr nc, .got_lcd_line
 	xor a

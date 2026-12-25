@@ -462,11 +462,7 @@ DoublesWindowPut1:
 	ld c, 1
 DoublesWindowPut:
 	ld b, a
-	di ; (the VBlank handler may switch VRAM banks)
-.wait
-	ldh a, [rSTAT]
-	bit 1, a ; mode 2 or 3
-	jr nz, .wait
+	vram_wait_di ; (interrupts off: the VBlank handler may switch VRAM banks)
 	ld a, c
 	ldh [rVBK], a
 	ld a, b

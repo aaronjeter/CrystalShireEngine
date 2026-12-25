@@ -81,6 +81,7 @@ SafeHDMATransfer::
 	and 1 << LCD_STAT
 .got_interrupts
 	ldh [rIE], a
+	ld e, a
 	ei
 .loop
 	ld a, c
@@ -92,11 +93,19 @@ SafeHDMATransfer::
 	push bc
 	lb bc, %11, LOW(rSTAT)
 ; The copy starts as an HBlank starts: the screen is seen outside HBlank, then in it, with no
-; interrupt between the two (one that came there could return late in an HBlank).
+; interrupt between the two (one that came there could return late in an HBlank). An LYC
+; interrupt that came as its line started (e: it is let in) is taken first, not held until
+; the copy is made.
 .wait_hblank1
 	ei
 	nop
 	di
+	ldh a, [c]
+	and b
+	jr z, .wait_hblank1
+	ldh a, [rIF]
+	and e
+	jr nz, .wait_hblank1
 	ldh a, [c]
 	and b
 	jr z, .wait_hblank1
