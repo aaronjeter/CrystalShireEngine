@@ -1189,6 +1189,7 @@ BattleAnimFunc_Surf:
 	dw .four
 .zero
 	call BattleAnim_IncAnonJumptableIndex
+	farcall FieldGradientEffectOn
 	ld hl, rIE
 	set LCD_STAT, [hl]
 	ld a, LOW(rSCY)
@@ -1254,6 +1255,7 @@ BattleAnimFunc_Surf:
 	ldh [hLCDCPointer], a
 	ldh [hLYOverrideStart], a
 	ldh [hLYOverrideEnd], a
+	farcall FieldGradientEffectOff
 .four
 	jmp DeinitBattleAnimation
 

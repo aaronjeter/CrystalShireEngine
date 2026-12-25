@@ -219,16 +219,35 @@ _continue_HDMATransfer:
 	; load the 5th byte of HDMA
 	ld a, e
 	ldh [rHDMA5], a
-	; wait until rLY advances (c + 1) times
+	; b = the line the transfer is stopped on: rLY has advanced (c + 1) times
 	ldh a, [rLY]
 	inc c
-	ld hl, rLY
+	add c
+	ld b, a
+	; Until four lines before that one, the LCD interrupt alone is let in (the battle
+	; field's gradient needs it: _LCDFieldGradient.hdma; it can take three lines, and the
+	; transfer must be stopped on its line exactly).
+	sub 4
+	jr nc, .got_lcd_line
+	xor a
+.got_lcd_line
+	ld c, a
+	ldh a, [rIE]
+	push af
+	and 1 << LCD_STAT
+	ldh [rIE], a
+	ei
+.lcd_loop
+	ldh a, [rLY]
+	cp c
+	jr c, .lcd_loop
+	di
+	pop af
+	ldh [rIE], a
 .final_ly_loop
-	cp [hl]
-	jr z, .final_ly_loop
-	ld a, [hl]
-	dec c
-	jr nz, .final_ly_loop
+	ldh a, [rLY]
+	cp b
+	jr c, .final_ly_loop
 	ld hl, rHDMA5
 	res 7, [hl]
 	reti

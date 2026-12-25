@@ -4,6 +4,7 @@ BattleIntroSlidingPics:
 	ld a, BANK(wLYOverrides)
 	ldh [rSVBK], a
 	call .subfunction1
+	farcall FieldGradientEffectOn
 	ld hl, rIE
 	set LCD_STAT, [hl]
 	ld a, LOW(rSCX)
@@ -13,6 +14,7 @@ BattleIntroSlidingPics:
 	res LCD_STAT, [hl]
 	xor a
 	ldh [hLCDCPointer], a
+	farcall FieldGradientEffectOff
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -34,7 +36,7 @@ BattleIntroSlidingPics:
 .loop2
 	ldh a, [rLY]
 	cp $60
-	jr nz, .loop2
+	jr c, .loop2 ; (not "until it is line $60": an LCD interrupt can run through that line)
 	ld a, d
 	ldh [hSCX], a
 	call .subfunction5

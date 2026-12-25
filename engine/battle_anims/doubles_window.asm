@@ -161,12 +161,7 @@ endr
 	bit DOUBLES_WINDOW_WX_F, a
 	jr z, .blank
 ; the window moves the held pic
-	di
-	ld a, LOW(LCDDoublesWX)
-	ldh [hFunctionTargetLo], a
-	ld a, HIGH(LCDDoublesWX)
-	ldh [hFunctionTargetHi], a
-	ei
+	farcall FieldGradientEffectWX ; LCDDoublesWX has the LCD interrupt (beside the field's gradient)
 .blank
 ; the background's copy of the held pic is blanked once the window is shown (next frame),
 ; so neither the held pic moving away nor one moving under it shows a stray copy
@@ -204,6 +199,7 @@ DoublesAnimWindowOff::
 	ei
 	ldh a, [hWX]
 	ldh [rWX], a
+	farcall FieldGradientEffectOff ; (the field's gradient has the LCD interrupt again)
 .restore
 	xor a
 	call DoublesWindowSwapPic

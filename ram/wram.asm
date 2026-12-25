@@ -2996,6 +2996,19 @@ wBandColorsEnd::
 ENDU
 
 
+SECTION "Field Gradient Fade", WRAMX, BANK[5]
+; FadeFieldGradient (engine/battle/field_gradient.asm). Only while it runs: battle animations
+; may clear this.
+wFieldGradientFade:: ds FIELD_GRADIENT_BANDS * FIELD_GRADIENT_FADE_ENTRY_SIZE ; the gradient's table while it fades
+wFieldGradientFadeFrom:: dw ; the old gradient's table
+wFieldGradientFadeTo:: dw ; the new one's (0: white)
+wFieldGradientFadeFromBand:: dw ; the entry of the band being blended, in each
+wFieldGradientFadeToBand:: dw
+wFieldGradientFadeStep:: db
+wFieldGradientFadeAbove:: dw ; the color of the band above it
+wFieldGradientFadeChannels:: ds 3 * 2 ; red, green and blue of the old color (then of the blend) and of the new one
+
+
 SECTION "Weather Fade Start Palettes", WRAMX, BANK[5]
 
 wWeatherFadeStartPals:: ds 16 palettes ; displayed BG + object palettes when a border fade starts
@@ -3015,6 +3028,16 @@ wTurnStartMons:: ds NUM_BATTLER_SLOTS
 ; (Not next to "GBC Video": battle animations clear the whole page of wLYOverridesBackup.)
 wFieldTint:: dw
 	assert BANK(wFieldTint) == BANK(wBGPals2)
+
+; The battle screen's background gradient (engine/battle/field_gradient.asm)
+wFieldGradientTable:: dw ; its entries, one per band (in the code's ROM bank); wFieldTint is the first's color
+wFieldGradientState:: db ; FIELD_GRADIENT_*
+wFieldGradientShow:: db ; a BG palette's color 0 is the tint (FieldTintPass)
+wFieldGradientPals:: ds 8 ; those palettes' rBGPI values (the first again in the unused entries)
+wFieldGradientEntry:: ds FIELD_GRADIENT_ENTRY_NEXT + 2 ; the entry of the next interrupt (_LCDFieldGradient)
+wFieldGradientSP:: dw ; the stack pointer while it reads wFieldGradientPals
+wFieldGradientMidFrame:: db ; wBGPals2 has a band's color in the tint's place for an update in mid-frame
+	assert wFieldGradientTable > wBattleAnimEnd ; (battle animations clear everything from wLYOverrides to there)
 
 ; the entry hazards on the player's side and the enemy's (HAZARD_*; ReadSideHazards)
 wSideHazards:: ds 2

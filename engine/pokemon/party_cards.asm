@@ -896,8 +896,8 @@ PC_StageCard:
 
 PC_Transfer:
 ; Copy c tiles from de (WRAM bank 6, 16-byte aligned) to VRAM bank 1 tile a ($8800
-; addressing). With the LCD on, by HDMA in the HBlanks before line 128, with interrupts off
-; from the VRAM bank switch on: VBlank code can select VRAM bank 0 again.
+; addressing). With the LCD on, by HDMA in the HBlanks before line 128, with no interrupt but
+; the LCD one from the VRAM bank switch on: VBlank code can select VRAM bank 0 again.
 	ld l, a
 	ld h, 0
 	add hl, hl
@@ -928,9 +928,20 @@ PC_Transfer:
 	ld l, e
 	ld e, a
 	di
+	ldh a, [rIE]
+	push af
+	and 1 << LCD_STAT
+	ldh [rIE], a
+	ei
 	ld a, 1
 	ldh [rVBK], a
 	farcall HDMATransfer_WaitForScanline128
+	xor a
+	ldh [rVBK], a
+	di
+	pop af
+	ldh [rIE], a
+	ei
 	jr .done
 .lcd_off
 	ld a, 1

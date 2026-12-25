@@ -42,16 +42,12 @@ _BattleCommand_Terrain:
 	; fallthrough
 
 StartTerrain::
-; a = TERRAIN_*: it starts (replacing another), with its tint and its text.
-	push af
-	call ClearFieldTint
-	pop af
+; a = TERRAIN_*: it starts (replacing another): the field's colors fade to its own, then its
+; text.
 	ld [wBattleTerrain], a
 	ld a, TERRAIN_TURNS
 	ld [wTerrainCount], a
-	call SetFieldTint
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
+	call FadeFieldTint
 	ld hl, TerrainStartTexts
 	; fallthrough
 
@@ -96,6 +92,7 @@ SetFieldTintForLayout::
 	call SetFieldTint
 	jr .done
 .off
+	farcall FieldGradientOff
 	ld de, 0
 	call WriteFieldTint
 .done
@@ -110,20 +107,15 @@ SetFieldTintForLayout::
 	assert BANK(wBattleTerrain) == BANK(wBattleMode)
 
 SetFieldTint:
-; wFieldTint = the color of the terrain that is up (none: 0), shown from the next palette update.
-	ld de, 0
+; The tint and the gradient of the terrain that is up (none: the plain field's), shown from the
+; next palette update.
 	ld a, [wBattleTerrain]
-	and a
-	jr z, WriteFieldTint
-	dec a
-	add a
-	ld e, a
-	ld hl, TerrainTints
-	add hl, de
-	ld a, [hli]
-	ld d, [hl]
-	ld e, a
-	; fallthrough
+	farjp LoadFieldGradient
+
+FadeFieldTint:
+; The field's colors fade to those of the terrain that is up (none: the plain field's).
+	ld a, [wBattleTerrain]
+	farjp FadeFieldGradient
 
 WriteFieldTint:
 ; wFieldTint = de, shown from the next palette update.
@@ -141,12 +133,17 @@ WriteFieldTint:
 	ldh [rSVBK], a
 	ret
 
-TerrainTints:
-; entries correspond to TERRAIN_* constants
-	RGB 31, 31, 23 ; TERRAIN_ELECTRIC
-	RGB 26, 31, 25 ; TERRAIN_GRASSY
-	RGB 31, 27, 30 ; TERRAIN_MISTY
-	RGB 28, 26, 31 ; TERRAIN_PSYCHIC
+EndFieldTint::
+; The battle is over: the field's colors fade to white, then no tint, and no gradient from the
+; next frame on (it stops at the top of
+; that frame, before its first band, so no frame shows a part of it).
+	ld a, FIELD_GRADIENT_WHITE
+	farcall FadeFieldGradient
+	call ClearFieldTint
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	call DelayFrame
+	farjp FieldGradientOff
 
 ClearFieldTint::
 ; No tint: the BG palettes' tinted color 0 is white again.
@@ -252,7 +249,9 @@ HandleTerrainCount:
 	ret
 
 .ended
-	call ClearFieldTint
+	; the field's colors fade back to the plain field's, then the text
+	xor a
+	farcall FadeFieldGradient
 	ld hl, .EndTexts
 	call TerrainText
 	xor a

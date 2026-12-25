@@ -195,6 +195,7 @@ RunBattleAnimScript:
 	jr z, .playframe
 
 	farcall DoublesAnimWindowOff ; (an effect left on)
+	farcall FieldGradientEffectOff ; (the field's gradient has the LCD interrupt again)
 	jr BattleAnim_ClearOAM
 
 BattleAnimClearHud:

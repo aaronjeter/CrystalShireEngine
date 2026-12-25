@@ -1,3 +1,121 @@
+_CopyTilemapAtOnce::
+; CopyTilemapAtOnce: wTilemap and wAttrmap to the BG map within one frame.
+; The copy uses the stack pointer, so interrupts are off for most of a frame. The LCD
+; interrupt alone is let in, on the real stack, where the copy waits for the screen, and while
+; it waits for the frame's end: the battle field's gradient (engine/battle/field_gradient.asm) needs it.
+	ldh a, [hBGMapMode]
+	push af
+	xor a
+	ldh [hBGMapMode], a
+
+	ldh a, [hMapAnims]
+	push af
+	xor a
+	ldh [hMapAnims], a
+
+.wait
+	ldh a, [rLY]
+	cp $80 - 1
+	jr c, .wait
+
+	di
+	ldh a, [rIE]
+	push af
+	and 1 << LCD_STAT
+	ldh [rIE], a
+	ld a, BANK(vBGMap2)
+	ldh [rVBK], a
+	hlcoord 0, 0, wAttrmap
+	call .CopyBGMapViaStack
+	ld a, BANK(vBGMap0)
+	ldh [rVBK], a
+	hlcoord 0, 0
+	call .CopyBGMapViaStack
+	ei
+
+.wait2
+	ldh a, [rLY]
+	cp $80 - 1
+	jr c, .wait2
+	di
+	pop af
+	ldh [rIE], a
+	ei
+
+	pop af
+	ldh [hMapAnims], a
+	pop af
+	ldh [hBGMapMode], a
+	ret
+
+.CopyBGMapViaStack:
+; Copy all tiles to vBGMap
+	ld [hSPBuffer], sp
+	ld sp, hl
+	ldh a, [hBGMapAddress + 1]
+	ld h, a
+	ld l, 0
+	ld a, SCREEN_HEIGHT
+	ldh [hTilesPerCycle], a
+	lb bc, 1 << 1, LOW(rSTAT) ; b = not in v/hblank
+
+.loop
+rept SCREEN_WIDTH / 2
+; wait until the screen is not being drawn
+.wait\@
+	ldh a, [c]
+	and b
+	jr z, .write\@
+; meanwhile, if an LCD interrupt is waiting, it runs now, with the stack pointer back on the
+; stack
+	ldh a, [rIF]
+	and 1 << LCD_STAT
+	jr z, .wait\@
+	ld d, h
+	ld e, l
+	ld hl, sp + 0
+	ld b, h
+	ld c, l
+	ldh a, [hSPBuffer]
+	ld l, a
+	ldh a, [hSPBuffer + 1]
+	ld h, a
+	ld sp, hl
+	push bc ; the source
+	push de ; the destination
+	ei
+	nop
+	di
+	pop de
+	pop hl
+	ld sp, hl
+	ld h, d
+	ld l, e
+	lb bc, 1 << 1, LOW(rSTAT)
+	jr .wait\@
+.write\@
+; load vBGMap
+	pop de
+	ld [hl], e
+	inc l
+	ld [hl], d
+	inc l
+endr
+
+	ld de, BG_MAP_WIDTH - SCREEN_WIDTH
+	add hl, de
+	ldh a, [hTilesPerCycle]
+	dec a
+	ldh [hTilesPerCycle], a
+	jmp nz, .loop
+
+	ldh a, [hSPBuffer]
+	ld l, a
+	ldh a, [hSPBuffer + 1]
+	ld h, a
+	ld sp, hl
+	ret
+
 _SafeCopyTilemapAtOnce::
 	ldh a, [hBGMapMode]
 	push af
@@ -37,7 +155,7 @@ _SafeCopyTilemapAtOnce::
 .waitLYAndUpdateMusic
 	ldh a, [rLY]
 	cp $70
-	jr nz, .waitLYAndUpdateMusic
+	jr c, .waitLYAndUpdateMusic ; (not "until it is line $70": an LCD interrupt can run through that line)
 	xor a
 	ldh [hBGMapThird], a
 	bit 2, b

@@ -24,9 +24,12 @@ ForceUpdateCGBPals::
 	ld a, BANK(wBGPals2)
 	ldh [rSVBK], a
 
+	; a terrain's tint or the field's gradient: the tint takes the place of white as color 0
 	ld a, [wFieldTint + 1]
 	and a
-	call nz, .FieldTint
+	jr z, .no_tint
+	homecall FieldTintPass
+.no_tint
 
 	ld hl, wBGPals2
 
@@ -58,6 +61,11 @@ endr
 	dec b
 	jr nz, .obp
 
+	ld a, [wFieldGradientMidFrame]
+	and a
+	jr z, .no_restore
+	homecall FieldTintRestore
+.no_restore
 	pop af
 	ldh [rSVBK], a
 
@@ -65,29 +73,6 @@ endr
 	xor a
 	ldh [hCGBPalUpdate], a
 	scf
-	ret
-
-.FieldTint:
-; A terrain's tint (wFieldTint): it takes the place of white as color 0 of the BG palettes.
-	ld hl, wBGPals2
-	ld b, 8
-.tint
-	ld a, [hli]
-	inc a ; PALRGB_WHITE is $7fff
-	jr nz, .next
-	ld a, [hl]
-	or $80 ; (the unused top bit may be set)
-	inc a
-	jr nz, .next
-	ld a, [wFieldTint + 1]
-	ld [hld], a
-	ld a, [wFieldTint]
-	ld [hli], a
-.next
-	ld de, 1 palettes - 1
-	add hl, de
-	dec b
-	jr nz, .tint
 	ret
 
 DmgToCgbBGPals::

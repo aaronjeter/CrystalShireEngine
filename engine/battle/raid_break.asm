@@ -66,6 +66,7 @@ RaidBarBreakAnim::
 	rst ByteFill
 	ld a, LOW(rSCX)
 	ldh [hLCDCPointer], a
+	farcall FieldGradientEffectOn
 	ld hl, rIE
 	set LCD_STAT, [hl]
 .loop
@@ -84,6 +85,7 @@ RaidBarBreakAnim::
 	xor a
 	ldh [hLCDCPointer], a
 	ldh [hSCX], a
+	farcall FieldGradientEffectOff
 	call HideSprites
 	call DelayFrame
 	pop af

@@ -92,7 +92,7 @@ class Screen:
 ''', 0, STUB)
         assert len(code) <= 0x80
         g.poke_rom(STUB, code)
-        g.wr(self.flag, 0)
+        g.wr('wStringBuffer2', 0)  # (by label: an address would go to the WRAM bank selected at that moment)
         g.poke_rom(delay, [0xC3, STUB & 0xFF, STUB >> 8])
         for _ in range(frames):
             g.frames(1)
@@ -101,7 +101,7 @@ class Screen:
         else:
             raise RuntimeError('the game is not at a battle menu')
         g.poke_rom(delay, self.hooked)
-        g.wr(self.flag, 2)
+        g.wr('wStringBuffer2', 2)
         if during:  # the routine waits for buttons: during(self) presses them
             during(self)
         for i in range(frames):
@@ -331,6 +331,23 @@ def bar_color(s, box):
     return (p >> 16 & 255, p >> 8 & 255, p & 255)
 
 
+def field_colors(g):
+    """The picture's colors of the battle field's background: white, and the bands of its gradient."""
+    cols = {(255, 255, 255)}
+    try:
+        g.sym['wFieldGradientTable']
+    except KeyError:  # a build without the gradient
+        return cols
+    if g.rd('wFieldGradientState'):
+        at = g.rd('wFieldGradientTable') | g.rd('wFieldGradientTable+1') << 8
+        off = at - g.sym['FieldGradients'][1]
+        for band in range(18):
+            lo, hi = g.rd(f'FieldGradients+{off + band * 8}', 2)
+            c = (lo | hi << 8) & 0x7fff
+            cols.add(tuple((v << 3 | v >> 2) for v in (c & 31, c >> 5 & 31, c >> 10 & 31)))
+    return cols
+
+
 def checks(rom, sym, state, out):
     bad = []
 
@@ -358,7 +375,8 @@ def checks(rom, sym, state, out):
                 check(f'{what}: slot {slot}\'s HP box, row {r}', ok and all(a >> 3 & 1 == bank for a in attrs[y + r][x:x + w]),
                       str(tiles[y + r][x:x + w]))
             if slot in closed:
-                check(f'{what}: slot {slot}\'s HP box is blank', all(s.g.buf[j * 160 + i] & 0xffffff == 0xffffff
+                field = {r << 16 | g_ << 8 | b for r, g_, b in field_colors(s.g)}
+                check(f'{what}: slot {slot}\'s HP box is blank', all(s.g.buf[j * 160 + i] & 0xffffff in field
                       for j in range(top, top + height) for i in range(x * 8, (x + w) * 8)))
 
     s = triples(rom, sym, state)
@@ -397,8 +415,11 @@ def checks(rom, sym, state, out):
     s.call('DoublesAnimateAreaHPBar', a=0, film=film, frames=600)
     from PIL import Image
     seen, rest, odd = [], None, 0
+    field = field_colors(g)
     for f in sorted(f for f in os.listdir(out) if f.startswith('hp_')):
         im = Image.open(os.path.join(out, f)).convert('RGB')
+        # (the field's bands count as white: a band's edge can be a line off for a frame)
+        im.putdata([(255, 255, 255) if p in field else p for p in im.getdata()])
         cols = set(im.crop((96, 63, 160, 68)).getdata()) - {(255, 255, 255), (0, 0, 0)}
         other = im.crop((0, 0, 160, 63)).tobytes() + im.crop((0, 68, 160, 144)).tobytes()
         odd += len(cols) != 1 or (rest is not None and other != rest)

@@ -12,7 +12,7 @@ check = R.check
 PAGES = 12
 # a word from each page (the screen reader has no "é" and no pre-drawn tiles)
 WORDS = ['LOW BUDGET CRYSTAL', 'pret pokecrystal', 'Megaman-Omega', 'SageDeoxys', 'HexTheSpriter', 'SkidMarc25',
-         'Polished Crystal', 'Vulcandth', 'Snorelaxe', None, 'Thanks for', None]
+         'Polished Crystal', 'Vulcandth', 'Snorlaxe', None, 'Thanks for', None]
 
 
 def text(g):

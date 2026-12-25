@@ -66,6 +66,22 @@ SafeHDMATransfer::
 .lcd_enabled
 	push de
 	di
+	; no interrupt while the tiles are copied, but an LYC one (the battle field's gradient:
+	; it comes at the start of a line, and a copy starts in an HBlank)
+	ldh a, [rIE]
+	push af
+	ldh a, [rSTAT]
+	and 1 << rSTAT_INT_MODE_0 | 1 << rSTAT_INT_LYC
+	sub 1 << rSTAT_INT_LYC
+	jr z, .lyc
+	xor a
+	jr .got_interrupts
+.lyc
+	ldh a, [rIE]
+	and 1 << LCD_STAT
+.got_interrupts
+	ldh [rIE], a
+	ei
 .loop
 	ld a, c
 	cp 4
@@ -75,7 +91,12 @@ SafeHDMATransfer::
 .got_tilecopy
 	push bc
 	lb bc, %11, LOW(rSTAT)
+; The copy starts as an HBlank starts: the screen is seen outside HBlank, then in it, with no
+; interrupt between the two (one that came there could return late in an HBlank).
 .wait_hblank1
+	ei
+	nop
+	di
 	ldh a, [c]
 	and b
 	jr z, .wait_hblank1
@@ -86,13 +107,32 @@ SafeHDMATransfer::
 
 	ld a, d
 	ldh [rHDMA5], a
+	ei
 	pop bc
 	ld a, c
 	sub 4
 	ld c, a
 	jr nc, .loop
-	xor a
+	di
+	pop af
+	ldh [rIE], a
+	; the other interrupts that came meanwhile are dropped. (An LYC interrupt may have come
+	; between that read and that write: on its line, it is asked for again.)
+	ldh a, [rIF]
+	and 1 << LCD_STAT
 	ldh [rIF], a
+	ldh a, [rLYC]
+	ld d, a
+	ldh a, [rLY]
+	cp d
+	jr nz, .no_lyc
+	ldh a, [rSTAT]
+	bit rSTAT_INT_LYC, a
+	jr z, .no_lyc
+	ldh a, [rIF]
+	or 1 << LCD_STAT
+	ldh [rIF], a
+.no_lyc
 	ei
 	pop de
 .done

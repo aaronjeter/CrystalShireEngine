@@ -133,7 +133,24 @@ VBlank_Normal::
 
 	call UpdateJoypad
 
-	; fallthrough
+	; the battle field's gradient (LCDFieldGradient): its interrupt alone goes on while the
+	; sound is updated
+	ldh a, [hFunctionTargetLo]
+	cp LOW(LCDFieldGradient)
+	jr nz, VBlank_SoundOnly
+	ldh a, [hFunctionTargetHi]
+	cp HIGH(LCDFieldGradient)
+	jr nz, VBlank_SoundOnly
+	ldh a, [rIE]
+	push af
+	and 1 << LCD_STAT
+	ldh [rIE], a
+	ei
+	call VBlank_SoundOnly
+	di
+	pop af
+	ldh [rIE], a
+	ret
 
 VBlank_SoundOnly::
 ; sound only

@@ -96,6 +96,46 @@ endr
 	pop af
 	reti
 
+LCDFieldGradientEffect::
+; LCDFieldGradient while a per-line effect runs too (LCDGeneric on every HBlank): the LYC
+; interrupt comes on the band's last line (or the first interrupt after it, if it was held up).
+	push af
+	push hl
+	ld hl, rLYC
+	ldh a, [rLY]
+	cp [hl]
+	pop hl
+	jr nc, LCDFieldGradient.band
+	pop af
+	jmp LCDGeneric
+
+LCDFieldGradientEffectWX::
+; LCDFieldGradientEffect for the double battle screen's moving window (LCDDoublesWX).
+	push af
+	push hl
+	ld hl, rLYC
+	ldh a, [rLY]
+	cp [hl]
+	pop hl
+	jr nc, LCDFieldGradient.band
+	pop af
+	jmp LCDDoublesWX
+
+LCDFieldGradient::
+; The battle screen's background gradient (engine/battle/field_gradient.asm): an LYC interrupt
+; on the last line of each band.
+	push af
+.band
+	ldh a, [hROMBank]
+	push af
+	ld a, BANK(_LCDFieldGradient)
+	rst Bankswitch
+	call _LCDFieldGradient
+	pop af
+	rst Bankswitch
+	pop af
+	reti
+
 DisableLCD::
 ; Turn the LCD off
 

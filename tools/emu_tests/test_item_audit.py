@@ -31,18 +31,35 @@ def has_item(g, item):
     return g.rd(g.sym['wScriptVar'][1])
 
 
+def freeze_spawns(g, F={}):
+    """Holds the map's wild spawns still: an aggressive one can start a battle before the Pack is checked."""
+    if not F:
+        F.update(olen=g.const('OBJECT_LENGTH'), flags2=g.const('OBJECT_FLAGS2'),
+                 frozen=1 << g.const('FROZEN_F'), wild=g.const('OBJECTTYPE_WILDSPAWN'))
+    for obj in range(1, 19):
+        o = g.rd(f'wMapObjects+{obj * 16}', 16)
+        if o[8] == F['wild'] and o[0] not in (0, 0xff):
+            a = f"wObjectStructs+{o[0] * F['olen'] + F['flags2']}"
+            g.wr(a, g.rd(a) | F['frozen'])
+
+
 def pickup(name, mapc, x, y, item):
     """The item at (x, y), picked up from a side tile (below first; a wall tile can't be
     stood on, so each side is tried in turn)."""
     for dx, dy, face in [(0, 1, 'U'), (0, -1, 'D'), (1, 0, 'L'), (-1, 0, 'R')]:
         g = game()
         g.run_script(f'TestScript:\n\twarp {mapc}, {x + dx}, {y + dy}\n\tend')
-        g.frames(240)
+        for _ in range(240):
+            g.frames(1)
+            freeze_spawns(g)
         g.press(face, hold=1, after=20)
         g.press('A', after=30)
         for _ in range(40):
             g.press('B', after=12)
-        g.frames(60)
+            freeze_spawns(g)
+        for _ in range(60):
+            g.frames(1)
+            freeze_spawns(g)
         if has_item(g, item) == 1:
             check(f'{name}: picked up {item}', True, f'from side {face}')
             return

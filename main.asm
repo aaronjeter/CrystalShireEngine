@@ -958,3 +958,7 @@ INCLUDE "game/starter_pick.asm"
 SECTION "Title Sky", ROMX
 
 INCLUDE "engine/movie/title_sky.asm"
+
+SECTION "Field Gradient Code", ROMX
+
+INCLUDE "engine/battle/field_gradient.asm"
