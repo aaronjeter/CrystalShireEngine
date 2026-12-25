@@ -2111,7 +2111,7 @@ HandleWeather:
 	call .PrintWeatherMessage
 	xor a
 	ld [wBattleWeather], a
-	ret
+	farjp FadeFieldTint
 
 .continues
 	; each weather plays its animation once per turn, however many battlers it affects

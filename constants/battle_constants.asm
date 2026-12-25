@@ -277,10 +277,31 @@ DEF FIELD_GRADIENT_ENTRY_COLOR rw ; FIELD_GRADIENT_SAME_F in the high byte: the 
 DEF FIELD_GRADIENT_ENTRY_LINE  rb ; for the interrupt that writes it: the next interrupt's line
 DEF FIELD_GRADIENT_ENTRY_NEXT  rw ; and that one's entry
 DEF FIELD_GRADIENT_ENTRY_SIZE EQU 8
+; FieldGradients indexes (engine/battle/field_gradient.asm): the field's looks. FieldScene
+; (engine/battle/terrain.asm) picks one.
+	const_def
+	const FIELD_SCENE_MORN      ; outdoors, the times of day (in wTimeOfDay's order)
+	const FIELD_SCENE_DAY
+	const FIELD_SCENE_NITE
+	const FIELD_SCENE_EVE
+	const FIELD_SCENE_BUILDING  ; the places
+	const FIELD_SCENE_CAVE
+	const FIELD_SCENE_FOREST
+	const FIELD_SCENE_WATER
+	const FIELD_SCENE_RAIN      ; the weathers (in WEATHER_*'s order)
+	const FIELD_SCENE_SUN
+	const FIELD_SCENE_SANDSTORM
+	const FIELD_SCENE_SNOW
+	const FIELD_SCENE_ELECTRIC  ; the terrains (in TERRAIN_*'s order)
+	const FIELD_SCENE_GRASSY
+	const FIELD_SCENE_MISTY
+	const FIELD_SCENE_PSYCHIC
+DEF NUM_FIELD_SCENES EQU const_value
+
 ; FadeFieldGradient
 DEF FIELD_GRADIENT_FADE_STEPS  EQU 8
 DEF FIELD_GRADIENT_FADE_FRAMES EQU 2 ; per step
-DEF FIELD_GRADIENT_WHITE       EQU $ff ; in place of a TERRAIN_* gradient
+DEF FIELD_GRADIENT_WHITE       EQU $ff ; in place of a FIELD_SCENE_*
 
 ; wFieldGradientState
 	const_def

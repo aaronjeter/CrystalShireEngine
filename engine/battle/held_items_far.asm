@@ -327,10 +327,12 @@ PostMoveHeldItems:
 ; spread passes), if the move did damage and the user is still standing:
 ; - Life Orb: it loses 1/10 of its max HP (at least 1), unless it has Magic Guard;
 ; - Shell Bell: it heals 1/8 of the damage done (at least 1).
+; Before that, the field's colors follow what the move changed (a weather: FadeFieldTint).
 ; Preserves all registers.
 	push hl
 	push de
 	push bc
+	call FadeFieldTint
 	ld hl, wLifeOrbHit
 	ld a, [hl]
 	ld [hl], FALSE

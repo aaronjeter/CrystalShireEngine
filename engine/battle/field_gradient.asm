@@ -14,7 +14,7 @@
 	assert BANK(wFieldGradientState) == BANK(wFieldTint) && BANK(wFieldGradientState) == BANK(wBGPals2)
 
 LoadFieldGradient::
-; a = TERRAIN_* (0: none): its gradient and tint, shown from the next palette update, and the
+; a = FIELD_SCENE_*: its gradient and tint, shown from the next palette update, and the
 ; interrupt running.
 	ld hl, FieldGradients
 	ld bc, FIELD_GRADIENT_BANDS * FIELD_GRADIENT_ENTRY_SIZE
@@ -289,7 +289,7 @@ FieldGradient_ReleaseLCD:
 	ret
 
 FadeFieldGradient::
-; a = TERRAIN_* (0: none) or FIELD_GRADIENT_WHITE: the gradient's colors fade to that one's (to
+; a = FIELD_SCENE_* or FIELD_GRADIENT_WHITE: the gradient's colors fade to that one's (to
 ; white: it stays on, white, for the caller to turn off), in FIELD_GRADIENT_FADE_STEPS steps of
 ; FIELD_GRADIENT_FADE_FRAMES frames. The bands' colors of each step are in wFieldGradientFade,
 ; which is the gradient's table while it fades.
@@ -1031,35 +1031,64 @@ FieldTintRestore::
 	ld d, [hl]
 	jr FieldGradient_SetBufferColor
 
-MACRO field_gradient
-; top r, g, b; bottom r, g, b; the text box's r, g, b.
-; The bands' colors: the top color for the bands of the first 16 lines (VBlank can run on into
-; the first lines of the frame, so the first change is at line 15), a blend down to the bottom
-; color at the field's last band, then the text box's color.
+MACRO field_scene
+; The text box's r, g, b, then stops from the top down: line, r, g, b, ...
+; The field's bands (lines 0 to 95) blend from each stop's color to the next one's; above the
+; first stop and below the last, that stop's color. Two stops on neighbouring bands make an
+; edge (a horizon). The bands of the first 16 lines all have line 0's color (VBlank can run on
+; into the first lines of the frame, so the first change is at line 15).
 ; An entry per band (FIELD_GRADIENT_ENTRY_SIZE bytes): its color (FIELD_GRADIENT_SAME_F in the
 ; high byte: the color of the band above), then for the interrupt that writes it, the line of
 ; the next interrupt and that one's entry: the next band with a color of its own, or the first
 ; band (on the last line of the frame, for the next frame).
-	assert HIGH(palred (\1) + palgreen (\2) + palblue (\3)) != 0, "wFieldTint's high byte must not be 0"
+	DEF text_r = \1
+	DEF text_g = \2
+	DEF text_b = \3
+	shift 3
+	assert _NARG % 4 == 0 && _NARG > 0
+	DEF stops = 0
+	rept _NARG / 4
+		assert (\1) % FIELD_GRADIENT_LINES == 0
+		DEF stop_line_{d:stops} = \1
+		DEF stop_r_{d:stops} = \2
+		DEF stop_g_{d:stops} = \3
+		DEF stop_b_{d:stops} = \4
+		DEF stops += 1
+		shift 4
+	endr
 	for band, FIELD_GRADIENT_BANDS
-		if band < FIELD_GRADIENT_TOP_BANDS
-			DEF band_r = \1
-			DEF band_g = \2
-			DEF band_b = \3
-		elif band < FIELD_GRADIENT_FIELD_BANDS
-			DEF blend_n = FIELD_GRADIENT_FIELD_BANDS - FIELD_GRADIENT_TOP_BANDS
-			DEF blend_b = band - (FIELD_GRADIENT_TOP_BANDS - 1)
-			DEF blend_a = blend_n - blend_b
-			DEF band_r = ((\1) * blend_a + (\4) * blend_b + blend_n / 2) / blend_n
-			DEF band_g = ((\2) * blend_a + (\5) * blend_b + blend_n / 2) / blend_n
-			DEF band_b = ((\3) * blend_a + (\6) * blend_b + blend_n / 2) / blend_n
+		if band >= FIELD_GRADIENT_FIELD_BANDS
+			DEF band_r = text_r
+			DEF band_g = text_g
+			DEF band_b = text_b
 		else
-			DEF band_r = \7
-			DEF band_g = \8
-			DEF band_b = \9
+			DEF band_line = 0
+			if band >= FIELD_GRADIENT_TOP_BANDS
+				DEF band_line = band * FIELD_GRADIENT_LINES
+			endc
+			DEF stop_a = 0
+			for st, stops
+				if stop_line_{d:st} <= band_line
+					DEF stop_a = st
+				endc
+			endr
+			DEF stop_b = stop_a + 1
+			if stop_b == stops || band_line <= stop_line_{d:stop_a}
+				DEF band_r = stop_r_{d:stop_a}
+				DEF band_g = stop_g_{d:stop_a}
+				DEF band_b = stop_b_{d:stop_a}
+			else
+				DEF blend_n = stop_line_{d:stop_b} - stop_line_{d:stop_a}
+				DEF blend_b = band_line - stop_line_{d:stop_a}
+				DEF blend_a = blend_n - blend_b
+				DEF band_r = (stop_r_{d:stop_a} * blend_a + stop_r_{d:stop_b} * blend_b + blend_n / 2) / blend_n
+				DEF band_g = (stop_g_{d:stop_a} * blend_a + stop_g_{d:stop_b} * blend_b + blend_n / 2) / blend_n
+				DEF band_b = (stop_b_{d:stop_a} * blend_a + stop_b_{d:stop_b} * blend_b + blend_n / 2) / blend_n
+			endc
 		endc
 		DEF band_color_{d:band} = palred band_r + palgreen band_g + palblue band_b
 	endr
+	assert HIGH(band_color_0) != 0, "wFieldTint's high byte must not be 0"
 	REDEF gradient_start EQUS ".gradient\@"
 {gradient_start}:
 	DEF band_above = 0
@@ -1089,11 +1118,29 @@ ENDM
 
 
 FieldGradients:
-; entries correspond to TERRAIN_* constants (0: no terrain)
+; entries correspond to FIELD_SCENE_* constants
 	table_width FIELD_GRADIENT_BANDS * FIELD_GRADIENT_ENTRY_SIZE
-	field_gradient 21, 27, 31,  31, 31, 28,  31, 31, 28 ; no terrain
-	field_gradient 31, 31, 23,  31, 31, 29,  31, 31, 29 ; TERRAIN_ELECTRIC
-	field_gradient 26, 31, 25,  30, 31, 29,  30, 31, 29 ; TERRAIN_GRASSY
-	field_gradient 31, 27, 30,  31, 30, 31,  31, 30, 31 ; TERRAIN_MISTY
-	field_gradient 28, 26, 31,  30, 30, 31,  30, 30, 31 ; TERRAIN_PSYCHIC
-	assert_table_length NUM_TERRAINS + 1
+	; a sky down to a horizon at line 48, the ground below it
+	field_scene 31, 31, 29,  12, 23, 26, 31,  44, 31, 28, 25,  48, 22, 27, 18,  92, 28, 30, 23 ; FIELD_SCENE_MORN
+	field_scene 31, 31, 29,  12, 19, 26, 31,  44, 26, 30, 31,  48, 21, 27, 17,  92, 27, 31, 22 ; FIELD_SCENE_DAY
+	field_scene 28, 29, 31,  12,  7,  9, 17,  40, 12, 14, 22,  44, 15, 17, 24,  48,  9, 12, 13,  92, 12, 15, 15 ; FIELD_SCENE_NITE
+	field_scene 31, 30, 27,  12, 15, 15, 24,  28, 22, 17, 22,  32, 24, 18, 21,  44, 30, 23, 16,  48, 18, 16, 14,  92, 23, 20, 16 ; FIELD_SCENE_EVE
+	; a wall and a floor
+	field_scene 31, 31, 29,  12, 29, 28, 25,  56, 31, 30, 27,  60, 24, 22, 19,  92, 28, 26, 23 ; FIELD_SCENE_BUILDING
+	field_scene 30, 30, 29,  12, 14, 13, 15,  52, 20, 19, 20,  56, 17, 15, 14,  92, 23, 21, 19 ; FIELD_SCENE_CAVE
+	field_scene 30, 31, 28,  12, 13, 20, 14,  44, 20, 26, 18,  48, 16, 22, 12,  92, 24, 29, 19 ; FIELD_SCENE_FOREST
+	; a sky, then water in stripes of two bands
+	field_scene 31, 31, 31,  12, 20, 27, 31,  44, 27, 31, 31,  48, 12, 20, 29,  52, 12, 20, 29, \
+		56, 14, 22, 30,  60, 14, 22, 30,  64, 13, 21, 29,  68, 13, 21, 29,  72, 15, 23, 30,  76, 15, 23, 30, \
+		80, 14, 22, 30,  84, 14, 22, 30,  88, 17, 25, 31,  92, 17, 25, 31 ; FIELD_SCENE_WATER
+	field_scene 29, 30, 31,  12, 14, 16, 21,  44, 20, 22, 26,  48, 15, 19, 17,  92, 21, 24, 22 ; FIELD_SCENE_RAIN
+	field_scene 31, 31, 28,  12, 22, 28, 31,  40, 31, 30, 22,  44, 31, 31, 25,  48, 25, 28, 15,  92, 30, 31, 22 ; FIELD_SCENE_SUN
+	field_scene 31, 30, 27,  12, 24, 20, 14,  44, 29, 25, 18,  48, 22, 18, 12,  92, 28, 24, 17 ; FIELD_SCENE_SANDSTORM
+	field_scene 31, 31, 31,  12, 22, 25, 30,  44, 28, 30, 31,  48, 26, 28, 30,  92, 31, 31, 31 ; FIELD_SCENE_SNOW
+	; one blend down the field
+	field_scene 31, 31, 29,  12, 31, 31, 23,  92, 31, 31, 29 ; FIELD_SCENE_ELECTRIC
+	field_scene 30, 31, 29,  12, 26, 31, 25,  92, 30, 31, 29 ; FIELD_SCENE_GRASSY
+	field_scene 31, 30, 31,  12, 31, 27, 30,  92, 31, 30, 31 ; FIELD_SCENE_MISTY
+	field_scene 30, 30, 31,  12, 28, 26, 31,  92, 30, 30, 31 ; FIELD_SCENE_PSYCHIC
+	assert_table_length NUM_FIELD_SCENES
+.end

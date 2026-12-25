@@ -107,15 +107,98 @@ SetFieldTintForLayout::
 	assert BANK(wBattleTerrain) == BANK(wBattleMode)
 
 SetFieldTint:
-; The tint and the gradient of the terrain that is up (none: the plain field's), shown from the
-; next palette update.
-	ld a, [wBattleTerrain]
+; The tint and the gradient of the field's look (FieldScene), shown from the next palette
+; update.
+	call FieldScene
 	farjp LoadFieldGradient
 
-FadeFieldTint:
-; The field's colors fade to those of the terrain that is up (none: the plain field's).
-	ld a, [wBattleTerrain]
+FadeFieldTint::
+; The field's colors fade to those of its look now (FieldScene); nothing if they are up
+; already. Called wherever the look can have changed: a terrain or a weather started or ended.
+	call FieldScene
 	farjp FadeFieldGradient
+
+FieldScene:
+; a = FIELD_SCENE_*, the field's look: the terrain's if one is up, else the weather's, else the
+; place's (water, forest, cave, building), else the time of day's.
+	ld a, [wBattleTerrain]
+	and a
+	jr z, FieldSceneNoTerrain
+	assert TERRAIN_GRASSY - TERRAIN_ELECTRIC == FIELD_SCENE_GRASSY - FIELD_SCENE_ELECTRIC
+	assert TERRAIN_PSYCHIC - TERRAIN_ELECTRIC == FIELD_SCENE_PSYCHIC - FIELD_SCENE_ELECTRIC
+	add FIELD_SCENE_ELECTRIC - TERRAIN_ELECTRIC
+	ret
+
+FieldSceneNoTerrain:
+; The same without the terrain.
+	ld a, [wBattleWeather]
+	and a
+	jr z, .place
+	cp WEATHER_SNOW + 1
+	jr nc, .place
+	assert WEATHER_SUN - WEATHER_RAIN == FIELD_SCENE_SUN - FIELD_SCENE_RAIN
+	assert WEATHER_SNOW - WEATHER_RAIN == FIELD_SCENE_SNOW - FIELD_SCENE_RAIN
+	add FIELD_SCENE_RAIN - WEATHER_RAIN
+	ret
+
+.place
+	ld a, [wBattleType]
+	cp BATTLETYPE_FISH
+	jr z, .water
+	ld a, [wPlayerState]
+	cp PLAYER_SURF
+	jr z, .water
+	cp PLAYER_SURF_PIKA
+	jr z, .water
+	ld a, [wMapTileset]
+	ld hl, .Tilesets
+.tileset
+	bit 7, [hl]
+	jr nz, .environment
+	cp [hl]
+	inc hl
+	jr z, .got_tileset
+	inc hl
+	jr .tileset
+
+.got_tileset
+	ld a, [hl]
+	ret
+
+.environment
+	ld a, [wEnvironment]
+	cp CAVE
+	jr z, .cave
+	cp TOWN
+	jr z, .time
+	cp ROUTE
+	jr z, .time
+	ld a, FIELD_SCENE_BUILDING
+	ret
+
+.cave
+	ld a, FIELD_SCENE_CAVE
+	ret
+
+.water
+	ld a, FIELD_SCENE_WATER
+	ret
+
+.time
+	ld a, [wTimeOfDay]
+	and %11
+	assert MORN_F == FIELD_SCENE_MORN && DAY_F == FIELD_SCENE_DAY
+	assert NITE_F == FIELD_SCENE_NITE && EVE_F == FIELD_SCENE_EVE
+	ret
+
+.Tilesets:
+; tileset, FIELD_SCENE_*: these come before the map's environment
+	db TILESET_FOREST,       FIELD_SCENE_FOREST
+	db TILESET_HOENN_JUNGLE, FIELD_SCENE_FOREST
+	db TILESET_CAVE,         FIELD_SCENE_CAVE
+	db TILESET_DARK_CAVE,    FIELD_SCENE_CAVE
+	db TILESET_ICE_PATH,     FIELD_SCENE_CAVE
+	db -1
 
 WriteFieldTint:
 ; wFieldTint = de, shown from the next palette update.
@@ -249,8 +332,8 @@ HandleTerrainCount:
 	ret
 
 .ended
-	; the field's colors fade back to the plain field's, then the text
-	xor a
+	; the field's colors fade to those of its look without the terrain, then the text
+	call FieldSceneNoTerrain
 	farcall FadeFieldGradient
 	ld hl, .EndTexts
 	call TerrainText

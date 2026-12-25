@@ -1,4 +1,18 @@
 Check_Entrance_Ability:
+; (and the field's colors follow a weather it started or ended: FadeFieldTint)
+	call .Check
+	push af
+	push bc
+	push de
+	push hl
+	farcall FadeFieldTint
+	pop hl
+	pop de
+	pop bc
+	pop af
+	ret
+
+.Check:
 ; Run the entrance effects of the abilities of hBattleTurn's battler (the Pokemon that just
 ; entered), each as [wTempAbility], if it has one.
 ; A handler that does something shows the ability popup (EntranceAbilityPopup); it's
