@@ -266,8 +266,10 @@ DEF NUM_TERRAINS EQU const_value - 1
 DEF TERRAIN_TURNS EQU 5 ; with the turn it starts
 
 ; the battle screen's background gradient (engine/battle/field_gradient.asm)
-DEF FIELD_GRADIENT_LINES EQU 8 ; per band
+DEF FIELD_GRADIENT_LINES EQU 4 ; per band
 DEF FIELD_GRADIENT_BANDS EQU 144 / FIELD_GRADIENT_LINES
+DEF FIELD_GRADIENT_TOP_BANDS   EQU 16 / FIELD_GRADIENT_LINES ; one color (field_gradient)
+DEF FIELD_GRADIENT_FIELD_BANDS EQU 96 / FIELD_GRADIENT_LINES ; the text box starts below them
 DEF FIELD_GRADIENT_SAME_F EQU 7 ; in a band's high byte: the color of the band above
 ; a band's entry
 rsreset
@@ -276,7 +278,6 @@ DEF FIELD_GRADIENT_ENTRY_LINE  rb ; for the interrupt that writes it: the next i
 DEF FIELD_GRADIENT_ENTRY_NEXT  rw ; and that one's entry
 DEF FIELD_GRADIENT_ENTRY_SIZE EQU 8
 ; FadeFieldGradient
-DEF FIELD_GRADIENT_FADE_ENTRY_SIZE EQU FIELD_GRADIENT_ENTRY_NEXT + 2 ; wFieldGradientFade's entries
 DEF FIELD_GRADIENT_FADE_STEPS  EQU 8
 DEF FIELD_GRADIENT_FADE_FRAMES EQU 2 ; per step
 DEF FIELD_GRADIENT_WHITE       EQU $ff ; in place of a TERRAIN_* gradient

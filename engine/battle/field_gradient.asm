@@ -181,15 +181,13 @@ FieldGradient_TakeLCD:
 .visible
 	or FIELD_GRADIENT_LINES - 1
 	ldh [rLYC], a
-	assert FIELD_GRADIENT_LINES == FIELD_GRADIENT_ENTRY_SIZE
 	inc a
-	cp FIELD_GRADIENT_BANDS * FIELD_GRADIENT_ENTRY_SIZE
+	cp SCREEN_HEIGHT_PX
 	jr c, .got_band
 	xor a
 .got_band
 	push de
-	call FieldGradient_Entry
-	call FieldGradient_CopyEntry
+	call FieldGradient_LoadEntry
 	pop de
 ; if that line has begun (or the screen is past it by now), its interrupt may not come by
 ; itself: it is asked for (late, if the line is over)
@@ -206,31 +204,29 @@ FieldGradient_TakeLCD:
 	set LCD_STAT, [hl]
 	ret
 
-FieldGradient_Entry:
-; hl = the entry at offset a in the gradient (a band's first line: its entry).
+FieldGradient_Color:
+; hl = where the color is of the band that starts on line a: in its entry of the gradient's
+; table, or in wFieldGradientFade (a color per band) while that is the table.
 ; Preserves bc and de.
 	ld hl, wFieldGradientTable + 1
 	bit 7, [hl]
 	jr nz, .fade
 	dec hl
-	add [hl]
-	inc hl
+	push de
+	ld e, a
+	ld d, 0
+	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ret nc
-	inc h
+	assert FIELD_GRADIENT_ENTRY_SIZE == FIELD_GRADIENT_LINES * 2
+	add hl, de
+	add hl, de
+	pop de
 	ret
 
 .fade
-; the table is wFieldGradientFade (in RAM): FIELD_GRADIENT_FADE_ENTRY_SIZE bytes per band
-	assert FIELD_GRADIENT_LINES == 8 && FIELD_GRADIENT_FADE_ENTRY_SIZE == 5
+	assert FIELD_GRADIENT_LINES == 2 * 2
 	rrca
-	rrca
-	rrca
-	ld l, a
-	add a
-	add a
-	add l
 	add LOW(wFieldGradientFade)
 	ld l, a
 	ld h, HIGH(wFieldGradientFade)
@@ -238,8 +234,35 @@ FieldGradient_Entry:
 	inc h
 	ret
 
+FieldGradient_LoadEntry:
+; wFieldGradientEntry = the entry of the band that starts on line a: the next interrupt's.
+; Preserves bc.
+	ld d, a
+	call FieldGradient_Color
+	bit 7, h
+	jr z, FieldGradient_CopyEntry
+; wFieldGradientFade has the colors only: every band's interrupt is followed by the next
+; band's, on the band's last line (after the last band: the first, for the next frame)
+	ld a, [hli]
+	ld [wFieldGradientEntry + FIELD_GRADIENT_ENTRY_COLOR], a
+	ld a, [hli]
+	ld [wFieldGradientEntry + FIELD_GRADIENT_ENTRY_COLOR + 1], a
+	ld a, d
+	add FIELD_GRADIENT_LINES - 1
+	ld [wFieldGradientEntry + FIELD_GRADIENT_ENTRY_LINE], a
+	ld a, l
+	cp LOW(wFieldGradientFadeEnd)
+	jr nz, .got_next
+	ld hl, wFieldGradientFade
+.got_next
+	ld a, l
+	ld [wFieldGradientEntry + FIELD_GRADIENT_ENTRY_NEXT], a
+	ld a, h
+	ld [wFieldGradientEntry + FIELD_GRADIENT_ENTRY_NEXT + 1], a
+	ret
+
 FieldGradient_CopyEntry:
-; wFieldGradientEntry = the entry at hl: the next interrupt's. Preserves bc.
+; wFieldGradientEntry = the entry at hl (in a table of entries). Preserves bc.
 	ld de, wFieldGradientEntry
 	assert HIGH(wFieldGradientEntry) == HIGH(wFieldGradientEntry + FIELD_GRADIENT_ENTRY_NEXT + 1)
 rept FIELD_GRADIENT_ENTRY_NEXT + 1
@@ -341,31 +364,6 @@ FadeFieldGradient::
 	cp c
 	jr z, .same
 .fade
-; each band's entry: the next interrupt is on the band's last line, for the band below it (the
-; last band's: for the first band, in the next frame)
-	ld hl, wFieldGradientFade
-	ld c, FIELD_GRADIENT_LINES - 1
-.entry
-	inc hl
-	inc hl
-	assert FIELD_GRADIENT_ENTRY_LINE == 2 && FIELD_GRADIENT_ENTRY_NEXT == 3
-	ld a, c
-	ld [hli], a
-	add FIELD_GRADIENT_LINES
-	ld c, a
-	ld a, l
-	add FIELD_GRADIENT_FADE_ENTRY_SIZE - FIELD_GRADIENT_ENTRY_NEXT
-	ld [hli], a
-	ld a, h
-	adc 0
-	ld [hli], a
-	ld a, c
-	cp FIELD_GRADIENT_BANDS * FIELD_GRADIENT_LINES
-	jr c, .entry
-	dec hl
-	ld a, HIGH(wFieldGradientFade)
-	ld [hld], a
-	ld [hl], LOW(wFieldGradientFade)
 	xor a
 	call .Step
 	ld hl, wFieldGradientFade
@@ -474,10 +472,9 @@ endr
 	ld a, l
 	cp LOW(wFieldGradientFade + 1)
 	call z, .Tint
-	ld bc, FIELD_GRADIENT_FADE_ENTRY_SIZE - 1
-	add hl, bc
+	inc hl
 	ld a, l
-	cp LOW(wFieldGradientFade + FIELD_GRADIENT_BANDS * FIELD_GRADIENT_FADE_ENTRY_SIZE)
+	cp LOW(wFieldGradientFadeEnd)
 	jr nz, .band
 	pop af
 	ldh [rSVBK], a
@@ -602,10 +599,8 @@ FieldGradient_SetTable:
 	jr c, .visible
 	xor a
 .visible
-	and %11111000
-	assert FIELD_GRADIENT_LINES == FIELD_GRADIENT_ENTRY_SIZE
-	call FieldGradient_Entry
-	call FieldGradient_CopyEntry
+	and LOW(-FIELD_GRADIENT_LINES)
+	call FieldGradient_LoadEntry
 	ei
 	ret
 
@@ -717,6 +712,8 @@ _LCDFieldGradient::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	bit 7, h
+	jr nz, .fade_next
 	ld de, wFieldGradientEntry
 rept FIELD_GRADIENT_ENTRY_NEXT + 1
 	ld a, [hli]
@@ -755,6 +752,36 @@ endr
 	ldh [c], a
 	jr .done
 
+.fade_next
+; hl = the next band's color in wFieldGradientFade (FieldGradient_LoadEntry): its interrupt is
+; FIELD_GRADIENT_LINES lines after this one
+	ld de, wFieldGradientEntry
+	ld a, [hli]
+	ld [de], a
+	inc e
+	ld a, [hli]
+	ld [de], a
+	inc e
+	ldh a, [rLYC]
+	add FIELD_GRADIENT_LINES
+	cp SCREEN_HEIGHT_PX
+	jr c, .got_fade_line
+	ld a, FIELD_GRADIENT_LINES - 1
+.got_fade_line
+	ld [de], a
+	inc e
+	ld a, l
+	cp LOW(wFieldGradientFadeEnd)
+	jr nz, .got_fade_next
+	ld hl, wFieldGradientFade
+.got_fade_next
+	ld a, l
+	ld [de], a
+	inc e
+	ld a, h
+	ld [de], a
+	jr .return
+
 .late
 ; The next line a write can color: the line below rLY, or the one after it once this line's
 ; HBlank has begun. It gets its band's color, a line late at most, and the interrupts go on
@@ -770,10 +797,8 @@ endr
 	jr c, .visible
 	xor a ; the first band, for the next frame
 .visible
-	and %11111000
-	assert FIELD_GRADIENT_LINES == FIELD_GRADIENT_ENTRY_SIZE
-	call FieldGradient_Entry
-	call FieldGradient_CopyEntry
+	and LOW(-FIELD_GRADIENT_LINES)
+	call FieldGradient_LoadEntry
 	ld hl, wFieldGradientEntry
 	ld a, [hli]
 	ld e, a
@@ -969,9 +994,8 @@ FieldTintPass::
 	ldh a, [rLY]
 	cp SCREEN_HEIGHT_PX
 	ret nc
-	assert FIELD_GRADIENT_LINES == FIELD_GRADIENT_ENTRY_SIZE
-	and %11111000
-	call FieldGradient_Entry
+	and LOW(-FIELD_GRADIENT_LINES)
+	call FieldGradient_Color
 	ld a, [hli]
 	ld e, a
 	ld d, [hl]
@@ -1009,22 +1033,22 @@ FieldTintRestore::
 
 MACRO field_gradient
 ; top r, g, b; bottom r, g, b; the text box's r, g, b.
-; The bands' colors: the top color for the first two bands (VBlank can run on into the first
-; lines of the frame, so the first change is at line 15), a blend down to the bottom color at
-; the field's last band, then the text box's color.
+; The bands' colors: the top color for the bands of the first 16 lines (VBlank can run on into
+; the first lines of the frame, so the first change is at line 15), a blend down to the bottom
+; color at the field's last band, then the text box's color.
 ; An entry per band (FIELD_GRADIENT_ENTRY_SIZE bytes): its color (FIELD_GRADIENT_SAME_F in the
 ; high byte: the color of the band above), then for the interrupt that writes it, the line of
 ; the next interrupt and that one's entry: the next band with a color of its own, or the first
 ; band (on the last line of the frame, for the next frame).
 	assert HIGH(palred (\1) + palgreen (\2) + palblue (\3)) != 0, "wFieldTint's high byte must not be 0"
 	for band, FIELD_GRADIENT_BANDS
-		if band < 2
+		if band < FIELD_GRADIENT_TOP_BANDS
 			DEF band_r = \1
 			DEF band_g = \2
 			DEF band_b = \3
 		elif band < FIELD_GRADIENT_FIELD_BANDS
-			DEF blend_n = FIELD_GRADIENT_FIELD_BANDS - 2
-			DEF blend_b = band - 1
+			DEF blend_n = FIELD_GRADIENT_FIELD_BANDS - FIELD_GRADIENT_TOP_BANDS
+			DEF blend_b = band - (FIELD_GRADIENT_TOP_BANDS - 1)
 			DEF blend_a = blend_n - blend_b
 			DEF band_r = ((\1) * blend_a + (\4) * blend_b + blend_n / 2) / blend_n
 			DEF band_g = ((\2) * blend_a + (\5) * blend_b + blend_n / 2) / blend_n
@@ -1063,7 +1087,6 @@ MACRO field_gradient
 	endr
 ENDM
 
-DEF FIELD_GRADIENT_FIELD_BANDS EQU 12 ; the text box starts below them
 
 FieldGradients:
 ; entries correspond to TERRAIN_* constants (0: no terrain)

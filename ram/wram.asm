@@ -2999,7 +2999,8 @@ ENDU
 SECTION "Field Gradient Fade", WRAMX, BANK[5]
 ; FadeFieldGradient (engine/battle/field_gradient.asm). Only while it runs: battle animations
 ; may clear this.
-wFieldGradientFade:: ds FIELD_GRADIENT_BANDS * FIELD_GRADIENT_FADE_ENTRY_SIZE ; the gradient's table while it fades
+wFieldGradientFade:: ds FIELD_GRADIENT_BANDS * 2 ; the gradient's table while it fades: a color per band
+wFieldGradientFadeEnd::
 wFieldGradientFadeFrom:: dw ; the old gradient's table
 wFieldGradientFadeTo:: dw ; the new one's (0: white)
 wFieldGradientFadeFromBand:: dw ; the entry of the band being blended, in each
