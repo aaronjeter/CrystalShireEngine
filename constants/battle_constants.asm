@@ -269,14 +269,14 @@ DEF TERRAIN_TURNS EQU 5 ; with the turn it starts
 DEF FIELD_GRADIENT_LINES EQU 4 ; per band
 DEF FIELD_GRADIENT_BANDS EQU 144 / FIELD_GRADIENT_LINES
 DEF FIELD_GRADIENT_TOP_BANDS   EQU 16 / FIELD_GRADIENT_LINES ; one color (field_gradient)
-DEF FIELD_GRADIENT_FIELD_BANDS EQU 96 / FIELD_GRADIENT_LINES ; the text box starts below them
 DEF FIELD_GRADIENT_SAME_F EQU 7 ; in a band's high byte: the color of the band above
 ; a band's entry
 rsreset
 DEF FIELD_GRADIENT_ENTRY_COLOR rw ; FIELD_GRADIENT_SAME_F in the high byte: the color of the band above
 DEF FIELD_GRADIENT_ENTRY_LINE  rb ; for the interrupt that writes it: the next interrupt's line
-DEF FIELD_GRADIENT_ENTRY_NEXT  rw ; and that one's entry
-DEF FIELD_GRADIENT_ENTRY_SIZE EQU 8
+DEF FIELD_GRADIENT_ENTRY_NEXT  rw ; and that one's entry: its address (wFieldGradientEntry); in a table,
+                                  ; one byte, its offset in the table
+DEF FIELD_GRADIENT_ENTRY_SIZE EQU 4 ; in a table
 ; FieldGradients indexes (engine/battle/field_gradient.asm): the field's looks. FieldScene
 ; (engine/battle/terrain.asm) picks one.
 	const_def
@@ -297,6 +297,19 @@ DEF FIELD_GRADIENT_ENTRY_SIZE EQU 8
 	const FIELD_SCENE_MISTY
 	const FIELD_SCENE_PSYCHIC
 DEF NUM_FIELD_SCENES EQU const_value
+; more tables, which a look changes to and back by itself (FieldSwaps)
+	const FIELD_TABLE_WATER_2
+	const FIELD_TABLE_RAIN_FLASH
+	const FIELD_TABLE_ELECTRIC_2
+DEF NUM_FIELD_TABLES EQU const_value
+; FieldGradients has every table once per layout of the battle screen (FieldSceneLayout,
+; engine/battle/terrain.asm): a table's index is FIELD_LAYOUT_* * NUM_FIELD_TABLES + FIELD_SCENE_*
+	const_def
+	const FIELD_LAYOUT_SINGLES
+	const FIELD_LAYOUT_DOUBLES
+	const FIELD_LAYOUT_TRIPLES
+DEF NUM_FIELD_LAYOUTS EQU const_value
+DEF FIELD_LAYOUT_RAID EQU FIELD_LAYOUT_DOUBLES
 
 ; FadeFieldGradient
 DEF FIELD_GRADIENT_FADE_STEPS  EQU 8

@@ -3038,6 +3038,9 @@ wFieldGradientPals:: ds 8 ; those palettes' rBGPI values (the first again in the
 wFieldGradientEntry:: ds FIELD_GRADIENT_ENTRY_NEXT + 2 ; the entry of the next interrupt (_LCDFieldGradient)
 wFieldGradientSP:: dw ; the stack pointer while it reads wFieldGradientPals
 wFieldGradientMidFrame:: db ; wBGPals2 has a band's color in the tint's place for an update in mid-frame
+wFieldScene:: db ; the FieldGradients index of the look that is up, or being faded to (FIELD_GRADIENT_WHITE: none)
+wFieldSwapFrames:: db ; frames until the look's next table (FieldSwaps); 0: it has no other table, or they are stopped
+wFieldSwapStep:: dw ; that step, in the look's FieldSwaps list
 	assert wFieldGradientTable > wBattleAnimEnd ; (battle animations clear everything from wLYOverrides to there)
 
 ; the entry hazards on the player's side and the enemy's (HAZARD_*; ReadSideHazards)

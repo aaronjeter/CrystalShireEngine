@@ -570,7 +570,14 @@ class Picker:
             g.press('A', after=40)
             g.press('A', after=60)
             self.seen.append(g.screen_text())
-            g.press('A', after=40)
+            # the refusal's text goes on by itself or waits for a press: a press that finds the
+            # list again opens the item's menu, which B closes
+            if 'Quit' not in g.screen_text():
+                g.press('A', after=40)
+            for _ in range(3):
+                if 'Quit' not in g.screen_text():
+                    break
+                g.press('B', after=40)
             self.refused = bool(g.rd('wRaidFlags') & 1 << 5)
             g.press('R', after=60)
             self.pack()  # (at once: the battle's loop presses B)

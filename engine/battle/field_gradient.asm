@@ -14,17 +14,46 @@
 	assert BANK(wFieldGradientState) == BANK(wFieldTint) && BANK(wFieldGradientState) == BANK(wBGPals2)
 
 LoadFieldGradient::
-; a = FIELD_SCENE_*: its gradient and tint, shown from the next palette update, and the
+; a = a FieldGradients index (FieldScene): its gradient and tint, shown from the next palette update, and the
 ; interrupt running.
+	ld e, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wFieldGradientState)
+	ldh [rSVBK], a
+	; the look that is up already stays as it is, with the table it has reached
+	ld a, [wFieldGradientState]
+	and a
+	jr z, .load
+	ld a, [wFieldScene]
+	cp e
+	jr nz, .load
+	ld hl, wFieldGradientTable
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	bit 7, h
+	jr nz, .load
+	ld a, [hli]
+	ld c, a
+	ld b, [hl]
+	ld hl, wFieldTint + 1
+	ld [hl], 0 ; (off while it changes)
+	dec hl
+	ld [hl], c
+	inc hl
+	ld [hl], b
+	jr .up
+.load
+	xor a
+	ld [wFieldSwapFrames], a ; (no change of table by itself meanwhile)
+	ld a, e
+	ld [wFieldScene], a
 	ld hl, FieldGradients
 	ld bc, FIELD_GRADIENT_BANDS * FIELD_GRADIENT_ENTRY_SIZE
 	rst AddNTimes
 	ld d, h
 	ld e, l
-	ldh a, [rSVBK]
-	push af
-	ld a, BANK(wFieldGradientState)
-	ldh [rSVBK], a
 	ld hl, wFieldTint + 1
 	ld [hl], 0 ; (off while it changes)
 	ld a, e
@@ -51,8 +80,44 @@ LoadFieldGradient::
 	ld l, a
 	call FieldGradient_SetTable
 .done
+	ld a, [wFieldScene]
+	call FieldGradient_StartSwaps
+.up
 	pop af
 	ldh [rSVBK], a
+	ret
+
+FieldGradient_StartSwaps:
+; a = a FieldGradients index, whose table is up: its look's other tables (FieldSwaps) take
+; turns with it from now on, if it has any. The gradient's WRAM bank is selected.
+	ld hl, wFieldSwapFrames
+	ld [hl], 0
+.layout
+	sub NUM_FIELD_TABLES
+	jr nc, .layout
+	add NUM_FIELD_TABLES
+	cp NUM_FIELD_SCENES
+	ret nc
+	add a
+	add LOW(FieldSwaps)
+	ld l, a
+	adc HIGH(FieldSwaps)
+	sub l
+	ld h, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	or h
+	ret z
+	; (the frames last: _LCDFieldGradient.Swap does nothing without them)
+	ld a, [hli]
+	push af
+	ld a, l
+	ld [wFieldSwapStep], a
+	ld a, h
+	ld [wFieldSwapStep + 1], a
+	pop af
+	ld [wFieldSwapFrames], a
 	ret
 
 FieldGradientOff::
@@ -61,6 +126,8 @@ FieldGradientOff::
 	push af
 	ld a, BANK(wFieldGradientState)
 	ldh [rSVBK], a
+	xor a
+	ld [wFieldSwapFrames], a
 	ld hl, wFieldGradientState
 	ld a, [hl]
 	ld [hl], FIELD_GRADIENT_OFF
@@ -218,8 +285,7 @@ FieldGradient_Color:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	assert FIELD_GRADIENT_ENTRY_SIZE == FIELD_GRADIENT_LINES * 2
-	add hl, de
+	assert FIELD_GRADIENT_ENTRY_SIZE == FIELD_GRADIENT_LINES
 	add hl, de
 	pop de
 	ret
@@ -262,15 +328,24 @@ FieldGradient_LoadEntry:
 	ret
 
 FieldGradient_CopyEntry:
-; wFieldGradientEntry = the entry at hl (in a table of entries). Preserves bc.
+; wFieldGradientEntry = the entry at hl, in the gradient's table (wFieldGradientTable) of
+; entries: its color and line, and the address of the entry it names. Preserves bc.
 	ld de, wFieldGradientEntry
 	assert HIGH(wFieldGradientEntry) == HIGH(wFieldGradientEntry + FIELD_GRADIENT_ENTRY_NEXT + 1)
-rept FIELD_GRADIENT_ENTRY_NEXT + 1
+	assert FIELD_GRADIENT_ENTRY_NEXT == 3
+rept 3
 	ld a, [hli]
 	ld [de], a
 	inc e
 endr
 	ld a, [hl]
+	ld hl, wFieldGradientTable
+	add [hl]
+	ld [de], a
+	inc e
+	inc hl
+	ld a, [hl]
+	adc 0
 	ld [de], a
 	ret
 
@@ -289,7 +364,7 @@ FieldGradient_ReleaseLCD:
 	ret
 
 FadeFieldGradient::
-; a = FIELD_SCENE_* or FIELD_GRADIENT_WHITE: the gradient's colors fade to that one's (to
+; a = a FieldGradients index (FieldScene) or FIELD_GRADIENT_WHITE: the gradient's colors fade to that one's (to
 ; white: it stays on, white, for the caller to turn off), in FIELD_GRADIENT_FADE_STEPS steps of
 ; FIELD_GRADIENT_FADE_FRAMES frames. The bands' colors of each step are in wFieldGradientFade,
 ; which is the gradient's table while it fades.
@@ -319,7 +394,11 @@ FadeFieldGradient::
 	ld l, a
 	ld a, h
 	and a
-	call nz, FieldGradient_SetTable
+	jr z, .faded
+	call FieldGradient_SetTable
+	ld a, [wFieldScene]
+	call FieldGradient_StartSwaps
+.faded
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -338,6 +417,14 @@ FadeFieldGradient::
 	ld a, [wFieldGradientShow]
 	and a
 	jr z, .no_fade
+	; the look that is up already: nothing to do
+	ld hl, wFieldScene
+	ld a, e
+	cp [hl]
+	jr z, .same
+	ld [hl], e
+	xor a
+	ld [wFieldSwapFrames], a ; (the table it fades from stays as it is)
 	ld hl, 0
 	ld a, e
 	cp FIELD_GRADIENT_WHITE
@@ -354,16 +441,8 @@ FadeFieldGradient::
 	ld hl, wFieldGradientTable
 	ld a, [hli]
 	ld [wFieldGradientFadeFrom], a
-	ld c, a
 	ld a, [hl]
 	ld [wFieldGradientFadeFrom + 1], a
-	; the same table: nothing to do
-	cp d
-	jr nz, .fade
-	ld a, [wFieldGradientFadeTo]
-	cp c
-	jr z, .same
-.fade
 	xor a
 	call .Step
 	ld hl, wFieldGradientFade
@@ -714,13 +793,25 @@ _LCDFieldGradient::
 	ld l, a
 	bit 7, h
 	jr nz, .fade_next
+	; once a frame (the next interrupt is the frame's last, for the first band: hl)
+	ldh a, [rLYC]
+	cp SCREEN_HEIGHT_PX - 1
+	call z, .Swap
 	ld de, wFieldGradientEntry
-rept FIELD_GRADIENT_ENTRY_NEXT + 1
+	assert FIELD_GRADIENT_ENTRY_NEXT == 3
+rept 3
 	ld a, [hli]
 	ld [de], a
 	inc e
 endr
 	ld a, [hl]
+	ld hl, wFieldGradientTable
+	add [hl]
+	ld [de], a
+	inc e
+	inc hl
+	ld a, [hl]
+	adc 0
 	ld [de], a
 .return
 	pop af
@@ -737,7 +828,7 @@ endr
 	ld a, b
 	ldh [c], a
 	field_gradient_write
-	jr .wrote
+	jmp .wrote
 
 .no_color
 ; nothing but the effect's write, if one runs
@@ -902,6 +993,53 @@ endr
 	ldh [rSVBK], a
 	jmp .done
 
+.Swap:
+; hl = the gradient's table. When wFieldSwapFrames runs out, the next frame is drawn from the
+; look's next table (wFieldSwapStep, in FieldSwaps): hl = that one. Its first band has the
+; same color, so wFieldTint stands.
+	ld a, [wFieldSwapFrames]
+	and a
+	ret z
+	dec a
+	ld [wFieldSwapFrames], a
+	ret nz
+	ld a, [wFieldSwapStep]
+	ld e, a
+	ld a, [wFieldSwapStep + 1]
+	ld d, a
+	ld a, [de]
+	inc de
+	add l
+	ld l, a
+	ld a, [de]
+	inc de
+	adc h
+	ld h, a
+	ld a, [de]
+	inc de
+	and a
+	jr nz, .got_step
+	; the list again from its start
+	ld a, [de]
+	ld c, a
+	inc de
+	ld a, [de]
+	ld d, a
+	ld e, c
+	ld a, [de]
+	inc de
+.got_step
+	ld [wFieldSwapFrames], a
+	ld a, e
+	ld [wFieldSwapStep], a
+	ld a, d
+	ld [wFieldSwapStep + 1], a
+	ld a, l
+	ld [wFieldGradientTable], a
+	ld a, h
+	ld [wFieldGradientTable + 1], a
+	ret
+
 FieldTintPass::
 ; ForceUpdateCGBPals, with wFieldTint set and its WRAM bank: the tint takes the place of white
 ; as color 0 of the BG palettes in wBGPals2. Not while every color of every palette is white
@@ -1033,14 +1171,14 @@ FieldTintRestore::
 
 MACRO field_scene
 ; The text box's r, g, b, then stops from the top down: line, r, g, b, ...
-; The field's bands (lines 0 to 95) blend from each stop's color to the next one's; above the
+; The field's bands (the lines above FIELD_BOTTOM) blend from each stop's color to the next one's; above the
 ; first stop and below the last, that stop's color. Two stops on neighbouring bands make an
 ; edge (a horizon). The bands of the first 16 lines all have line 0's color (VBlank can run on
 ; into the first lines of the frame, so the first change is at line 15).
 ; An entry per band (FIELD_GRADIENT_ENTRY_SIZE bytes): its color (FIELD_GRADIENT_SAME_F in the
 ; high byte: the color of the band above), then for the interrupt that writes it, the line of
-; the next interrupt and that one's entry: the next band with a color of its own, or the first
-; band (on the last line of the frame, for the next frame).
+; the next interrupt and that one's entry (its offset in the table): the next band with a color
+; of its own, or the first band (on the last line of the frame, for the next frame).
 	DEF text_r = \1
 	DEF text_g = \2
 	DEF text_b = \3
@@ -1057,7 +1195,7 @@ MACRO field_scene
 		shift 4
 	endr
 	for band, FIELD_GRADIENT_BANDS
-		if band >= FIELD_GRADIENT_FIELD_BANDS
+		if band >= FIELD_BOTTOM / FIELD_GRADIENT_LINES
 			DEF band_r = text_r
 			DEF band_g = text_g
 			DEF band_b = text_b
@@ -1111,36 +1249,129 @@ MACRO field_scene
 		else
 			db next_band * FIELD_GRADIENT_LINES - 1
 		endc
-		dw {gradient_start} + next_band * FIELD_GRADIENT_ENTRY_SIZE
-		ds FIELD_GRADIENT_ENTRY_SIZE - 5, 0
+		db next_band * FIELD_GRADIENT_ENTRY_SIZE
 	endr
 ENDM
 
 
-FieldGradients:
-; entries correspond to FIELD_SCENE_* constants
-	table_width FIELD_GRADIENT_BANDS * FIELD_GRADIENT_ENTRY_SIZE
-	; a sky down to a horizon at line 48, the ground below it
-	field_scene 31, 31, 29,  12, 23, 26, 31,  44, 31, 28, 25,  48, 22, 27, 18,  92, 28, 30, 23 ; FIELD_SCENE_MORN
-	field_scene 31, 31, 29,  12, 19, 26, 31,  44, 26, 30, 31,  48, 21, 27, 17,  92, 27, 31, 22 ; FIELD_SCENE_DAY
-	field_scene 28, 29, 31,  12,  7,  9, 17,  40, 12, 14, 22,  44, 15, 17, 24,  48,  9, 12, 13,  92, 12, 15, 15 ; FIELD_SCENE_NITE
-	field_scene 31, 30, 27,  12, 15, 15, 24,  28, 22, 17, 22,  32, 24, 18, 21,  44, 30, 23, 16,  48, 18, 16, 14,  92, 23, 20, 16 ; FIELD_SCENE_EVE
+MACRO field_table_top
+; (after a field_scene line) \1 = the table's FIELD_SCENE_* or FIELD_TABLE_*: its first band's color is kept
+	DEF field_top_{d:\1} = band_color_0
+ENDM
+
+MACRO field_scenes
+; Every look for a layout of the battle screen: \1 = its horizon's line (FH: the far side's
+; pics stand just below it), \2 = the line its text box starts on (FB). In FIELD_SCENE_*'s order.
+	DEF FH = \1
+	DEF FB = \2
+	REDEF FIELD_BOTTOM = FB
+	; a sky down to the horizon, the ground below it
+	field_scene 31, 31, 29,  12, 23, 26, 31,  FH - 4, 31, 28, 25,  FH, 22, 27, 18,  FB - 4, 28, 30, 23 ; FIELD_SCENE_MORN
+	field_scene 31, 31, 29,  12, 19, 26, 31,  FH - 4, 26, 30, 31,  FH, 21, 27, 17,  FB - 4, 27, 31, 22 ; FIELD_SCENE_DAY
+	field_scene 28, 29, 31,  12,  7,  9, 17,  FH - 8, 12, 14, 22,  FH - 4, 15, 17, 24,  FH,  9, 12, 13,  FB - 4, 12, 15, 15 ; FIELD_SCENE_NITE
+	field_scene 31, 30, 27,  12, 15, 15, 24,  FH - 20, 22, 17, 22,  FH - 16, 24, 18, 21,  FH - 4, 30, 23, 16,  FH, 18, 16, 14,  FB - 4, 23, 20, 16 ; FIELD_SCENE_EVE
 	; a wall and a floor
-	field_scene 31, 31, 29,  12, 29, 28, 25,  56, 31, 30, 27,  60, 24, 22, 19,  92, 28, 26, 23 ; FIELD_SCENE_BUILDING
-	field_scene 30, 30, 29,  12, 14, 13, 15,  52, 20, 19, 20,  56, 17, 15, 14,  92, 23, 21, 19 ; FIELD_SCENE_CAVE
-	field_scene 30, 31, 28,  12, 13, 20, 14,  44, 20, 26, 18,  48, 16, 22, 12,  92, 24, 29, 19 ; FIELD_SCENE_FOREST
+	field_scene 31, 31, 29,  12, 29, 28, 25,  FH + 8, 31, 30, 27,  FH + 12, 24, 22, 19,  FB - 4, 28, 26, 23 ; FIELD_SCENE_BUILDING
+	field_scene 30, 30, 29,  12, 14, 13, 15,  FH + 4, 20, 19, 20,  FH + 8, 17, 15, 14,  FB - 4, 23, 21, 19 ; FIELD_SCENE_CAVE
+	field_scene 30, 31, 28,  12, 13, 20, 14,  FH - 4, 20, 26, 18,  FH, 16, 22, 12,  FB - 4, 24, 29, 19 ; FIELD_SCENE_FOREST
 	; a sky, then water in stripes of two bands
-	field_scene 31, 31, 31,  12, 20, 27, 31,  44, 27, 31, 31,  48, 12, 20, 29,  52, 12, 20, 29, \
-		56, 14, 22, 30,  60, 14, 22, 30,  64, 13, 21, 29,  68, 13, 21, 29,  72, 15, 23, 30,  76, 15, 23, 30, \
-		80, 14, 22, 30,  84, 14, 22, 30,  88, 17, 25, 31,  92, 17, 25, 31 ; FIELD_SCENE_WATER
-	field_scene 29, 30, 31,  12, 14, 16, 21,  44, 20, 22, 26,  48, 15, 19, 17,  92, 21, 24, 22 ; FIELD_SCENE_RAIN
-	field_scene 31, 31, 28,  12, 22, 28, 31,  40, 31, 30, 22,  44, 31, 31, 25,  48, 25, 28, 15,  92, 30, 31, 22 ; FIELD_SCENE_SUN
-	field_scene 31, 30, 27,  12, 24, 20, 14,  44, 29, 25, 18,  48, 22, 18, 12,  92, 28, 24, 17 ; FIELD_SCENE_SANDSTORM
-	field_scene 31, 31, 31,  12, 22, 25, 30,  44, 28, 30, 31,  48, 26, 28, 30,  92, 31, 31, 31 ; FIELD_SCENE_SNOW
+	field_scene 31, 31, 31,  12, 20, 27, 31,  FH - 4, 27, 31, 31,  FH, 12, 20, 29,  FH + 4, 12, 20, 29, \
+		FH + 8, 14, 22, 30,  FH + 12, 14, 22, 30,  FH + 16, 13, 21, 29,  FH + 20, 13, 21, 29, \
+		FH + 24, 15, 23, 30,  FH + 28, 15, 23, 30,  FH + 32, 14, 22, 30,  FH + 36, 14, 22, 30, \
+		FH + 40, 17, 25, 31,  FH + 44, 17, 25, 31,  FH + 48, 15, 23, 30,  FH + 52, 15, 23, 30, \
+		FH + 56, 18, 26, 31,  FH + 60, 18, 26, 31,  FH + 64, 16, 24, 31,  FH + 68, 16, 24, 31 ; FIELD_SCENE_WATER
+	field_table_top FIELD_SCENE_WATER
+	field_scene 29, 30, 31,  12, 14, 16, 21,  FH - 4, 20, 22, 26,  FH, 15, 19, 17,  FB - 4, 21, 24, 22 ; FIELD_SCENE_RAIN
+	field_table_top FIELD_SCENE_RAIN
+	field_scene 31, 31, 28,  12, 22, 28, 31,  FH - 8, 31, 30, 22,  FH - 4, 31, 31, 25,  FH, 25, 28, 15,  FB - 4, 30, 31, 22 ; FIELD_SCENE_SUN
+	field_scene 31, 30, 27,  12, 24, 20, 14,  FH - 4, 29, 25, 18,  FH, 22, 18, 12,  FB - 4, 28, 24, 17 ; FIELD_SCENE_SANDSTORM
+	field_scene 31, 31, 31,  12, 22, 25, 30,  FH - 4, 28, 30, 31,  FH, 26, 28, 30,  FB - 4, 31, 31, 31 ; FIELD_SCENE_SNOW
 	; one blend down the field
-	field_scene 31, 31, 29,  12, 31, 31, 23,  92, 31, 31, 29 ; FIELD_SCENE_ELECTRIC
-	field_scene 30, 31, 29,  12, 26, 31, 25,  92, 30, 31, 29 ; FIELD_SCENE_GRASSY
-	field_scene 31, 30, 31,  12, 31, 27, 30,  92, 31, 30, 31 ; FIELD_SCENE_MISTY
-	field_scene 30, 30, 31,  12, 28, 26, 31,  92, 30, 30, 31 ; FIELD_SCENE_PSYCHIC
-	assert_table_length NUM_FIELD_SCENES
+	field_scene 31, 31, 29,  12, 31, 31, 23,  FB - 4, 31, 31, 29 ; FIELD_SCENE_ELECTRIC
+	field_table_top FIELD_SCENE_ELECTRIC
+	field_scene 30, 31, 29,  12, 26, 31, 25,  FB - 4, 30, 31, 29 ; FIELD_SCENE_GRASSY
+	field_scene 31, 30, 31,  12, 31, 27, 30,  FB - 4, 31, 30, 31 ; FIELD_SCENE_MISTY
+	field_scene 30, 30, 31,  12, 28, 26, 31,  FB - 4, 30, 30, 31 ; FIELD_SCENE_PSYCHIC
+	; The tables looks change to (FieldSwaps), in FIELD_TABLE_*'s order. The first band's color
+	; must be the look's own (_LCDFieldGradient.Swap).
+	; the water's stripes a band lower
+	field_scene 31, 31, 31,  12, 20, 27, 31,  FH - 4, 27, 31, 31,  FH, 16, 24, 31,  FH + 4, 12, 20, 29, \
+		FH + 8, 12, 20, 29,  FH + 12, 14, 22, 30,  FH + 16, 14, 22, 30,  FH + 20, 13, 21, 29, \
+		FH + 24, 13, 21, 29,  FH + 28, 15, 23, 30,  FH + 32, 15, 23, 30,  FH + 36, 14, 22, 30, \
+		FH + 40, 14, 22, 30,  FH + 44, 17, 25, 31,  FH + 48, 17, 25, 31,  FH + 52, 15, 23, 30, \
+		FH + 56, 15, 23, 30,  FH + 60, 18, 26, 31,  FH + 64, 18, 26, 31,  FH + 68, 16, 24, 31 ; FIELD_TABLE_WATER_2
+	field_table_top FIELD_TABLE_WATER_2
+	assert field_top_{d:FIELD_TABLE_WATER_2} == field_top_{d:FIELD_SCENE_WATER}
+	; lightning far off: the sky lit toward the horizon
+	field_scene 29, 30, 31,  12, 14, 16, 21,  FH - 16, 19, 21, 26,  FH - 4, 29, 30, 31,  FH, 17, 21, 20,  FB - 4, 22, 25, 23 ; FIELD_TABLE_RAIN_FLASH
+	field_table_top FIELD_TABLE_RAIN_FLASH
+	assert field_top_{d:FIELD_TABLE_RAIN_FLASH} == field_top_{d:FIELD_SCENE_RAIN}
+	; the terrain's glow a little stronger
+	field_scene 31, 31, 29,  12, 31, 31, 23,  16, 31, 31, 19,  FB - 4, 31, 31, 27 ; FIELD_TABLE_ELECTRIC_2
+	field_table_top FIELD_TABLE_ELECTRIC_2
+	assert field_top_{d:FIELD_TABLE_ELECTRIC_2} == field_top_{d:FIELD_SCENE_ELECTRIC}
+ENDM
+
+FieldGradients:
+; FIELD_LAYOUT_* * NUM_FIELD_TABLES + FIELD_SCENE_* (or FIELD_TABLE_*)
+	table_width FIELD_GRADIENT_BANDS * FIELD_GRADIENT_ENTRY_SIZE
+	field_scenes 48,  96 ; FIELD_LAYOUT_SINGLES
+	field_scenes 48, 104 ; FIELD_LAYOUT_DOUBLES (and a raid: FIELD_LAYOUT_RAID)
+	field_scenes 36, 104 ; FIELD_LAYOUT_TRIPLES
+	assert_table_length NUM_FIELD_LAYOUTS * NUM_FIELD_TABLES
 .end
+
+MACRO field_swap
+; \1, \2 = the table that is up and the next one (FIELD_SCENE_* or FIELD_TABLE_*), \3 = the
+; frames the next one stays up
+	dw (\2 - \1) * FIELD_GRADIENT_BANDS * FIELD_GRADIENT_ENTRY_SIZE
+	db \3
+ENDM
+
+MACRO field_swap_loop
+; \1 = the table that is up, \2 = the look (FIELD_SCENE_*), which is up next, \3 = its list
+	field_swap \1, \2, 0
+	dw \3
+ENDM
+
+FieldSwaps:
+; A list per look (FIELD_SCENE_*; 0: its one table stays up): the frames its own table stays up
+; (up to 255), then the tables that follow it, then the look's own again and the list from its
+; start. All in the same layout: each table is found from the one before it.
+	table_width 2
+	dw 0 ; FIELD_SCENE_MORN
+	dw 0 ; FIELD_SCENE_DAY
+	dw 0 ; FIELD_SCENE_NITE
+	dw 0 ; FIELD_SCENE_EVE
+	dw 0 ; FIELD_SCENE_BUILDING
+	dw 0 ; FIELD_SCENE_CAVE
+	dw 0 ; FIELD_SCENE_FOREST
+	dw .Water ; FIELD_SCENE_WATER
+	dw .Rain ; FIELD_SCENE_RAIN
+	dw 0 ; FIELD_SCENE_SUN
+	dw 0 ; FIELD_SCENE_SANDSTORM
+	dw 0 ; FIELD_SCENE_SNOW
+	dw .Electric ; FIELD_SCENE_ELECTRIC
+	dw 0 ; FIELD_SCENE_GRASSY
+	dw 0 ; FIELD_SCENE_MISTY
+	dw 0 ; FIELD_SCENE_PSYCHIC
+	assert_table_length NUM_FIELD_SCENES
+
+.Water:
+	db 40
+	field_swap FIELD_SCENE_WATER, FIELD_TABLE_WATER_2, 40
+	field_swap_loop FIELD_TABLE_WATER_2, FIELD_SCENE_WATER, .Water
+
+.Rain:
+	db 210
+	field_swap FIELD_SCENE_RAIN, FIELD_TABLE_RAIN_FLASH, 3
+	field_swap FIELD_TABLE_RAIN_FLASH, FIELD_SCENE_RAIN, 7
+	field_swap FIELD_SCENE_RAIN, FIELD_TABLE_RAIN_FLASH, 2
+	field_swap FIELD_TABLE_RAIN_FLASH, FIELD_SCENE_RAIN, 250
+	field_swap FIELD_SCENE_RAIN, FIELD_TABLE_RAIN_FLASH, 3
+	field_swap_loop FIELD_TABLE_RAIN_FLASH, FIELD_SCENE_RAIN, .Rain
+
+.Electric:
+	db 24
+	field_swap FIELD_SCENE_ELECTRIC, FIELD_TABLE_ELECTRIC_2, 24
+	field_swap_loop FIELD_TABLE_ELECTRIC_2, FIELD_SCENE_ELECTRIC, .Electric

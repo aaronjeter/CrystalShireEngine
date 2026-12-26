@@ -342,7 +342,7 @@ def field_colors(g):
         at = g.rd('wFieldGradientTable') | g.rd('wFieldGradientTable+1') << 8
         off = at - g.sym['FieldGradients'][1]
         for band in range(36):
-            lo, hi = g.rd(f'FieldGradients+{off + band * 8}', 2)
+            lo, hi = g.rd(f'FieldGradients+{off + band * 4}', 2)
             c = (lo | hi << 8) & 0x7fff
             cols.add(tuple((v << 3 | v >> 2) for v in (c & 31, c >> 5 & 31, c >> 10 & 31)))
     return cols

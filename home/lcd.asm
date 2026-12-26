@@ -129,7 +129,9 @@ LCDFieldGradient::
 	ldh a, [hROMBank]
 	push af
 	ld a, BANK(_LCDFieldGradient)
-	rst Bankswitch
+	; (Bankswitch, without the call: a late interrupt has few cycles to spare)
+	ldh [hROMBank], a
+	ld [MBC3RomBank], a
 	call _LCDFieldGradient
 	pop af
 	rst Bankswitch

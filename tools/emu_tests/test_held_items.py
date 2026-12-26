@@ -286,11 +286,11 @@ if want('newitems'):
         for k in range(80):
             g.frames(10); g.press('B', hold=3, after=3)
             if not g.in_battle(): break
-        return sum(g.rd(sym['wPartyMon1'][1] + 11, 6))
-    give = lambda it: (lambda g: (g.wr('wBattleMonItem', IDS[it]), g.wr(sym['wPartyMon1'][1] + 1, IDS[it])))
-    flags = lambda g: g.wr(sym['wPartyMon1'][1] + 28, 0x11)  # the old Pokerus byte
-    base = sum(H(ROM, None, SYM).rd(sym['wPartyMon1'][1] + 11, 6) for _ in [0]) if False else None
-    g0 = H(ROM, None, SYM); g0.load(NS); ev0 = sum(g0.rd(sym['wPartyMon1'][1] + 11, 6))
+        return sum(g.rd('wPartyMon1+11', 6))
+    give = lambda it: (lambda g: (g.wr('wBattleMonItem', IDS[it]), g.wr('wPartyMon1+1', IDS[it])))
+    flags = lambda g: g.wr('wPartyMon1+28', 0x11)  # the old Pokerus byte
+    base = sum(H(ROM, None, SYM).rd('wPartyMon1+11', 6) for _ in [0]) if False else None
+    g0 = H(ROM, None, SYM); g0.load(NS); ev0 = sum(g0.rd('wPartyMon1+11', 6))
     e_plain = ko_evs(None) - ev0
     e_brace = ko_evs(give('MACHO_BRACE')) - ev0
     e_flags = ko_evs(flags) - ev0
@@ -322,7 +322,7 @@ if want('power'):
     if not os.path.exists(PS): setup2(PS, moves=['VICEGRIP', 'FLAMETHROWER', 'KARATE_CHOP', 'SPLASH'])
     ids(PS)
     VG, SP = 0, 3
-    EV = sym['wPartyMon1'][1] + 11
+    EV = 'wPartyMon1+11'  # by label: the WRAM bank selected as a battle ends varies
     def ko_vec(extra):
         def pre(g):
             w16(g, 'wEnemyMonHP', 1)
@@ -332,7 +332,7 @@ if want('power'):
             g.frames(10); g.press('B', hold=3, after=3)
             if not g.in_battle(): break
         return g.rd(EV, 6)
-    give = lambda it: (lambda g: (g.wr('wBattleMonItem', IDS[it]), g.wr(sym['wPartyMon1'][1] + 1, IDS[it])))
+    give = lambda it: (lambda g: (g.wr('wBattleMonItem', IDS[it]), g.wr('wPartyMon1+1', IDS[it])))
     g0 = H(ROM, None, SYM); g0.load(PS); ev0 = g0.rd(EV, 6)
     plain = [a - b for a, b in zip(ko_vec(None), ev0)]
     check(sum(plain) > 0, f'Power items: plain EV gain {plain}')

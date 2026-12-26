@@ -119,11 +119,16 @@ FadeFieldTint::
 	farjp FadeFieldGradient
 
 FieldScene:
-; a = FIELD_SCENE_*, the field's look: the terrain's if one is up, else the weather's, else the
-; place's (water, forest, cave, building), else the time of day's.
+; a = the FieldGradients index of the field's look (FIELD_SCENE_*) in the battle screen's
+; layout: the terrain's look if one is up, else the weather's, else the place's (water, forest,
+; cave, building), else the time of day's.
+	call .Scene
+	jr FieldSceneLayout
+
+.Scene:
 	ld a, [wBattleTerrain]
 	and a
-	jr z, FieldSceneNoTerrain
+	jr z, FieldSceneNoTerrain.Scene
 	assert TERRAIN_GRASSY - TERRAIN_ELECTRIC == FIELD_SCENE_GRASSY - FIELD_SCENE_ELECTRIC
 	assert TERRAIN_PSYCHIC - TERRAIN_ELECTRIC == FIELD_SCENE_PSYCHIC - FIELD_SCENE_ELECTRIC
 	add FIELD_SCENE_ELECTRIC - TERRAIN_ELECTRIC
@@ -131,6 +136,34 @@ FieldScene:
 
 FieldSceneNoTerrain:
 ; The same without the terrain.
+	call .Scene
+	; fallthrough
+FieldSceneLayout:
+; a = FIELD_SCENE_* -> its FieldGradients index in the battle screen's layout.
+	ld l, a
+	ld a, [wDoubleBattle]
+	and a
+	ld a, l
+	assert FIELD_LAYOUT_SINGLES == 0
+	ret z
+	ld a, [wDoubleBattle]
+	cp BATTLE_TRIPLES
+	ld a, l
+	jr nz, .doubles
+	ld a, [wRaidFlags]
+	and a
+	ld a, l
+	jr nz, .raid
+	add FIELD_LAYOUT_TRIPLES * NUM_FIELD_TABLES
+	ret
+.raid
+	add FIELD_LAYOUT_RAID * NUM_FIELD_TABLES
+	ret
+.doubles
+	add FIELD_LAYOUT_DOUBLES * NUM_FIELD_TABLES
+	ret
+
+FieldSceneNoTerrain.Scene:
 	ld a, [wBattleWeather]
 	and a
 	jr z, .place

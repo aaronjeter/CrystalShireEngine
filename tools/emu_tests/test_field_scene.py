@@ -1,6 +1,8 @@
 """The battle field's look (FieldScene, engine/battle/terrain.asm): which gradient is up at each
 battle menu. The terrain's if one is up, else the weather's, else the place's (water, forest,
 cave, building), else the time of day's; it follows a terrain or a weather that starts or ends.
+And each look in the layout of the battle's screen (FieldSceneLayout): a double battle's, a triple
+battle's, a raid's.
     python3 test_field_scene.py ROM.gbc ROM.sym STATE [case ...]
 """
 import os
@@ -11,14 +13,44 @@ import battle_test as bt
 SCENES = ('MORN DAY NITE EVE BUILDING CAVE FOREST WATER RAIN SUN SANDSTORM SNOW '
           'ELECTRIC GRASSY MISTY PSYCHIC').split()
 HOURS = {'MORN': 7, 'DAY': 13, 'EVE': 18, 'NITE': 23}
+LAYOUTS = 'SINGLES DOUBLES TRIPLES'.split()  # (a raid has the double battle's)
 PLAYER_SURF = 4
 
 
+TABLES = SCENES + ['WATER_2', 'RAIN_FLASH', 'ELECTRIC_2']  # a layout's tables: its looks, then FIELD_TABLE_*
+
+
+def name(i):
+    layout, i = divmod(i, len(TABLES))
+    if layout >= len(LAYOUTS):
+        return str(i)
+    return TABLES[i] if layout == 0 else f'{LAYOUTS[layout]}:{TABLES[i]}'
+
+
 def scene(g):
+    """The look that is up (wFieldScene)."""
+    return name(g.rd('wFieldScene'))
+
+
+def table(g):
+    """The table the gradient is drawn from now: the look's own, or one it changes to by itself."""
     at = g.rd('wFieldGradientTable') | g.rd('wFieldGradientTable+1') << 8
-    size = (g.sym['FieldGradients.end'][1] - g.sym['FieldGradients'][1]) // len(SCENES)
+    size = (g.sym['FieldGradients.end'][1] - g.sym['FieldGradients'][1]) // (len(TABLES) * len(LAYOUTS))
     i, rest = divmod(at - g.sym['FieldGradients'][1], size)
-    return SCENES[i] if rest == 0 and 0 <= i < len(SCENES) else hex(at)
+    return hex(at) if rest else name(i)
+
+
+def runs(g, frames):
+    """[table, frames] for each stretch of frames a table stays up."""
+    out = []
+    for _ in range(frames):
+        g.frames(1)
+        t = table(g)
+        if out and out[-1][0] == t:
+            out[-1][1] += 1
+        else:
+            out.append([t, 1])
+    return out
 
 
 def place(g, environment='ROUTE', time='DAY', tileset='TILESET_JOHTO', surf=False):
@@ -60,8 +92,80 @@ def menus(rom, sym, state, where, moves=('SPLASH',), acts=(), lead='MEW', pokes=
     return seen
 
 
+def multi(rom, sym, state, kind):
+    """The scene at the first battle menu of a double or triple battle, and at the next one, after
+    an Electric Terrain; then the tables that are up over a second."""
+    import test_doubles as td
+    n = 3 if kind == 'TRIPLES' else 2
+    g = bt.Game(rom, sym, state, rom[:-4] + '.map')
+    g.seed()
+    g.clear_bag()
+    g.set_party([('MEW', 60, None, ['ELECTRIC_TERRAIN', 'SPLASH'])] + [('SNORLAX', 60, None, ['SPLASH'])] * (n - 1))
+    g.seed()
+    place(g)
+    g.set_trainer('COOLTRAINERM', 'Scene', [(50, 'BLISSEY', None, ['SPLASH'])] * n, doubles=kind if kind == 'TRIPLES' else True)
+    g.seed()
+    g.start_battle('COOLTRAINERM', 0x01)
+    b = td.DoublesBattle(g, [('move', 0, 0)] * n)
+    seen = []
+    at_menu = b.at_menu
+
+    class Done(Exception):
+        pass
+
+    def menu():
+        seen.append(scene(g))
+        if len(seen) > n:
+            raise Done
+        return at_menu()
+    b.at_menu = menu
+    try:
+        b.run(max_steps=60, end_presses=1)
+    except Done:
+        pass
+    return [seen[0], seen[-1], sorted({t for t, _ in runs(g, 60)})]
+
+
+def raid(rom, sym, state):
+    """The scene's layout at a raid's first battle menu."""
+    argv, sys.argv = sys.argv, ['x', rom, sym, state]
+    import test_raid as tr
+    sys.argv = argv
+    seen = []
+    tr.Raid(rom, sym, state, tr.TANKS, [], ['SPLASH'], boss=dict(bars=2, phases=((), ())), max_menus=1,
+            first=lambda g: seen.append(scene(g).split(':')[0]), abilities={'ARTICUNO': 'ABILITY_INNER_FOCUS'})
+    return seen
+
+
+def swaps(rom, sym, state, where, move=None, frames=200):
+    """The tables that take turns at a battle menu (after a move, if one is given): [table, frames]
+    for each whole stretch, and whether a palette still shows the gradient at the end."""
+    hold = {}
+
+    def at_menu(g):
+        hold['runs'] = runs(g, frames)[1:-1]
+        hold['show'] = g.rd('wFieldGradientShow')
+    n = 1 if move else 0
+    menus(rom, sym, state, where, moves=(move or 'SPLASH',), acts=(0,) * n, pokes={n: at_menu})
+    return hold['runs'] + [hold['show']]
+
+
 def cases(rom, sym, state):
     a = (rom, sym, state)
+    yield 'the day look has one table', swaps(*a, dict(), frames=120), [1]
+    def turns(r):  # the tables, whether they take turns, each stretch's frames, the gradient shown
+        return [sorted({t for t, _ in r[:-1]}), all(x[0] != y[0] for x, y in zip(r, r[1:-1])), sorted({n for _, n in r[:-1]}), r[-1]]
+    yield ('water: two tables, 40 frames each', turns(swaps(*a, dict(surf=True))), [['WATER', 'WATER_2'], True, [40], 1])
+    r = swaps(*a, dict(), 'RAIN_DANCE', 800)
+    pair = [['RAIN_FLASH', 3], ['RAIN', 7], ['RAIN_FLASH', 2]]
+    yield ('rain: its flashes', [any(r[i:i + 3] == pair for i in range(len(r))), sorted({t for t, _ in r[:-1]}),
+                                 sorted({n for t, n in r[:-1] if t == 'RAIN_FLASH'}), r[-1]],
+           [True, ['RAIN', 'RAIN_FLASH'], [2, 3], 1])
+    yield ('Electric Terrain: two tables, 24 frames each', turns(swaps(*a, dict(), 'ELECTRIC_TERRAIN', 110)),
+           [['ELECTRIC', 'ELECTRIC_2'], True, [24], 1])
+    yield 'a double battle, then a terrain', multi(*a, 'DOUBLES'), ['DOUBLES:DAY', 'DOUBLES:ELECTRIC', ['DOUBLES:ELECTRIC', 'DOUBLES:ELECTRIC_2']]
+    yield 'a triple battle, then a terrain', multi(*a, 'TRIPLES'), ['TRIPLES:DAY', 'TRIPLES:ELECTRIC', ['TRIPLES:ELECTRIC', 'TRIPLES:ELECTRIC_2']]
+    yield 'a raid', raid(*a), ['DOUBLES']
     yield 'morning on a route', menus(*a, dict(time='MORN')), ['MORN']
     yield 'day on a route', menus(*a, dict(time='DAY')), ['DAY']
     yield 'evening in a town', menus(*a, dict(environment='TOWN', time='EVE')), ['EVE']

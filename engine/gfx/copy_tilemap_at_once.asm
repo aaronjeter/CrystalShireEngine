@@ -67,7 +67,7 @@ rept SCREEN_WIDTH / 2
 	and b
 	jr z, .write\@
 ; meanwhile, if an LCD interrupt is waiting, it runs now, with the stack pointer back on the
-; stack
+; stack (the source and the destination wait in bc and de: the interrupt preserves them)
 	ldh a, [rIF]
 	and 1 << LCD_STAT
 	jr z, .wait\@
@@ -81,13 +81,11 @@ rept SCREEN_WIDTH / 2
 	ldh a, [hSPBuffer + 1]
 	ld h, a
 	ld sp, hl
-	push bc ; the source
-	push de ; the destination
 	ei
 	nop
 	di
-	pop de
-	pop hl
+	ld h, b
+	ld l, c
 	ld sp, hl
 	ld h, d
 	ld l, e

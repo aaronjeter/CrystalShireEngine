@@ -2589,9 +2589,71 @@ endr
 	jr nz, .column
 	ret
 
+DoublesHUDBeamWait:
+; Before slot [DSCR_HUDSLOT]'s HP box is copied to its tiles (DoublesCopyHUD: a pair of bytes
+; a line, column by column): if the screen is drawing the box's lines, or would reach them
+; before the copy is through, wait until it is below them. A frame then shows the old box or
+; the new one, not columns of each.
+	ldh a, [rLCDC]
+	add a ; rLCDC_ENABLE
+	ret nc
+	ld a, [DSCR_HUDSLOT]
+	call DoublesGetGeometry
+	ld bc, DSG_HUD_Y
+	add hl, bc
+	ld a, [hli]
+	add a
+	add a
+	add a
+	ld d, a
+	assert DSG_HUD_TILES == DSG_HUD_Y + 1
+	ld a, [hli]
+	ld e, a
+	inc hl
+	assert DSG_HUD_ATTR == DSG_HUD_TILES + 2
+	ld a, [hli]
+	ld c, HUD_BOX_LINES
+	bit 7, a ; DSG_HUD_BAR_ONLY
+	jr z, .got_lines
+	ld c, HUD_BAR_LINES
+.got_lines
+	assert DSG_HUD_LINE == DSG_HUD_ATTR + 1
+	ld a, [hl]
+	add d
+	ld d, a ; the box's first line
+	add c
+	ld b, a ; the line below it
+	; the lines the copy takes: one a pair, and a quarter more (an LCD interrupt can take a
+	; line's HBlank)
+	xor a
+.pairs
+	add c
+	dec e
+	jr nz, .pairs
+	ld e, a
+	srl a
+	srl a
+	add e
+	add 4
+	ld e, a
+	ld a, d
+	sub e
+	jr nc, .got_first
+	xor a
+.got_first
+	ld d, a ; above this line, the copy is through before the screen reaches the box
+.wait
+	ldh a, [rLY]
+	cp b
+	ret nc
+	cp d
+	ret c
+	jr .wait
+
 DoublesCopyHUD:
 ; Slot [DSCR_HUDSLOT]'s HP box from wDoublesTileBuf (its WRAM bank is selected) to its own
 ; lines of its tiles, two bytes at a time, while the LCD isn't reading VRAM.
+	call DoublesHUDBeamWait
 	ld a, [DSCR_HUDSLOT]
 	call DoublesGetGeometry
 	ld bc, DSG_HUD_TILES
