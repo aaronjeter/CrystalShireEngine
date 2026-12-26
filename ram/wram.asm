@@ -3005,7 +3005,11 @@ wFieldGradientFadeFrom:: dw ; the old gradient's table
 wFieldGradientFadeTo:: dw ; the new one's (0: white)
 wFieldGradientFadeFromBand:: dw ; the entry of the band being blended, in each
 wFieldGradientFadeToBand:: dw
-wFieldGradientFadeStep:: db
+wFieldGradientFadeStep:: db ; the band's blend: 0 (the old color) to FIELD_GRADIENT_FADE_STEPS (the new one)
+wFieldGradientFadePos:: db ; the step FadeFieldGradient is at
+wFieldGradientFadeBand:: db ; the band being blended
+wFieldGradientWipe:: db ; FIELD_WIPE_*
+wFieldGradientFieldBands:: db ; the bands above the text box (a wipe's edge moves over them)
 wFieldGradientFadeAbove:: dw ; the color of the band above it
 wFieldGradientFadeChannels:: ds 3 * 2 ; red, green and blue of the old color (then of the blend) and of the new one
 

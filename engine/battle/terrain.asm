@@ -110,7 +110,7 @@ SetFieldTint:
 ; The tint and the gradient of the field's look (FieldScene), shown from the next palette
 ; update.
 	call FieldScene
-	farjp LoadFieldGradient
+	farjp ShowFieldGradient
 
 FadeFieldTint::
 ; The field's colors fade to those of its look now (FieldScene); nothing if they are up

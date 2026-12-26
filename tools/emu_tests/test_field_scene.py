@@ -150,8 +150,75 @@ def swaps(rom, sym, state, where, move=None, frames=200):
     return hold['runs'] + [hold['show']]
 
 
+WIPES = ['FADE', 'DOWN', 'UP']  # FIELD_WIPE_*
+
+
+def colors(g, name_, bands=range(36)):
+    """The bands' colors in a table of the singles layout."""
+    out = []
+    for b in bands:
+        lo, hi = g.rd(f'FieldGradients+{TABLES.index(name_) * 144 + b * 4}', 2)
+        out.append((lo | hi << 8) & 0x7fff)
+    return out
+
+
+def transitions(rom, sym, state, moves, acts, pokes):
+    """How each change of look in a battle is brought in: [FIELD_WIPE_* name, frames] for each
+    stretch of frames the gradient is drawn from its fade table; and for the first one, at its
+    step 10, whether the bands the edge has passed have the new look's colors and the ones ahead
+    of it the old look's."""
+    g = bt.Game(rom, sym, state)
+    g.seed()
+    g.set_party([('MEW', 60, 'NO_ITEM', list(moves))])
+    g.seed()
+    place(g)
+    g.start_wild('MAGIKARP', 5, options=0x01)
+    b = bt.Battle(g, [('move', i) for i in acts])
+    out, split, n = [], [], [0]
+    frames = g.frames
+
+    def watched(k=1):
+        for _ in range(k):
+            frames(1)
+            if g.rd('wFieldGradientTable+1') & 0x80:
+                mode = WIPES[g.rd('wFieldGradientWipe')]
+                if out and out[-1][2]:
+                    out[-1][1] += 1
+                else:
+                    out.append([mode, 1, True])
+                if len(out) == 1 and not split and g.rd('wFieldGradientFadePos') == 10:
+                    now = [(g.rd(f'wFieldGradientFade+{2 * i}') | g.rd(f'wFieldGradientFade+{2 * i + 1}') << 8) & 0x7fff
+                           for i in range(36)]
+                    split.append(now[:11] == colors(g, 'RAIN', range(11)) and now[14:24] == colors(g, 'DAY', range(14, 24)))
+            elif out:
+                out[-1][2] = False
+    g.frames = watched
+    at_menu = b.at_menu
+
+    class Done(Exception):
+        pass
+
+    def menu():
+        if n[0] in pokes:
+            pokes[n[0]](g)
+        n[0] += 1
+        if n[0] > len(acts):
+            raise Done
+        return at_menu()
+    b.at_menu = menu
+    try:
+        b.run(max_steps=400, end_presses=1)
+    except Done:
+        pass
+    return [[m, k] for m, k, _ in out] + split
+
+
 def cases(rom, sym, state):
     a = (rom, sym, state)
+    yield ('wipes: rain comes down, a terrain comes up and goes down, the rain lifts',
+           transitions(*a, ('RAIN_DANCE', 'ELECTRIC_TERRAIN', 'SPLASH'), (0, 1, 2, 2),
+                       {2: lambda g: g.wr('wTerrainCount', [1]), 3: lambda g: g.wr('wWeatherCount', [1])}),
+           [['DOWN', 24], ['UP', 24], ['DOWN', 24], ['UP', 24], True])
     yield 'the day look has one table', swaps(*a, dict(), frames=120), [1]
     def turns(r):  # the tables, whether they take turns, each stretch's frames, the gradient shown
         return [sorted({t for t, _ in r[:-1]}), all(x[0] != y[0] for x, y in zip(r, r[1:-1])), sorted({n for _, n in r[:-1]}), r[-1]]

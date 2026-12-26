@@ -310,6 +310,19 @@ DEF NUM_FIELD_TABLES EQU const_value
 	const FIELD_LAYOUT_TRIPLES
 DEF NUM_FIELD_LAYOUTS EQU const_value
 DEF FIELD_LAYOUT_RAID EQU FIELD_LAYOUT_DOUBLES
+; each layout's horizon (the far side's pics stand just below it) and the line its text box
+; starts on
+DEF FIELD_SINGLES_HORIZON EQU 48
+DEF FIELD_SINGLES_BOTTOM  EQU 96
+DEF FIELD_DOUBLES_HORIZON EQU 48
+DEF FIELD_DOUBLES_BOTTOM  EQU 104
+DEF FIELD_TRIPLES_HORIZON EQU 36
+DEF FIELD_TRIPLES_BOTTOM  EQU 104
+; how FadeFieldGradient brings the new colors in (wFieldGradientWipe)
+	const_def
+	const FIELD_WIPE_NONE ; every band at once, blended over FIELD_GRADIENT_FADE_STEPS steps
+	const FIELD_WIPE_DOWN ; an edge that moves down the field, the new colors above it
+	const FIELD_WIPE_UP   ; an edge that moves up the field, the new colors below it
 
 ; FadeFieldGradient
 DEF FIELD_GRADIENT_FADE_STEPS  EQU 8

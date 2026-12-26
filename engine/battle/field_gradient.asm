@@ -13,6 +13,27 @@
 
 	assert BANK(wFieldGradientState) == BANK(wFieldTint) && BANK(wFieldGradientState) == BANK(wBGPals2)
 
+ShowFieldGradient::
+; The battle screen is shown (again): a = the FieldGradients index of the field's look
+; (FieldScene). If a gradient is running, the look that is up stays, though the field's look
+; has changed: FadeFieldGradient brings the new one in. Otherwise LoadFieldGradient.
+	ld e, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wFieldGradientState)
+	ldh [rSVBK], a
+	ld a, [wFieldGradientState]
+	and a
+	jr z, .load
+	ld a, [wFieldScene]
+	cp FIELD_GRADIENT_WHITE
+	jr z, .load
+	ld e, a
+.load
+	pop af
+	ldh [rSVBK], a
+	ld a, e
+	; fallthrough
 LoadFieldGradient::
 ; a = a FieldGradients index (FieldScene): its gradient and tint, shown from the next palette update, and the
 ; interrupt running.
@@ -377,12 +398,10 @@ FadeFieldGradient::
 .step
 	push af
 	call .Step
-	ld c, FIELD_GRADIENT_FADE_FRAMES
-	call DelayFrames
 	pop af
+	call .Pace
 	inc a
-	cp FIELD_GRADIENT_FADE_STEPS + 1
-	jr nz, .step
+	jr c, .step
 	; the new gradient's own table
 	ldh a, [rSVBK]
 	push af
@@ -422,7 +441,9 @@ FadeFieldGradient::
 	ld a, e
 	cp [hl]
 	jr z, .same
+	ld d, [hl]
 	ld [hl], e
+	call .Mode
 	xor a
 	ld [wFieldSwapFrames], a ; (the table it fades from stays as it is)
 	ld hl, 0
@@ -467,17 +488,161 @@ FadeFieldGradient::
 	scf
 	ret
 
-.Step:
-; a = the step (0: the old gradient's colors, FIELD_GRADIENT_FADE_STEPS: the new one's): its
-; color for each band in wFieldGradientFade (FIELD_GRADIENT_SAME_F: the color of the band above),
-; and the first band's as the tint, in wFieldTint and the tinted palettes of wBGPals2.
+.Mode:
+; wFieldGradientWipe and wFieldGradientFieldBands for the change from the look d to the look e
+; (FieldGradients indexes or FIELD_GRADIENT_WHITE). A terrain comes up from the ground and
+; goes back down into it; a weather comes down from the sky and lifts off it; anything else
+; (white too) is blended in every band at once. Preserves de.
+	xor a
+	ld [wFieldGradientWipe], a
+	ld a, e
+	cp FIELD_GRADIENT_WHITE
+	ret z
+	ld a, d
+	cp FIELD_GRADIENT_WHITE
+	ret z
+	; b = the new look's FIELD_SCENE_*, c = its layout
+	ld a, e
+	ld c, -1
+.new_layout
+	inc c
+	sub NUM_FIELD_TABLES
+	jr nc, .new_layout
+	add NUM_FIELD_TABLES
+	ld b, a
+	ld a, c
+	and a
+	assert FIELD_LAYOUT_SINGLES == 0
+	assert FIELD_DOUBLES_BOTTOM == FIELD_TRIPLES_BOTTOM
+	ld a, FIELD_SINGLES_BOTTOM / FIELD_GRADIENT_LINES
+	jr z, .got_bands
+	ld a, FIELD_DOUBLES_BOTTOM / FIELD_GRADIENT_LINES
+.got_bands
+	ld [wFieldGradientFieldBands], a
+	; a = the old look's FIELD_SCENE_*
+	ld a, d
+.old_layout
+	sub NUM_FIELD_TABLES
+	jr nc, .old_layout
+	add NUM_FIELD_TABLES
+	ld c, a
+	assert FIELD_SCENE_SNOW + 1 == FIELD_SCENE_ELECTRIC && FIELD_SCENE_PSYCHIC + 1 == NUM_FIELD_SCENES
+	ld a, b
+	cp FIELD_SCENE_ELECTRIC
+	ld a, FIELD_WIPE_UP
+	jr nc, .got_wipe
+	ld a, c
+	cp FIELD_SCENE_ELECTRIC
+	ld a, FIELD_WIPE_DOWN
+	jr nc, .got_wipe
+	ld a, b
+	cp FIELD_SCENE_RAIN
+	ld a, FIELD_WIPE_DOWN
+	jr nc, .got_wipe
+	ld a, c
+	cp FIELD_SCENE_RAIN
+	ret c
+	ld a, FIELD_WIPE_UP
+.got_wipe
+	ld [wFieldGradientWipe], a
+	ret
+
+.Pace:
+; After step a: the wait until the next one. Carry if there is one. Preserves a.
 	ld e, a
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wFieldGradientState)
 	ldh [rSVBK], a
-	ld hl, wFieldGradientFadeStep
+	lb bc, FIELD_GRADIENT_FADE_STEPS, FIELD_GRADIENT_FADE_FRAMES
+	ld a, [wFieldGradientWipe]
+	and a
+	jr z, .got_pace
+	; a wipe: a frame a step, a band a step, until the last band is past its two steps
+	ld a, [wFieldGradientFieldBands]
+	sub FIELD_GRADIENT_TOP_BANDS - 1 - 2
+	ld b, a
+	ld c, 1
+.got_pace
+	pop af
+	ldh [rSVBK], a
+	push bc
+	push de
+	call DelayFrames
+	pop de
+	pop bc
+	ld a, e
+	cp b
+	ret
+
+.Weight:
+; a = the blend of band [wFieldGradientFadeBand] at step [wFieldGradientFadePos]: the step
+; itself, or in a wipe, 0 until the edge reaches the band, half of FIELD_GRADIENT_FADE_STEPS
+; for a step, then all of it. The bands of the first FIELD_GRADIENT_TOP_BANDS are reached
+; together (they have one color), and so are the text box's (after the field's last band
+; going down, before it going up).
+	ld a, [wFieldGradientWipe]
+	and a
+	ld a, [wFieldGradientFadePos]
+	ret z
+	ld a, [wFieldGradientFieldBands]
+	ld b, a
+	ld a, [wFieldGradientWipe]
+	ld c, a
+	ld a, [wFieldGradientFadeBand]
+	dec c
+	assert FIELD_WIPE_DOWN == 1
+	jr nz, .up
+	cp FIELD_GRADIENT_TOP_BANDS
+	jr c, .first
+	cp b
+	jr c, .down
+	ld a, b
+.down
+	sub FIELD_GRADIENT_TOP_BANDS - 1
+	jr .got_order
+.up
+	cp b
+	jr nc, .first
+	cp FIELD_GRADIENT_TOP_BANDS
+	jr nc, .up_band
+	ld a, FIELD_GRADIENT_TOP_BANDS - 1
+.up_band
+	ld c, a
+	ld a, b
+	sub c
+	jr .got_order
+.first
+	xor a
+.got_order
+	; a = the step before the edge reaches the band
+	ld c, a
+	ld a, [wFieldGradientFadePos]
+	sub c
+	jr c, .old_color
+	jr z, .old_color
+	dec a
+	ld a, FIELD_GRADIENT_FADE_STEPS / 2
+	ret z
+	add a
+	ret
+.old_color
+	xor a
+	ret
+
+.Step:
+; a = the step (0: the old gradient's colors; the last one: the new one's): its color for each
+; band in wFieldGradientFade (FIELD_GRADIENT_SAME_F: the color of the band above), and the
+; first band's as the tint, in wFieldTint and the tinted palettes of wBGPals2.
+	ld e, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wFieldGradientState)
+	ldh [rSVBK], a
+	ld hl, wFieldGradientFadePos
 	ld [hl], e
+	xor a
+	ld [wFieldGradientFadeBand], a
 	assert wFieldGradientFadeFrom + 4 == wFieldGradientFadeFromBand
 	ld hl, wFieldGradientFadeFrom
 	ld de, wFieldGradientFadeFromBand
@@ -493,14 +658,30 @@ endr
 	ld hl, wFieldGradientFade
 .band
 	push hl
+	call .Weight
+	ld [wFieldGradientFadeStep], a
 	ld hl, wFieldGradientFadeFromBand
 	call .BandColor
-	ld hl, wFieldGradientFadeChannels
-	call .Channels
-	push hl
+	push de
 	ld hl, wFieldGradientFadeToBand
 	call .BandColor
-	pop hl
+	pop bc
+	; bc = the old color, de = the new one
+	ld a, [wFieldGradientFadeStep]
+	cp FIELD_GRADIENT_FADE_STEPS
+	jr z, .blended
+	and a
+	jr nz, .blend
+	ld d, b
+	ld e, c
+	jr .blended
+.blend
+	push de
+	ld d, b
+	ld e, c
+	ld hl, wFieldGradientFadeChannels
+	call .Channels
+	pop de
 	call .Channels
 	ld hl, wFieldGradientFadeChannels
 	ld de, wFieldGradientFadeChannels + 3
@@ -527,6 +708,7 @@ endr
 	add a
 	or d
 	ld d, a
+.blended
 	ld hl, wFieldGradientFadeAbove
 	ld a, [hl]
 	cp e
@@ -552,9 +734,12 @@ endr
 	cp LOW(wFieldGradientFade + 1)
 	call z, .Tint
 	inc hl
+	ld a, [wFieldGradientFadeBand]
+	inc a
+	ld [wFieldGradientFadeBand], a
 	ld a, l
 	cp LOW(wFieldGradientFadeEnd)
-	jr nz, .band
+	jp nz, .band
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -1315,9 +1500,9 @@ ENDM
 FieldGradients:
 ; FIELD_LAYOUT_* * NUM_FIELD_TABLES + FIELD_SCENE_* (or FIELD_TABLE_*)
 	table_width FIELD_GRADIENT_BANDS * FIELD_GRADIENT_ENTRY_SIZE
-	field_scenes 48,  96 ; FIELD_LAYOUT_SINGLES
-	field_scenes 48, 104 ; FIELD_LAYOUT_DOUBLES (and a raid: FIELD_LAYOUT_RAID)
-	field_scenes 36, 104 ; FIELD_LAYOUT_TRIPLES
+	field_scenes FIELD_SINGLES_HORIZON, FIELD_SINGLES_BOTTOM ; FIELD_LAYOUT_SINGLES
+	field_scenes FIELD_DOUBLES_HORIZON, FIELD_DOUBLES_BOTTOM ; FIELD_LAYOUT_DOUBLES (and a raid: FIELD_LAYOUT_RAID)
+	field_scenes FIELD_TRIPLES_HORIZON, FIELD_TRIPLES_BOTTOM ; FIELD_LAYOUT_TRIPLES
 	assert_table_length NUM_FIELD_LAYOUTS * NUM_FIELD_TABLES
 .end
 
