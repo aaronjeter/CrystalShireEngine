@@ -513,7 +513,7 @@ FadeFieldGradient::
 	ld a, c
 	and a
 	assert FIELD_LAYOUT_SINGLES == 0
-	assert FIELD_DOUBLES_BOTTOM == FIELD_TRIPLES_BOTTOM
+	assert FIELD_DOUBLES_BOTTOM == FIELD_TRIPLES_BOTTOM && FIELD_DOUBLES_BOTTOM == FIELD_RAID_BOTTOM
 	ld a, FIELD_SINGLES_BOTTOM / FIELD_GRADIENT_LINES
 	jr z, .got_bands
 	ld a, FIELD_DOUBLES_BOTTOM / FIELD_GRADIENT_LINES
@@ -1451,26 +1451,26 @@ MACRO field_scenes
 	DEF FB = \2
 	REDEF FIELD_BOTTOM = FB
 	; a sky down to the horizon, the ground below it
-	field_scene 31, 31, 29,  12, 23, 26, 31,  FH - 4, 31, 28, 25,  FH, 22, 27, 18,  FB - 4, 28, 30, 23 ; FIELD_SCENE_MORN
-	field_scene 31, 31, 29,  12, 19, 26, 31,  FH - 4, 26, 30, 31,  FH, 21, 27, 17,  FB - 4, 27, 31, 22 ; FIELD_SCENE_DAY
-	field_scene 28, 29, 31,  12,  7,  9, 17,  FH - 8, 12, 14, 22,  FH - 4, 15, 17, 24,  FH,  9, 12, 13,  FB - 4, 12, 15, 15 ; FIELD_SCENE_NITE
-	field_scene 31, 30, 27,  12, 15, 15, 24,  FH - 20, 22, 17, 22,  FH - 16, 24, 18, 21,  FH - 4, 30, 23, 16,  FH, 18, 16, 14,  FB - 4, 23, 20, 16 ; FIELD_SCENE_EVE
+	field_scene 31, 31, 30,  12, 28, 29, 31,  FH - 4, 31, 30, 29,  FH, 28, 30, 26,  FB - 4, 30, 31, 28 ; FIELD_SCENE_MORN
+	field_scene 31, 31, 30,  12, 27, 30, 31,  FH - 4, 30, 31, 31,  FH, 28, 31, 27,  FB - 4, 30, 31, 29 ; FIELD_SCENE_DAY
+	field_scene 30, 30, 31,  12, 22, 24, 29,  FH - 4, 25, 27, 30,  FH, 24, 26, 27,  FB - 4, 26, 28, 28 ; FIELD_SCENE_NITE
+	field_scene 31, 31, 29,  12, 27, 26, 30,  FH - 4, 31, 28, 25,  FH, 28, 26, 24,  FB - 4, 30, 28, 26 ; FIELD_SCENE_EVE
 	; a wall and a floor
-	field_scene 31, 31, 29,  12, 29, 28, 25,  FH + 8, 31, 30, 27,  FH + 12, 24, 22, 19,  FB - 4, 28, 26, 23 ; FIELD_SCENE_BUILDING
-	field_scene 30, 30, 29,  12, 14, 13, 15,  FH + 4, 20, 19, 20,  FH + 8, 17, 15, 14,  FB - 4, 23, 21, 19 ; FIELD_SCENE_CAVE
-	field_scene 30, 31, 28,  12, 13, 20, 14,  FH - 4, 20, 26, 18,  FH, 16, 22, 12,  FB - 4, 24, 29, 19 ; FIELD_SCENE_FOREST
+	field_scene 31, 31, 30,  12, 30, 29, 27,  FH + 8, 31, 30, 28,  FH + 12, 28, 27, 25,  FB - 4, 30, 29, 27 ; FIELD_SCENE_BUILDING
+	field_scene 31, 31, 31,  12, 26, 26, 27,  FH + 4, 28, 28, 29,  FH + 8, 27, 26, 26,  FB - 4, 29, 28, 28 ; FIELD_SCENE_CAVE
+	field_scene 31, 31, 30,  12, 26, 29, 26,  FH - 4, 29, 31, 28,  FH, 27, 30, 25,  FB - 4, 30, 31, 28 ; FIELD_SCENE_FOREST
 	; a sky, then water in stripes of two bands
-	field_scene 31, 31, 31,  12, 20, 27, 31,  FH - 4, 27, 31, 31,  FH, 12, 20, 29,  FH + 4, 12, 20, 29, \
-		FH + 8, 14, 22, 30,  FH + 12, 14, 22, 30,  FH + 16, 13, 21, 29,  FH + 20, 13, 21, 29, \
-		FH + 24, 15, 23, 30,  FH + 28, 15, 23, 30,  FH + 32, 14, 22, 30,  FH + 36, 14, 22, 30, \
-		FH + 40, 17, 25, 31,  FH + 44, 17, 25, 31,  FH + 48, 15, 23, 30,  FH + 52, 15, 23, 30, \
-		FH + 56, 18, 26, 31,  FH + 60, 18, 26, 31,  FH + 64, 16, 24, 31,  FH + 68, 16, 24, 31 ; FIELD_SCENE_WATER
+	field_scene 31, 31, 31,  12, 27, 30, 31,  FH - 4, 30, 31, 31,  FH, 26, 29, 31,  FH + 4, 26, 29, 31,  FH + 8, 27, 30, 31,  FH + 12, 27, 30, 31, \
+		FH + 16, 26, 29, 31,  FH + 20, 26, 29, 31,  FH + 24, 27, 30, 31,  FH + 28, 27, 30, 31, \
+		FH + 32, 26, 29, 31,  FH + 36, 26, 29, 31,  FH + 40, 27, 30, 31,  FH + 44, 27, 30, 31, \
+		FH + 48, 26, 29, 31,  FH + 52, 26, 29, 31,  FH + 56, 27, 30, 31,  FH + 60, 27, 30, 31, \
+		FH + 64, 26, 29, 31,  FH + 68, 26, 29, 31 ; FIELD_SCENE_WATER
 	field_table_top FIELD_SCENE_WATER
-	field_scene 29, 30, 31,  12, 14, 16, 21,  FH - 4, 20, 22, 26,  FH, 15, 19, 17,  FB - 4, 21, 24, 22 ; FIELD_SCENE_RAIN
+	field_scene 30, 30, 31,  12, 21, 22, 26,  FH - 4, 25, 26, 29,  FH, 23, 26, 25,  FB - 4, 26, 28, 27 ; FIELD_SCENE_RAIN
 	field_table_top FIELD_SCENE_RAIN
-	field_scene 31, 31, 28,  12, 22, 28, 31,  FH - 8, 31, 30, 22,  FH - 4, 31, 31, 25,  FH, 25, 28, 15,  FB - 4, 30, 31, 22 ; FIELD_SCENE_SUN
-	field_scene 31, 30, 27,  12, 24, 20, 14,  FH - 4, 29, 25, 18,  FH, 22, 18, 12,  FB - 4, 28, 24, 17 ; FIELD_SCENE_SANDSTORM
-	field_scene 31, 31, 31,  12, 22, 25, 30,  FH - 4, 28, 30, 31,  FH, 26, 28, 30,  FB - 4, 31, 31, 31 ; FIELD_SCENE_SNOW
+	field_scene 31, 31, 29,  12, 25, 29, 31,  FH - 4, 31, 31, 24,  FH, 27, 30, 21,  FB - 4, 30, 31, 25 ; FIELD_SCENE_SUN
+	field_scene 31, 30, 28,  12, 28, 25, 20,  FH - 4, 31, 28, 23,  FH, 27, 24, 19,  FB - 4, 30, 27, 22 ; FIELD_SCENE_SANDSTORM
+	field_scene 31, 31, 31,  12, 25, 27, 31,  FH - 4, 29, 30, 31,  FH, 28, 29, 31,  FB - 4, 31, 31, 31 ; FIELD_SCENE_SNOW
 	; one blend down the field
 	field_scene 31, 31, 29,  12, 31, 31, 23,  FB - 4, 31, 31, 29 ; FIELD_SCENE_ELECTRIC
 	field_table_top FIELD_SCENE_ELECTRIC
@@ -1480,15 +1480,15 @@ MACRO field_scenes
 	; The tables looks change to (FieldSwaps), in FIELD_TABLE_*'s order. The first band's color
 	; must be the look's own (_LCDFieldGradient.Swap).
 	; the water's stripes a band lower
-	field_scene 31, 31, 31,  12, 20, 27, 31,  FH - 4, 27, 31, 31,  FH, 16, 24, 31,  FH + 4, 12, 20, 29, \
-		FH + 8, 12, 20, 29,  FH + 12, 14, 22, 30,  FH + 16, 14, 22, 30,  FH + 20, 13, 21, 29, \
-		FH + 24, 13, 21, 29,  FH + 28, 15, 23, 30,  FH + 32, 15, 23, 30,  FH + 36, 14, 22, 30, \
-		FH + 40, 14, 22, 30,  FH + 44, 17, 25, 31,  FH + 48, 17, 25, 31,  FH + 52, 15, 23, 30, \
-		FH + 56, 15, 23, 30,  FH + 60, 18, 26, 31,  FH + 64, 18, 26, 31,  FH + 68, 16, 24, 31 ; FIELD_TABLE_WATER_2
+	field_scene 31, 31, 31,  12, 27, 30, 31,  FH - 4, 30, 31, 31,  FH, 27, 30, 31,  FH + 4, 26, 29, 31,  FH + 8, 26, 29, 31,  FH + 12, 27, 30, 31, \
+		FH + 16, 27, 30, 31,  FH + 20, 26, 29, 31,  FH + 24, 26, 29, 31,  FH + 28, 27, 30, 31, \
+		FH + 32, 27, 30, 31,  FH + 36, 26, 29, 31,  FH + 40, 26, 29, 31,  FH + 44, 27, 30, 31, \
+		FH + 48, 27, 30, 31,  FH + 52, 26, 29, 31,  FH + 56, 26, 29, 31,  FH + 60, 27, 30, 31, \
+		FH + 64, 27, 30, 31,  FH + 68, 26, 29, 31 ; FIELD_TABLE_WATER_2
 	field_table_top FIELD_TABLE_WATER_2
 	assert field_top_{d:FIELD_TABLE_WATER_2} == field_top_{d:FIELD_SCENE_WATER}
 	; lightning far off: the sky lit toward the horizon
-	field_scene 29, 30, 31,  12, 14, 16, 21,  FH - 16, 19, 21, 26,  FH - 4, 29, 30, 31,  FH, 17, 21, 20,  FB - 4, 22, 25, 23 ; FIELD_TABLE_RAIN_FLASH
+	field_scene 30, 30, 31,  12, 21, 22, 26,  FH - 16, 24, 25, 28,  FH - 4, 30, 30, 31,  FH, 24, 27, 26,  FB - 4, 27, 29, 28 ; FIELD_TABLE_RAIN_FLASH
 	field_table_top FIELD_TABLE_RAIN_FLASH
 	assert field_top_{d:FIELD_TABLE_RAIN_FLASH} == field_top_{d:FIELD_SCENE_RAIN}
 	; the terrain's glow a little stronger
@@ -1501,8 +1501,9 @@ FieldGradients:
 ; FIELD_LAYOUT_* * NUM_FIELD_TABLES + FIELD_SCENE_* (or FIELD_TABLE_*)
 	table_width FIELD_GRADIENT_BANDS * FIELD_GRADIENT_ENTRY_SIZE
 	field_scenes FIELD_SINGLES_HORIZON, FIELD_SINGLES_BOTTOM ; FIELD_LAYOUT_SINGLES
-	field_scenes FIELD_DOUBLES_HORIZON, FIELD_DOUBLES_BOTTOM ; FIELD_LAYOUT_DOUBLES (and a raid: FIELD_LAYOUT_RAID)
+	field_scenes FIELD_DOUBLES_HORIZON, FIELD_DOUBLES_BOTTOM ; FIELD_LAYOUT_DOUBLES
 	field_scenes FIELD_TRIPLES_HORIZON, FIELD_TRIPLES_BOTTOM ; FIELD_LAYOUT_TRIPLES
+	field_scenes FIELD_RAID_HORIZON, FIELD_RAID_BOTTOM ; FIELD_LAYOUT_RAID
 	assert_table_length NUM_FIELD_LAYOUTS * NUM_FIELD_TABLES
 .end
 

@@ -13,7 +13,7 @@ import battle_test as bt
 SCENES = ('MORN DAY NITE EVE BUILDING CAVE FOREST WATER RAIN SUN SANDSTORM SNOW '
           'ELECTRIC GRASSY MISTY PSYCHIC').split()
 HOURS = {'MORN': 7, 'DAY': 13, 'EVE': 18, 'NITE': 23}
-LAYOUTS = 'SINGLES DOUBLES TRIPLES'.split()  # (a raid has the double battle's)
+LAYOUTS = 'SINGLES DOUBLES TRIPLES RAID'.split()
 PLAYER_SURF = 4
 
 
@@ -270,7 +270,7 @@ def cases(rom, sym, state):
            [['ELECTRIC', 'ELECTRIC_2'], True, [24], 1])
     yield 'a double battle, then a terrain', multi(*a, 'DOUBLES'), ['DOUBLES:DAY', 'DOUBLES:ELECTRIC', ['DOUBLES:ELECTRIC', 'DOUBLES:ELECTRIC_2']]
     yield 'a triple battle, then a terrain', multi(*a, 'TRIPLES'), ['TRIPLES:DAY', 'TRIPLES:ELECTRIC', ['TRIPLES:ELECTRIC', 'TRIPLES:ELECTRIC_2']]
-    yield 'a raid', raid(*a), ['DOUBLES']
+    yield 'a raid', raid(*a), ['RAID']
     yield 'morning on a route', menus(*a, dict(time='MORN')), ['MORN']
     yield 'day on a route', menus(*a, dict(time='DAY')), ['DAY']
     yield 'evening in a town', menus(*a, dict(environment='TOWN', time='EVE')), ['EVE']
