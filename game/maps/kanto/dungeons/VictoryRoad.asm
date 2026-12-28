@@ -26,6 +26,9 @@ VictoryRoadNoop1Scene:
 VictoryRoadNoop2Scene:
 	end
 
+VictoryRoadWildRock:
+	jumpstd SmashRockScript
+
 VictoryRoadTMEarthquake:
 	itemball TM_EARTHQUAKE
 

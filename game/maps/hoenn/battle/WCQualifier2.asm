@@ -95,6 +95,18 @@ WCQ_RoundTwoMovement:
 	step UP
 	step_end
 
+WCQualifier2ClerkScript:
+	jumptextfaceplayer WCQualifier2ClerkText
+
+WCQualifier2ClerkText:
+	text "Hi <PLAY_G>!"
+
+	para "The World Cup"
+	line "Qualifiers are"
+
+	para "right past here."
+	done
+
 WCQualifier2_MapEvents:
 	db 0, 0 ; filler
 
@@ -109,5 +121,5 @@ WCQualifier2_MapEvents:
 	def_bg_events
 
 	def_object_events
-	object_event  06,  05, SPRITE_COOLTRAINER_F, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_PINK, OBJECTTYPE_SCRIPT, 0, WorldCupLobbyQualifierClerkScript, -1
+	object_event  06,  05, SPRITE_COOLTRAINER_F, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_PINK, OBJECTTYPE_SCRIPT, 0, WCQualifier2ClerkScript, -1
 	

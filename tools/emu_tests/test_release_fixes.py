@@ -178,8 +178,29 @@ def case_dig_outside():
     check('a button closes it', after != row, bytes(after).hex())
 
 
+def case_rock_smash_vr():
+    """A rock in Victory Road is smashed (its script was in Silver Pass's file, in another bank:
+    the rock ran whatever was at that address in Victory Road's bank)."""
+    g = t.Game(t.ROM, t.SYM, t.STATE)
+    g.set_party([('GEODUDE', 40, None, ['ROCK_SMASH', 'TACKLE'])], ())
+    g.run_script('\tsetflag ENGINE_ZEPHYRBADGE\n\tgiveitem PICKAXE\n\twarp VICTORY_ROAD, 11, 7\n\tend'); g.frames(300)
+    g.press('U', hold=2, after=30)
+    check("the rock's script is in Victory Road's bank", g.sym['VictoryRoadWildRock'][0] == g.sym['VictoryRoad_MapScripts'][0])
+    g.press('A', after=60)
+    asked = g.screen_text()
+    for _ in range(40):
+        g.press('A', after=25)
+        if g.rd('wBattleMode') or not g.rd('wScriptRunning'):
+            break
+    g.frames(120)
+    check('A at the rock shows its text', 'breakable' in asked, ' '.join(asked.split()))
+    check('the rock is smashed (a wild battle or nothing, and the game goes on)',
+          g.rd('wBattleMode') or not g.rd('wScriptRunning'), (g.rd('wBattleMode'), g.rd('wScriptRunning')))
+
+
 CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open,
-         'ot_name': case_ot_name, 'vram_wait': case_vram_wait, 'dig_outside': case_dig_outside}
+         'ot_name': case_ot_name, 'vram_wait': case_vram_wait, 'dig_outside': case_dig_outside,
+         'rock_smash_vr': case_rock_smash_vr}
 
 if __name__ == '__main__':
     for name in ARGS or CASES:

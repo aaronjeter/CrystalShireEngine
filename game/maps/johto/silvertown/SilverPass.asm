@@ -330,9 +330,6 @@ SilverPassRivalVictoryText:
 	line "thing else."
 	done
 
-VictoryRoadWildRock:
-	jumpstd SmashRockScript
-
 SilverPassRareCandy:
 	itemball RARE_CANDY
 

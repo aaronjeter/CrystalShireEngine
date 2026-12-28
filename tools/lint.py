@@ -11,7 +11,8 @@ intended cases are listed in ALLOW below with the reason; --all shows them too.
 Rules
   maps      warp destinations and indexes, event coordinates inside the map,
             object and bg event types against the script they point at, script
-            labels defined in the map's own file
+            labels defined in the map's own file (or, for a shared script, in a
+            file of the same section: an event's pointer has no bank)
   flags     item ball / hidden item flags and fruit tree ids used twice, a beaten
             flag shared by different trainers, a trainer line whose third
             argument isn't an EVENT_BEAT_* flag or whose ID isn't in its class
@@ -111,6 +112,20 @@ for f in sorted(glob.glob(os.path.join(R, 'game/maps/**/*.asm'), recursive=True)
                 info[key].append((i, args_of(t), cmd))
     M[label2const[m.group(1)]] = info
 
+# each map file's section, and the file each top-level label of a map file is in
+script_section, cur = {}, None
+for l in rd('game/data/maps/scripts.asm').splitlines():
+    m = re.match(r'\s*SECTION\s+"([^"]+)"', l)
+    if m:
+        cur = m.group(1)
+    m = re.match(r'\s*INCLUDE\s+"([^"]+)"', code(l))
+    if m:
+        script_section[os.path.normpath(m.group(1))] = cur
+label_file = {}
+for path, s in map_files.items():
+    for m in re.finditer(r'^(\w+):', s, flags=re.M):
+        label_file.setdefault(m.group(1), path)
+
 for c, i in M.items():
     w, h = size[c]
     for key in ('warps', 'objs', 'bgs', 'coords'):
@@ -143,6 +158,14 @@ for c, i in M.items():
             report('object type does not match its script', f"{i['path']}:{ln} ITEMBALL object, {script} starts with {fc}")
         elif typ == 'OBJECTTYPE_SCRIPT' and fc in ('trainer', 'itemball'):
             report('object type does not match its script', f"{i['path']}:{ln} SCRIPT object, {script} is a {fc}")
+    # a script in another map's file: the event's pointer has no bank, so both files
+    # have to be in the same section of game/data/maps/scripts.asm
+    for ln, script, cmd in ([(ln, a[11], cmd) for ln, a, cmd in i['objs']] + [(ln, a[3], cmd) for ln, a, cmd in i['bgs']]
+                            + [(ln, a[3], cmd) for ln, a, cmd in i['coords']]):
+        home = label_file.get(script)
+        if home and home != i['path'] and first_cmd(i['s'], script) is None \
+                and script_section.get(home) != script_section.get(i['path']):
+            report("script in another map's file, in another bank", f"{i['path']}:{ln} {cmd} {script} is in {home}")
     for ln, a, cmd in i['bgs']:
         fc = first_cmd(i['s'], a[3])
         if (a[2] == 'BGEVENT_ITEM') != (fc == 'hiddenitem') and fc is not None:
