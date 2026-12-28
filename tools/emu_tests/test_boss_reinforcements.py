@@ -107,7 +107,8 @@ def case_fight():
     b.on_menu = each
     recs = b.run()
     log = logs(recs)
-    calls = sum('called for help' in m for m in log)
+    # (a frame caught while the line prints logs its end alone: only whole lines count)
+    calls = sum('called for help' in m and not m.startswith('called') for m in log)
     joins = [m for m in log if 'joined' in m]
     check('fight: a second call when the bar broke', calls == 2, calls)
     check('fight: a map ally joined too', len(joins) == 2, joins)

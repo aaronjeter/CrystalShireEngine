@@ -1,6 +1,6 @@
 """Fixes for bugs reported after the 1.0 release.
 
-usage: test_release_fixes.py ROM SYM STATE [case ...]   (cases: emote_font, talk_beside, pack_open, ot_name)
+usage: test_release_fixes.py ROM SYM STATE [case ...]   (cases: emote_font, talk_beside, pack_open, ot_name, vram_wait)
 
 emote_font:  a wild spawn's emote that is up when the font is loaded (the start menu here) goes
              away; it must never be drawn with the font's digits in its tiles.
@@ -9,6 +9,8 @@ talk_beside: A with nothing in front talks to the following Pokemon on a tile be
 pack_open:   while the Pack opens, its picture box never shows anything but an empty box or
              the first item's picture.
 ot_name:     the Name Rater's "is it yours?" check compares the OT name up to its terminator.
+vram_wait:   a double battle still plays to its end when the wait for VRAM (VRAMWaitDI) never
+             sees the LCD modes it waits for, as on an inaccurate emulator.
 """
 import sys
 sys.argv, ARGS = sys.argv[:4], sys.argv[4:]
@@ -125,8 +127,36 @@ def case_ot_name():
     check('a longer OT name with the same start: not the player\'s', not is_own(g, 0))
 
 
+def case_vram_wait():
+    """VRAMWaitDI on an emulator that never shows LCD modes 0 and 1 to it: its mode tests
+    are patched to always read "mode 2 or 3" in a copy of the ROM, and a double battle (HP boxes,
+    ability banners) must still play to its end."""
+    import os, tempfile
+    import test_doubles as td
+    rom = bytearray(open(t.ROM, 'rb').read())
+    g = t.Game(t.ROM, t.SYM, t.STATE)
+    label = 'VRAMWaitDI' if 'VRAMWaitDI' in g.sym.d else 'VRAMWaitBounded'  # (the 1.0 branch's)
+    bank, addr = g.sym[label]
+    body = bytes(rom[addr:addr + 32])
+    body = body[:body.index(0xc9) + 1]  # up to its ret
+    at = [i for i in range(len(body) - 1) if body[i] == 0xe6 and body[i + 1] == 0x02]  # and rSTAT_MODE_2
+    check(f'{label} is in ROM0 with its mode tests', bank == 0 and len(at) in (1, 2), f'{bank}:{addr:04x} {at}')
+    for i in at:
+        rom[addr + i] = 0xf6  # or 2: never z
+    path = os.path.join(tempfile.mkdtemp(), 'nowait.gbc')
+    open(path, 'wb').write(rom)
+    for ext in ('sym', 'map'):
+        os.symlink(os.path.abspath(t.SYM[:-3] + ext), path[:-3] + ext)
+    for name in ('doubles_win',):
+        try:
+            problems, _ = td.run_case(path, path[:-3] + 'sym', t.STATE, name)
+        except Exception as e:
+            problems = [f'{type(e).__name__}: {e}']
+        check(f'with the wait never satisfied, {name} still plays to its end', not problems, '; '.join(problems)[:200])
+
+
 CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open,
-         'ot_name': case_ot_name}
+         'ot_name': case_ot_name, 'vram_wait': case_vram_wait}
 
 if __name__ == '__main__':
     for name in ARGS or CASES:

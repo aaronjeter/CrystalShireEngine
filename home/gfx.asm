@@ -601,3 +601,30 @@ WriteVCopyRegistersToHRAM:
 	ld a, c
 	ldh [hTilesPerCycle], a
 	ret
+
+DEF VRAM_WAIT_TRIES EQU 0 ; (256) the LCD is in modes 2 and 3 for about 12 looks of a line
+
+VRAMWaitDI::
+; vram_wait_di: wait until the LCD isn't reading VRAM (modes 0 and 1), with interrupts on while
+; it is; then interrupts are off. Returns a = 0, z; preserves the other registers. After
+; VRAM_WAIT_TRIES looks it stops waiting, so that an emulator that never shows those modes here
+; can't hang in it.
+	push bc
+	ld b, VRAM_WAIT_TRIES
+.wait
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2 ; set in modes 2 and 3
+	jr nz, .next
+	di
+	ldh a, [rSTAT]
+	and rSTAT_MODE_2
+	jr z, .done
+	ei
+.next
+	dec b
+	jr nz, .wait
+	di
+.done
+	pop bc
+	xor a
+	ret
