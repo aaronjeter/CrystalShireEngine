@@ -294,15 +294,15 @@ PokemonCries::
 	mon_cry CRY_LEDYBA,       -64,  300 ; MASQUERAIN
 	mon_cry CRY_PARAS,        128,  192 ; SHROOMISH
 	mon_cry CRY_PARAS,         96,  288 ; BRELOOM
-	mon_cry CRY_SLOWPOKE,      96,  224 ; SLAKOTH
-	mon_cry CRY_NIDOQUEEN,    128,  256 ; VIGOROTH
-	mon_cry CRY_KANGASKHAN,    32,  352 ; SLAKING
-	mon_cry CRY_WEEDLE,       160,  160 ; NINCADA
-	mon_cry CRY_BLASTOISE,    160,  224 ; NINJASK
-	mon_cry CRY_METAPOD,       48,  300 ; SHEDINJA
-	mon_cry CRY_DROWZEE,      200,  176 ; WHISMUR
-	mon_cry CRY_DROWZEE,      112,  256 ; LOUDRED
-	mon_cry CRY_DROWZEE,       40,  383 ; EXPLOUD
+	mon_cry CRY_PIDGEY,        96,  176 ; ROWLET
+	mon_cry CRY_PIDGEOTTO,    160,  256 ; DARTRIX
+	mon_cry CRY_PIDGEOTTO,     60,  352 ; DECIDUEYE
+	mon_cry CRY_VULPIX,       160,  160 ; LITTEN
+	mon_cry CRY_VULPIX,       100,  256 ; TORRACAT
+	mon_cry CRY_VULPIX,        16,  368 ; INCINEROAR
+	mon_cry CRY_SEEL,         240,  176 ; POPPLIO
+	mon_cry CRY_SEEL,         120,  256 ; BRIONNE
+	mon_cry CRY_LAPRAS,       128,  320 ; PRIMARINA
 	mon_cry CRY_GROWLITHE,    176,  176 ; MAKUHITA
 	mon_cry CRY_GROWLITHE,     40,  352 ; HARIYAMA
 	mon_cry CRY_MARILL,       420,  200 ; AZURILL
@@ -424,19 +424,19 @@ PokemonCries::
 	mon_cry CRY_GIRAFARIG,    65,  512 ; FARIGIRAF
 	mon_cry CRY_SPEAROW,      173,  225 ; SIRFETCH_D
 	;alt forms
-	mon_cry CRY_RAICHU,      238,  136 ; RAICHU
+	mon_cry CRY_RAICHU,       238,  136 ; ARAICHU
 	mon_cry CRY_ODDISH,       79,  224 ; AMAROWAK
-	mon_cry CRY_GRIMER,        0,  256 ; GRIMER
-	mon_cry CRY_MUK,         239,  383 ; MUK
-	mon_cry CRY_NIDORAN_M,    32,  192 ; SANDSHREW
-	mon_cry CRY_NIDORAN_M,   255,  383 ; SANDSLASH
-	mon_cry CRY_VULPIX,       79,  144 ; VULPIX
-	mon_cry CRY_VULPIX,      136,  224 ; NINETALES
-	mon_cry CRY_VULPIX,      240,  144 ; GEODUDE
-	mon_cry CRY_VULPIX,        0,  256 ; GRAVELER
-	mon_cry CRY_GOLEM,       224,  192 ; GOLEM
-	mon_cry CRY_VOLTORB,     237,  256 ; VOLTORB
-	mon_cry CRY_VOLTORB,     168,  272 ; ELECTRODE
+	mon_cry CRY_GRIMER,         0,  256 ; AGRIMER
+	mon_cry CRY_MUK,          239,  383 ; AMUK
+	mon_cry CRY_NIDORAN_M,     32,  192 ; ASANDSHREW
+	mon_cry CRY_NIDORAN_M,    255,  383 ; ASANDSLASH
+	mon_cry CRY_VULPIX,        79,  144 ; AVULPIX
+	mon_cry CRY_VULPIX,       136,  224 ; ANINETALES
+	mon_cry CRY_VULPIX,       240,  144 ; AGEODUDE
+	mon_cry CRY_VULPIX,         0,  256 ; AGRAVELER
+	mon_cry CRY_GOLEM,        224,  192 ; AGOLEM
+	mon_cry CRY_VOLTORB,      237,  256 ; HVOLTORB
+	mon_cry CRY_VOLTORB,      168,  272 ; HELECTRODE
 	mon_cry CRY_GROWLITHE,    32,  192 ; HGROWLITHE
 	mon_cry CRY_WEEDLE,        0,  256 ; HARCANINE
 	mon_cry CRY_WEEPINBELL,    0,  256 ; GPONYTA
@@ -460,8 +460,8 @@ PokemonCries::
 	mon_cry CRY_VENONAT,     238,  383 ; TENTACRUEL2
 	mon_cry CRY_WEEPINBELL,    0,  256 ; PONYTA2
 	mon_cry CRY_WEEPINBELL,   32,  320 ; RAPIDASH2
-	mon_cry CRY_VULPIX,       79,  144 ; VULPIX
-	mon_cry CRY_VULPIX,      136,  224 ; NINETALES
+	mon_cry CRY_VULPIX,        79,  144 ; VULPIX2
+	mon_cry CRY_VULPIX,       136,  224 ; NINETALES2
 	mon_cry CRY_METAPOD,     192,  129 ; ABRA2
 	mon_cry CRY_METAPOD,     168,  320 ; KADABRA2
 	mon_cry CRY_METAPOD,     152,  383 ; ALAKAZAM2
@@ -481,7 +481,7 @@ PokemonCries::
 	mon_cry CRY_SQUIRTLE,     32,  192 ; AKUA
 	mon_cry CRY_BLASTOISE,     0,  256 ; AKUERIA
 	mon_cry CRY_MANTINE,    -190,  240 ; HANEEI
-	mon_cry CRY_WEEPINBELL,  102,  332 ; TSUBOMITT
+	mon_cry CRY_CHIKORITA,    -16,  176 ; CHIKORITA2
 	mon_cry CRY_RAIKOU,       700,  200 ; KOTORA
 	mon_cry CRY_RAICHU,      238,  136 ; RAITORA
 	mon_cry CRY_SEEL,         35,  383 ; ASHIBOMB
@@ -490,8 +490,8 @@ PokemonCries::
 	mon_cry CRY_HOOTHOOT,     380,  280 ; FROSLASSX
 	mon_cry CRY_RAICHU,      238,  136 ; GOROCHU
 	;mega
-	mon_cry CRY_RAICHU,      238,  136 ; RAICHUX
-	mon_cry CRY_RAICHU,      238,  136 ; RAICHUY
+	mon_cry CRY_CHIKORITA,    -34,  288 ; BAYLEEF2
+	mon_cry CRY_CHIKORITA,   -183,  512 ; MEGANIUM2
 	mon_cry CRY_BULBASAUR,    60,  320 ; DRAGONITEX
 	mon_cry CRY_BULBASAUR,    64,  256 ; DRAGONITEY	
 	mon_cry CRY_BULBASAUR,     0,  320 ; VENUSAURX
