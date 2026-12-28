@@ -461,3 +461,4 @@ DEF NUM_TESTROOM_MON_LISTS EQU const_value
 DEF TESTROOM_PICK_TRIES EQU 16
 DEF TESTROOM_OFFER      EQU 3 ; species offered from each list on the pick-one screen
 DEF TESTROOM_LEVEL      EQU 0 ; scaled to the level cap (GetGiftLevel)
+DEF TESTROOM_NO_STARTER_LEVEL EQU 5 ; before the player has a starter (EVENT_GOT_A_POKEMON)

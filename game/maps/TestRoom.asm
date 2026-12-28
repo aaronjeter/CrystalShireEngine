@@ -703,6 +703,8 @@ TestroomGenerateTeamScript:
 	promptbutton
 	yesorno
 	iffalse .Done
+	checkevent EVENT_GOT_A_POKEMON
+	iffalse .NoStarter
 	setval TESTROOM_STARTERS
 	scall TestroomGiveRandomMon
 	; setval TESTROOM_BABIES
@@ -721,9 +723,31 @@ TestroomGenerateTeamScript:
 	closetext
 	end
 
+.NoStarter:
+; before the player has a starter: at TESTROOM_NO_STARTER_LEVEL
+	setval TESTROOM_STARTERS
+	scall TestroomGiveRandomLowMon
+	setval TESTROOM_KANTO
+	scall TestroomGiveRandomLowMon
+	setval TESTROOM_JOHTO
+	scall TestroomGiveRandomLowMon
+	setval TESTROOM_HOENN
+	scall TestroomGiveRandomLowMon
+	setval TESTROOM_SINGLE_STAGE
+	scall TestroomGiveRandomLowMon
+	setval TESTROOM_ALT_FORMS
+	scall TestroomGiveRandomLowMon
+	closetext
+	end
+
 TestroomGiveRandomMon:
 	special TestroomOfferMons
 	givepoke 0, TESTROOM_LEVEL ; the species in wScriptVar
+	end
+
+TestroomGiveRandomLowMon:
+	special TestroomOfferMons
+	givepoke 0, TESTROOM_NO_STARTER_LEVEL ; the species in wScriptVar
 	end
 
 Testroom_Triples:

@@ -77,7 +77,7 @@ g.seed()
 g.set_party([('MEW', 30, None, ['TACKLE'])], ())
 bank, addr = g.sym['TestroomGenerateTeamScript']
 g.wr('wLevelCap', 40)
-g.run_script(f'\tsetevent EVENT_LEVELCAPS_ENABLED\n\tdb farscall_command\n\tdb {bank}\n\tdw {addr}\n\tend')
+g.run_script(f'\tsetevent EVENT_LEVELCAPS_ENABLED\n\tsetevent EVENT_GOT_A_POKEMON\n\tdb farscall_command\n\tdb {bank}\n\tdw {addr}\n\tend')
 g.frames(60)
 g.press('A', after=30)   # past the question
 g.frames(30)
@@ -119,6 +119,35 @@ mon1 = g.sym['wPartyMon1'][1]
 size = g.sym['wPartyMon2'][1] - mon1
 levels = [g.rd(f'wPartyMon1Level+{k * size}') for k in range(1, 6)]
 check('npc: new Pokemon are at the scaled level', levels == [gift_level(g)] * 5, (levels, gift_level(g)))
+
+# npc before the player has a starter (EVENT_GOT_A_POKEMON clear): offered and given at level 5
+g = Game(ROM, SYM, STATE)
+g.seed()
+g.set_party([('MEW', 30, None, ['TACKLE'])], ())
+g.wr('wLevelCap', 40)
+g.run_script(f'\tsetevent EVENT_LEVELCAPS_ENABLED\n\tclearevent EVENT_GOT_A_POKEMON\n\tdb farscall_command\n\tdb {bank}\n\tdw {addr}\n\tend')
+g.frames(60)
+g.press('A', after=30)
+g.frames(30)
+g.press('A', after=30)
+low_offers = []
+for _ in range(120):
+    g.frames(20)
+    if 'A: Choose' in g.screen_text():
+        g.frames(40)
+        low_offers.append(list(g.rd('wPickParams', g.rd('wPickCount'))))
+        g.press('A', after=40)
+        g.press('A', after=60)
+        continue
+    g.press('B', after=10)
+g.frames(200)
+low = g.const('TESTROOM_NO_STARTER_LEVEL')
+levels = [g.rd(f'wPartyMon1Level+{k * size}') for k in range(1, g.rd('wPartyCount'))]
+check('npc, no starter yet: six pick screens, all offered at level 5',
+      low == 5 and len(low_offers) == 6 and all(l == [low] * 3 for l in low_offers), low_offers)
+check('npc, no starter yet: the new Pokemon are at level 5', len(levels) == 5 and levels == [low] * 5, levels)
+check('npc, no starter yet: the starter flag stays clear', not g.rd('wScriptRunning') and
+      not (g.rd(f"wEventFlags+{g.const16('EVENT_GOT_A_POKEMON') // 8}") >> (g.const16('EVENT_GOT_A_POKEMON') % 8) & 1))
 
 # offer: nothing already in the party is offered (five starters in the party,
 # 12 starter offers through TestroomOfferMons, each read from the pick screen)

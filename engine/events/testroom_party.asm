@@ -57,8 +57,7 @@ TestroomOfferMons::
 	ld l, e
 	call GetPokemonIDFromIndex
 	ld d, a
-	ld a, TESTROOM_LEVEL
-	farcall GetGiftLevel
+	call TestroomMonLevel
 	ld e, a
 	farcall Pick_SetOption
 	pop hl
@@ -69,6 +68,25 @@ TestroomOfferMons::
 	ld a, PICK_NO_CANCEL | PICK_RETURN_ID
 	ld [wPickFlags], a
 	farjp PickOneShow
+
+TestroomMonLevel:
+; a = the level the Test Room's Pokemon come at: TESTROOM_NO_STARTER_LEVEL before the player
+; has a starter (EVENT_GOT_A_POKEMON), else the scaled gift level. Preserves bc, de, hl.
+	push bc
+	push de
+	push hl
+	ld de, EVENT_GOT_A_POKEMON
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	pop hl
+	pop de
+	pop bc
+	and a
+	ld a, TESTROOM_NO_STARTER_LEVEL
+	ret z
+	ld a, TESTROOM_LEVEL
+	farjp GetGiftLevel
 
 CountPartyNoEggs::
 ; out: wScriptVar = how many Pokemon are in the party, without eggs
