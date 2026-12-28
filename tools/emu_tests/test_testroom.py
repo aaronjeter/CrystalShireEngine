@@ -141,7 +141,7 @@ for name, choice, sure, before, want in (
 
 # the item giver
 g = start(ITEMS)
-for n, name, items in ((0, 'Rare Candies', ['RARE_CANDY']), (1, 'Ability items', ['ABILITY_CAPSULE', 'ABILITY_PATCH'])):
+for n, name, items in ((0, 'Rare Candies', ['RARE_CANDY']), (1, 'Mints, abilities', ['MINT', 'ABILITY_CAPSULE', 'ABILITY_PATCH'])):
     ok = until(g, 'Every boon')
     pick(g, n)
     done = finish(g)

@@ -368,6 +368,7 @@ Testroom_Items:
 	end
 
 .Ability:
+	verbosegiveitem MINT, 99
 	verbosegiveitem ABILITY_CAPSULE, 99
 	verbosegiveitem ABILITY_PATCH, 99
 	closetext
@@ -381,7 +382,7 @@ Testroom_Items:
 	end
 
 .Items:
-	choices 0, "Rare Candies", "Ability items", "Every boon", "Never mind."
+	choices 0, "Rare Candies", "Mints, abilities", "Every boon", "Never mind."
 
 Testroom_Guy:
 	faceplayer
