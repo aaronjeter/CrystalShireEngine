@@ -82,7 +82,9 @@ def finish(g, n=40):
 for name, path, count in (('Kanto', (0, 0), 4), ('Johto', (0, 1), 5), ('Hoenn', (0, 2), 5), ('Mythicals', (1,), 3), ('Djinn', (2,), 4)):
     g = start(POKEMON, ('RATTATA',))
     g.wr('wPokedexCaught', [0] * (g.sym['wEndPokedexCaught'][1] - g.sym['wPokedexCaught'][1]))
-    ok = until(g, 'Djinn')
+    ok = until(g, 'Rare')
+    pick(g, 0)
+    ok = until(g, 'Djinn') and ok
     pick(g, path[0])
     if len(path) > 1:
         ok = until(g, 'Johto') and ok
@@ -96,12 +98,46 @@ for name, path, count in (('Kanto', (0, 0), 4), ('Johto', (0, 1), 5), ('Hoenn', 
           (ok, done, species(g), g.rd('wPartyCount'), g.screen_text()))
 for back in ((3,), (0, 3)):
     g = start(POKEMON, ('RATTATA',))
+    until(g, 'Rare')
+    pick(g, 0)
     until(g, 'Djinn')
     pick(g, back[0])
     if len(back) > 1:
         until(g, 'Johto')
         pick(g, back[1])
     check(f'Pokemon giver: Never mind {back}', finish(g, 4) and g.rd('wPartyCount') == 1)
+g = start(POKEMON, ('RATTATA',))
+until(g, 'Rare')
+pick(g, 2)
+check('Pokemon giver: Never mind on the first menu', finish(g, 4) and g.rd('wPartyCount') == 1)
+
+# the Pokemon giver's Pokedex choices
+def dex_bits(g, label):
+    n = g.sym['wEnd' + label[1:]][1] - g.sym[label][1]
+    return sum(bin(b).count('1') for b in g.rd(label, n))
+
+
+ALL = None
+for name, choice, sure, before, want in (
+        ('Seen: all', 0, 0, 0, ('all', 0)), ('Caught: all', 1, 0, 0, ('all', 'all')),
+        ('Clear it', 2, 0, 0xff, (0, 0)), ('Caught: all, then No', 1, 1, 0, (0, 0)),
+        ('Clear it, then No', 2, 1, 0xff, ('full', 'full')), ('Never mind', 3, None, 0, (0, 0))):
+    g = start(POKEMON, ('RATTATA',))
+    ALL = ALL or g.const16('NUM_POKEMON')
+    size = g.sym['wEndPokedexCaught'][1] - g.sym['wPokedexCaught'][1]
+    for label in ('wPokedexSeen', 'wPokedexCaught'):
+        g.wr(label, [before] * size)
+    ok = until(g, 'Rare')
+    pick(g, 1)
+    ok = until(g, 'Seen: all') and ok
+    pick(g, choice)
+    if sure is not None:
+        ok = until(g, 'Yes.') and ok
+        pick(g, sure)
+    done = finish(g, 8)
+    got = (dex_bits(g, 'wPokedexSeen'), dex_bits(g, 'wPokedexCaught'))
+    num = {'all': ALL, 'full': size * 8}
+    check(f'Pokedex: {name}', ok and done and got == tuple(num.get(w, w) for w in want), (ok, done, got, ALL))
 
 # the item giver
 g = start(ITEMS)

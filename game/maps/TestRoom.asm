@@ -182,15 +182,63 @@ TestroomBulbasaurOT:
 	db "Felix@"
 
 Testroom_Pokemon:
-; gives groups of legendary Pokemon, at a level scaled to the level cap (0)
+; gives groups of legendary Pokemon, at a level scaled to the level cap (0), and marks the
+; whole Pokedex as seen or caught, or clears it
 	faceplayer
 	opentext
 	writetext TestroomPokemonText
+	dialogchoice .Services
+	ifequal 1, .Rare
+	ifequal 2, .Pokedex
+	closetext
+	end
+
+.Rare:
+	writetext TestroomRareText
 	dialogchoice .Groups
 	ifequal 1, .Legends
 	ifequal 2, .Mythicals
 	ifequal 3, .Djinn
 	closetext
+	end
+
+.Pokedex:
+	writetext TestroomPokedexText
+	dialogchoice .DexChoices
+	ifequal 1, .DexSeen
+	ifequal 2, .DexCaught
+	ifequal 3, .DexClear
+.DexCancel:
+	closetext
+	end
+
+.DexSeen:
+	scall .DexSure
+	ifnotequal 1, .DexCancel
+	setval 1
+	sjump .DexSet
+
+.DexCaught:
+	scall .DexSure
+	ifnotequal 1, .DexCancel
+	setval 2
+	sjump .DexSet
+
+.DexClear:
+	scall .DexSure
+	ifnotequal 1, .DexCancel
+	setval 3
+.DexSet:
+	callasm TestroomSetPokedex
+	playsound SFX_SAVE
+	writetext TestroomPokedexDoneText
+	waitbutton
+	closetext
+	end
+
+.DexSure:
+	writetext TestroomPokedexSureText
+	dialogchoice .DexSureChoices
 	end
 
 .Legends:
@@ -243,11 +291,65 @@ Testroom_Pokemon:
 	closetext
 	end
 
+.Services:
+	choices 0, "Rare #mon", "#dex", "Never mind."
+
 .Groups:
 	choices 0, "Legends", "Mythicals", "Djinn", "Never mind."
 
+.DexChoices:
+	choices 0, "Seen: all", "Caught: all", "Clear it", "Never mind."
+
+.DexSureChoices:
+	choices 0, "Yes.", "No."
+
 .Regions:
 	choices 0, "Kanto", "Johto", "Hoenn", "Never mind."
+
+TestroomSetPokedex:
+; The Pokedex by [wScriptVar]: 1 every species seen, 2 every species seen and caught, 3 none
+; seen or caught.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPokedexCaught)
+	ldh [rSVBK], a
+	ld a, [wScriptVar]
+	cp 3
+	jr z, .clear
+	push af
+	ld hl, wPokedexSeen
+	call .Fill
+	pop af
+	cp 2
+	ld hl, wPokedexCaught
+	call z, .Fill
+	jr .done
+
+.clear
+	xor a
+	ld hl, wPokedexSeen
+	ld bc, wEndPokedexSeen - wPokedexSeen
+	rst ByteFill
+	xor a
+	ld hl, wPokedexCaught
+	ld bc, wEndPokedexCaught - wPokedexCaught
+	rst ByteFill
+.done
+	pop af
+	ldh [rSVBK], a
+	ret
+
+.Fill:
+; set the flags of species 1 to NUM_POKEMON at hl
+	ld a, $ff
+	ld bc, NUM_POKEMON / 8
+	rst ByteFill
+if NUM_POKEMON % 8
+	ld a, [hl]
+	or (1 << (NUM_POKEMON % 8)) - 1
+	ld [hl], a
+endc
+	ret
 
 Testroom_Items:
 	faceplayer
@@ -529,8 +631,29 @@ TestroomItemsText:
 
 TestroomPokemonText:
 	text "I give away rare"
-	line "#mon."
-	cont "Which would help?"
+	line "#mon, and I can"
+	cont "fill in a #dex."
+	done
+
+TestroomRareText:
+	text "Which #mon"
+	line "would help?"
+	done
+
+TestroomPokedexText:
+	text "Mark every species"
+	line "seen or caught, or"
+	cont "clear the #dex?"
+	done
+
+TestroomPokedexSureText:
+	text "This can't be"
+	line "undone. Sure?"
+	done
+
+TestroomPokedexDoneText:
+	text "Your #dex is"
+	line "updated."
 	done
 
 TestroomLegendsText:
