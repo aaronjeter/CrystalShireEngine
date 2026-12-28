@@ -792,10 +792,7 @@ EscapeRopeOrDig:
 	ld a, [wEscapeRopeOrDigType]
 	cp $2
 	jr nz, .failescaperope
-	ld hl, .CantUseDigText
-	call MenuTextbox
-	call WaitPressAorB_BlinkCursor
-	call CloseWindow
+	call FieldMoveFailed
 
 .failescaperope
 	ld a, JUMPTABLE_EXIT
@@ -807,10 +804,6 @@ EscapeRopeOrDig:
 
 .UseEscapeRopeText:
 	text_far _UseEscapeRopeText
-	text_end
-
-.CantUseDigText:
-	text_far _CantUseDigText
 	text_end
 
 .UsedEscapeRopeScript:

@@ -298,7 +298,6 @@ DEF FIELD_GRADIENT_ENTRY_SIZE EQU 4 ; in a table
 	const FIELD_SCENE_PSYCHIC
 DEF NUM_FIELD_SCENES EQU const_value
 ; more tables, which a look changes to and back by itself (FieldSwaps)
-	const FIELD_TABLE_WATER_2
 	const FIELD_TABLE_RAIN_FLASH
 	const FIELD_TABLE_ELECTRIC_2
 DEF NUM_FIELD_TABLES EQU const_value

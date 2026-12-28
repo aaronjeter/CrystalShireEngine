@@ -1465,7 +1465,6 @@ MACRO field_scenes
 		FH + 32, 26, 29, 31,  FH + 36, 26, 29, 31,  FH + 40, 27, 30, 31,  FH + 44, 27, 30, 31, \
 		FH + 48, 26, 29, 31,  FH + 52, 26, 29, 31,  FH + 56, 27, 30, 31,  FH + 60, 27, 30, 31, \
 		FH + 64, 26, 29, 31,  FH + 68, 26, 29, 31 ; FIELD_SCENE_WATER
-	field_table_top FIELD_SCENE_WATER
 	field_scene 30, 30, 31,  12, 21, 22, 26,  FH - 4, 25, 26, 29,  FH, 23, 26, 25,  FB - 4, 26, 28, 27 ; FIELD_SCENE_RAIN
 	field_table_top FIELD_SCENE_RAIN
 	field_scene 31, 31, 29,  12, 25, 29, 31,  FH - 4, 31, 31, 24,  FH, 27, 30, 21,  FB - 4, 30, 31, 25 ; FIELD_SCENE_SUN
@@ -1479,14 +1478,6 @@ MACRO field_scenes
 	field_scene 30, 30, 31,  12, 28, 26, 31,  FB - 4, 30, 30, 31 ; FIELD_SCENE_PSYCHIC
 	; The tables looks change to (FieldSwaps), in FIELD_TABLE_*'s order. The first band's color
 	; must be the look's own (_LCDFieldGradient.Swap).
-	; the water's stripes a band lower
-	field_scene 31, 31, 31,  12, 27, 30, 31,  FH - 4, 30, 31, 31,  FH, 27, 30, 31,  FH + 4, 26, 29, 31,  FH + 8, 26, 29, 31,  FH + 12, 27, 30, 31, \
-		FH + 16, 27, 30, 31,  FH + 20, 26, 29, 31,  FH + 24, 26, 29, 31,  FH + 28, 27, 30, 31, \
-		FH + 32, 27, 30, 31,  FH + 36, 26, 29, 31,  FH + 40, 26, 29, 31,  FH + 44, 27, 30, 31, \
-		FH + 48, 27, 30, 31,  FH + 52, 26, 29, 31,  FH + 56, 26, 29, 31,  FH + 60, 27, 30, 31, \
-		FH + 64, 27, 30, 31,  FH + 68, 26, 29, 31 ; FIELD_TABLE_WATER_2
-	field_table_top FIELD_TABLE_WATER_2
-	assert field_top_{d:FIELD_TABLE_WATER_2} == field_top_{d:FIELD_SCENE_WATER}
 	; lightning far off: the sky lit toward the horizon
 	field_scene 30, 30, 31,  12, 21, 22, 26,  FH - 16, 24, 25, 28,  FH - 4, 30, 30, 31,  FH, 24, 27, 26,  FB - 4, 27, 29, 28 ; FIELD_TABLE_RAIN_FLASH
 	field_table_top FIELD_TABLE_RAIN_FLASH
@@ -1532,7 +1523,7 @@ FieldSwaps:
 	dw 0 ; FIELD_SCENE_BUILDING
 	dw 0 ; FIELD_SCENE_CAVE
 	dw 0 ; FIELD_SCENE_FOREST
-	dw .Water ; FIELD_SCENE_WATER
+	dw 0 ; FIELD_SCENE_WATER
 	dw .Rain ; FIELD_SCENE_RAIN
 	dw 0 ; FIELD_SCENE_SUN
 	dw 0 ; FIELD_SCENE_SANDSTORM
@@ -1542,11 +1533,6 @@ FieldSwaps:
 	dw 0 ; FIELD_SCENE_MISTY
 	dw 0 ; FIELD_SCENE_PSYCHIC
 	assert_table_length NUM_FIELD_SCENES
-
-.Water:
-	db 40
-	field_swap FIELD_SCENE_WATER, FIELD_TABLE_WATER_2, 40
-	field_swap_loop FIELD_TABLE_WATER_2, FIELD_SCENE_WATER, .Water
 
 .Rain:
 	db 210

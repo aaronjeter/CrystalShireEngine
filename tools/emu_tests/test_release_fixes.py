@@ -1,6 +1,7 @@
 """Fixes for bugs reported after the 1.0 release.
 
-usage: test_release_fixes.py ROM SYM STATE [case ...]   (cases: emote_font, talk_beside, pack_open, ot_name, vram_wait)
+usage: test_release_fixes.py ROM SYM STATE [case ...]   (cases: emote_font, talk_beside, pack_open, ot_name, vram_wait,
+       dig_outside)
 
 emote_font:  a wild spawn's emote that is up when the font is loaded (the start menu here) goes
              away; it must never be drawn with the font's digits in its tiles.
@@ -9,6 +10,7 @@ talk_beside: A with nothing in front talks to the following Pokemon on a tile be
 pack_open:   while the Pack opens, its picture box never shows anything but an empty box or
              the first item's picture.
 ot_name:     the Name Rater's "is it yours?" check compares the OT name up to its terminator.
+dig_outside: Dig used outside a cave shows "Can't use that here." (it was an empty box).
 vram_wait:   a double battle still plays to its end when the wait for VRAM (VRAMWaitDI) never
              sees the LCD modes it waits for, as on an inaccurate emulator.
 """
@@ -155,8 +157,29 @@ def case_vram_wait():
         check(f'with the wait never satisfied, {name} still plays to its end', not problems, '; '.join(problems)[:200])
 
 
+def case_dig_outside():
+    """Dig chosen in the party menu outside a cave: its "Can't use that here." is on the screen
+    (the text was only in the tilemap, behind an empty box), and a button goes back to the party."""
+    g = t.Game(t.ROM, t.SYM, t.STATE)
+    g.set_party([('SANDSLASH', 40, None, ['DIG', 'TACKLE'])], ())
+    g.run_script('\twarp ROUTE_29, 40, 10\n\tend'); g.frames(260)
+    for _ in range(4):
+        g.press('B', after=10)
+    g.press('START', hold=4, after=40)
+    g.press('A', hold=4, after=80)   # Pokemon
+    g.press('A', hold=4, after=60)   # the first one: its menu, Dig first
+    check('the menu offers Dig', 'Dig' in g.screen_text())
+    g.press('A', hold=4, after=90)
+    row = vram(g)[0x1800 + 14 * 32 + 1:0x1800 + 14 * 32 + 19]  # the text box's first line on the BG map
+    check('"Can\'t use that here." is in the tilemap', 'use that' in g.screen_text())
+    check('and on the screen', any(c != 0x7f for c in row), bytes(row).hex())
+    g.press('A', hold=4, after=90)
+    after = vram(g)[0x1800 + 14 * 32 + 1:0x1800 + 14 * 32 + 19]
+    check('a button closes it', after != row, bytes(after).hex())
+
+
 CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open,
-         'ot_name': case_ot_name, 'vram_wait': case_vram_wait}
+         'ot_name': case_ot_name, 'vram_wait': case_vram_wait, 'dig_outside': case_dig_outside}
 
 if __name__ == '__main__':
     for name in ARGS or CASES:

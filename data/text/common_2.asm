@@ -267,11 +267,6 @@ _UseEscapeRopeText::
 	line "Escape Rope."
 	done
 
-_CantUseDigText::
-	text "Can't use that"
-	line "here."
-	done
-
 _TeleportReturnText::
 	text "Return to the last"
 	line "#mon Center."

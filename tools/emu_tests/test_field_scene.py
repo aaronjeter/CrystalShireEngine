@@ -17,7 +17,7 @@ LAYOUTS = 'SINGLES DOUBLES TRIPLES RAID'.split()
 PLAYER_SURF = 4
 
 
-TABLES = SCENES + ['WATER_2', 'RAIN_FLASH', 'ELECTRIC_2']  # a layout's tables: its looks, then FIELD_TABLE_*
+TABLES = SCENES + ['RAIN_FLASH', 'ELECTRIC_2']  # a layout's tables: its looks, then FIELD_TABLE_*
 
 
 def name(i):
@@ -260,7 +260,7 @@ def cases(rom, sym, state):
     yield 'the day look has one table', swaps(*a, dict(), frames=120), [1]
     def turns(r):  # the tables, whether they take turns, each stretch's frames, the gradient shown
         return [sorted({t for t, _ in r[:-1]}), all(x[0] != y[0] for x, y in zip(r, r[1:-1])), sorted({n for _, n in r[:-1]}), r[-1]]
-    yield ('water: two tables, 40 frames each', turns(swaps(*a, dict(surf=True))), [['WATER', 'WATER_2'], True, [40], 1])
+    yield 'the water look has one table', swaps(*a, dict(surf=True), frames=120), [1]
     r = swaps(*a, dict(), 'RAIN_DANCE', 800)
     pair = [['RAIN_FLASH', 3], ['RAIN', 7], ['RAIN_FLASH', 2]]
     yield ('rain: its flashes', [any(r[i:i + 3] == pair for i in range(len(r))), sorted({t for t, _ in r[:-1]}),
