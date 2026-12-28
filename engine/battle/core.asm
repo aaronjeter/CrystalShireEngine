@@ -5288,16 +5288,18 @@ BattleMenuPKMN_Loop:
 	farjp BattleMonMenu
 
 Battle_StatsScreen:
+; The stats screen draws over the battle's pics: both are kept in vTiles0 meanwhile. All of the
+; back pic's tiles are: the screen's item and ball pictures use the last ones.
 	call DisableLCD
 
 	ld hl, vTiles2 tile $31
 	ld de, vTiles0
-	ld bc, $11 tiles
+	ld bc, (6 * 6) tiles
 	rst CopyBytes
 
 	ld hl, vTiles2
-	ld de, vTiles0 tile $11
-	ld bc, $31 tiles
+	ld de, vTiles0 tile (6 * 6)
+	ld bc, (7 * 7) tiles
 	rst CopyBytes
 
 	call EnableLCD
@@ -5313,12 +5315,12 @@ Battle_StatsScreen:
 
 	ld hl, vTiles0
 	ld de, vTiles2 tile $31
-	ld bc, $11 tiles
+	ld bc, (6 * 6) tiles
 	rst CopyBytes
 
-	ld hl, vTiles0 tile $11
+	ld hl, vTiles0 tile (6 * 6)
 	ld de, vTiles2
-	ld bc, $31 tiles
+	ld bc, (7 * 7) tiles
 	rst CopyBytes
 
 	jmp EnableLCD
