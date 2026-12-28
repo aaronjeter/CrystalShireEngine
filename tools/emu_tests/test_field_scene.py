@@ -53,13 +53,15 @@ def runs(g, frames):
     return out
 
 
-def place(g, environment='ROUTE', time='DAY', tileset='TILESET_JOHTO', surf=False):
+def place(g, environment='ROUTE', time='DAY', tileset='TILESET_JOHTO', surf=False, fish=False):
     g.wr('wEnvironment', [g.const(environment)])
     g.wr('wMapTileset', [g.const(tileset)])
     g.wr('wStartHour', [(g.rd('wStartHour') + HOURS[time] - g.rd('hHours')) % 24])
     g.frames(3)
     if surf:
         g.wr('wPlayerState', [PLAYER_SURF])
+    if fish:  # (as a bite does, before the battle starts)
+        g.wr('wBattleType', [g.const('BATTLETYPE_FISH')])
 
 
 def menus(rom, sym, state, where, moves=('SPLASH',), acts=(), lead='MEW', pokes=None):
@@ -124,6 +126,32 @@ def multi(rom, sym, state, kind):
     except Done:
         pass
     return [seen[0], seen[-1], sorted({t for t, _ in runs(g, 60)})]
+
+
+def boss_weather(rom, sym, state, legend='HO_OH', weather='SUN'):
+    """A raid boss that starts a weather by itself (not by an ability): whether the weather came
+    up, and the frames it was up with another look on the field."""
+    import types
+    argv, sys.argv = sys.argv, ['x', rom, sym, state]
+    import test_raid as tr
+    sys.argv = argv
+    g = tr.legend(types.SimpleNamespace(args=(rom, sym, state)), legend)
+    tr.legend_talk(g, False)
+    g.frames(60)
+    tr.legend_talk(g, True)
+    up = other = 0
+    for i in range(2400):
+        g.frames(1)
+        if not g.in_battle() or not g.rd('wFieldGradientState'):
+            continue
+        if g.rd('wBattleWeather') == g.const('WEATHER_' + weather):
+            up += 1
+            other += not scene(g).endswith(weather)
+            if up > 200:
+                break
+        elif i % 50 == 0:
+            g.press('A', after=1)
+    return [up > 200, other]
 
 
 def raid(rom, sym, state):
@@ -268,6 +296,7 @@ def cases(rom, sym, state):
     yield 'a double battle, then a terrain', multi(*a, 'DOUBLES'), ['DOUBLES:DAY', 'DOUBLES:ELECTRIC', ['DOUBLES:ELECTRIC']]
     yield 'a triple battle, then a terrain', multi(*a, 'TRIPLES'), ['TRIPLES:DAY', 'TRIPLES:ELECTRIC', ['TRIPLES:ELECTRIC']]
     yield 'a raid', raid(*a), ['RAID']
+    yield "a raid boss's weather: the field's colors come with it", boss_weather(*a), [True, 0]
     yield 'morning on a route', menus(*a, dict(time='MORN')), ['MORN']
     yield 'day on a route', menus(*a, dict(time='DAY')), ['DAY']
     yield 'evening in a town', menus(*a, dict(environment='TOWN', time='EVE')), ['EVE']
@@ -280,6 +309,9 @@ def cases(rom, sym, state):
     yield 'another dungeon', menus(*a, dict(environment='DUNGEON')), ['BUILDING']
     yield 'surfing', menus(*a, dict(surf=True)), ['WATER']
     yield 'surfing in a cave', menus(*a, dict(environment='CAVE', surf=True)), ['WATER']
+    yield 'a hooked Pokemon', menus(*a, dict(fish=True)), ['WATER']
+    yield 'a hooked Pokemon in a cave', menus(*a, dict(environment='CAVE', fish=True)), ['WATER']
+    yield 'a hooked Pokemon at night', menus(*a, dict(time='NITE', fish=True)), ['WATER']
     # a weather over the place, a terrain over the weather, and each one's end
     yield ('rain, a terrain over it, the terrain ends, the rain ends',
            menus(*a, dict(), moves=('RAIN_DANCE', 'ELECTRIC_TERRAIN', 'SPLASH'), acts=(0, 1, 2, 2, 2),

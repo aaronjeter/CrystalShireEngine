@@ -523,6 +523,10 @@ BossRunCommands:
 	ld [wBattleWeather], a
 	ld a, c
 	ld [wWeatherCount], a
+	; the field's colors fade to the weather's, then its text
+	push bc
+	farcall FadeFieldTint
+	pop bc
 	ld a, b
 	dec a
 	add a
@@ -542,6 +546,7 @@ BossRunCommands:
 	xor a
 	ld [wBattleWeather], a
 	ld [wWeatherCount], a
+	farcall FadeFieldTint
 	ld hl, BossWeatherClearedText
 	jmp BossAutoTextbox
 
