@@ -1224,6 +1224,7 @@ Pack_InitGFX:
 	hlcoord 0, SCREEN_HEIGHT - 4 - 2
 	lb bc, 4, SCREEN_WIDTH - 2
 	call Textbox
+	farcall InitPackPictureBox
 	call EnableLCD
 	jmp DrawPackGFX
 

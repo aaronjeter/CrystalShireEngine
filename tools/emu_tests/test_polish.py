@@ -1,4 +1,4 @@
-"""Polish, Dec 15: the Auto Run option (Options page 3), the battle Pack opening on Balls
+"""Polish, Dec 15: the Auto Run option (Options page 3, with Field Colors), the battle Pack opening on Balls
 after a ball that didn't catch, and item balls showing their next text over the jingle.
 
 usage: test_polish.py ROM SYM STATE [run] [options] [ball] [item]
@@ -10,6 +10,7 @@ import test_nuzlocke as nz
 
 ROM, SYM, STATE = sys.argv[1:4]
 AUTO_RUN = 1 << 1
+NO_FIELD_GRADIENT = 1 << 0
 MEDICINE_POCKET = 1
 ARROW = 0xed  # the menu cursor's tile
 
@@ -46,9 +47,14 @@ def case_options():
     check('options: page 1 first', 'Text Speed' in rows()[2], rows()[2])
     g.press('U', after=20)           # wraps to the last page's Cancel
     t = rows()
-    check('options: Up from the top: page 3 (Auto Run, Cancel)', 'Auto Run' in t[2] and 'Cancel' in t[4]
-          and 'Diagonals' not in g.screen_text(), t[2:5])
-    check('options: page 3 shows Off', ':Off' in t[3], t[3])
+    check('options: Up from the top: page 3 (Auto Run, Field Colors, Cancel)', 'Auto Run' in t[2] and 'Field Colors' in t[4]
+          and 'Cancel' in t[6] and 'Diagonals' not in g.screen_text(), t[2:7])
+    check('options: page 3 shows Auto Run Off, Field Colors On', ':Off' in t[3] and ':On' in t[5], t[3:6])
+    g.press('U', after=10)           # Field Colors
+    g.press('R', after=10)
+    check('options: Right turns Field Colors off', g.rd('wControlOptions') == NO_FIELD_GRADIENT and ':Off' in rows()[5], rows()[5])
+    g.press('L', after=10)
+    check('options: Left turns them on again', g.rd('wControlOptions') == 0 and ':On' in rows()[5], rows()[5])
     g.press('U', after=10)           # Auto Run
     g.press('R', after=10)
     check('options: Right turns Auto Run on', g.rd('wControlOptions') == AUTO_RUN and ':On' in rows()[3], rows()[3])
@@ -61,6 +67,7 @@ def case_options():
     g.press('D', after=20)
     check('options: Down from page 2: page 3, still On', 'Auto Run' in rows()[2] and ':On' in rows()[3], rows()[2:4])
     g.press('D', after=10)
+    g.press('D', after=10)
     g.press('D', after=20)           # past Cancel: page 1
     check('options: Down from the last Cancel: page 1', 'Text Speed' in rows()[2], rows()[2])
     for _ in range(8):
@@ -68,6 +75,7 @@ def case_options():
     check('options: Down through page 1: page 2', 'Battles' in rows()[2], rows()[2])
     for _ in range(8):
         g.press('D', after=12)
+    g.press('D', after=10)
     g.press('D', after=10)           # Cancel on page 3
     g.press('A', after=60)
     check('options: A on page 3\'s Cancel leaves; the setting is kept', 'Auto Run' not in g.screen_text()

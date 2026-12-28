@@ -259,170 +259,170 @@ PokemonCries::
 	mon_cry CRY_ENTEI,       330,  273 ; CELEBI
 	mon_cry CRY_GRIMER,      101,  128 ; MUNCHLAX
 	;Hoenn
-	mon_cry CRY_BULBASAUR,   238,  129 ; TREECKO
-	mon_cry CRY_BULBASAUR,   238,  129 ; GROVYLE
-	mon_cry CRY_BULBASAUR,   238,  129 ; SCEPTILE
-	mon_cry CRY_BULBASAUR,   238,  129 ; TORCHIC
-	mon_cry CRY_BULBASAUR,   238,  129 ; COMBUSKEN
-	mon_cry CRY_BULBASAUR,   238,  129 ; BLAZIKEN
-	mon_cry CRY_BULBASAUR,   238,  129 ; MUDKIP
-	mon_cry CRY_BULBASAUR,   238,  129 ; MARSHTOMP
-	mon_cry CRY_BULBASAUR,   238,  129 ; SWAMPERT
-	mon_cry CRY_BULBASAUR,   238,  129 ; POOCHYENA
-	mon_cry CRY_BULBASAUR,   238,  129 ; MIGHTYENA
-	mon_cry CRY_BULBASAUR,   238,  129 ; ZIGZAGOON
-	mon_cry CRY_BULBASAUR,   238,  129 ; LINOONE
-	mon_cry CRY_BULBASAUR,   238,  129 ; WURMPLE
-	mon_cry CRY_BULBASAUR,   238,  129 ; SILCOON
-	mon_cry CRY_BULBASAUR,   238,  129 ; BEAUTIFLY
-	mon_cry CRY_BULBASAUR,   238,  129 ; CASCOON
-	mon_cry CRY_BULBASAUR,   238,  129 ; DUSTOX
-	mon_cry CRY_BULBASAUR,   238,  129 ; LOTAD
-	mon_cry CRY_BULBASAUR,   238,  129 ; LOMBRE
-	mon_cry CRY_BULBASAUR,   238,  129 ; LUDICOLO
-	mon_cry CRY_BULBASAUR,   238,  129 ; SEEDOT
-	mon_cry CRY_BULBASAUR,   238,  129 ; NUZLEAF
-	mon_cry CRY_BULBASAUR,   238,  129 ; SHIFTRY
-	mon_cry CRY_BULBASAUR,   238,  129 ; TAILLOW
-	mon_cry CRY_BULBASAUR,   238,  129 ; SWELLOW
-	mon_cry CRY_BULBASAUR,   238,  129 ; WINGULL
-	mon_cry CRY_BULBASAUR,   238,  129 ; PELIPPER
-	mon_cry CRY_BULBASAUR,   238,  129 ; RALTS
-	mon_cry CRY_BULBASAUR,   238,  129 ; KIRLIA
-	mon_cry CRY_BULBASAUR,   238,  129 ; GARDEVOIR
-	mon_cry CRY_BULBASAUR,   238,  129 ; SURSKIT
-	mon_cry CRY_BULBASAUR,   238,  129 ; MASQUERAIN
-	mon_cry CRY_BULBASAUR,   238,  129 ; SHROOMISH
-	mon_cry CRY_BULBASAUR,   238,  129 ; BRELOOM
-	mon_cry CRY_BULBASAUR,   238,  129 ; SLAKOTH
-	mon_cry CRY_BULBASAUR,   238,  129 ; VIGOROTH
-	mon_cry CRY_BULBASAUR,   238,  129 ; SLAKING
-	mon_cry CRY_BULBASAUR,   238,  129 ; NINCADA
-	mon_cry CRY_BULBASAUR,   238,  129 ; NINJASK
-	mon_cry CRY_BULBASAUR,   238,  129 ; SHEDINJA
-	mon_cry CRY_BULBASAUR,   238,  129 ; WHISMUR
-	mon_cry CRY_BULBASAUR,   238,  129 ; LOUDRED
-	mon_cry CRY_BULBASAUR,   238,  129 ; EXPLOUD
-	mon_cry CRY_BULBASAUR,   238,  129 ; MAKUHITA
-	mon_cry CRY_BULBASAUR,   238,  129 ; HARIYAMA
-	mon_cry CRY_BULBASAUR,   238,  129 ; AZURILL
-	mon_cry CRY_BULBASAUR,   238,  129 ; NOSEPASS
-	mon_cry CRY_BULBASAUR,   238,  129 ; SKITTY
-	mon_cry CRY_BULBASAUR,   238,  129 ; DELCATTY
-	mon_cry CRY_BULBASAUR,   238,  129 ; SABLEYE
-	mon_cry CRY_BULBASAUR,   238,  129 ; MAWILE
-	mon_cry CRY_BULBASAUR,   238,  129 ; ARON
-	mon_cry CRY_BULBASAUR,   238,  129 ; LAIRON
-	mon_cry CRY_BULBASAUR,   238,  129 ; AGGRON
-	mon_cry CRY_BULBASAUR,   238,  129 ; MEDITITE
-	mon_cry CRY_BULBASAUR,   238,  129 ; MEDICHAM
-	mon_cry CRY_BULBASAUR,   238,  129 ; ELECTRIKE
-	mon_cry CRY_BULBASAUR,   238,  129 ; MANECTRIC
-	mon_cry CRY_BULBASAUR,   238,  129 ; PLUSLE
-	mon_cry CRY_BULBASAUR,   238,  129 ; MINUN
-	mon_cry CRY_BULBASAUR,   238,  129 ; VOLBEAT
-	mon_cry CRY_BULBASAUR,   238,  129 ; ILLUMISE
-	mon_cry CRY_BULBASAUR,   238,  129 ; ROSELIA
-	mon_cry CRY_BULBASAUR,   238,  129 ; GULPIN
-	mon_cry CRY_BULBASAUR,   238,  129 ; SWALOT
-	mon_cry CRY_BULBASAUR,   238,  129 ; CARVANHA
-	mon_cry CRY_BULBASAUR,   238,  129 ; SHARPEDO
-	mon_cry CRY_BULBASAUR,   238,  129 ; WAILMER
-	mon_cry CRY_BULBASAUR,   238,  129 ; WAILORD
-	mon_cry CRY_BULBASAUR,   238,  129 ; NUMEL
-	mon_cry CRY_BULBASAUR,   238,  129 ; CAMERUPT
-	mon_cry CRY_BULBASAUR,   238,  129 ; TORKOAL
-	mon_cry CRY_BULBASAUR,   238,  129 ; SPOINK
-	mon_cry CRY_BULBASAUR,   238,  129 ; GRUMPIG
-	mon_cry CRY_BULBASAUR,   238,  129 ; SPINDA
-	mon_cry CRY_BULBASAUR,   238,  129 ; TRAPINCH
-	mon_cry CRY_BULBASAUR,   238,  129 ; VIBRAVA
-	mon_cry CRY_BULBASAUR,   238,  129 ; FLYGON
-	mon_cry CRY_BULBASAUR,   238,  129 ; CACNEA
-	mon_cry CRY_BULBASAUR,   238,  129 ; CACTURNE
-	mon_cry CRY_BULBASAUR,   238,  129 ; SWABLU
-	mon_cry CRY_BULBASAUR,   238,  129 ; ALTARIA
-	mon_cry CRY_BULBASAUR,   238,  129 ; ZANGOOSE
-	mon_cry CRY_BULBASAUR,   238,  129 ; SEVIPER
-	mon_cry CRY_BULBASAUR,   238,  129 ; LUNATONE
-	mon_cry CRY_BULBASAUR,   238,  129 ; SOLROCK
-	mon_cry CRY_KRABBY,       32,  352 ; BARBOACH
-	mon_cry CRY_KRABBY,      238,  352 ; WHISCASH
-	mon_cry CRY_KRABBY,       32,  352 ; CORPHISH
-	mon_cry CRY_KRABBY,      238,  352 ; CRAWDAUNT
-	mon_cry CRY_KRABBY,      238,  352 ; BALTOY
-	mon_cry CRY_KRABBY,      238,  352 ; CLAYDOL
-	mon_cry CRY_KRABBY,      238,  352 ; LILEEP
-	mon_cry CRY_KRABBY,      238,  352 ; CRADILY
-	mon_cry CRY_KRABBY,      238,  352 ; ANORITH
-	mon_cry CRY_KRABBY,      238,  352 ; ARMALDO
-	mon_cry CRY_KRABBY,      238,  352 ; FEEBAS
-	mon_cry CRY_KRABBY,      238,  352 ; MILOTIC
-	mon_cry CRY_KRABBY,      238,  352 ; KECLEON
-	mon_cry CRY_KRABBY,      238,  352 ; SHUPPET
-	mon_cry CRY_KRABBY,      238,  352 ; BANETTE
-	mon_cry CRY_KRABBY,      238,  352 ; DUSKULL
-	mon_cry CRY_KRABBY,      238,  352 ; DUSCLOPS
-	mon_cry CRY_KRABBY,      238,  352 ; TROPIUS
-	mon_cry CRY_KRABBY,      238,  352 ; CHIMECHO
-	mon_cry CRY_KRABBY,      238,  352 ; ABSOL
-	mon_cry CRY_KRABBY,      238,  352 ; WYNAUT
-	mon_cry CRY_BULBASAUR,   238,  129 ; SNORUNT
-	mon_cry CRY_BULBASAUR,   238,  129 ; GLALIE
-	mon_cry CRY_KRABBY,      238,  352 ; SPHEAL
-	mon_cry CRY_KRABBY,      238,  352 ; SEALEO
-	mon_cry CRY_KRABBY,      238,  352 ; WALREIN
-	mon_cry CRY_KRABBY,      238,  352 ; CLAMPERL
-	mon_cry CRY_KRABBY,      238,  352 ; HUNTAIL
-	mon_cry CRY_KRABBY,      238,  352 ; GOREBYSS
-	mon_cry CRY_KRABBY,      238,  352 ; RELICANTH
-	mon_cry CRY_KRABBY,      238,  352 ; LUVDISC
-	mon_cry CRY_KRABBY,      238,  352 ; BAGON
-	mon_cry CRY_KRABBY,      238,  352 ; SHELGON
-	mon_cry CRY_KRABBY,        0,  352 ; SALAMENCE
-	mon_cry CRY_KRABBY,      238,  352 ; BELDUM
-	mon_cry CRY_KRABBY,      238,  352 ; METANG
-	mon_cry CRY_KRABBY,      238,  352 ; METAGROSS
-	mon_cry CRY_KRABBY,      238,  352 ; REGIROCK
-	mon_cry CRY_KRABBY,      238,  352 ; REGICE
-	mon_cry CRY_KRABBY,      238,  352 ; REGISTEEL
-	mon_cry CRY_KRABBY,      238,  352 ; LATIAS
-	mon_cry CRY_KRABBY,      238,  352 ; LATIOS
-	mon_cry CRY_KRABBY,      238,  352 ; KYOGRE
-	mon_cry CRY_KRABBY,      238,  352 ; GROUDON
-	mon_cry CRY_KRABBY,      238,  352 ; RAYQUAZA
-	mon_cry CRY_KRABBY,      238,  352 ; JIRACHI
+	mon_cry CRY_SENTRET,      200,  160 ; TREECKO
+	mon_cry CRY_SENTRET,      150,  224 ; GROVYLE
+	mon_cry CRY_SENTRET,       60,  320 ; SCEPTILE
+	mon_cry CRY_SPEAROW,      160,  160 ; TORCHIC
+	mon_cry CRY_SPEAROW,       80,  224 ; COMBUSKEN
+	mon_cry CRY_FEAROW,        16,  320 ; BLAZIKEN
+	mon_cry CRY_WOOPER,       220,  160 ; MUDKIP
+	mon_cry CRY_WOOPER,        60,  240 ; MARSHTOMP
+	mon_cry CRY_WOOPER,      -120,  352 ; SWAMPERT
+	mon_cry CRY_GROWLITHE,    144,  160 ; POOCHYENA
+	mon_cry CRY_GROWLITHE,     48,  288 ; MIGHTYENA
+	mon_cry CRY_RATTATA,      144,  176 ; ZIGZAGOON
+	mon_cry CRY_RATTATA,       96,  300 ; LINOONE
+	mon_cry CRY_CATERPIE,     200,  144 ; WURMPLE
+	mon_cry CRY_METAPOD,      160,  160 ; SILCOON
+	mon_cry CRY_CATERPIE,     160,  256 ; BEAUTIFLY
+	mon_cry CRY_METAPOD,      112,  160 ; CASCOON
+	mon_cry CRY_VENONAT,       96,  288 ; DUSTOX
+	mon_cry CRY_PSYDUCK,      144,  160 ; LOTAD
+	mon_cry CRY_PSYDUCK,       96,  256 ; LOMBRE
+	mon_cry CRY_PSYDUCK,       48,  352 ; LUDICOLO
+	mon_cry CRY_ODDISH,       128,  160 ; SEEDOT
+	mon_cry CRY_ODDISH,        80,  256 ; NUZLEAF
+	mon_cry CRY_VILEPLUME,     96,  352 ; SHIFTRY
+	mon_cry CRY_PIDGEY,       160,  160 ; TAILLOW
+	mon_cry CRY_PIDGEOTTO,     96,  288 ; SWELLOW
+	mon_cry CRY_NATU,          96,  200 ; WINGULL
+	mon_cry CRY_NATU,         -64,  352 ; PELIPPER
+	mon_cry CRY_CLEFAIRY,     240,  176 ; RALTS
+	mon_cry CRY_CLEFAIRY,     200,  256 ; KIRLIA
+	mon_cry CRY_CLEFAIRY,      96,  352 ; GARDEVOIR
+	mon_cry CRY_LEDYBA,        96,  180 ; SURSKIT
+	mon_cry CRY_LEDYBA,       -64,  300 ; MASQUERAIN
+	mon_cry CRY_PARAS,        128,  192 ; SHROOMISH
+	mon_cry CRY_PARAS,         96,  288 ; BRELOOM
+	mon_cry CRY_SLOWPOKE,      96,  224 ; SLAKOTH
+	mon_cry CRY_NIDOQUEEN,    128,  256 ; VIGOROTH
+	mon_cry CRY_KANGASKHAN,    32,  352 ; SLAKING
+	mon_cry CRY_WEEDLE,       160,  160 ; NINCADA
+	mon_cry CRY_BLASTOISE,    160,  224 ; NINJASK
+	mon_cry CRY_METAPOD,       48,  300 ; SHEDINJA
+	mon_cry CRY_DROWZEE,      200,  176 ; WHISMUR
+	mon_cry CRY_DROWZEE,      112,  256 ; LOUDRED
+	mon_cry CRY_DROWZEE,       40,  383 ; EXPLOUD
+	mon_cry CRY_GROWLITHE,    176,  176 ; MAKUHITA
+	mon_cry CRY_GROWLITHE,     40,  352 ; HARIYAMA
+	mon_cry CRY_MARILL,       420,  200 ; AZURILL
+	mon_cry CRY_GOLEM,        112,  256 ; NOSEPASS
+	mon_cry CRY_CLEFAIRY,      96,  176 ; SKITTY
+	mon_cry CRY_CLEFAIRY,      60,  300 ; DELCATTY
+	mon_cry CRY_MUK,          128,  256 ; SABLEYE
+	mon_cry CRY_KRABBY,       144,  224 ; MAWILE
+	mon_cry CRY_RHYDON,       176,  160 ; ARON
+	mon_cry CRY_RHYDON,        96,  256 ; LAIRON
+	mon_cry CRY_RHYDON,        24,  383 ; AGGRON
+	mon_cry CRY_NIDORAN_F,    144,  192 ; MEDITITE
+	mon_cry CRY_NIDORAN_F,     80,  300 ; MEDICHAM
+	mon_cry CRY_VOLTORB,       96,  192 ; ELECTRIKE
+	mon_cry CRY_VOLTORB,       48,  300 ; MANECTRIC
+	mon_cry CRY_PICHU,         96,  224 ; PLUSLE
+	mon_cry CRY_PICHU,         40,  224 ; MINUN
+	mon_cry CRY_LEDYBA,       180,  160 ; VOLBEAT
+	mon_cry CRY_LEDYBA,       240,  176 ; ILLUMISE
+	mon_cry CRY_SUNFLORA,      96,  256 ; ROSELIA
+	mon_cry CRY_GRIMER,       160,  192 ; GULPIN
+	mon_cry CRY_GRIMER,        64,  352 ; SWALOT
+	mon_cry CRY_TOTODILE,     600,  200 ; CARVANHA
+	mon_cry CRY_TOTODILE,     300,  320 ; SHARPEDO
+	mon_cry CRY_LAPRAS,        96,  288 ; WAILMER
+	mon_cry CRY_LAPRAS,        32,  448 ; WAILORD
+	mon_cry CRY_SLUGMA,      -200,  256 ; NUMEL
+	mon_cry CRY_MAGCARGO,    -300,  384 ; CAMERUPT
+	mon_cry CRY_SQUIRTLE,       0,  320 ; TORKOAL
+	mon_cry CRY_SEEL,         200,  176 ; SPOINK
+	mon_cry CRY_SEEL,          96,  300 ; GRUMPIG
+	mon_cry CRY_TEDDIURSA,   1000,  160 ; SPINDA
+	mon_cry CRY_GLIGAR,       100,  200 ; TRAPINCH
+	mon_cry CRY_GLIGAR,      -100,  256 ; VIBRAVA
+	mon_cry CRY_GLIGAR,      -350,  352 ; FLYGON
+	mon_cry CRY_WEEPINBELL,   144,  176 ; CACNEA
+	mon_cry CRY_WEEPINBELL,    16,  352 ; CACTURNE
+	mon_cry CRY_HOOTHOOT,     420,  200 ; SWABLU
+	mon_cry CRY_HOOTHOOT,     220,  352 ; ALTARIA
+	mon_cry CRY_NIDORAN_M,    144,  256 ; ZANGOOSE
+	mon_cry CRY_EKANS,         96,  288 ; SEVIPER
+	mon_cry CRY_SLOWKING,     520,  300 ; LUNATONE
+	mon_cry CRY_SLOWKING,     440,  300 ; SOLROCK
+	mon_cry CRY_WOOPER,       320,  190 ; BARBOACH
+	mon_cry CRY_WOOPER,       -60,  400 ; WHISCASH
+	mon_cry CRY_KRABBY,        96,  256 ; CORPHISH
+	mon_cry CRY_KRABBY,       200,  416 ; CRAWDAUNT
+	mon_cry CRY_PARAS,        220,  160 ; BALTOY
+	mon_cry CRY_PARAS,        160,  400 ; CLAYDOL
+	mon_cry CRY_VENONAT,      160,  200 ; LILEEP
+	mon_cry CRY_VENONAT,      200,  352 ; CRADILY
+	mon_cry CRY_FEAROW,       160,  200 ; ANORITH
+	mon_cry CRY_FEAROW,        96,  352 ; ARMALDO
+	mon_cry CRY_EKANS,        176,  144 ; FEEBAS
+	mon_cry CRY_LAPRAS,       160,  352 ; MILOTIC
+	mon_cry CRY_SLOWKING,     150,  280 ; KECLEON
+	mon_cry CRY_MUK,          200,  176 ; SHUPPET
+	mon_cry CRY_MUK,           80,  320 ; BANETTE
+	mon_cry CRY_HOOTHOOT,     500,  180 ; DUSKULL
+	mon_cry CRY_HOOTHOOT,      80,  352 ; DUSCLOPS
+	mon_cry CRY_CHIKORITA,   -120,  400 ; TROPIUS
+	mon_cry CRY_TOGETIC,      120,  120 ; CHIMECHO
+	mon_cry CRY_VULPIX,        32,  300 ; ABSOL
+	mon_cry CRY_AMPHAROS,     760,  220 ; WYNAUT
+	mon_cry CRY_TEDDIURSA,    300,  140 ; SNORUNT
+	mon_cry CRY_GOLEM,         48,  320 ; GLALIE
+	mon_cry CRY_SEEL,         160,  224 ; SPHEAL
+	mon_cry CRY_SEEL,          64,  320 ; SEALEO
+	mon_cry CRY_SEEL,          16,  416 ; WALREIN
+	mon_cry CRY_FEAROW,        48,  224 ; CLAMPERL
+	mon_cry CRY_EKANS,         40,  320 ; HUNTAIL
+	mon_cry CRY_EKANS,        200,  320 ; GOREBYSS
+	mon_cry CRY_SLOWPOKE,      32,  352 ; RELICANTH
+	mon_cry CRY_MARILL,       360,  170 ; LUVDISC
+	mon_cry CRY_CHARMANDER,   160,  176 ; BAGON
+	mon_cry CRY_CHARMANDER,    64,  288 ; SHELGON
+	mon_cry CRY_CHARMANDER,   -16,  400 ; SALAMENCE
+	mon_cry CRY_METAPOD,       96,  200 ; BELDUM
+	mon_cry CRY_METAPOD,       64,  320 ; METANG
+	mon_cry CRY_TYPHLOSION,   120,  256 ; METAGROSS
+	mon_cry CRY_GOLEM,        160,  383 ; REGIROCK
+	mon_cry CRY_GOLEM,        208,  400 ; REGICE
+	mon_cry CRY_GOLEM,        128,  448 ; REGISTEEL
+	mon_cry CRY_RAICHU,       200,  256 ; LATIAS
+	mon_cry CRY_RAICHU,       160,  288 ; LATIOS
+	mon_cry CRY_LAPRAS,       -48,  512 ; KYOGRE
+	mon_cry CRY_RHYDON,       -32,  480 ; GROUDON
+	mon_cry CRY_EKANS,        -48,  448 ; RAYQUAZA
+	mon_cry CRY_ENTEI,        420,  240 ; JIRACHI
 	;gen4+
 	mon_cry CRY_TOGETIC,      59,   56 ; TOGEKISS
 	mon_cry CRY_MAGCARGO,   -265,  256 ; MAMOSWINE
-	mon_cry CRY_VENONAT,      16,  160 ; SYLVEON
-	mon_cry CRY_VENONAT,      16,  160 ; LEAFEON
-	mon_cry CRY_VENONAT,      16,  160 ; GLACEON
+	mon_cry CRY_VENONAT,       56,  160 ; SYLVEON
+	mon_cry CRY_VENONAT,       -8,  192 ; LEAFEON
+	mon_cry CRY_VENONAT,       96,  208 ; GLACEON
 	mon_cry CRY_GLIGAR,     -258,  256 ; GLISCOR
-	mon_cry CRY_BULBASAUR,   238,  129 ; GALLADE
-	mon_cry CRY_BULBASAUR,   238,  129 ; FROSLASS
+	mon_cry CRY_CLEFAIRY,      32,  320 ; GALLADE
+	mon_cry CRY_HOOTHOOT,     380,  280 ; FROSLASS
 	mon_cry CRY_MARILL,      -31,  384 ; HONCHKROW
 	mon_cry CRY_WOOPER,       83,  175 ; WEAVILE
-	mon_cry CRY_METAPOD,      32,  320 ; MAGNEZONE
-	mon_cry CRY_GOLEM,         0,  256 ; TANGROWTH
-	mon_cry CRY_KRABBY,      238,  352 ; ELECTIVIRE
-	mon_cry CRY_KRABBY,      238,  352 ; MAGMORTAR
+	mon_cry CRY_METAPOD,      -16,  416 ; MAGNEZONE
+	mon_cry CRY_GOLEM,        -48,  352 ; TANGROWTH
+	mon_cry CRY_VOLTORB,       96,  448 ; ELECTIVIRE
+	mon_cry CRY_CHARMANDER,   200,  352 ; MAGMORTAR
 	mon_cry CRY_AIPOM,      -352,  384 ; WYRDEER
 	mon_cry CRY_GIRAFARIG,   115,  576 ; PORYGONZ
-	mon_cry CRY_NIDOQUEEN,   175,  192 ; ANNIHILAPE
+	mon_cry CRY_NIDOQUEEN,    127,  288 ; ANNIHILAPE
 	mon_cry CRY_AMPHAROS,      0,  352 ; KLEAVOR
-	mon_cry CRY_KRABBY,      238,  352 ; ROSERADE
+	mon_cry CRY_SUNFLORA,      20,  384 ; ROSERADE
 	mon_cry CRY_AIPOM,       -81,  232 ; AMBIPOM
 	mon_cry CRY_HOOTHOOT,    304,  232 ; MISMAGIUS
-	mon_cry CRY_SEEL,          0,  256 ; LICKILICKY
-	mon_cry CRY_RHYDON,        0,  256 ; RHYPERIOR
+	mon_cry CRY_SEEL,         -48,  352 ; LICKILICKY
+	mon_cry CRY_RHYDON,       -48,  352 ; RHYPERIOR
 	mon_cry CRY_TOTODILE,     49,  200 ; YANMEGA
-	mon_cry CRY_KRABBY,      238,  352 ; PROBOPASS
-	mon_cry CRY_KRABBY,      238,  352 ; DUSKNOIR
-	mon_cry CRY_KRABBY,        8,  192 ; MR__RIME
+	mon_cry CRY_GOLEM,         80,  352 ; PROBOPASS
+	mon_cry CRY_HOOTHOOT,     -80,  448 ; DUSKNOIR
+	mon_cry CRY_KRABBY,       -40,  288 ; MR__RIME
 	mon_cry CRY_TEDDIURSA,  1600,  216 ; URSALUNA
 	mon_cry CRY_GIRAFARIG,    65,  512 ; FARIGIRAF
-	mon_cry CRY_SPEAROW,     221,  129 ; SIRFETCH_D
+	mon_cry CRY_SPEAROW,      173,  225 ; SIRFETCH_D
 	;alt forms
 	mon_cry CRY_RAICHU,      238,  136 ; RAICHU
 	mon_cry CRY_ODDISH,       79,  224 ; AMAROWAK
@@ -482,12 +482,12 @@ PokemonCries::
 	mon_cry CRY_BLASTOISE,     0,  256 ; AKUERIA
 	mon_cry CRY_MANTINE,    -190,  240 ; HANEEI
 	mon_cry CRY_WEEPINBELL,  102,  332 ; TSUBOMITT
-	mon_cry CRY_BULBASAUR,   238,  129 ; KOTORA
+	mon_cry CRY_RAIKOU,       700,  200 ; KOTORA
 	mon_cry CRY_RAICHU,      238,  136 ; RAITORA
 	mon_cry CRY_SEEL,         35,  383 ; ASHIBOMB
 	mon_cry CRY_SEEL,        136,  320 ; SUNBOU
 	mon_cry CRY_SEEL,         35,  383 ; IKARI
-	mon_cry CRY_DROWZEE,     255,  383 ; FROSLASSX
+	mon_cry CRY_HOOTHOOT,     380,  280 ; FROSLASSX
 	mon_cry CRY_RAICHU,      238,  136 ; GOROCHU
 	;mega
 	mon_cry CRY_RAICHU,      238,  136 ; RAICHUX
@@ -513,28 +513,28 @@ PokemonCries::
 	mon_cry CRY_RAIKOU,     -256,  384 ; TYRANITARX
 	mon_cry CRY_BULBASAUR,     0,  129 ; AGGRONX
 	mon_cry CRY_BULBASAUR,     0,  129 ; CAMERUPTX
-	mon_cry CRY_BULBASAUR,   238,  129 ; ALTARIAX
+	mon_cry CRY_HOOTHOOT,     160,  416 ; ALTARIAX
 	mon_cry CRY_KRABBY,        0,  352 ; ABSOLX
-	mon_cry CRY_BULBASAUR,   238,  129 ; GLALIEX
-	mon_cry CRY_KRABBY,        0,  352 ; SALAMENCEX
-	mon_cry CRY_KRABBY,      238,  352 ; METAGROSSX
+	mon_cry CRY_GOLEM,         16,  400 ; GLALIEX
+	mon_cry CRY_CHARMANDER,   -16,  400 ; SALAMENCEX
+	mon_cry CRY_TYPHLOSION,   120,  256 ; METAGROSSX
 	mon_cry CRY_KRABBY,      238,  352 ; KINGLERX
-	mon_cry CRY_KRABBY,      238,  352 ; TROPIUSX
-	mon_cry CRY_BULBASAUR,   238,  129 ; SWALOTX
-	mon_cry CRY_BULBASAUR,   238,  129 ; FLYGONX
-	mon_cry CRY_KRABBY,      238,  352 ; CHIMECHOX
+	mon_cry CRY_CHIKORITA,   -160,  480 ; TROPIUSX
+	mon_cry CRY_GRIMER,        32,  416 ; SWALOTX
+	mon_cry CRY_GLIGAR,      -420,  416 ; FLYGONX
+	mon_cry CRY_TOGETIC,       80,  180 ; CHIMECHOX
 	mon_cry CRY_WEEPINBELL,  102,  332 ; VICTREEBELX
 	mon_cry CRY_HOOTHOOT,    354,  256 ; UNOWNX
 	mon_cry CRY_CATERPIE,    119,  192 ; BUTTERFREEX
 	mon_cry CRY_LEDYBA,     -150,  312 ; LEDIANX
 	mon_cry CRY_MAGCARGO,   -525,  448 ; MAGCARGOX
-	mon_cry CRY_BULBASAUR,   238,  129 ; SCEPTILEX
-	mon_cry CRY_BULBASAUR,   238,  129 ; BLAZIKENX
-	mon_cry CRY_BULBASAUR,   238,  129 ; SWAMPERTX
-	mon_cry CRY_BULBASAUR,   238,  129 ; GARDEVOIRX
+	mon_cry CRY_SENTRET,       20,  400 ; SCEPTILEX
+	mon_cry CRY_FEAROW,         0,  400 ; BLAZIKENX
+	mon_cry CRY_WOOPER,      -180,  416 ; SWAMPERTX
+	mon_cry CRY_CLEFAIRY,      64,  416 ; GARDEVOIRX
 	mon_cry CRY_PIDGEOTTO,    17,  383 ; PIDGEOTX
-	mon_cry CRY_BULBASAUR,   238,  129 ; MERCURY
-	mon_cry CRY_BULBASAUR,   238,  129 ; VENUS
-	mon_cry CRY_BULBASAUR,   238,  129 ; MARS
-	mon_cry CRY_BULBASAUR,   238,  129 ; JUPITER
+	mon_cry CRY_CLEFFA,       300,  160 ; MERCURY
+	mon_cry CRY_CLEFFA,       200,  160 ; VENUS
+	mon_cry CRY_CLEFFA,       400,  160 ; MARS
+	mon_cry CRY_CLEFFA,       500,  160 ; JUPITER
 	assert_table_length NUM_POKEMON

@@ -230,6 +230,11 @@ StatsScreenItemPicture::
 	ldh [rSVBK], a
 	ret
 
+InitPackPictureBox::
+; The Pack's picture box with no picture in it, for a Pack screen that is being drawn: the
+; box's cells already have their attributes when the screen first shows.
+	call NoItemPicture
+	; fallthrough
 ShowPackPicture:
 ; The Pack shows picture a in the two colours at hl.
 	push af

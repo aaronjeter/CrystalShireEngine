@@ -505,6 +505,8 @@ CheckAPressOW:
 	ret c
 	call TryTileCollisionEvent
 	ret c
+	farcall TalkToFollowerBeside
+	ret c
 	xor a
 	ret
 

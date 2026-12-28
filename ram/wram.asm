@@ -1797,7 +1797,7 @@ wGBPrinterBrightness::
 wOptions2::
 ; bit 1: menu account off/on
 	db
-wControlOptions:: db ; AUTO_RUN
+wControlOptions:: db ; NO_FIELD_GRADIENT, AUTO_RUN
 	ds 1
 wOptionsEnd::
 
@@ -3162,7 +3162,7 @@ wWildSpawnDVs:: dw
 wWildSpawnTouched:: db ; the map object of a spawn the player walked into, or 0
 wWildSpawnCount:: db ; AddWildSpawn: the sprite slot (0 to NUM_SPAWN_SPRITE_SLOTS - 1) of the new spawn
 wWildSpawnSlot:: db ; SpawnWildMons: the map object being written
-wWildSpawnSpotted:: db ; the map object of an aggressive spawn that just spotted the player, or 0
+wWildSpawnStepDue:: db ; TRUE after a step until its spawn work has run (WildSpawnStep)
 wWildSpawnBrainObject:: db ; WildSpawnBrain: the map object deciding
 UNION
 wWildSpawnDX:: db ; WildSpawnBrain: player x - its x

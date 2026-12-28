@@ -19,8 +19,9 @@ DEF OPT_PAGE2 EQU const_value ; first option on page 2
 	const OPT_CANCEL2       ; 15
 DEF OPT_PAGE3 EQU const_value ; first option on page 3
 	const OPT_AUTO_RUN      ; 16
-	const OPT_CANCEL3       ; 17
-DEF NUM_OPTIONS EQU const_value ; 18
+	const OPT_FIELD_COLORS  ; 17
+	const OPT_CANCEL3       ; 18
+DEF NUM_OPTIONS EQU const_value ; 19
 
 _Option:
 	call ClearJoypad
@@ -117,6 +118,8 @@ StringOptionsPage2:
 
 StringOptionsPage3:
 	db "Auto Run<LF>"
+	db "        :<LF>"
+	db "Field Colors<LF>"
 	db "        :<LF>"
 	db "Cancel@"
 
@@ -219,6 +222,7 @@ GetOptionPointer:
 	dw Options_Diagonals
 	dw Options_Cancel
 	dw Options_AutoRun
+	dw Options_FieldColors
 	dw Options_Cancel
 
 	const_def
@@ -771,6 +775,27 @@ Options_AutoRun:
 	ld de, Options_Follower.On
 .got_string
 	hlcoord 11, 3
+	rst PlaceString
+	and a
+	ret
+
+Options_FieldColors:
+; NO_FIELD_GRADIENT in wControlOptions: Off = no gradient behind the battle screen (white, or
+; a terrain's one color).
+	ld hl, wControlOptions
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << NO_FIELD_GRADIENT
+	ld [hl], a
+.Display:
+	ld de, Options_Follower.On
+	bit NO_FIELD_GRADIENT, [hl]
+	jr z, .got_string
+	ld de, Options_Follower.Off
+.got_string
+	hlcoord 11, 5
 	rst PlaceString
 	and a
 	ret

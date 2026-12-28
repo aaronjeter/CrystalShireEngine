@@ -353,6 +353,10 @@ def case_spots2():
         for _ in range(80):
             g.frames(10)
             g.press('A', hold=2, after=6)
+        for _ in range(40):  # A beside the follower talks to it: out of its text
+            if not g.rd('wScriptRunning'):
+                break
+            g.press('B', hold=2, after=14)
         check('walk-in: beaten, it\'s off the map', len(alphas_of(g)) == 0 and g.rd(f'wMapObjects+{base + 1}') == 0)
         check('walk-in: beaten, its gone flag is set', check_flag(g, 'EVENT_GOT_HM01_CUT') == 1)
         check('walk-in: no longer listed', g.rd('wAlphaSpotObjects', 4) == [0, 0, 0, 0], g.rd('wAlphaSpotObjects', 4))

@@ -4,6 +4,15 @@ EnableHDMAForGraphics:
 	db FALSE
 
 _LoadStandardFont::
+; The font's digits 2 to 5 share their tiles with the overworld emotes: a wild spawn's emote
+; that is still on screen goes away.
+	ld a, [wSpawnEmoteObject]
+	and a
+	jr z, .font
+	xor a
+	ld [wSpawnEmoteObject], a
+	farcall DeleteEmoteObjects
+.font
 	ld de, Font
 	ld hl, vTiles1
 	lb bc, BANK(Font), 32 ; "A" to "]"

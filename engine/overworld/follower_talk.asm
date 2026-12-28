@@ -37,6 +37,65 @@ MACRO follower_line
 	dw \2
 ENDM
 
+TalkToFollowerBeside::
+; A was pressed with nothing to talk to in front of the player. If the following Pokémon
+; stands on a tile beside the player, the player turns to it and talks to it: carry and
+; a = PLAYEREVENT_MAPSCRIPT.
+	ld a, [wFollowerFlags]
+	bit FOLLOWER_HIDDEN_BY_SCRIPT_F, a
+	jr nz, .no
+	ld a, [wMapObjects + FOLLOWER_OBJECT * MAPOBJECT_LENGTH + MAPOBJECT_SPRITE]
+	cp SPRITE_FOLLOWER
+	jr nz, .no
+	ld a, [wMapObjects + FOLLOWER_OBJECT * MAPOBJECT_LENGTH + MAPOBJECT_OBJECT_STRUCT_ID]
+	cp -1
+	jr z, .no
+	call GetObjectStruct
+	ld hl, OBJECT_WALKING
+	add hl, bc
+	ld a, [hl]
+	cp STANDING
+	jr nz, .no
+	ld hl, OBJECT_MAP_X
+	add hl, bc
+	ld a, [wPlayerMapX]
+	sub [hl]
+	ld d, a
+	ld hl, OBJECT_MAP_Y
+	add hl, bc
+	ld a, [wPlayerMapY]
+	sub [hl]
+	ld e, a
+; beside: one of the two distances is 0 and the other is 1 or -1
+	ld a, d
+	and a
+	jr z, .other
+	ld a, e
+	and a
+	jr nz, .no
+	ld e, d
+.other
+	ld a, e
+	inc a
+	jr z, .yes
+	cp 2
+	jr nz, .no
+.yes
+	ld a, FOLLOWER_OBJECT
+	ldh [hLastTalked], a
+	ld de, SFX_READ_TEXT_2
+	call PlaySFX
+	ld a, BANK(.Script)
+	ld hl, .Script
+	jmp CallScript
+
+.no
+	and a
+	ret
+
+.Script:
+	faceobject PLAYER, LAST_TALKED
+	; fallthrough
 _FollowerScript::
 	faceplayer
 	callasm FollowerTalk

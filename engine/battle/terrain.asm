@@ -108,15 +108,76 @@ SetFieldTintForLayout::
 
 SetFieldTint:
 ; The tint and the gradient of the field's look (FieldScene), shown from the next palette
-; update.
+; update. With the gradient turned off in the Options (NO_FIELD_GRADIENT): SetFlatFieldTint.
+	ld a, [wControlOptions]
+	bit NO_FIELD_GRADIENT, a
+	jr nz, SetFlatFieldTint
 	call FieldScene
 	farjp ShowFieldGradient
 
 FadeFieldTint::
 ; The field's colors fade to those of its look now (FieldScene); nothing if they are up
 ; already. Called wherever the look can have changed: a terrain or a weather started or ended.
+	ld a, [wControlOptions]
+	bit NO_FIELD_GRADIENT, a
+	jr nz, SetFlatFieldTint
 	call FieldScene
 	farjp FadeFieldGradient
+
+FadeFieldTintNoTerrain:
+; The same as the terrain that is up ends.
+	ld a, [wControlOptions]
+	bit NO_FIELD_GRADIENT, a
+	jr nz, .flat
+	call FieldSceneNoTerrain
+	farjp FadeFieldGradient
+.flat
+	ld de, 0
+	jr SetFlatFieldTint.got_tint
+
+SetFlatFieldTint:
+; No gradient: wFieldTint = the one color of the terrain that is up (none: 0, white), shown
+; from the next palette update if it changed.
+	farcall FieldGradientOff
+	ld de, 0
+	ld a, [wBattleTerrain]
+	and a
+	jr z, .got_tint
+	dec a
+	add a
+	ld e, a
+	ld hl, TerrainTints
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+.got_tint
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wFieldTint)
+	ldh [rSVBK], a
+	ld hl, wFieldTint
+	ld a, [hli]
+	cp e
+	jr nz, .changed
+	ld a, [hl]
+	cp d
+.changed
+	pop bc
+	ld a, b
+	ldh [rSVBK], a
+	ret z
+	call WriteFieldTint
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+TerrainTints:
+; entries correspond to TERRAIN_* constants
+	RGB 31, 31, 23 ; TERRAIN_ELECTRIC
+	RGB 26, 31, 25 ; TERRAIN_GRASSY
+	RGB 31, 27, 30 ; TERRAIN_MISTY
+	RGB 28, 26, 31 ; TERRAIN_PSYCHIC
 
 FieldScene:
 ; a = the FieldGradients index of the field's look (FIELD_SCENE_*) in the battle screen's
@@ -366,8 +427,7 @@ HandleTerrainCount:
 
 .ended
 	; the field's colors fade to those of its look without the terrain, then the text
-	call FieldSceneNoTerrain
-	farcall FadeFieldGradient
+	call FadeFieldTintNoTerrain
 	ld hl, .EndTexts
 	call TerrainText
 	xor a

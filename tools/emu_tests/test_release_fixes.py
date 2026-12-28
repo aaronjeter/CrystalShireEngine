@@ -1,0 +1,103 @@
+"""Fixes for bugs reported after the 1.0 release.
+
+usage: test_release_fixes.py ROM SYM STATE [case ...]   (cases: emote_font, talk_beside, pack_open)
+
+emote_font:  a wild spawn's emote that is up when the font is loaded (the start menu here) goes
+             away; it must never be drawn with the font's digits in its tiles.
+talk_beside: A with nothing in front talks to the following Pokemon on a tile beside the
+             player (it walks behind): the player turns to it and gets its held item.
+pack_open:   while the Pack opens, its picture box never shows anything but an empty box or
+             the first item's picture.
+"""
+import sys
+sys.argv, ARGS = sys.argv[:4], sys.argv[4:]
+import test_follower_pickup as t
+from harness import oam, vram
+from gb import LIB
+
+RESULTS = []
+
+
+def check(name, ok, info=''):
+    RESULTS.append(ok)
+    print(('PASS ' if ok else 'FAIL ') + name + (f'  [{info}]' if info else ''))
+
+
+def case_emote_font():
+    g = t.new()
+    g.run_script('\twarp ROUTE_29, 40, 10\n\tend'); g.frames(200)
+    g.wr('wFollowerFlags', g.rd('wFollowerFlags') & ~2)
+    spawn = t.sleepy_spawn_nearby(g)
+    tiles = lambda: vram(g)[0xf80:0xfc0]
+    shown = lambda: [e for e in oam(g) if e[2] in range(t.EMOTE_TILE, t.EMOTE_TILE + 4) and 0 < e[0] < 160]
+    gfx = tiles()
+    check('a spawn emote is up', bool(spawn) and len(shown()) == 4, f'object {spawn}')
+    bad = 0
+    g.hold('START', True)
+    for f in range(160):
+        g.frames(1)
+        if f == 4:
+            g.hold('START', False)
+        if f == 40:
+            g.hold('B', True)
+        if f == 44:
+            g.hold('B', False)
+        if shown() and tiles() != gfx:
+            bad += 1
+    check('the start menu opened and closed: the emote never shows other tiles', bad == 0, f'{bad} frames')
+    check('the emote is gone', not g.rd('wSpawnEmoteObject'))
+
+
+def case_talk_beside():
+    for key in 'LD':
+        g = t.new(held=t.g_const16('POTION'))
+        g.wr('wFollowerFlags', g.rd('wFollowerFlags') & ~2)
+        t.step(g, key); t.step(g, key)
+        g.frames(60)
+        d0 = g.rd('wPlayerDirection')
+        g.press('A', hold=2, after=10)
+        text = []
+        for _ in range(25):
+            g.frames(20)
+            text.append(' '.join(g.screen_text().split()))
+            g.press('A', after=10)
+        check(f'walking {key}, then A facing away from the follower: it gives its item',
+              t.held(g) == 0 and any('holding something' in x for x in text) and g.rd('wPlayerDirection') != d0,
+              f'held {t.held(g)}, facing {d0} -> {g.rd("wPlayerDirection")}')
+    g = t.new(held=t.g_const16('POTION'))
+    g.wr('wFollowerFlags', g.rd('wFollowerFlags') & ~2)
+    t.step(g, 'L'); t.step(g, 'L')
+    g.frames(60)
+    g.wr('wFollowerFlags', g.rd('wFollowerFlags') | 1 << g.const('FOLLOWER_HIDDEN_BY_SCRIPT_F'))
+    g.press('A', hold=2, after=30)
+    check('a follower hidden by a script: A does nothing', t.held(g) != 0 and not g.rd('wScriptRunning'))
+
+
+def case_pack_open():
+    g = t.Game(t.ROM, t.SYM, t.STATE)
+    LIB.GB_set_rendering_disabled(g.gb, False)
+    g.run_script('\tgiveitem POTION\n\tend'); g.frames(20)
+    box = lambda: tuple(g.buf[y * 160 + x] for y in range(64, 88) for x in range(8, 32))
+    g.press('START', hold=4, after=30)
+    g.press('D', hold=8, after=10)  # the Pack is the second entry
+    seen = []
+    g.hold('A', True)
+    for f in range(80):
+        g.frames(1)
+        if f == 4:
+            g.hold('A', False)
+        if f > 13:  # the start menu is gone
+            seen.append(box())
+    final = seen[-1]
+    odd = [i + 14 for i, b in enumerate(seen) if b != final and len(set(b)) > 1]
+    check('the Pack is open with a picture', len(set(final)) > 1)
+    check("the picture's cells show one flat colour or the picture, nothing else", not odd, f'frames {odd[:12]}')
+
+
+CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open}
+
+if __name__ == '__main__':
+    for name in ARGS or CASES:
+        CASES[name]()
+    print(f'{sum(RESULTS)}/{len(RESULTS)} passed')
+    sys.exit(0 if all(RESULTS) else 1)

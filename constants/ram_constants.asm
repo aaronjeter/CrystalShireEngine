@@ -97,6 +97,7 @@ DEF SOUND_SPEED_MASK EQU %11 << SOUND_SPEED_F
 DEF DIAGONALS_OFF EQU 7 ; (0 = diagonal steps when a vertical and a horizontal direction are held)
 
 ; wControlOptions::
+DEF NO_FIELD_GRADIENT EQU 0 ; (1 = no gradient behind the battle screen: white, or a terrain's one color)
 DEF AUTO_RUN EQU 1 ; (1 = the player runs without B and walks with it; B's bit, to xor with the joypad)
 
 DEF NUM_NUZLOCKE_AREA_BYTES EQU 32 ; wNuzlockeAreaFlags: one bit per landmark

@@ -213,8 +213,46 @@ def transitions(rom, sym, state, moves, acts, pokes):
     return [[m, k] for m, k, _ in out] + split
 
 
+def flat(rom, sym, state):
+    """With Field Colors off in the Options (NO_FIELD_GRADIENT in wControlOptions): at each
+    battle menu, whether a gradient runs, and the tint. An Electric Terrain starts, then ends."""
+    seen = []
+
+    def look(g):
+        seen.append([g.rd('wFieldGradientState'), g.rd('wFieldTint') | g.rd('wFieldTint+1') << 8, g.rd(0xff41) & 0x40])
+    g = bt.Game(rom, sym, state)
+    g.seed()
+    g.set_party([('MEW', 60, 'NO_ITEM', ['ELECTRIC_TERRAIN', 'SPLASH'])])
+    g.seed()
+    place(g)
+    g.wr('wControlOptions', [g.rd('wControlOptions') | 1])
+    g.start_wild('MAGIKARP', 5, options=0x01)
+    b = bt.Battle(g, [('move', 0), ('move', 1)])
+    at_menu = b.at_menu
+
+    class Done(Exception):
+        pass
+
+    def menu():
+        look(g)
+        if len(seen) == 2:
+            g.wr('wTerrainCount', [1])
+        if len(seen) > 2:
+            raise Done
+        return at_menu()
+    b.at_menu = menu
+    try:
+        b.run(max_steps=400, end_presses=1)
+    except Done:
+        pass
+    return seen
+
+
 def cases(rom, sym, state):
     a = (rom, sym, state)
+    electric = 31 | 31 << 5 | 23 << 10
+    yield ('Field Colors off: no gradient, a terrain\'s one color while it is up', flat(*a),
+           [[0, 0, 0], [0, electric, 0], [0, 0, 0]])
     yield ('wipes: rain comes down, a terrain comes up and goes down, the rain lifts',
            transitions(*a, ('RAIN_DANCE', 'ELECTRIC_TERRAIN', 'SPLASH'), (0, 1, 2, 2),
                        {2: lambda g: g.wr('wTerrainCount', [1]), 3: lambda g: g.wr('wWeatherCount', [1])}),

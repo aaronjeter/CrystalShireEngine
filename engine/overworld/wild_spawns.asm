@@ -84,7 +84,7 @@ SpawnWildMons::
 	ld [wWildSpawnMove], a
 	ld [wWildSpawnBattle], a
 	ld [wWildSpawnTouched], a
-	ld [wWildSpawnSpotted], a
+	ld [wWildSpawnStepDue], a
 	ld [wWildSpawnSteps], a
 	ld [wSpawnSearching], a
 	call CheckWildSpawnsAllowed
@@ -865,7 +865,14 @@ CheckWildSpawnsAllowed::
 	ret
 
 WildSpawnStep::
-; CountStep: a new spawn comes in from outside the screen while the map has
+; CountStep: the step's spawn work (WildSpawnStepWork) is due. It runs in a later frame of
+; the step (WildSpawnSearchStepSlice): the frame a step ends in has no time to spare.
+	ld a, TRUE
+	ld [wWildSpawnStepDue], a
+	ret
+
+WildSpawnStepWork:
+; Once per step: a new spawn comes in from outside the screen while the map has
 ; room for one: every WILD_SPAWN_TOPUP_STEPS steps until the map has been full
 ; since the player came in, then every WILD_SPAWN_RESPAWN_STEPS steps.
 ; While the map is full, every WILD_SPAWN_TOPUP_STEPS steps the spawn left
@@ -981,8 +988,24 @@ StartWildSpawnSearch:
 	jp BuildSpawnArea.Start
 
 WildSpawnSearchStepSlice::
-; HandleMap (every overworld frame, also during steps): WildSpawnSearchSlice,
-; only while rLY is above WILD_SPAWN_STEP_SEARCH_LAST_LINE.
+; HandleMap (every overworld frame, also during steps), but not in the frame after a step
+; ends: a step's spawn work if it is due (WildSpawnStep) and no script is running, else
+; WildSpawnSearchSlice, only while rLY is above WILD_SPAWN_STEP_SEARCH_LAST_LINE.
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_STOP_F, a
+	ret nz
+	ld hl, wWildSpawnStepDue
+	ld a, [hl]
+	and a
+	jr z, .slice
+; not while a script runs (a spawn's battle script keeps its own state): it waits
+	ld a, [wScriptRunning]
+	and a
+	jr nz, .slice
+	ld [hl], FALSE
+	jp WildSpawnStepWork
+
+.slice
 	ld d, WILD_SPAWN_STEP_SEARCH_LAST_LINE
 	jr WildSpawnSearchSlice.got_last_line
 
@@ -999,7 +1022,14 @@ WildSpawnSearchSlice::
 	ld e, 0 ; (256)
 	cp SPAWN_SEARCH_ARRIVAL
 	ret nz
+	jr .search
 .running
+; not in the frame after a step ends: that frame runs the step's events, picks the next
+; step and loads its map tiles, and has no time to spare
+	ld a, [wPlayerStepFlags]
+	bit PLAYERSTEP_STOP_F, a
+	ret nz
+.search
 	ldh a, [hVBlankCounter]
 	ld c, a
 	ld hl, wSpawnSearchTime
@@ -2004,7 +2034,7 @@ ClearWildSpawns::
 	xor a
 	ld [wWildSpawnBattle], a
 	ld [wWildSpawnTouched], a
-	ld [wWildSpawnSpotted], a
+	ld [wWildSpawnStepDue], a
 	ret
 
 RemoveWildSpawn:
@@ -2160,8 +2190,7 @@ WildSpawnEmote:
 
 CheckWildSpawnTouch::
 ; PlayerEvents: start the battle with a spawn the player walked into (or that
-; walked into the player), show the "!" of one that spotted the player, or
-; move a teleporter or burrower to a new spot. Returns carry and
+; walked into the player), or move a teleporter or burrower to a new spot. Returns carry and
 ; a = PLAYEREVENT_MAPSCRIPT if it does. Also shows or takes away a spawn's
 ; emote.
 	call WildSpawnSearchSlice
@@ -2169,7 +2198,7 @@ CheckWildSpawnTouch::
 	ld hl, wWildSpawnTouched
 	ld a, [hl]
 	and a
-	jr z, .spotted
+	jr z, .move
 	ld [hl], 0
 	ldh [hLastTalked], a
 	call GetMapObject
@@ -2192,17 +2221,6 @@ CheckWildSpawnTouch::
 	call GetMapScriptsBank
 	jmp CallScript
 
-.spotted
-	ld hl, wWildSpawnSpotted
-	ld a, [hl]
-	and a
-	jr z, .move
-	ld [hl], 0
-	ldh [hLastTalked], a
-	ld a, BANK(WildSpawnSpottedScript)
-	ld hl, WildSpawnSpottedScript
-	jmp CallScript
-
 .move
 	ld hl, wWildSpawnMove
 	ld a, [hl]
@@ -2213,10 +2231,6 @@ CheckWildSpawnTouch::
 	ld a, BANK(WildSpawnMoveScript)
 	ld hl, WildSpawnMoveScript
 	jmp CallScript
-
-WildSpawnSpottedScript:
-	showemote EMOTE_SHOCK, LAST_TALKED, 7
-	end
 
 WildSpawnMoveScript:
 	disappear LAST_TALKED
@@ -2684,8 +2698,8 @@ WildSpawnBrain::
 	jp nz, .wander
 	set WILDSPAWN_ACTIVE_F, [hl]
 	call .Unbound
-	ld a, [wWildSpawnBrainObject]
-	ld [wWildSpawnSpotted], a
+	ld a, EMOTE_SHOCK
+	call .Emote
 	jp .Watch
 
 .chase

@@ -416,7 +416,7 @@ def case_behaviors():
         g.frames(10)
         if g.rd('wBattleMode'):
             break
-        charging |= bool(g.rd(t['b'] + 15) & ACTIVE) or g.rd('wWildSpawnSpotted') != 0
+        charging |= bool(g.rd(t['b'] + 15) & ACTIVE)
     check('aggressive weaker than the lead, with a Repel: never charges', not charging)
     g = setup('ROUTE_29', 20, 10, follower=False)
     t, d = place_line(g, SLEEPY)
