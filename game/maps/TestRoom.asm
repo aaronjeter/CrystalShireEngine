@@ -181,8 +181,20 @@ TestroomBulbasaurName:
 TestroomBulbasaurOT:
 	db "Felix@"
 
+MACRO testroom_gift
+; gives the species at TESTROOM_NO_STARTER_LEVEL before the player has a starter
+; (EVENT_GOT_A_POKEMON), else at a level scaled to the level cap (0)
+	checkevent EVENT_GOT_A_POKEMON
+	iftrue .scaled\@
+	givepoke \1, TESTROOM_NO_STARTER_LEVEL
+	sjump .given\@
+.scaled\@
+	givepoke \1, 0
+.given\@
+ENDM
+
 Testroom_Pokemon:
-; gives groups of legendary Pokemon, at a level scaled to the level cap (0), and marks the
+; gives groups of legendary Pokemon (testroom_gift), and marks the
 ; whole Pokedex as seen or caught, or clears it
 	faceplayer
 	opentext
@@ -251,43 +263,43 @@ Testroom_Pokemon:
 	end
 
 .Kanto:
-	givepoke ARTICUNO, 0
-	givepoke ZAPDOS, 0
-	givepoke MOLTRES, 0
-	givepoke MEWTWO, 0
+	testroom_gift ARTICUNO
+	testroom_gift ZAPDOS
+	testroom_gift MOLTRES
+	testroom_gift MEWTWO
 	closetext
 	end
 
 .Johto:
-	givepoke SUICUNE, 0
-	givepoke RAIKOU, 0
-	givepoke ENTEI, 0
-	givepoke HO_OH, 0
-	givepoke LUGIA, 0
+	testroom_gift SUICUNE
+	testroom_gift RAIKOU
+	testroom_gift ENTEI
+	testroom_gift HO_OH
+	testroom_gift LUGIA
 	closetext
 	end
 
 .Hoenn:
-	givepoke LATIAS, 0
-	givepoke LATIOS, 0
-	givepoke KYOGRE, 0
-	givepoke GROUDON, 0
-	givepoke RAYQUAZA, 0
+	testroom_gift LATIAS
+	testroom_gift LATIOS
+	testroom_gift KYOGRE
+	testroom_gift GROUDON
+	testroom_gift RAYQUAZA
 	closetext
 	end
 
 .Mythicals:
-	givepoke MEW, 0
-	givepoke CELEBI, 0
-	givepoke JIRACHI, 0
+	testroom_gift MEW
+	testroom_gift CELEBI
+	testroom_gift JIRACHI
 	closetext
 	end
 
 .Djinn:
-	givepoke MERCURY, 0
-	givepoke VENUS, 0
-	givepoke MARS, 0
-	givepoke JUPITER, 0
+	testroom_gift MERCURY
+	testroom_gift VENUS
+	testroom_gift MARS
+	testroom_gift JUPITER
 	closetext
 	end
 

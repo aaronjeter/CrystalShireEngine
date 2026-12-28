@@ -25,14 +25,15 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + (f'  [{info}]' if info and not ok else ''), flush=True)
 
 
-def start(where, party=('MEW',)):
+def start(where, party=('MEW',), starter=True):
     g = Game(ROM, SYM, STATE)
     g.seed()
     g.clear_bag()
     g.set_party([MON(p) for p in party], ())
     x, y, d = where
     g.wr('wLevelCap', 40)
-    g.run_script(f'TestScript:\n\tsetevent EVENT_LEVELCAPS_ENABLED\n\twarp TESTROOM, {x}, {y}\n\tend\n')
+    flag = 'setevent' if starter else 'clearevent'
+    g.run_script(f'TestScript:\n\tsetevent EVENT_LEVELCAPS_ENABLED\n\t{flag} EVENT_GOT_A_POKEMON\n\twarp TESTROOM, {x}, {y}\n\tend\n')
     g.frames(500)
     g.wr('wOptions', [0x01 | SCENE_OFF])
     g.press(d, hold=2, after=30)
@@ -79,8 +80,11 @@ def finish(g, n=40):
 
 
 # the Pokemon giver
-for name, path, count in (('Kanto', (0, 0), 4), ('Johto', (0, 1), 5), ('Hoenn', (0, 2), 5), ('Mythicals', (1,), 3), ('Djinn', (2,), 4)):
-    g = start(POKEMON, ('RATTATA',))
+# (the last two: before the player has a starter, at level 5)
+for name, path, count, starter in (('Kanto', (0, 0), 4, True), ('Johto', (0, 1), 5, True), ('Hoenn', (0, 2), 5, True),
+                                   ('Mythicals', (1,), 3, True), ('Djinn', (2,), 4, True),
+                                   ('Johto, no starter yet', (0, 1), 5, False), ('Djinn, no starter yet', (2,), 4, False)):
+    g = start(POKEMON, ('RATTATA',), starter)
     g.wr('wPokedexCaught', [0] * (g.sym['wEndPokedexCaught'][1] - g.sym['wPokedexCaught'][1]))
     ok = until(g, 'Rare')
     pick(g, 0)
@@ -92,8 +96,8 @@ for name, path, count in (('Kanto', (0, 0), 4), ('Johto', (0, 1), 5), ('Hoenn', 
     done = finish(g, 60)
     size = g.sym['wPartyMon2'][1] - g.sym['wPartyMon1'][1]
     levels = [g.rd(f'wPartyMon1Level+{i * size}') for i in range(1, g.rd('wPartyCount'))]
-    want = 40 - g.const('GIFT_CAP_GAP')
-    check(f'Pokemon giver: {name} at the scaled level', set(levels) == {want}, (levels, want))
+    want = 40 - g.const('GIFT_CAP_GAP') if starter else 5
+    check(f'Pokemon giver: {name} at ' + ('the scaled level' if starter else 'level 5'), set(levels) == {want}, (levels, want))
     check(f'Pokemon giver: {name} gives {count}', ok and done and species(g) == count and g.rd('wPartyCount') == min(6, 1 + count),
           (ok, done, species(g), g.rd('wPartyCount'), g.screen_text()))
 for back in ((3,), (0, 3)):
