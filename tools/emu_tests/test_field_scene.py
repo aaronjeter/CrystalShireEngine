@@ -17,7 +17,7 @@ LAYOUTS = 'SINGLES DOUBLES TRIPLES RAID'.split()
 PLAYER_SURF = 4
 
 
-TABLES = SCENES + ['RAIN_FLASH', 'ELECTRIC_2']  # a layout's tables: its looks, then FIELD_TABLE_*
+TABLES = SCENES + ['RAIN_FLASH']  # a layout's tables: its looks, then FIELD_TABLE_*
 
 
 def name(i):
@@ -258,18 +258,15 @@ def cases(rom, sym, state):
                        {2: lambda g: g.wr('wTerrainCount', [1]), 3: lambda g: g.wr('wWeatherCount', [1])}),
            [['DOWN', 24], ['UP', 24], ['DOWN', 24], ['UP', 24], True])
     yield 'the day look has one table', swaps(*a, dict(), frames=120), [1]
-    def turns(r):  # the tables, whether they take turns, each stretch's frames, the gradient shown
-        return [sorted({t for t, _ in r[:-1]}), all(x[0] != y[0] for x, y in zip(r, r[1:-1])), sorted({n for _, n in r[:-1]}), r[-1]]
     yield 'the water look has one table', swaps(*a, dict(surf=True), frames=120), [1]
     r = swaps(*a, dict(), 'RAIN_DANCE', 800)
     pair = [['RAIN_FLASH', 3], ['RAIN', 7], ['RAIN_FLASH', 2]]
     yield ('rain: its flashes', [any(r[i:i + 3] == pair for i in range(len(r))), sorted({t for t, _ in r[:-1]}),
                                  sorted({n for t, n in r[:-1] if t == 'RAIN_FLASH'}), r[-1]],
            [True, ['RAIN', 'RAIN_FLASH'], [2, 3], 1])
-    yield ('Electric Terrain: two tables, 24 frames each', turns(swaps(*a, dict(), 'ELECTRIC_TERRAIN', 110)),
-           [['ELECTRIC', 'ELECTRIC_2'], True, [24], 1])
-    yield 'a double battle, then a terrain', multi(*a, 'DOUBLES'), ['DOUBLES:DAY', 'DOUBLES:ELECTRIC', ['DOUBLES:ELECTRIC', 'DOUBLES:ELECTRIC_2']]
-    yield 'a triple battle, then a terrain', multi(*a, 'TRIPLES'), ['TRIPLES:DAY', 'TRIPLES:ELECTRIC', ['TRIPLES:ELECTRIC', 'TRIPLES:ELECTRIC_2']]
+    yield 'Electric Terrain has one table', swaps(*a, dict(), 'ELECTRIC_TERRAIN', 120), [1]
+    yield 'a double battle, then a terrain', multi(*a, 'DOUBLES'), ['DOUBLES:DAY', 'DOUBLES:ELECTRIC', ['DOUBLES:ELECTRIC']]
+    yield 'a triple battle, then a terrain', multi(*a, 'TRIPLES'), ['TRIPLES:DAY', 'TRIPLES:ELECTRIC', ['TRIPLES:ELECTRIC']]
     yield 'a raid', raid(*a), ['RAID']
     yield 'morning on a route', menus(*a, dict(time='MORN')), ['MORN']
     yield 'day on a route', menus(*a, dict(time='DAY')), ['DAY']

@@ -1472,7 +1472,6 @@ MACRO field_scenes
 	field_scene 31, 31, 31,  12, 25, 27, 31,  FH - 4, 29, 30, 31,  FH, 28, 29, 31,  FB - 4, 31, 31, 31 ; FIELD_SCENE_SNOW
 	; one blend down the field
 	field_scene 31, 31, 29,  12, 31, 31, 23,  FB - 4, 31, 31, 29 ; FIELD_SCENE_ELECTRIC
-	field_table_top FIELD_SCENE_ELECTRIC
 	field_scene 30, 31, 29,  12, 26, 31, 25,  FB - 4, 30, 31, 29 ; FIELD_SCENE_GRASSY
 	field_scene 31, 30, 31,  12, 31, 27, 30,  FB - 4, 31, 30, 31 ; FIELD_SCENE_MISTY
 	field_scene 30, 30, 31,  12, 28, 26, 31,  FB - 4, 30, 30, 31 ; FIELD_SCENE_PSYCHIC
@@ -1482,10 +1481,6 @@ MACRO field_scenes
 	field_scene 30, 30, 31,  12, 21, 22, 26,  FH - 16, 24, 25, 28,  FH - 4, 30, 30, 31,  FH, 24, 27, 26,  FB - 4, 27, 29, 28 ; FIELD_TABLE_RAIN_FLASH
 	field_table_top FIELD_TABLE_RAIN_FLASH
 	assert field_top_{d:FIELD_TABLE_RAIN_FLASH} == field_top_{d:FIELD_SCENE_RAIN}
-	; the terrain's glow a little stronger
-	field_scene 31, 31, 29,  12, 31, 31, 23,  16, 31, 31, 19,  FB - 4, 31, 31, 27 ; FIELD_TABLE_ELECTRIC_2
-	field_table_top FIELD_TABLE_ELECTRIC_2
-	assert field_top_{d:FIELD_TABLE_ELECTRIC_2} == field_top_{d:FIELD_SCENE_ELECTRIC}
 ENDM
 
 FieldGradients:
@@ -1528,7 +1523,7 @@ FieldSwaps:
 	dw 0 ; FIELD_SCENE_SUN
 	dw 0 ; FIELD_SCENE_SANDSTORM
 	dw 0 ; FIELD_SCENE_SNOW
-	dw .Electric ; FIELD_SCENE_ELECTRIC
+	dw 0 ; FIELD_SCENE_ELECTRIC
 	dw 0 ; FIELD_SCENE_GRASSY
 	dw 0 ; FIELD_SCENE_MISTY
 	dw 0 ; FIELD_SCENE_PSYCHIC
@@ -1542,8 +1537,3 @@ FieldSwaps:
 	field_swap FIELD_TABLE_RAIN_FLASH, FIELD_SCENE_RAIN, 250
 	field_swap FIELD_SCENE_RAIN, FIELD_TABLE_RAIN_FLASH, 3
 	field_swap_loop FIELD_TABLE_RAIN_FLASH, FIELD_SCENE_RAIN, .Rain
-
-.Electric:
-	db 24
-	field_swap FIELD_SCENE_ELECTRIC, FIELD_TABLE_ELECTRIC_2, 24
-	field_swap_loop FIELD_TABLE_ELECTRIC_2, FIELD_SCENE_ELECTRIC, .Electric
