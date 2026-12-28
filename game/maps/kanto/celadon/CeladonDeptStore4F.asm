@@ -11,9 +11,25 @@ CeladonDeptStore4F_MapScripts:
 CeladonDeptStore4FClerkScript:
 	faceplayer
 	opentext
+	writetext CeladonDeptStore4FClerkText
+	dialogchoice .Counters
+	ifequal 1, .HeldItems
+	ifequal 2, .Stones
+	closetext
+	end
+
+.HeldItems:
 	pokemart MARTTYPE_STANDARD, MART_CELADON_4F
 	closetext
 	end
+
+.Stones:
+	pokemart MARTTYPE_STANDARD, MART_CELADON_4F_STONES
+	closetext
+	end
+
+.Counters:
+	choices 0, "Held items", "Stones", "Never mind."
 
 CeladonDeptStore4FSuperNerdScript:
 	jumptextfaceplayer CeladonDeptStore4FSuperNerdText
@@ -27,6 +43,11 @@ CeladonDeptStore4FDirectory:
 CeladonDeptStore4FElevatorButton:
 	jumpstd ElevatorButtonScript
 
+CeladonDeptStore4FClerkText:
+	text "Welcome! What are"
+	line "you looking for?"
+	done
+
 CeladonDeptStore4FSuperNerdText:
 	text "I'm here to buy"
 	line "a # Doll for"
@@ -37,8 +58,9 @@ CeladonDeptStore4FYoungsterText:
 	text "This floor has"
 	line "lots of handy"
 
-	para "held items for"
-	line "battling!"
+	para "held items, and"
+	line "evolution stones"
+	cont "too!"
 	done
 
 CeladonDeptStore4FDirectoryText:

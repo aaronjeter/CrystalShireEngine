@@ -41,6 +41,7 @@ Marts:
 	dw MartCeladon2F2
 	dw MartCeladon3F
 	dw MartCeladon4F
+	dw MartCeladon4FStones
 	dw MartCeladon5F1
 	dw MartCeladon5F2
 	dw MartFuchsia
@@ -289,6 +290,17 @@ Marts:
 	dw LUMINOUS_MOSS
 	dw SAFETY_GOGGLES
 	dw ZOOM_LENS
+	end_mart_list
+
+	mart_list MartCeladon4FStones
+	dw FIRE_STONE
+	dw THUNDERSTONE
+	dw WATER_STONE
+	dw LEAF_STONE
+	dw MOON_STONE
+	dw SUN_STONE
+	dw DAWN_STONE
+	dw ICE_STONE
 	end_mart_list
 
 	mart_list MartCeladon5F1
