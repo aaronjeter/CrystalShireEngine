@@ -1,6 +1,6 @@
 """Fixes for bugs reported after the 1.0 release.
 
-usage: test_release_fixes.py ROM SYM STATE [case ...]   (cases: emote_font, talk_beside, pack_open)
+usage: test_release_fixes.py ROM SYM STATE [case ...]   (cases: emote_font, talk_beside, pack_open, ot_name)
 
 emote_font:  a wild spawn's emote that is up when the font is loaded (the start menu here) goes
              away; it must never be drawn with the font's digits in its tiles.
@@ -8,6 +8,7 @@ talk_beside: A with nothing in front talks to the following Pokemon on a tile be
              player (it walks behind): the player turns to it and gets its held item.
 pack_open:   while the Pack opens, its picture box never shows anything but an empty box or
              the first item's picture.
+ot_name:     the Name Rater's "is it yours?" check compares the OT name up to its terminator.
 """
 import sys
 sys.argv, ARGS = sys.argv[:4], sys.argv[4:]
@@ -94,7 +95,38 @@ def case_pack_open():
     check("the picture's cells show one flat colour or the picture, nothing else", not odd, f'frames {odd[:12]}')
 
 
-CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open}
+def is_own(g, slot):
+    """CheckIfMonIsYourOT for party slot `slot`: True if the Name Rater takes it as the player's."""
+    g.wr('wCurPartyMon', slot)
+    bk, ad = g.sym['CheckIfMonIsYourOT']
+    fc = g.sym['FarCall'][1]
+    g.run_script(f'\tdb callasm_command\n\tdb 0\n\tdw OwnCode\n\tend\nOwnCode:\n\trst ${fc:02X}\n\tdb ${bk:02x}\n'
+                 f'\tdw ${ad:04x}\n\tld a, 0\n\trla\n\tld [${g.sym["wScriptVar"][1]:04x}], a\n\tret')
+    g.frames(20)
+    return g.rd('wScriptVar') == 0
+
+
+def case_ot_name():
+    g = t.Game(t.ROM, t.SYM, t.STATE)
+    name = g.rd('wPlayerName', 11)
+    end = name.index(0x50)
+    check('the save\'s own Pokemon is the player\'s', is_own(g, 0))
+    # what a new game's name page and a stay in storage leave after the terminators
+    g.wr('wPlayerName', name[:end + 1] + [0x8a, 0x50, 0, 0, 0][:10 - end])
+    g.wr('wPartyMonOTs', name[:end + 1] + [0x50] * (10 - end))
+    check('other bytes after the names\' terminators: still the player\'s', is_own(g, 0))
+    g.wr('wPartyMonOTs', [name[0] + 1] + name[1:])
+    check('another OT name: not the player\'s', not is_own(g, 0))
+    g.wr('wPartyMonOTs', name)
+    g.wr('wPartyMon1ID', [(g.rd('wPlayerID') + 1) & 0xff])
+    check('another ID: not the player\'s', not is_own(g, 0))
+    g.wr('wPartyMon1ID', g.rd('wPlayerID', 2))
+    g.wr('wPartyMonOTs', name[:end] + [0x80, 0x50] + [0x50] * (9 - end))
+    check('a longer OT name with the same start: not the player\'s', not is_own(g, 0))
+
+
+CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open,
+         'ot_name': case_ot_name}
 
 if __name__ == '__main__':
     for name in ARGS or CASES:

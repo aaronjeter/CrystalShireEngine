@@ -348,6 +348,12 @@ HatchEggs:
 	ld e, l
 	push de
 	farcall HatchCard
+; the card used wStringBuffer1: the species' name again, for a Pokémon left without a nickname
+	push af
+	ld a, [wCurPartySpecies]
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	pop af
 	pop de
 	jr c, .nonickname
 

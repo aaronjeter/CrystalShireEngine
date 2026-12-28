@@ -78,26 +78,33 @@ _NameRater:
 	jmp PrintText
 
 CheckIfMonIsYourOT:
-; Checks to see if the partymon loaded in [wCurPartyMon] has the different OT as you.  Returns carry if not.
+; Carry if the party mon [wCurPartyMon] has another OT than the player: another ID, or
+; another name. The names are compared up to their terminators: what follows them in the
+; two buffers can differ (a Pokémon that has been in storage, a name set on the new game
+; pages).
+	ld hl, wPartyMon1ID
+	ld bc, PARTYMON_STRUCT_LENGTH
+	ld a, [wCurPartyMon]
+	rst AddNTimes
+	ld a, [wPlayerID]
+	cp [hl]
+	jr nz, .nope
+	inc hl
+	ld a, [wPlayerID + 1]
+	cp [hl]
+	jr nz, .nope
 	ld hl, wPartyMonOTs
 	ld bc, NAME_LENGTH
 	ld a, [wCurPartyMon]
 	rst AddNTimes
 	ld de, wPlayerName
 	ld c, NAME_LENGTH
-	call .loop
-	jr c, .nope
-
-	ld hl, wPartyMon1ID
-	ld bc, PARTYMON_STRUCT_LENGTH
-	ld a, [wCurPartyMon]
-	rst AddNTimes
-	ld de, wPlayerID
-	ld c, 2 ; number of bytes in which your ID is stored
 .loop
 	ld a, [de]
 	cp [hl]
 	jr nz, .nope
+	cp '@'
+	ret z ; nc
 	inc hl
 	inc de
 	dec c

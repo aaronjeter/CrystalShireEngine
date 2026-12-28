@@ -209,6 +209,9 @@ def case_hatch():
     g.frames(60)
     shot(g, 'hatch_after')
     check('hatch, No: back on the map, the egg is a Mareep', done and sp != g.const('EGG'), sp)
+    raw = nickname(g, 1)
+    name = ''.join(chr(c - 0x80 + 65) if c < 0xa0 else chr(c - 0xa0 + 97) for c in raw[:raw.index(0x50)])
+    check('hatch, No: its name is the species name', name == 'Mareep', name)
 
 
 def case_wonder_trade():
