@@ -125,6 +125,12 @@ StatsScreen_PlaceTypeIconsFar:
 	farjp PlaceTypeIconForType
 
 .move_icons
+	; with the pic's white, the icons get sprites of their own below the pic
+	farcall StatsPicWhite_StartIcons
+	call .place_move_icons
+	farjp StatsPicWhite_SplitIcons
+
+.place_move_icons
 	farcall PlaceStatsMoveIcons ; category and type icons on each PP row
 	; Hidden Power's row shows this Pokémon's real type
 	ld hl, wTempMonMoves
@@ -1120,6 +1126,7 @@ StatsScreen_MovesSubpage:
 	xor a
 	ld [wMovesSubpageCursor], a
 	ld [wMovesSubpageMark], a
+	farcall StatsPicWhite_Hide ; text takes the pic's place
 	; an animated picture's cells can use VRAM bank 1; the text needs bank 0
 	ld a, [wAttrmap]
 	and ~VRAM_BANK_1

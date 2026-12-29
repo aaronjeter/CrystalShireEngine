@@ -971,3 +971,4 @@ INCLUDE "engine/pokemon/stats_pic_white.asm"
 SECTION "Return To Map With Textbox", ROMX
 
 INCLUDE "engine/overworld/return_to_map.asm"
+INCLUDE "engine/overworld/save_screen.asm"

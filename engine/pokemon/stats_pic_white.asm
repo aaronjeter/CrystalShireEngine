@@ -8,8 +8,7 @@
 ; - both: a sprite behind the tile, white over everything but the outside pixels. It shows
 ;   only where the tile has color 0.
 ; The sprites' tiles go to VRAM bank 1 after the type icons'; their places and the tiles of
-; the white palette are kept in wLYOverridesBackup for the page changes (the moves page's
-; icons need the sprites: the pic shows the gradient through there).
+; the white palette are kept for the page changes.
 ; The pic's animation changes tiles: StatsPicWhite_Frame works the changed ones out again,
 ; from the outside pixels of the tiles around them, before the new tiles are shown.
 
@@ -17,17 +16,23 @@ DEF PAL_STATS_PIC       EQU 1
 DEF PAL_STATS_PIC_WHITE EQU 5 ; (the blue page square shares the green one's palette)
 DEF STATS_PIC_WHITE_READY_F EQU 0 ; wStatsPicWhiteState: StatsPicWhite has run for the pic that is up
 DEF STATS_PIC_WHITE_SPRITES_F EQU 2 ; the sprites are in wShadowOAM
+DEF STATS_PIC_WHITE_HIDDEN_F EQU 3 ; the moves sub-page has the pic's place
 DEF STATS_PIC_WHITE_ATTRS_F EQU 1 ; wAttrmap's pic box has changed since it was sent
 DEF PIC_WHITE_OB_PAL EQU 7 ; (color 3: white in every type icon palette too)
 DEF PIC_WHITE_FIRST_TILE EQU NUM_TYPE_ICONS * TYPE_ICON_WIDTH
 DEF PIC_WHITE_MAX_SPRITES EQU 32
 DEF PIC_WHITE_SIDE EQU 7 ; tiles
 
-; kept in wLYOverridesBackup (after MenuGradient_Blend's scratch)
-DEF wPicWhiteTwin    EQUS "(wLYOverridesBackup + 16)" ; a byte per tile row: bit n, column n takes the white palette
-DEF wPicWhiteSprites EQUS "(wLYOverridesBackup + 24)" ; OAM y, x of each sprite
-DEF PIC_WHITE_KEPT EQU 8 + PIC_WHITE_MAX_SPRITES * 2
-DEF PIC_WHITE_SEND_LINES EQU 5 ; the lines below the pic on which sending the new one may start
+; The lines below the pic on which sending a new one may start (the interrupt that changes the
+; moves page's sprites is over), and the last one for it.
+DEF PIC_WHITE_SEND_LINE  EQU 67
+DEF PIC_WHITE_SEND_LINES EQU 5
+DEF PIC_WHITE_SEND_LAST  EQU SCREEN_HEIGHT_PX - 2
+; The moves page has more sprites than there are: the pic's white has wShadowOAM, the move
+; icons wMenuGradientOAM, from the line of this band on, between the two.
+DEF PIC_WHITE_SPLIT_BAND EQU 33
+	assert PIC_WHITE_SPLIT_BAND > STATS_GRADIENT_TOP_BANDS
+	assert PIC_WHITE_SPLIT_BAND * MENU_GRADIENT_LINES < PIC_WHITE_SEND_LINE
 DEF PIC_WHITE_BLANK EQU ' ' ; the pic's box before the pic is placed
 
 ; the work area in wDecompressScratch: a row of 16 bytes per pic line, with a row above and
@@ -55,8 +60,9 @@ DEF wPicWhiteClasses EQUS "(wDecompressScratch + $708)" ; as wPicWhiteBaseTwin a
 
 	assert LOW(wDecompressScratch) == 0
 	assert PIC_WHITE_FIRST_TILE + PIC_WHITE_MAX_SPRITES <= $80
-	assert 24 + PIC_WHITE_MAX_SPRITES * 2 <= SCREEN_HEIGHT_PX
-	assert BANK(wStatsPicWhiteState) == BANK(wLYOverridesBackup)
+	assert BANK(wStatsPicWhiteState) == BANK(wPicWhiteTwin)
+	assert BANK(wPicWhiteSprites) == BANK(wPicWhiteBase)
+	assert BANK(wStatsPicWhiteState) == BANK(wMenuGradientOAM) && LOW(wMenuGradientOAM) == 0
 
 StatsPicWhite::
 ; The pic of wCurPartySpecies has been loaded (its padded tiles are in sPaddedEnemyFrontPic).
@@ -388,11 +394,11 @@ endr
 ; The result where it lasts.
 	ld hl, wPicWhiteResult
 	ld de, wPicWhiteTwin
-	ld b, PIC_WHITE_KEPT
+	ld b, PIC_WHITE_SIDE + 1
 .keep
 	ld a, [hli]
 	ld c, a
-	ld a, BANK(wLYOverridesBackup)
+	ld a, BANK(wPicWhiteTwin)
 	ldh [rSVBK], a
 	ld a, c
 	ld [de], a
@@ -401,6 +407,12 @@ endr
 	ldh [rSVBK], a
 	dec b
 	jr nz, .keep
+	ld de, wPicWhiteSprites
+	ld b, PIC_WHITE_MAX_SPRITES * 2
+.keep_sprites
+	call .CopyOut
+	dec b
+	jr nz, .keep_sprites
 	ld a, BANK(wStatsPicWhiteCount)
 	ldh [rSVBK], a
 	ld a, [wPicWhiteTwin + PIC_WHITE_SIDE]
@@ -419,7 +431,8 @@ endr
 	ldh [rVBK], a
 	ld hl, wPicWhiteTiles
 	ld de, vTiles3 tile PIC_WHITE_FIRST_TILE
-	farcall HDMATransfer_WaitForScanline128
+	ld b, PIC_WHITE_SEND_LAST
+	farcall _continue_HDMATransfer
 	xor a
 	ldh [rVBK], a
 	ret
@@ -859,7 +872,7 @@ StatsPicWhite_Frame::
 	; change while the lines below are, so that the next frame shows them together
 .wait_below
 	ldh a, [rLY]
-	sub PIC_WHITE_LINES
+	sub PIC_WHITE_SEND_LINE
 	cp PIC_WHITE_SEND_LINES
 	jr nc, .wait_below
 	ld a, BANK(wStatsPicWhiteState)
@@ -944,8 +957,8 @@ StatsPicWhite_Frame::
 	ldh a, [hBGMapAddress + 1]
 	ld d, a
 	ld e, 0
-	ld c, PIC_WHITE_SIDE * BG_MAP_WIDTH / 16
-	farjp HDMATransfer_WaitForScanline128
+	lb bc, PIC_WHITE_SEND_LAST, PIC_WHITE_SIDE * BG_MAP_WIDTH / 16
+	farjp _continue_HDMATransfer
 
 StatsPicWhite_GetJoypad::
 ; GetJoypad, and a = the buttons pressed since the last time, those during StatsPicWhite_Frame
@@ -989,7 +1002,7 @@ StatsPicWhite_Apply::
 	call StatsPicWhite_Sprites
 	; fallthrough
 StatsPicWhite_ApplyAttrs:
-; The pic's palettes in wAttrmap: all PAL_STATS_PIC on the moves page. Nothing before
+; The pic's palettes in wAttrmap: all PAL_STATS_PIC for the moves sub-page. Nothing before
 ; StatsPicWhite has run for this Pokemon.
 	ldh a, [rSVBK]
 	push af
@@ -1084,6 +1097,8 @@ StatsPicWhite_Sprites::
 	ld hl, wStatsPicWhiteState
 	set STATS_PIC_WHITE_SPRITES_F, [hl]
 	ld b, a
+	ld a, BANK(wPicWhiteSprites)
+	ldh [rSVBK], a
 	ld de, wPicWhiteSprites
 	ld hl, wShadowOAMSprite00
 	ld c, PIC_WHITE_FIRST_TILE
@@ -1106,16 +1121,107 @@ StatsPicWhite_Sprites::
 .next
 	dec b
 	jr nz, .sprite
+	ld a, BANK(wStatsPicWhiteState)
+	ldh [rSVBK], a
 	ret
 
 StatsPicWhite_Shown:
-; z: no white overlay: the moves page is up, or the pic isn't in wTilemap yet.
-	ld a, [wStatsScreenFlags]
-	and STAT_PAGE_MASK
-	cp GREEN_PAGE
+; z: no white overlay: the moves sub-page is up, or the pic isn't in wTilemap yet. WRAM bank:
+; wStatsPicWhiteState's.
+	ld a, [wStatsPicWhiteState]
+	cpl
+	and 1 << STATS_PIC_WHITE_HIDDEN_F
 	ret z
 	ld a, [wTilemap]
 	cp PIC_WHITE_BLANK
+	ret
+
+StatsPicWhite_Hide::
+; The moves sub-page opens: no white overlay until the page is loaded again.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wStatsPicWhiteState)
+	ldh [rSVBK], a
+	ld hl, wStatsPicWhiteState
+	set STATS_PIC_WHITE_HIDDEN_F, [hl]
+	pop af
+	ldh [rSVBK], a
+	call StatsPicWhite_Apply
+	jmp StatsPicWhite_SendAttrs ; (before the text, which would be on white)
+
+StatsPicWhite_StartIcons::
+; Before the move icons are placed in wShadowOAM's entries 8-39, where the pic's sprites are:
+; these stay on the screen, as wShadowOAM isn't sent until StatsPicWhite_SplitIcons.
+	call StatsPicWhite_Running
+	ret z
+	ld a, TRUE
+	ldh [hOAMUpdate], a
+	ld hl, wShadowOAM
+	ld bc, NUM_SPRITE_OAM_STRUCTS * SPRITEOAMSTRUCT_LENGTH
+	xor a
+	rst ByteFill
+	ret
+
+StatsPicWhite_SplitIcons::
+; The move icons are placed: to wMenuGradientOAM, which the gradient's interrupt puts on the
+; screen below the pic, and the pic's sprites to wShadowOAM again.
+	call StatsPicWhite_Running
+	ret z
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMenuGradientOAM)
+	ldh [rSVBK], a
+	ld hl, wShadowOAM
+	ld de, wMenuGradientOAM
+	ld bc, NUM_SPRITE_OAM_STRUCTS * SPRITEOAMSTRUCT_LENGTH
+	push bc
+	push hl
+	rst CopyBytes
+	pop hl
+	pop bc
+	xor a
+	rst ByteFill
+	ld hl, wLYOverrides + PIC_WHITE_SPLIT_BAND * 2
+	ld a, LOW(MENU_GRADIENT_SPRITES)
+	di
+	ld [hli], a
+	ld [hl], HIGH(MENU_GRADIENT_SPRITES)
+	ei
+	pop af
+	ldh [rSVBK], a
+	call StatsPicWhite_Sprites
+	xor a
+	ldh [hOAMUpdate], a
+	ret
+
+StatsPicWhite_IconsHidden::
+; HideTypeIcons has cleared wShadowOAM's entries 8-39: no icons in wMenuGradientOAM either,
+; and the pic's sprites in wShadowOAM again.
+	call StatsPicWhite_Running
+	ret z
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMenuGradientOAM)
+	ldh [rSVBK], a
+	ld hl, wMenuGradientOAM
+	ld bc, NUM_SPRITE_OAM_STRUCTS * SPRITEOAMSTRUCT_LENGTH
+	xor a
+	rst ByteFill
+	pop af
+	ldh [rSVBK], a
+	jmp StatsPicWhite_Sprites
+
+StatsPicWhite_Running:
+; nz: the stats screen's pic has its white overlay (the gradient is on).
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wStatsPicWhiteState)
+	ldh [rSVBK], a
+	ld a, [wStatsPicWhiteState]
+	ld b, a
+	pop af
+	ldh [rSVBK], a
+	bit STATS_PIC_WHITE_READY_F, b
 	ret
 
 StatsPicWhite_Off::

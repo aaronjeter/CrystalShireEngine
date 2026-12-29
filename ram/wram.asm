@@ -2985,11 +2985,14 @@ wTypeIconOBPalsBackup:: ds 8 palettes
 wStatsPicWhiteCount:: db ; its sprites
 wStatsPicWhiteState:: db ; STATS_PIC_WHITE_* flags (0: none)
 wStatsPicWhiteJoy:: db ; buttons pressed while it was worked out
+wPicWhiteTwin:: ds 7 + 1 ; a byte per tile row: bit n, column n takes the white palette; (the count)
+wMenuGradientBlend:: ds 14 ; MenuGradient_Blend's (engine/gfx/menu_gradient.asm)
 
-	ds 104 - 4 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS
+	ds 104 - 26 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS
 
 	align 8
 UNION
+wMenuGradientOAM:: ; a menu's second list of sprites (LCDMenuGradient)
 wLYOverridesBackup:: ds SCREEN_HEIGHT_PX
 wLYOverridesBackupEnd::
 NEXTU
@@ -3490,3 +3493,7 @@ wPicWhiteBaseTwin:: ds 7 ; by tile row, a bit per column: white only inside the 
 wPicWhiteBaseSprite:: ds 7 ; white on both sides
 wPicWhiteBaseIDs:: ds 7 * 7 ; the still pic's tiles on the screen
 wPicWhiteSeenIDs:: ds 7 * 7 ; the tiles that the white was last worked out for
+
+SECTION "Stats Pic White Sprites", WRAMX, BANK[2]
+
+wPicWhiteSprites:: ds 32 * 2 ; OAM y, x of each sprite

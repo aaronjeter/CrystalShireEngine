@@ -175,7 +175,7 @@ HDMATransfer_WaitForScanline124:
 
 HDMATransfer_WaitForScanline128::
 	ld b, $7f
-_continue_HDMATransfer:
+_continue_HDMATransfer:: ; b = the last line it may take
 ; a lot of waiting around for hardware registers
 	; [rHDMA1, rHDMA2] = hl & $fff0
 	ld a, h

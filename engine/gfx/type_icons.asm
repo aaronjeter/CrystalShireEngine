@@ -49,7 +49,7 @@ HideTypeIcons::
 	xor a
 	rst ByteFill
 	; the stats screen's sprites for the pic's white share those entries
-	farcall StatsPicWhite_Sprites
+	farcall StatsPicWhite_IconsHidden
 	ld hl, wTypeIconOBPalsBackup
 	ld de, wOBPals1
 	ld bc, 8 palettes

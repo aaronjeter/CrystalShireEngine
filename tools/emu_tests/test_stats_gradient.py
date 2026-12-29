@@ -1,6 +1,6 @@
 """The stats screen's gradient (engine/gfx/menu_gradient.asm, LCDMenuGradient in home/lcd.asm).
 
-python3 test_stats_gradient.py ROM.gbc ROM.sym STATE [colors screen vram white fainted anim input off egg battle]
+python3 test_stats_gradient.py ROM.gbc ROM.sym STATE [colors screen vram white fainted anim input subpage off egg battle]
 
 colors  the bands' colors in wLYOverrides: type colors above (two types, one type), the page's
         color below, on every page
@@ -14,6 +14,7 @@ white   white inside the pic's outline (engine/pokemon/stats_pic_white.asm): eve
 fainted the same for a Pokemon without an animation
 anim    the same through the pic's opening animation, frame by frame
 input   a short press during that animation is not lost; the moves page keeps its icons
+subpage the moves sub-page: no white behind its text, and the page after it as before
 off     Field Colors off: no interrupt, the top of the screen white
 egg     an Egg's screen has no gradient
 battle  the stats screen in a battle has it, and the battle field's gradient runs again after it
@@ -61,7 +62,9 @@ def open_stats(g, wait=260):
 
 def table(g):
     t = g.rd('wLYOverrides', BANDS * 2)
-    return [t[i] | t[i + 1] << 8 for i in range(0, BANDS * 2, 2)]
+    t = [t[i] | t[i + 1] << 8 for i in range(0, BANDS * 2, 2)]
+    # (the moves page: one band changes the sprites instead, and keeps the color above it)
+    return [t[i - 1] if i and v == 0 else v for i, v in enumerate(t)]
 
 
 def rgb(v):
@@ -235,7 +238,6 @@ def screen_color(c):
 
 
 WHITE = 0xffffff
-GREEN_PAGE = 1  # the moves page: its icons need the sprites, so the pic shows the gradient
 
 
 def case_fainted():
@@ -278,7 +280,7 @@ def case_white():
                     v = off[y * 160 + x]
                     if y >= 64:
                         want = band if v == screen_color(pc) else v
-                    elif v != WHITE or (x < 56 and y < 56 and page != GREEN_PAGE and (x, y) not in outside):
+                    elif v != WHITE or (x < 56 and y < 56 and (x, y) not in outside):
                         want = v
                     else:
                         want = band
@@ -297,8 +299,8 @@ def case_anim():
         for i in range(400):
             g.frames(1)
             px = [p & WHITE for p in g.buf[:160 * 56]]
-            if not running(g) or all(p == WHITE for p in px[:160 * 32]):
-                continue
+            if not running(g) or all(p == WHITE for p in px[:160]):
+                continue  # (still white, or lit from some line on)
             shown += 1
             band = [screen_color(rgb(v)) for v in table(g)[:28]]
             zero = {(x, y) for y in range(56) for x in range(56)
@@ -329,8 +331,29 @@ def case_input():
     icons = []
     for _ in range(250):
         g.frames(1)
-        icons.append(sum(1 for s in H.oam(g) if s[0]))
+        # (at a frame's end OAM has the icons: the pic's sprites come with the next VBlank)
+        icons.append(sum(1 for s in H.oam(g) if s[0] >= 88 + 16))
     check('the moves page during the animation: all of its icons', set(icons) == {32}, sorted(set(icons)))
+
+
+def case_subpage():
+    g = party(['givepoke DEWGONG, 50, LEFTOVERS'])
+    LIB.GB_set_rendering_disabled(g.gb, False)
+    open_stats(g, wait=420)
+    g.press('R', after=150)
+    before = [p & WHITE for p in g.buf]
+    g.press('A', after=0, hold=2)
+    bad = 0
+    for _ in range(60):
+        g.frames(1)
+        if g.rd('wTilemap') == 0x7f:  # the text is in the pic's place
+            bad += any(p & WHITE == WHITE for p in g.buf[:160 * 48])
+    check('the moves sub-page: no white behind its text', bad <= 1, f'{bad} frames')
+    check('the moves sub-page: its icons', sum(1 for s in H.oam(g) if s[0] >= 88 + 16) == 32)
+    g.press('B', after=700)
+    after = [p & WHITE for p in g.buf]
+    check('back from the moves sub-page: the page as it was', before == after,
+          f'{sum(a != b for a, b in zip(before, after))} pixels')
 
 
 def case_off():
@@ -394,7 +417,7 @@ def case_battle():
 
 
 def main():
-    names = sys.argv[4:] or ['colors', 'screen', 'vram', 'white', 'fainted', 'anim', 'input', 'off', 'egg', 'battle']
+    names = sys.argv[4:] or ['colors', 'screen', 'vram', 'white', 'fainted', 'anim', 'input', 'subpage', 'off', 'egg', 'battle']
     for n in names:
         globals()['case_' + n]()
     bad = [n for n, ok in R.T.RESULTS if not ok]

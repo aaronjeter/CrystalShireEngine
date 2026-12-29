@@ -75,3 +75,5 @@ DEF BAND_COLORS_FOOTER_LENGTH EQU 2
 ; A menu screen's gradient (engine/gfx/menu_gradient.asm, LCDMenuGradient): bit 7 of a band's color's
 ; high byte chooses the palettes that take it
 DEF MENU_GRADIENT_PALS_A_F EQU 7
+; in place of a band's color, below the bands with that bit: sprites from another list
+DEF MENU_GRADIENT_SPRITES EQU 0

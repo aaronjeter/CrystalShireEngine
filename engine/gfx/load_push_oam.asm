@@ -16,6 +16,7 @@ LOAD "OAM DMA", HRAM
 hTransferShadowOAM::
 	; initiate DMA
 	ld a, HIGH(wShadowOAM)
+.from:: ; a = the page of the sprites
 	ldh [rDMA], a
 	; wait for DMA to finish
 	ld a, NUM_SPRITE_OAM_STRUCTS

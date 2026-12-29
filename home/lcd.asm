@@ -147,6 +147,8 @@ LCDMenuGradient::
 ; When it comes late (the screen is being drawn, or the frame has ended): the frame's top
 ; band at once; a band's color at the next HBlank, a line low, but not while an HBlank DMA
 ; copies, which reads through the WRAM bank selected as each HBlank starts.
+; MENU_GRADIENT_SPRITES in place of a color: the sprites in wMenuGradientOAM from this line on
+; (the next frame starts with wShadowOAM's again). Not while an HBlank DMA copies.
 	push af
 	ldh a, [rSTAT]
 	and %11
@@ -175,6 +177,10 @@ endc
 endr
 	jr .written
 .pals_b
+	assert HIGH(MENU_GRADIENT_SPRITES) == 0
+	inc d
+	dec d
+	jr z, .sprites ; (carry is kept)
 for n, 8
 if n == 0 || n == 2 || n == 7
 	ld [hl], 1 << rBGPI_AUTO_INCREMENT | (n * PALETTE_SIZE)
@@ -237,6 +243,23 @@ endr
 	and %11
 	jr nz, .wait
 	jmp .write
+
+.sprites
+	push af
+	ldh a, [rHDMA5]
+	add a
+	jr nc, .no_sprites
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wMenuGradientOAM)
+	ldh [rSVBK], a
+	ld a, HIGH(wMenuGradientOAM)
+	call hTransferShadowOAM.from
+	pop af
+	ldh [rSVBK], a
+.no_sprites
+	pop af
+	jr .written
 
 DisableLCD::
 ; Turn the LCD off

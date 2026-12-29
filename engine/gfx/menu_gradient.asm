@@ -14,14 +14,14 @@ DEF STATS_GRADIENT_TOP_BANDS    EQU 8 * TILE_WIDTH / MENU_GRADIENT_LINES ; the r
 DEF STATS_GRADIENT_BOTTOM_BANDS EQU MENU_GRADIENT_BANDS - STATS_GRADIENT_TOP_BANDS
 
 ; scratch for MenuGradient_Blend (not in use on a screen with a gradient): three channels each
-DEF wMenuGradientFrom  EQUS "(wLYOverridesBackup)"      ; r, g, b: the band's values
-DEF wMenuGradientTo    EQUS "(wLYOverridesBackup + 3)"  ; r, g, b
-DEF wMenuGradientDenom EQUS "(wLYOverridesBackup + 6)"  ; bands - 1
-DEF wMenuGradientErr   EQUS "(wLYOverridesBackup + 7)"  ; what is left of the steps so far
-DEF wMenuGradientStep  EQUS "(wLYOverridesBackup + 10)" ; the whole change, without its sign
-DEF wMenuGradientDir   EQUS "(wLYOverridesBackup + 13)" ; 1 or -1
+DEF wMenuGradientFrom  EQUS "(wMenuGradientBlend)"      ; r, g, b: the band's values
+DEF wMenuGradientTo    EQUS "(wMenuGradientBlend + 3)"  ; r, g, b
+DEF wMenuGradientDenom EQUS "(wMenuGradientBlend + 6)"  ; bands - 1
+DEF wMenuGradientErr   EQUS "(wMenuGradientBlend + 7)"  ; what is left of the steps so far
+DEF wMenuGradientStep  EQUS "(wMenuGradientBlend + 10)" ; the whole change, without its sign
+DEF wMenuGradientDir   EQUS "(wMenuGradientBlend + 13)" ; 1 or -1
 
-	assert BANK(wLYOverrides) == BANK(wBGPals1) && BANK(wLYOverrides) == BANK(wLYOverridesBackup)
+	assert BANK(wLYOverrides) == BANK(wBGPals1) && BANK(wLYOverrides) == BANK(wMenuGradientBlend)
 	assert LOW(wLYOverrides) == 0
 	assert MENU_GRADIENT_LINES == 2 ; (LCDMenuGradient)
 
@@ -152,6 +152,8 @@ StatsScreenGradient:
 	ld [wMenuGradientColorLo], a
 	ld a, [wLYOverrides + 1]
 	ld [wMenuGradientColorHi], a
+	ld hl, wStatsPicWhiteState
+	res STATS_PIC_WHITE_HIDDEN_F, [hl] ; (the moves sub-page is over)
 	pop af
 	ldh [rSVBK], a
 	call StatsPicWhite_Apply
