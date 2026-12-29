@@ -1,5 +1,5 @@
 """The starter pick in the three labs (game/starter_pick.asm): any of the three Poke Balls
-opens the pick-one screen with the origin's three starters. For each lab and origin the
+opens the pick-one screen with the origin's six starters. For each lab and origin the
 player takes one (a different option each time): the species joins the party and the
 directions scene ends with EVENT_GOT_A_POKEMON. In Elm's lab the three balls are gone
 afterwards; in Oak's and Birch's they stay, and a ball no longer offers a starter. One
@@ -14,12 +14,12 @@ ROM, SYM, STATE = sys.argv[1:4]
 results = []
 
 ORIGINS = {
-    'KANTO': ['CHARMANDER', 'SQUIRTLE', 'BULBASAUR'],
-    'JOHTO': ['CYNDAQUIL', 'TOTODILE', 'CHIKORITA'],
-    'HOENN': ['TORCHIC', 'MUDKIP', 'TREECKO'],
-    'ALOLA': ['LITTEN', 'POPPLIO', 'ROWLET'],
-    'REDDIT': ['CYNDAQUIL2', 'TOTODILE2', 'CHIKORITA2'],
-    'BETA': ['HONOBEA', 'KURUSU', 'KOTORA'],
+    'KANTO': ['CHARMANDER', 'SQUIRTLE', 'BULBASAUR', 'PIKACHU', 'EEVEE', 'DELIBIRD'],
+    'JOHTO': ['CYNDAQUIL', 'TOTODILE', 'CHIKORITA', 'TOGEPI', 'MAREEP', 'DELIBIRD'],
+    'HOENN': ['TORCHIC', 'MUDKIP', 'TREECKO', 'RALTS', 'ARON', 'DELIBIRD'],
+    'ALOLA': ['LITTEN', 'POPPLIO', 'ROWLET', 'AVULPIX', 'AGRIMER', 'DELIBIRD'],
+    'REDDIT': ['CYNDAQUIL2', 'TOTODILE2', 'CHIKORITA2', 'VULPIX2', 'ABRA2', 'DELIBIRD'],
+    'BETA': ['HONOBEA', 'KURUSU', 'KOTORA', 'SUNBOU', 'VULPIX2', 'DELIBIRD'],
 }
 ELM_BALLS = ['EVENT_CYNDAQUIL_POKEBALL_IN_ELMS_LAB', 'EVENT_TOTODILE_POKEBALL_IN_ELMS_LAB',
              'EVENT_CHIKORITA_POKEBALL_IN_ELMS_LAB']
@@ -106,13 +106,14 @@ def case_pick(lab, origin, option, ball):
     mapc, _, _, balls = lab
     g = start(lab, origin, ball)
     names = []
-    for i in range(3):
-        names.append(shown(g))
-        if i < 2:
-            press(g, 'R')
-    for _ in range(2 - option):
-        press(g, 'L')
     want = ORIGINS[origin]
+    n = len(want)
+    for i in range(n):
+        names.append(shown(g))
+        if i < n - 1:
+            press(g, 'R')
+    for _ in range(n - 1 - option):
+        press(g, 'L')
     before = party(g)
     press(g, 'A', 40)   # "Is this OK?"
     press(g, 'A', 60)   # Yes
@@ -120,7 +121,7 @@ def case_pick(lab, origin, option, ball):
     after = party(g)
     got = after[len(before):]
     gone = [flag(g, f) for f in balls]
-    ok = (done and len(set(names)) == 3 and got == [g.const16(want[option])]
+    ok = (done and len(set(names)) == n == 6 and got == [g.const16(want[option])]
           and gone == [mapc == 'ELMS_LAB'] * 3 and flag(g, 'EVENT_GOT_A_POKEMON'))
     if ok and mapc != 'ELMS_LAB':
         # the ball again: its "look at" text, no second starter
@@ -151,7 +152,7 @@ def main():
         if only and lab[0] not in only:
             continue
         for i, origin in enumerate(ORIGINS):
-            case_pick(lab, origin, i % 3, i // 2)
+            case_pick(lab, origin, (i + 2 * LABS.index(lab)) % 6, i // 2)
         case_cancel(lab)
     print(f'{sum(results)}/{len(results)} passed')
     sys.exit(0 if all(results) else 1)

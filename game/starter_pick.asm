@@ -1,5 +1,5 @@
 StarterPickScript::
-; farscall: the player picks one of their origin's three starters on the pick-one screen and
+; farscall: the player picks one of their origin's six starters on the pick-one screen and
 ; receives it at level 5 with an Oran Berry.
 ; wScriptVar = TRUE if a starter was received (the text box is left open), FALSE if the
 ; player backed out.
@@ -56,6 +56,9 @@ StarterPickScript::
 	pick_mon CHARMANDER, 5
 	pick_mon SQUIRTLE, 5
 	pick_mon BULBASAUR, 5
+	pick_mon PIKACHU, 5
+	pick_mon EEVEE, 5
+	pick_mon DELIBIRD, 5
 	pick_end
 
 .JohtoStarters:
@@ -63,6 +66,9 @@ StarterPickScript::
 	pick_mon CYNDAQUIL, 5
 	pick_mon TOTODILE, 5
 	pick_mon CHIKORITA, 5
+	pick_mon TOGEPI, 5
+	pick_mon MAREEP, 5
+	pick_mon DELIBIRD, 5
 	pick_end
 
 .HoennStarters:
@@ -70,6 +76,9 @@ StarterPickScript::
 	pick_mon TORCHIC, 5
 	pick_mon MUDKIP, 5
 	pick_mon TREECKO, 5
+	pick_mon RALTS, 5
+	pick_mon ARON, 5
+	pick_mon DELIBIRD, 5
 	pick_end
 
 .AlolaStarters:
@@ -77,6 +86,9 @@ StarterPickScript::
 	pick_mon LITTEN, 5
 	pick_mon POPPLIO, 5
 	pick_mon ROWLET, 5
+	pick_mon AVULPIX, 5
+	pick_mon AGRIMER, 5
+	pick_mon DELIBIRD, 5
 	pick_end
 
 .RedditStarters:
@@ -84,6 +96,9 @@ StarterPickScript::
 	pick_mon CYNDAQUIL2, 5
 	pick_mon TOTODILE2, 5
 	pick_mon CHIKORITA2, 5
+	pick_mon VULPIX2, 5
+	pick_mon ABRA2, 5
+	pick_mon DELIBIRD, 5
 	pick_end
 
 .BetaStarters:
@@ -91,6 +106,9 @@ StarterPickScript::
 	pick_mon HONOBEA, 5
 	pick_mon KURUSU, 5
 	pick_mon KOTORA, 5
+	pick_mon SUNBOU, 5
+	pick_mon VULPIX2, 5
+	pick_mon DELIBIRD, 5
 	pick_end
 
 .ReceivedText:
