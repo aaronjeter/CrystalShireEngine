@@ -962,3 +962,12 @@ INCLUDE "engine/movie/title_sky.asm"
 SECTION "Field Gradient Code", ROMX
 
 INCLUDE "engine/battle/field_gradient.asm"
+
+SECTION "Menu Gradient", ROMX
+
+INCLUDE "engine/gfx/menu_gradient.asm"
+INCLUDE "engine/pokemon/stats_pic_white.asm"
+
+SECTION "Return To Map With Textbox", ROMX
+
+INCLUDE "engine/overworld/return_to_map.asm"

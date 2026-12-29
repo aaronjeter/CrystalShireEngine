@@ -133,11 +133,15 @@ VBlank_Normal::
 
 	call UpdateJoypad
 
-	; the battle field's gradient (LCDFieldGradient): its interrupt alone goes on while the
-	; sound is updated
+	; the battle field's gradient (LCDFieldGradient) or a menu's (LCDMenuGradient): its
+	; interrupt alone goes on while the sound is updated
+	assert HIGH(LCDFieldGradient) == HIGH(LCDMenuGradient)
 	ldh a, [hFunctionTargetLo]
 	cp LOW(LCDFieldGradient)
+	jr z, .gradient
+	cp LOW(LCDMenuGradient)
 	jr nz, VBlank_SoundOnly
+.gradient
 	ldh a, [hFunctionTargetHi]
 	cp HIGH(LCDFieldGradient)
 	jr nz, VBlank_SoundOnly

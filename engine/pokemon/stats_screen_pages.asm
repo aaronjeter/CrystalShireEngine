@@ -99,8 +99,10 @@ StatsScreen_TransferTilemap:
 	cp GREEN_PAGE ; the PP tints
 	jr z, .attrmap
 	cp BLUE_PAGE
-	ret nz
+	jr z, .attrmap
+	farjp StatsPicWhite_SendAttrs ; (the pic's, if they changed with the page)
 .attrmap
+	farcall StatsPicWhite_SendAttrs ; (clears its flag)
 	farjp HDMATransferAttrmapToWRAMBank3
 
 StatsScreen_PlaceTypeIconsFar:
@@ -1564,8 +1566,9 @@ StatsScreen_LoadTabVariants:
 	ret
 
 StatsScreen_PageIndicators::
-; The four page squares on rows 5-6, page c's the large one. The orange page's use the
-; tiles in colour 1 (StatsScreen_LoadTabVariants). Preserves bc.
+; The four page squares on rows 5-6, page c's the large one. The blue and orange pages'
+; use the tiles in colour 1 (StatsScreen_LoadTabVariants): they share the green and pink
+; squares' palettes. Preserves bc.
 	push bc
 	hlcoord 11, 5
 	ld b, PINK_PAGE
@@ -1576,8 +1579,8 @@ StatsScreen_PageIndicators::
 	jr nz, .small
 	ld e, 4
 .small
-	cp ORANGE_PAGE
-	jr nz, .got_tiles
+	cp BLUE_PAGE
+	jr c, .got_tiles
 	ld a, e
 	add 8
 	ld e, a

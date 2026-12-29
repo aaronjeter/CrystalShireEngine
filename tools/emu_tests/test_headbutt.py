@@ -81,16 +81,30 @@ def case_tables():
     check('every map with a table has trees', not maps - set(trees), maps - set(trees) or '')
 
 
+def freeze_spawns(g):
+    """Holds the map's wild spawns still: an aggressive one can start a battle, which fills
+    the buffer the draws are kept in (wOTPartyMon1)."""
+    olen, flags2 = g.const('OBJECT_LENGTH'), g.const('OBJECT_FLAGS2')
+    for obj in range(1, 19):
+        o = g.rd(f'wMapObjects+{obj * 16}', 16)
+        if o[8] == g.const('OBJECTTYPE_WILDSPAWN') and o[0] not in (0, 0xff):
+            a = f'wObjectStructs+{o[0] * olen + flags2}'
+            g.wr(a, g.rd(a) | 1 << g.const('FROZEN_F'))
+
+
 def case_odds():
     g = Game(ROM, SYM, STATE)
     g.frames(30)
     g.run_script('TestScript:\n\twarp ROUTE_31, 12, 10\n\tend\n')
-    g.frames(300)
+    for _ in range(10):
+        g.frames(30)
+        freeze_spawns(g)
     bank, addr = g.sym['TreeMonEncounter']
     tmp, out = g.sym['wTempWildMonSpecies'][1], g.sym['wOTPartyMon1'][1]
     total = {}
     for pid in (0, 12345, 54321):
         g.wr('wPlayerID', [pid >> 8, pid & 0xff])
+        freeze_spawns(g)
         g.run_script(f'''TestScript:
 	callasm .code
 	end

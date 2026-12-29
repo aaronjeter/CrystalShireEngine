@@ -138,6 +138,106 @@ LCDFieldGradient::
 	pop af
 	reti
 
+LCDMenuGradient::
+; The HBlank interrupt of a screen with a gradient (engine/gfx/menu_gradient.asm). On the
+; last line of a band, the next band's color (wMenuGradientColor) goes to color 0 of its
+; palettes; on a band's first line, the color after that is read from wLYOverrides for the
+; next time. The write is short, to be over before the next line is drawn, also with
+; sprites on the line. Line 0 writes the top band again (after a palette update).
+; When it comes late (the screen is being drawn, or the frame has ended): the frame's top
+; band at once; a band's color at the next HBlank, a line low, but not while an HBlank DMA
+; copies, which reads through the WRAM bank selected as each HBlank starts.
+	push af
+	ldh a, [rSTAT]
+	and %11
+	jr nz, .late
+	ldh a, [rLY]
+	rrca
+	jr nc, .first_line
+.write
+	push hl
+	push de
+	ld a, [wMenuGradientColorLo]
+	ld e, a
+	ld a, [wMenuGradientColorHi]
+	ld d, a
+	ld hl, rBGPI
+	bit MENU_GRADIENT_PALS_A_F, d
+	jr z, .pals_b
+for n, 8
+if n == 1 || n == 3 || n == 4 || n == 6
+	ld [hl], 1 << rBGPI_AUTO_INCREMENT | (n * PALETTE_SIZE)
+	inc l
+	ld [hl], e
+	ld [hl], d
+	dec l
+endc
+endr
+	jr .written
+.pals_b
+for n, 8
+if n == 0 || n == 2 || n == 7
+	ld [hl], 1 << rBGPI_AUTO_INCREMENT | (n * PALETTE_SIZE)
+	inc l
+	ld [hl], e
+	ld [hl], d
+	dec l
+endc
+endr
+.written
+	pop de
+	pop hl
+	jr c, .done ; (carry: the band's last line)
+	ldh a, [rLY]
+	rrca
+	and %01111111
+.next_color
+	; a = the band of this line: the color of the one after the next
+	inc a
+	add a
+	cp SCREEN_HEIGHT_PX
+	jr c, .got_band
+	xor a
+.got_band
+	push hl
+	ld l, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wLYOverrides)
+	ldh [rSVBK], a
+	ld h, HIGH(wLYOverrides)
+	ld a, [hli]
+	ld [wMenuGradientColorLo], a
+	ld a, [hl]
+	ld [wMenuGradientColorHi], a
+	pop af
+	ldh [rSVBK], a
+	pop hl
+.done
+	pop af
+	reti
+
+.first_line
+	and a
+	jr nz, .next_color
+	jr .write
+
+.late
+	ldh a, [rLY]
+	cp SCREEN_HEIGHT_PX
+	ccf
+	jr c, .write
+	rrca
+	jr c, .done ; (the band's last line: its own interrupt is still to come)
+	ldh a, [rHDMA5]
+	add a
+	jr nc, .done
+.wait
+	ldh a, [rSTAT]
+	and %11
+	jr nz, .wait
+	jmp .write
+
 DisableLCD::
 ; Turn the LCD off
 

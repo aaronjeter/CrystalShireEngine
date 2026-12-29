@@ -490,7 +490,7 @@ _CGB_StatsScreenHPPals:
 
 	hlcoord 15, 5, wAttrmap
 	lb bc, 2, 2
-	ld a, $5 ; blue page palette
+	ld a, $4 ; the green page palette's second colour (StatsScreen_PageIndicators)
 	call FillBoxCGB
 
 	hlcoord 17, 5, wAttrmap

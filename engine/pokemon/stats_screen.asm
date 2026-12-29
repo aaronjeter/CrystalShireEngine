@@ -39,7 +39,9 @@ StatsScreenInit:
 	pop hl
 	call _hl_
 	farcall HideTypeIcons
+	farcall StatsScreenGradientWhite
 	call ClearBGPalettes
+	farcall StatsScreenGradientOff
 	call ClearTilemap
 	pop bc
 
@@ -95,6 +97,7 @@ StatsScreen_WaitAnim:
 .finish
 	ld hl, wStatsScreenFlags
 	res STATS_SCREEN_ANIMATE_MON, [hl]
+	farcall StatsPicWhite_Frame ; (the pic's tiles may have changed)
 	farcall StatsScreen_TransferTilemap ; and the blue page's bar flips
 	; the page is on screen now, so its type icons can appear with it
 	ld hl, wStatsScreenFlags
@@ -120,7 +123,9 @@ MonStatsInit:
 	ld hl, wStatsScreenFlags
 	res STATS_SCREEN_ANIMATE_EGG, [hl]
 	res STATS_SCREEN_PLACE_TYPE_ICONS, [hl]
+	farcall StatsScreenGradientWhite
 	call ClearBGPalettes
+	farcall StatsScreenGradientOff ; (the next Pokemon's comes with its page)
 	call ClearTilemap
 	farcall HDMATransferTilemapToWRAMBank3
 	call StatsScreen_CopyToTempMon
@@ -255,10 +260,7 @@ StatsScreen_CopyToTempMon:
 	ret
 
 StatsScreen_GetJoypad:
-	call GetJoypad
-	ldh a, [hJoyPressed]
-	and a
-	ret
+	farjp StatsPicWhite_GetJoypad
 
 StatsScreen_JoypadAction:
 	push af
@@ -535,7 +537,6 @@ StatsScreen_LoadGFX:
 	; the type icons wait for the page's tilemap (StatsScreen_WaitAnim)
 	ld hl, wStatsScreenFlags
 	set STATS_SCREEN_PLACE_TYPE_ICONS, [hl]
-	ld hl, wStatsScreenFlags
 	bit STATS_SCREEN_PLACE_FRONTPIC, [hl]
 	jmp z, SetDefaultBGPAndOBP
 	jr StatsScreen_PlaceFrontpic
@@ -554,7 +555,7 @@ StatsScreen_LoadGFX:
 	maskbits NUM_STAT_PAGES
 	ld c, a
 	farcall StatsScreen_SetPagePals
-	farcall LoadStatsScreenPals
+	farcall StatsScreenPalsAndGradient
 	call DelayFrame
 	ld hl, wStatsScreenFlags
 	set STATS_SCREEN_ANIMATE_MON, [hl]
@@ -574,15 +575,16 @@ StatsScreen_PlaceFrontpic:
 
 .egg
 	call .AnimateEgg
-	jmp SetDefaultBGPAndOBP
+	jr .show
 
 .no_cry
 	call .AnimateMon
-	jmp SetDefaultBGPAndOBP
+.show
+	farjp StatsScreenShowPic ; the palettes, and the gradient
 
 .cry
-	call SetDefaultBGPAndOBP
 	call .AnimateMon
+	call .show
 	ld a, [wCurPartySpecies]
 	jmp PlayMonCry2
 

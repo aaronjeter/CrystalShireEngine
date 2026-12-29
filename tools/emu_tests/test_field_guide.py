@@ -357,14 +357,15 @@ def case_screen():
     shot(g, 'tree')
     g.press('SEL', after=90)
     check('... and back to the first', g.rd('wGuideMethod') == 0 and icons(g) == base)
-    g.press('B', after=200)
+    g.press('B', after=40)
     check('B closes it', not g.rd('hInMenu'))
+    # at once: a wild Pokemon may start a battle next, and a battle's gradient takes the LCD interrupt
+    check('the LCD interrupt is as before', g.rd('hFunctionTargetLo') == g.sym['LCDGeneric'][1] & 0xff)
     at = g.rd('wXCoord'), g.rd('wYCoord')
     for key in 'DLRU':
         g.press(key, hold=10, after=30)
     check('the player can walk', g.rd('wStepCount') or at != (g.rd('wXCoord'), g.rd('wYCoord')))
     shot(g, 'map_after')
-    check('the LCD interrupt is as before', g.rd('hFunctionTargetLo') == g.sym['LCDGeneric'][1] & 0xff)
 
 
 def case_pack():

@@ -71,3 +71,7 @@ DEF BAND_COLORS_RUN_LENGTH EQU 1 + BAND_COLORS_RUN_COLORS * PAL_COLOR_SIZE ; pal
 DEF BAND_COLORS_STEP_LENGTH EQU BAND_COLORS_RUNS * BAND_COLORS_RUN_LENGTH
 ; after the steps: the line of the next change (for rLYC), the low byte of its entry's address
 DEF BAND_COLORS_FOOTER_LENGTH EQU 2
+
+; A menu screen's gradient (engine/gfx/menu_gradient.asm, LCDMenuGradient): bit 7 of a band's color's
+; high byte chooses the palettes that take it
+DEF MENU_GRADIENT_PALS_A_F EQU 7

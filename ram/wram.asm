@@ -2981,7 +2981,12 @@ wPalFadeDelay:: db
 wTypeIconPalsSaved:: db ; TRUE while wTypeIconOBPalsBackup holds them
 wTypeIconOBPalsBackup:: ds 8 palettes
 
-	ds 104 - 1 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS
+; The stats screen's white inside the Pokemon's outline (engine/pokemon/stats_pic_white.asm)
+wStatsPicWhiteCount:: db ; its sprites
+wStatsPicWhiteState:: db ; STATS_PIC_WHITE_* flags (0: none)
+wStatsPicWhiteJoy:: db ; buttons pressed while it was worked out
+
+	ds 104 - 4 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS
 
 	align 8
 UNION
@@ -3463,3 +3468,25 @@ wWildDoublePartnerObject:: db ; the partner's map object, if it's a spawn (0: no
 wSpawnPartners:: ds NUM_OBJECTS ; each spawn's partner map object (0: none)
 	assert HIGH(wWildDoublePartner) != HIGH(wLYOverridesBackup) && HIGH(wSpawnPartners + NUM_OBJECTS - 1) != HIGH(wLYOverridesBackup), \
 		"battle animations clear the page of wLYOverridesBackup"
+
+
+; The color LCDMenuGradient writes next (engine/gfx/menu_gradient.asm): two bytes that fit
+; WRAM0's last free ones.
+SECTION "Menu Gradient Color Low", WRAM0
+
+wMenuGradientColorLo:: db
+
+SECTION "Menu Gradient Color High", WRAM0
+
+wMenuGradientColorHi:: db
+
+
+; The stats screen's white inside the Pokemon's outline (engine/pokemon/stats_pic_white.asm):
+; what it needs of the still pic while the pic's animation changes tiles
+SECTION "Stats Pic White", WRAMX, BANK[2]
+
+wPicWhiteBase:: ds 7 * 7 * TILE_WIDTH ; the pixels outside the outline, a line of 7 bytes after the other
+wPicWhiteBaseTwin:: ds 7 ; by tile row, a bit per column: white only inside the outline
+wPicWhiteBaseSprite:: ds 7 ; white on both sides
+wPicWhiteBaseIDs:: ds 7 * 7 ; the still pic's tiles on the screen
+wPicWhiteSeenIDs:: ds 7 * 7 ; the tiles that the white was last worked out for

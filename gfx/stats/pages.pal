@@ -6,12 +6,14 @@
 	RGB 21, 18, 09
 	RGB 21, 15, 15
 	RGB 00, 00, 00
-; green: jade silver
+; green: jade silver (its second colour is the blue page's darker shade, as the pink's is
+; the orange's)
 	RGB 31, 31, 31
-	RGB 21, 25, 22
+	RGB 15, 17, 20
 	RGB 15, 18, 16
 	RGB 00, 00, 00
-; blue: steel blue
+; blue: steel blue (unused: its square uses the green palette; palette 5 is the pic's with
+; white kept, engine/pokemon/stats_pic_white.asm)
 	RGB 31, 31, 31
 	RGB 21, 23, 27
 	RGB 15, 17, 20
