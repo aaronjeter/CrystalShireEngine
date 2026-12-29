@@ -1413,6 +1413,10 @@ DexList_LoadPic:
 	call CheckSeenMon
 	jr z, .question_mark
 	ld a, [wFirstUnownSeen]
+	and a
+	jr nz, .letter
+	inc a ; seen with no letter on record: UNOWN_A
+.letter
 	ld [wUnownLetter], a
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a

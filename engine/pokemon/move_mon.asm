@@ -517,6 +517,13 @@ AddTempmonToParty:
 	ld [hl], BASE_HAPPINESS
 .egg
 
+	call RegisterNewPartyUnown
+	and a
+	ret
+
+RegisterNewPartyUnown:
+; If the newest party Pokemon (wCurPartySpecies) is an Unown, its letter joins the Unown
+; Pokedex, and is the first seen when none is yet.
 	ld a, [wCurPartySpecies]
 	call GetPokemonIndexFromID
 	ld a, l
@@ -546,8 +553,6 @@ AddTempmonToParty:
 	ld a, [wUnownLetter]
 	ld [wFirstUnownSeen], a
 .done
-
-	and a
 	ret
 
 RetrieveMonFromDayCareMan:
@@ -1325,6 +1330,7 @@ GivePoke::
 	ld [wMonType], a
 	call TryAddMonToParty
 	jr nc, .failed
+	call RegisterNewPartyUnown
 	ld hl, wPartyMonNicknames
 	ld a, [wPartyCount]
 	dec a

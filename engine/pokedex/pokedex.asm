@@ -2414,6 +2414,10 @@ Pokedex_LoadSelectedMonTiles:
 	call Pokedex_CheckSeen
 	jr z, .QuestionMark
 	ld a, [wFirstUnownSeen]
+	and a
+	jr nz, .letter
+	inc a ; seen with no letter on record: UNOWN_A
+.letter
 	ld [wUnownLetter], a
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a

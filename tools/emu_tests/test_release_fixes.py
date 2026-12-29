@@ -14,6 +14,7 @@ dig_outside: Dig used outside a cave shows "Can't use that here." (it was an emp
 vram_wait:   a double battle still plays to its end when the wait for VRAM (VRAMWaitDI) never
              sees the LCD modes it waits for, as on an inaccurate emulator.
 """
+import os
 import sys
 sys.argv, ARGS = sys.argv[:4], sys.argv[4:]
 import test_follower_pickup as t
@@ -198,9 +199,54 @@ def case_rock_smash_vr():
           g.rd('wBattleMode') or not g.rd('wScriptRunning'), (g.rd('wBattleMode'), g.rd('wScriptRunning')))
 
 
+def case_unown_dex():
+    """Unown seen with no letter on record (a gift's seen flag): the Pokedex shows it as letter A
+    (the picture loader read before its table: a reset), and a gift now records its letter."""
+    g = t.Game(t.ROM, t.SYM, t.STATE)
+    n = g.sym['wEndPokedexSeen'][1] - g.sym['wPokedexSeen'][1]
+    g.wr('wPokedexSeen', [0xff] * 65 + [0] * (n - 65))
+    g.wr('wPokedexCaught', [0xff] * 65 + [0] * (n - 65))
+    g.wr('wFirstUnownSeen', [0])
+    g.run_script('\tsetflag ENGINE_POKEDEX\n\tend'); g.frames(40)
+    g.press('START', after=40)
+    rows = [r for r in g.screen_text().split('\n') if r.strip()]
+    target = [k for k, r in enumerate(rows) if 'dex' in r][0] + 1
+    for _ in range(14):
+        if g.rd('wMenuCursorY') == target:
+            break
+        g.press('D', hold=6, after=14)
+    g.press('A', after=200)
+    at = 64   # Unown's place in the default order (data/pokemon/dex_order_new.asm, read when CSE is set)
+    if os.environ.get('CSE'):
+        order = [l.split()[1] for l in open(os.environ['CSE'] + '/data/pokemon/dex_order_new.asm', encoding='latin-1')
+                 if l.strip().startswith('dw ')]
+        at = order.index('UNOWN')
+    for _ in range(at // 5):
+        g.press('D', hold=3, after=22)
+    for _ in range(at % 5):
+        g.press('R', hold=3, after=22)
+    g.frames(120)
+    alive = lambda: bool(g.rd('hInMenu')) and 'Game Pak' not in g.screen_text()
+    check('the list on Unown: its name, and the game goes on', alive() and 'Unown' in g.screen_text(), ' '.join(g.screen_text().split())[:60])
+    check('... shown as letter A', g.rd('wUnownLetter') == 1, g.rd('wUnownLetter'))
+    g.press('A', after=150)
+    check('its entry opens', alive() and 'Unown' in g.screen_text() and 'Symbol' in g.screen_text(), ' '.join(g.screen_text().split())[:60])
+    for _ in range(5):
+        g.press('R', hold=3, after=110)
+    g.press('B', after=200)
+    check('through its pages and back to the list', alive())
+    g = t.Game(t.ROM, t.SYM, t.STATE)
+    g.set_party([('MEW', 30, None, ['TACKLE'])], ())
+    g.wr('wFirstUnownSeen', [0])
+    g.run_script('\tgivepoke UNOWN, 5\n\tend')
+    for _ in range(30):
+        g.frames(20); g.press('B', after=5)
+    check('a gift Unown (to the party) records its letter', 1 <= g.rd('wFirstUnownSeen') <= 26, (g.rd('wFirstUnownSeen'), g.rd('wPartyCount')))
+
+
 CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open,
          'ot_name': case_ot_name, 'vram_wait': case_vram_wait, 'dig_outside': case_dig_outside,
-         'rock_smash_vr': case_rock_smash_vr}
+         'rock_smash_vr': case_rock_smash_vr, 'unown_dex': case_unown_dex}
 
 if __name__ == '__main__':
     for name in ARGS or CASES:
