@@ -133,5 +133,7 @@ DEF NUM_ABILITY_SLOTS EQU const_value
 DEF ABILITY_SLOT_MASK EQU %11
 
 ; Chance that a wild Pokemon has its hidden ability (if its species has one)
-DEF PERFECT_DVS EQU 1 << 7 ; setnextability's second argument
+; setnextability's second argument
+DEF PERFECT_DVS EQU 1 << 7
+DEF GIFT_COLOR  EQU 1 << 6 ; the MON_COLOR in wWildMonColor
 DEF WILD_HIDDEN_ABILITY_CHANCE EQU 10 percent + 1

@@ -1153,8 +1153,9 @@ MACRO setnextability
 ; The next Pokemon created gets ability slot \1 (ABILITY_SLOT_1, ABILITY_SLOT_2
 ; or ABILITY_SLOT_HIDDEN) instead of a random one: a givepoke or giveegg gift,
 ; or the next wild Pokemon, such as a loadwildmon + startbattle encounter.
-; Use it right before that command. A second argument, PERFECT_DVS, gives a givepoke
-; gift 15 in every DV.
+; Use it right before that command. A second argument is for a givepoke gift: PERFECT_DVS
+; gives it 15 in every DV; GIFT_COLOR, to the party only, the color that a loadmem has
+; put in wWildMonColor (so that its card shows it).
 	db setnextability_command
 	if _NARG > 1
 		db (\1) | (\2)

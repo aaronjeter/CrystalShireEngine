@@ -213,12 +213,12 @@ RollAbilitySlot::
 	push bc
 	ld c, a
 	ld a, [wAbilitySlotOverride]
-	and ~PERFECT_DVS & $ff
+	and ~(PERFECT_DVS | GIFT_COLOR) & $ff
 	jr z, .roll
 	dec a
 	ld b, a
 	ld a, [wAbilitySlotOverride]
-	and PERFECT_DVS ; (kept for GiftDVs)
+	and PERFECT_DVS | GIFT_COLOR ; (kept for GiftDVs and GiftCardNickname)
 	ld [wAbilitySlotOverride], a
 	ld a, b
 	jr .done

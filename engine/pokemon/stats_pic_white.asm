@@ -92,18 +92,7 @@ StatsPicWhite::
 	call .CacheFrameTiles
 	pop bc
 	push bc
-	call .Build
-	call CloseSRAM
-	call .Flood
-	; every tile is sorted by its own white
-	ld hl, wPicWhiteChangedTiles
-	ld c, PIC_WHITE_SIDE
-	ld a, $ff
-.all_changed
-	ld [hli], a
-	dec c
-	jr nz, .all_changed
-	call .Emit
+	call .Sort
 	pop bc
 	call .SaveBase
 	call .Keep
@@ -118,6 +107,21 @@ StatsPicWhite::
 	ldh [rSVBK], a
 	call StatsPicWhite_Apply
 	jmp StatsPicWhite_SendAttrs
+
+.Sort:
+; wPicWhiteResult and the sprites' tiles for the pic in SRAM (open; closed after); b as for .Build
+	call .Build
+	call CloseSRAM
+	call .Flood
+	; every tile is sorted by its own white
+	ld hl, wPicWhiteChangedTiles
+	ld c, PIC_WHITE_SIDE
+	ld a, $ff
+.all_changed
+	ld [hli], a
+	dec c
+	jr nz, .all_changed
+	jmp .Emit
 
 .SaveBase:
 ; What StatsPicWhite_Frame needs of the still pic; b = TRUE: a mirrored one.
@@ -1017,6 +1021,17 @@ StatsPicWhite_ApplyAttrs:
 	ld de, wPicWhiteTwin
 .got_twin
 	hlcoord 0, 0, wAttrmap
+	call .Rows
+.done
+	pop af
+	ldh [rSVBK], a
+	ret
+
+.NoTwin:
+	ds PIC_WHITE_SIDE, 0
+
+.Rows:
+; The pic's box at hl in wAttrmap: PAL_STATS_PIC_WHITE for the tiles in the rows of bits at de.
 	ld b, PIC_WHITE_SIDE
 .row
 	ld a, [de]
@@ -1052,13 +1067,7 @@ StatsPicWhite_ApplyAttrs:
 .next_row
 	dec b
 	jr nz, .row
-.done
-	pop af
-	ldh [rSVBK], a
 	ret
-
-.NoTwin:
-	ds PIC_WHITE_SIDE, 0
 
 StatsPicWhite_Sprites::
 ; The pic's sprites, in OAM entries 0-7 and 16-39 (the page's type icons have 8-15), again:
@@ -1091,6 +1100,7 @@ StatsPicWhite_Sprites::
 .cleared
 	call StatsPicWhite_Shown
 	ret z
+.fill
 	ld a, [wStatsPicWhiteCount]
 	and a
 	ret z
@@ -1222,6 +1232,90 @@ StatsPicWhite_Running:
 	pop af
 	ldh [rSVBK], a
 	bit STATS_PIC_WHITE_READY_F, b
+	ret
+
+PicWhite_Still::
+; The same for a pic without an animation, anywhere on a screen, for a screen that uses no
+; other part of this file: the pic of wCurPartySpecies has been loaded by GetMonFrontpic.
+; PicWhite_StillAttrs and PicWhite_StillSprites then show its white. Nothing with Field
+; Colors off in the Options.
+	ld a, [wControlOptions]
+	bit NO_FIELD_GRADIENT, a
+	ret nz
+	ld a, [wBoxAlignment]
+	ld b, a ; (PlaceGraphic: whether it is mirrored)
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(sPaddedEnemyFrontPic)
+	call OpenSRAM
+	ld a, BANK(wDecompressScratch)
+	ldh [rSVBK], a
+	call StatsPicWhite.Sort
+	call StatsPicWhite.Keep
+	call StatsPicWhite.SendTiles
+	pop af
+	ldh [rSVBK], a
+	ret
+
+PicWhite_StillAttrs:
+; The palettes of the pic's box at hl in wAttrmap.
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wPicWhiteTwin)
+	ldh [rSVBK], a
+	ld de, wPicWhiteTwin
+	call StatsPicWhite_ApplyAttrs.Rows
+	xor a
+	ld [wStatsPicWhiteState], a ; (the stats screen's)
+	pop af
+	ldh [rSVBK], a
+	ret
+
+PicWhite_StillSprites::
+; The sprites of a pic whose top is at screen line b, in the entries that the type icons
+; don't have (0-7 and 16-39), and white in their palette.
+	ld a, [wControlOptions]
+	bit NO_FIELD_GRADIENT, a
+	ret nz
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wStatsPicWhiteCount)
+	ldh [rSVBK], a
+	push bc
+	call StatsPicWhite_Sprites.fill
+	pop bc
+	ld a, BANK(wStatsPicWhiteState)
+	ldh [rSVBK], a
+	xor a
+	ld [wStatsPicWhiteState], a ; (the stats screen's)
+	ld a, LOW(PALRGB_WHITE)
+	ld [wOBPals1 palette PIC_WHITE_OB_PAL + PAL_COLOR_SIZE * 3], a
+	ld [wOBPals2 palette PIC_WHITE_OB_PAL + PAL_COLOR_SIZE * 3], a
+	ld a, HIGH(PALRGB_WHITE)
+	ld [wOBPals1 palette PIC_WHITE_OB_PAL + PAL_COLOR_SIZE * 3 + 1], a
+	ld [wOBPals2 palette PIC_WHITE_OB_PAL + PAL_COLOR_SIZE * 3 + 1], a
+	pop af
+	ldh [rSVBK], a
+	; they are placed for a pic at the top of the screen
+	ld hl, wShadowOAMSprite00Attributes
+	ld de, SPRITEOAMSTRUCT_LENGTH
+	ld c, NUM_SPRITE_OAM_STRUCTS
+.move
+	ld a, [hl]
+	cp PRIORITY | VRAM_BANK_1 | PIC_WHITE_OB_PAL
+	jr nz, .next
+	dec hl
+	dec hl
+	dec hl
+	ld a, [hl]
+	add b
+	ld [hli], a
+	inc hl
+	inc hl
+.next
+	add hl, de
+	dec c
+	jr nz, .move
 	ret
 
 StatsPicWhite_Off::

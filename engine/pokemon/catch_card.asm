@@ -12,6 +12,7 @@ DEF CATCH_CARD_LABELS     EQU $45 ; vTiles2 tiles for the row icons, two each:
 	const CATCH_CARD_BOX_ICON
 DEF CATCH_CARD_NUM_ICONS EQU const_value
 DEF CATCH_CARD_VALUE_X EQU 3 ; the rows' values start after their icon
+DEF CATCH_CARD_PIC_Y      EQU 2
 DEF CATCH_CARD_BALL_X     EQU 16 ; the caught-in ball's picture, 3x3 tiles
 DEF CATCH_CARD_BALL_Y     EQU 6
 DEF CATCH_CARD_BALL_TILE  EQU $80 ; the item picture tiles (VRAM bank 1)
@@ -57,7 +58,21 @@ HatchCard::
 
 GiftCardNickname::
 ; The gift card in the overworld, then the naming screen for Yes. de = the nickname buffer.
+; A gift to the party after a setnextability with GIFT_COLOR gets its color first.
 	push de
+	ld a, [wAbilitySlotOverride]
+	and GIFT_COLOR
+	jr z, .got_color
+	ld a, [wMonType]
+	and a ; PARTYMON
+	jr nz, .got_color
+	ld hl, wPartyMon1Color
+	ld bc, PARTYMON_STRUCT_LENGTH
+	ld a, [wCurPartyMon]
+	rst AddNTimes
+	ld a, [wWildMonColor]
+	ld [hl], a
+.got_color
 	call LoadStandardMenuHeader
 	call DisableSpriteUpdates
 	call GiftCard
@@ -148,7 +163,9 @@ MonCard:
 
 .chosen
 	call PlayClickSFX
-	farcall HideTypeIcons
+	push bc
+	call CatchCard_Close
+	pop bc
 	ld a, c
 	and a
 	ret z ; Yes: no carry
@@ -157,7 +174,7 @@ MonCard:
 
 .no
 	call PlayClickSFX
-	farcall HideTypeIcons
+	call CatchCard_Close
 	scf
 	ret
 
@@ -202,39 +219,71 @@ CatchCard_WaitButton:
 	and A_BUTTON | B_BUTTON
 	jr z, .wait
 	call PlayClickSFX
+	; fallthrough
+
+CatchCard_Close:
+; The card is done with: a white screen, also for a fade from it (wBGPals1), and no sprites.
+	ld a, [wControlOptions]
+	bit NO_FIELD_GRADIENT, a
+	push af
+	jr nz, .white
+	farcall StatsScreenGradientWhite
+.white
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rSVBK], a
+	ld hl, wBGPals1
+	ld bc, 8 palettes
+	ld a, $ff
+	rst ByteFill
+	pop af
+	ldh [rSVBK], a
+	call ClearBGPalettes
+	pop af
+	jr nz, .hide_icons
+	farcall StatsScreenGradientOff
+.hide_icons
+	call ClearSprites
 	farjp HideTypeIcons
 
 CatchCard_Show:
-; Put the drawn card on the screen, with the type icons.
+; Put the drawn card on the screen, with the type icons and the gradient.
 	ld b, SCGB_CATCH_CARD
 	call GetSGBLayout
-; the ball's picture and its two colours in BG palette 7, on the card's background colour
+; the ball's picture and its two colours in BG palette 6, on the card's background colour
 	ld a, [wTempMonCaughtTime]
 	farcall GetCaughtBallItem
-	lb bc, CATCH_CARD_BALL_Y, 7
+	lb bc, CATCH_CARD_BALL_Y, 6
 	farcall ShowItemPictureAt
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
-	ld hl, CatchCardPals
-	ld a, BANK(CatchCardPals)
-	call GetFarWord
-	ld a, l
-	ld [wBGPals1 palette 7], a
-	ld [wBGPals2 palette 7], a
-	ld a, h
-	ld [wBGPals1 palette 7 + 1], a
-	ld [wBGPals2 palette 7 + 1], a
+	ld a, [wBGPals1 palette 3]
+	ld [wBGPals1 palette 6], a
+	ld a, [wBGPals1 palette 3 + 1]
+	ld [wBGPals1 palette 6 + 1], a
 	pop af
 	ldh [rSVBK], a
-; the tilemap goes to the screen first, then the palettes
-	call WaitBGMap
+; the tilemap goes to the screen first, then the palettes, the gradient and the sprites
+; (white until then: ShowItemPictureAt has put the ball's colors on)
+	call ClearBGPalettes
 	call SetDefaultBGPAndOBP
+	call .Icons
+	ld b, CATCH_CARD_PIC_Y * TILE_WIDTH
+	farcall PicWhite_StillSprites
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a
 	call DelayFrame
-; the type icons: sprites on row 5, in OBJ palettes 0 and 1
+	ld a, [wControlOptions]
+	bit NO_FIELD_GRADIENT, a
+	ret nz
+	farjp MenuGradientOn
+
+.Icons:
+; The type icons: sprites on rows 5 and 6, in OBJ palettes 0 and 1. One to a row: the pic
+; beside them can have six sprites of its own there, and a screen line has room for ten.
 	ld a, [wBaseType1]
 	farcall GetTypeIcon
 	lb bc, 5, 8 * TILE_WIDTH
@@ -245,7 +294,7 @@ CatchCard_Show:
 	cp [hl]
 	ret z
 	farcall GetTypeIcon
-	lb bc, 5, 12 * TILE_WIDTH + 2
+	lb bc, 6, 8 * TILE_WIDTH
 	lb de, 1, 1
 	farjp PlaceTypeIconAtX
 
@@ -353,9 +402,10 @@ CatchCard_Draw:
 	predef GetMonFrontpic
 	xor a
 	ldh [hGraphicStartTile], a
-	hlcoord 0, 2
+	hlcoord 0, CATCH_CARD_PIC_Y
 	lb bc, 7, 7
 	predef PlaceGraphic
+	farcall PicWhite_Still ; the white inside its outline, for the gradient
 
 ; name, shiny mark, level, gender (the type icons are placed by CatchCard_Show)
 	ld a, [wCurSpecies]

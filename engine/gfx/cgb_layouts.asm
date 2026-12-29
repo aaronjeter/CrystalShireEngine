@@ -511,10 +511,11 @@ StatsScreenPals:
 INCLUDE "gfx/stats/stats.pal"
 
 _CGB_CatchCard:
-; The catch card (engine/pokemon/catch_card.asm): 0 text on the tinted card, 1 the picture,
-; 2 the title bar, 3 the raised stat (blue), 4 the lowered stat (red), 5 the stars and the
-; shiny mark, 6 the white text box, 7 the ball's picture (CatchCard_Show
-; loads its colours).
+; The catch card (engine/pokemon/catch_card.asm): 0 the raised stat (blue), 1 the picture,
+; 2 the lowered stat (red), 3 text on the card, 4 the stars, the shiny mark and the rows'
+; icons, 5 the white text box, 6 the ball's picture (CatchCard_Show loads its colours), 7 the
+; title bar. CatchCardGradient needs them in this order: LCDMenuGradient writes 1, 3, 4 and 6
+; together, and 0, 2 and 7, which row 10 has alone.
 	ld de, wBGPals1
 	ld hl, CatchCardPals
 	call LoadHLPaletteIntoDE
@@ -524,13 +525,18 @@ _CGB_CatchCard:
 	call GetPlayerOrMonPalettePointer
 	call LoadPalette_White_Col1_Col2_Black
 	pop hl
-	ld c, 5 palettes
+	ld c, 6 palettes
 	call LoadHLBytesIntoDE
-	call WipeAttrmap
 
 	hlcoord 0, 0, wAttrmap
 	ld bc, 2 * SCREEN_WIDTH
-	ld a, $2 ; title bar
+	ld a, $7 ; title bar
+	rst ByteFill
+	ld bc, 12 * SCREEN_WIDTH
+	ld a, $3 ; the card
+	rst ByteFill
+	ld bc, 4 * SCREEN_WIDTH
+	ld a, $5 ; text box
 	rst ByteFill
 
 	hlcoord 0, 2, wAttrmap
@@ -539,41 +545,32 @@ _CGB_CatchCard:
 	call FillBoxCGB
 
 	hlcoord 18, 3, wAttrmap
-	ld [hl], $5 ; shiny mark
+	ld [hl], $4 ; shiny mark
 	hlcoord 8, 8, wAttrmap
 	ld bc, 5
-	ld a, $5 ; stars
+	ld a, $4 ; stars
 	rst ByteFill
 
 	hlcoord 16, 6, wAttrmap
 	lb bc, 3, 3
-	ld a, VRAM_BANK_1 | $7 ; the ball
+	ld a, VRAM_BANK_1 | $6 ; the ball
 	call FillBoxCGB
-
-	hlcoord 3, 10, wAttrmap
-	ld bc, 4
-	ld a, $3 ; raised stat
-	rst ByteFill
-	hlcoord 8, 10, wAttrmap
-	ld bc, 4
-	ld a, $4 ; lowered stat
-	rst ByteFill
 
 	hlcoord 0, 9, wAttrmap
 	lb bc, 5, 2
-	ld a, $5 ; the rows' icons
+	ld a, $4 ; the rows' icons
 	call FillBoxCGB
 
-	hlcoord 0, 14, wAttrmap
-	ld bc, 4 * SCREEN_WIDTH
-	ld a, $6 ; text box
+	hlcoord 0, 10, wAttrmap
+	ld bc, 8
+	xor a ; raised stat
+	rst ByteFill
+	ld bc, SCREEN_WIDTH - 8
+	ld a, $2 ; lowered stat
 	rst ByteFill
 
-	call ApplyAttrmap
-	call ApplyPals
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
-	ret
+	farcall CatchCardGradient
+	jmp ApplyAttrmap ; (CatchCard_Show shows the palettes, once everything else is on the screen)
 
 CatchCardPals::
 INCLUDE "gfx/catch_card/catch_card.pal"

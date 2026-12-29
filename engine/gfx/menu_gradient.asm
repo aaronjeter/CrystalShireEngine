@@ -4,14 +4,23 @@
 ; the HBlank interrupt, writes the next band's color on the last line of each band. Bit 7 of a
 ; color's high byte says which palettes take it: set, LCDMenuGradient's first list; clear, its second.
 ; A screen whose two halves use different palettes can so have a gradient in each.
-; The stats screen is the one user (StatsScreenGradient): the top half's palettes take the
-; Pokemon's type colors, the page's palettes below take the page color.
+; The stats screen (StatsScreenGradient): the top half's palettes take the Pokemon's type
+; colors, the page's palettes below take the page color. The catch card (CatchCardGradient):
+; the type colors between the title bar and the text box.
 
 DEF MENU_GRADIENT_LINES EQU 2
 DEF MENU_GRADIENT_BANDS EQU SCREEN_HEIGHT_PX / MENU_GRADIENT_LINES
 
 DEF STATS_GRADIENT_TOP_BANDS    EQU 8 * TILE_WIDTH / MENU_GRADIENT_LINES ; the rows above the divider
 DEF STATS_GRADIENT_BOTTOM_BANDS EQU MENU_GRADIENT_BANDS - STATS_GRADIENT_TOP_BANDS
+
+DEF CATCH_GRADIENT_FIRST_BAND EQU 2 * TILE_WIDTH / MENU_GRADIENT_LINES ; under the title bar
+DEF CATCH_GRADIENT_BANDS      EQU 12 * TILE_WIDTH / MENU_GRADIENT_LINES ; to the text box
+DEF CATCH_GRADIENT_END_BAND   EQU CATCH_GRADIENT_FIRST_BAND + CATCH_GRADIENT_BANDS
+DEF CATCH_GRADIENT_STATS_BAND EQU 10 * TILE_WIDTH / MENU_GRADIENT_LINES ; the row with the nature's stats
+DEF CATCH_GRADIENT_ROW_BANDS  EQU TILE_WIDTH / MENU_GRADIENT_LINES
+; The title bar's color. Not quite black: MENU_GRADIENT_SPRITES has the high byte 0.
+DEF CATCH_GRADIENT_TITLE EQU palred 0 + palgreen 0 + palblue 1
 
 ; scratch for MenuGradient_Blend (not in use on a screen with a gradient): three channels each
 DEF wMenuGradientFrom  EQUS "(wMenuGradientBlend)"      ; r, g, b: the band's values
@@ -45,27 +54,8 @@ StatsScreenGradient:
 	push af
 	ld a, BANK(wLYOverrides)
 	ldh [rSVBK], a
-	; the top half: the first type's color to the second's, or to white with one type
-	push de
-	ld a, d
-	ld de, wMenuGradientFrom
-	call StatsGradient_TypeColor
-	pop de
-	ld a, d
-	cp e
-	ld a, e
-	ld de, wMenuGradientTo
-	jr nz, .two_types
-	ld a, 31
-	ld [de], a
-	inc de
-	ld [de], a
-	inc de
-	ld [de], a
-	jr .top
-.two_types
-	call StatsGradient_TypeColor
-.top
+	; the top half
+	call MenuGradient_TypeColors
 	ld hl, wLYOverrides
 	lb de, STATS_GRADIENT_TOP_BANDS, 1 << MENU_GRADIENT_PALS_A_F
 	call MenuGradient_Blend
@@ -163,7 +153,7 @@ StatsScreenGradient:
 	bit STATS_SCREEN_PLACE_FRONTPIC, a
 	ret nz
 	; fallthrough
-MenuGradientOn:
+MenuGradientOn::
 ; The gradient in wLYOverrides is shown from here on.
 	di
 	ld a, LOW(LCDMenuGradient)
@@ -179,6 +169,92 @@ MenuGradientOn:
 	set LCD_STAT, a
 	ldh [rIE], a
 	reti
+
+CatchCardGradient::
+; The catch card's gradient for the Pokemon in wBaseData, with the card's palettes in wBGPals1
+; and its attributes in wAttrmap (_CGB_CatchCard): the type colors on rows 2-13, and white
+; kept inside the pic's outline (PicWhite_Still has run). MenuGradientOn shows it. Nothing
+; with Field Colors off in the Options.
+	ld a, [wControlOptions]
+	bit NO_FIELD_GRADIENT, a
+	ret nz
+	ld a, [wBaseType1]
+	ld d, a
+	ld a, [wBaseType2]
+	ld e, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wLYOverrides)
+	ldh [rSVBK], a
+	call MenuGradient_TypeColors
+	; the title bar's color above and below the card, for its palette alone
+	ld hl, wLYOverrides
+	ld b, MENU_GRADIENT_BANDS
+.title
+	ld a, LOW(CATCH_GRADIENT_TITLE)
+	ld [hli], a
+	ld a, HIGH(CATCH_GRADIENT_TITLE)
+	ld [hli], a
+	dec b
+	jr nz, .title
+	ld [wMenuGradientColorHi], a
+	ld a, LOW(CATCH_GRADIENT_TITLE)
+	ld [wMenuGradientColorLo], a
+	ld hl, wLYOverrides + CATCH_GRADIENT_FIRST_BAND * 2
+	lb de, CATCH_GRADIENT_BANDS, 1 << MENU_GRADIENT_PALS_A_F
+	call MenuGradient_Blend
+	; the row of the nature's stats has the other palettes
+	ld hl, wLYOverrides + CATCH_GRADIENT_STATS_BAND * 2 + 1
+	ld b, CATCH_GRADIENT_ROW_BANDS
+.stats_band
+	res MENU_GRADIENT_PALS_A_F, [hl]
+	inc hl
+	inc hl
+	dec b
+	jr nz, .stats_band
+	; color 0 of the palettes: the first band's and the title bar's. Below the card its
+	; palettes take the first band's color for the next frame, which can start late.
+	ld a, [wLYOverrides + CATCH_GRADIENT_FIRST_BAND * 2]
+	ld [wLYOverrides + CATCH_GRADIENT_END_BAND * 2], a
+	ld d, a
+	ld a, [wLYOverrides + CATCH_GRADIENT_FIRST_BAND * 2 + 1]
+	ld [wLYOverrides + CATCH_GRADIENT_END_BAND * 2 + 1], a
+	res MENU_GRADIENT_PALS_A_F, a
+	ld e, a
+	ld hl, wBGPals1
+	call StatsGradient_TopPals
+	ld a, LOW(CATCH_GRADIENT_TITLE)
+	ld [wBGPals1 palette 7], a
+	ld a, HIGH(CATCH_GRADIENT_TITLE)
+	ld [wBGPals1 palette 7 + 1], a
+	ld hl, wBGPals1 palette PAL_STATS_PIC
+	ld de, wBGPals1 palette PAL_STATS_PIC_WHITE
+	call StatsGradient_WhitePal
+	pop af
+	ldh [rSVBK], a
+	hlcoord 0, 2, wAttrmap
+	jmp PicWhite_StillAttrs
+
+MenuGradient_TypeColors:
+; wMenuGradientFrom and wMenuGradientTo for the types d and e: the first one's color to the
+; second's, or to white with one type.
+	push de
+	ld a, d
+	ld de, wMenuGradientFrom
+	call StatsGradient_TypeColor
+	pop de
+	ld a, d
+	cp e
+	ld a, e
+	ld de, wMenuGradientTo
+	jr nz, StatsGradient_TypeColor
+	ld a, 31
+	ld [de], a
+	inc de
+	ld [de], a
+	inc de
+	ld [de], a
+	ret
 
 StatsGradient_WhitePal:
 ; The palette at de = the one at hl, with white as color 0.
@@ -247,7 +323,7 @@ StatsScreenShowPic::
 	ld a, [wControlOptions]
 	bit NO_FIELD_GRADIENT, a
 	ret nz
-	jr MenuGradientOn
+	jmp MenuGradientOn
 
 StatsScreenGradientWhite::
 ; The gradient's colors to white, before the palettes are cleared (then StatsScreenGradientOff),
@@ -427,7 +503,7 @@ MenuGradient_Blend:
 	ret
 
 StatsGradientTypeColors:
-; The color at the top of the stats screen for each type (r, g, b), in the types' order
+; The gradient's color for each type (r, g, b), in the types' order
 ; with the unused range closed up.
 	table_width 3
 	db 29, 28, 25 ; NORMAL

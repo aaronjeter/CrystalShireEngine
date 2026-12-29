@@ -1,13 +1,3 @@
-; card text
-	RGB 30, 28, 21
-	RGB 21, 21, 21
-	RGB 10, 10, 10
-	RGB 00, 00, 00
-; title bar: white on black
-	RGB 00, 00, 00
-	RGB 10, 10, 10
-	RGB 21, 21, 21
-	RGB 31, 31, 31
 ; the stat a nature raises
 	RGB 30, 28, 21
 	RGB 21, 21, 21
@@ -18,7 +8,12 @@
 	RGB 21, 21, 21
 	RGB 10, 10, 10
 	RGB 27, 04, 04
-; stars and the shiny mark
+; card text
+	RGB 30, 28, 21
+	RGB 21, 21, 21
+	RGB 10, 10, 10
+	RGB 00, 00, 00
+; stars, the shiny mark and the rows' icons
 	RGB 30, 28, 21
 	RGB 21, 21, 21
 	RGB 10, 10, 10
@@ -28,3 +23,13 @@
 	RGB 21, 21, 21
 	RGB 10, 10, 10
 	RGB 00, 00, 00
+; the ball's picture (the middle colors are the ball's)
+	RGB 30, 28, 21
+	RGB 21, 21, 21
+	RGB 10, 10, 10
+	RGB 00, 00, 00
+; title bar: white on black
+	RGB 00, 00, 00
+	RGB 10, 10, 10
+	RGB 21, 21, 21
+	RGB 31, 31, 31

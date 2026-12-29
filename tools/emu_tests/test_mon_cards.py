@@ -91,6 +91,21 @@ def case_gift_no():
           and rows(g)[0].strip() != 'Received!')
 
 
+def case_gift_color():
+    """setnextability's GIFT_COLOR: the gift has the color before its card shows; the next gift doesn't."""
+    g = new([('SNORLAX', 50, None, ['TACKLE'])])
+    color = g.const('MONCOLOR_WATER')
+    g.wr('wWildMonColor', color)
+    g.run_script('\tsetnextability ABILITY_SLOT_1, GIFT_COLOR\n\tgivepoke MAREEP, 10\n\tgivepoke MAREEP, 10\n\tend\n')
+    r = wait_card(g, 'Received!', presses='')
+    check('gift with a color: on the card and in the party', r is not None and g.rd('wTempMonColor') == color
+          and g.rd('wPartyMon2Color') == color, (g.rd('wTempMonColor'), g.rd('wPartyMon2Color')))
+    g.press('B', after=60)
+    r = wait_card(g, 'Received!', presses='')
+    check('the gift after it has its species\' colors', r is not None and g.rd('wPartyCount') == 3
+          and g.rd('wTempMonColor') == 0, (g.rd('wPartyCount'), g.rd('wTempMonColor')))
+
+
 def case_gift_yes():
     g = new([('SNORLAX', 50, None, ['TACKLE'])])
     g.run_script('\tgivepoke MAREEP, 10\n\tend\n')
@@ -242,7 +257,7 @@ def case_wonder_trade():
         check('Wonder Trade: the script ends', g.rd('wScriptRunning') == 0)
 
 
-CASES = [case_gift_no, case_gift_yes, case_gift_box, case_gift_box_dvs, case_gift_ot, case_long_ability, case_gift_nuzlocke, case_hatch, case_wonder_trade]
+CASES = [case_gift_no, case_gift_color, case_gift_yes, case_gift_box, case_gift_box_dvs, case_gift_ot, case_long_ability, case_gift_nuzlocke, case_hatch, case_wonder_trade]
 if __name__ == '__main__':
     for c in CASES:
         if not ONLY or c.__name__ in ONLY:

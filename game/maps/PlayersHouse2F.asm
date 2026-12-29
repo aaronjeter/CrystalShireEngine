@@ -309,6 +309,8 @@ if DEF(_DEBUG)
 
 	; hm slaves
 	givepoke SCEPTILE, 80, SACRED_ASH 
+	loadmem wWildMonColor, MONCOLOR_WATER
+	setnextability ABILITY_SLOT_1, GIFT_COLOR
 	givepoke BLAZIKEN, 80, SACRED_ASH
 	givepokemove FLY,        wPartyMon2, 0
 	givepokemove SURF,       wPartyMon2, 1
@@ -319,8 +321,14 @@ if DEF(_DEBUG)
 	givepokemove HEADBUTT,   wPartyMon3, 2
 	givepokemove WATERFALL,  wPartyMon3, 3
 	; misc pokemon for testing
+	loadmem wWildMonColor, MONCOLOR_KYOGRE
+	setnextability ABILITY_SLOT_1, GIFT_COLOR
 	givepoke MEW, 99, LIGHT_BALL
+	loadmem wWildMonColor, MONCOLOR_GROUDON
+	setnextability ABILITY_SLOT_1, GIFT_COLOR
 	givepoke MEW, 99, SCOPE_LENS
+	loadmem wWildMonColor, MONCOLOR_GROUND
+	setnextability ABILITY_SLOT_1, GIFT_COLOR
 	givepoke MEW, 99, PINK_BOW
 
 
@@ -329,19 +337,15 @@ if DEF(_DEBUG)
 
 	loadmem wPartyMon3AbilitySlot, (HP_TYPE_WATER + 1) << 2
 	loadmem wPartyMon3DVs+1, $fe
-	loadmem wPartyMon3Color, MONCOLOR_WATER
 
 	loadmem wPartyMon4AbilitySlot, (HP_TYPE_WATER + 1) << 2
 	loadmem wPartyMon4DVs+1, $ff
-	loadmem wPartyMon4Color, MONCOLOR_KYOGRE
 
 	loadmem wPartyMon5AbilitySlot, (HP_TYPE_GROUND + 1) << 2
 	loadmem wPartyMon5DVs+1, $ff
-	loadmem wPartyMon5Color, MONCOLOR_GROUDON
 
 	loadmem wPartyMon6AbilitySlot, (HP_TYPE_GROUND + 1) << 2
 	loadmem wPartyMon6DVs+1, $fe
-	loadmem wPartyMon6Color, MONCOLOR_GROUND
 
 	; intro events
 	addcellnum PHONE_MOM

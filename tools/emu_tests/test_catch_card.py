@@ -1,5 +1,6 @@
 """The catch card (engine/pokemon/catch_card.asm): the screen after "Gotcha!" with the
-nickname question on it, and the Box line for a full party.
+nickname question on it, the Box line for a full party, and the gradient behind the card
+(CatchCardGradient): every pixel against the same catch with Field Colors off.
 
 usage: test_catch_card.py ROM SYM STATE [--shots DIR]
 """
@@ -35,13 +36,14 @@ def naming_screen(g):
     return 'DEL' in t and 'END' in t
 
 
-def catch(species='MAREEP', level=12, party=None, battletype=None, nuzlocke=False, item=None):
+def catch(species='MAREEP', level=12, party=None, battletype=None, nuzlocke=False, item=None, colors=True):
     """Throw a Master Ball at a wild Pokemon and stop on the card."""
     g = Game(ROM, SYM, STATE)
     g.seed()
     g.clear_bag()
     bt.LIB.GB_set_rendering_disabled(g.gb, False)
     g.set_party(party or [('SNORLAX', 50, None, ['TACKLE'])], items=[('MASTER_BALL', 1)])
+    g.wr('wControlOptions', g.rd('wControlOptions') & ~1 | (0 if colors else 1))
     if nuzlocke:
         g.wr('wOptions2', g.rd('wOptions2') | 1 << g.const('NUZLOCKE_ON'))
     if battletype:
@@ -83,9 +85,9 @@ def tile(g, x, y):
 
 
 def icon_at(g, row, n):
-    """Row icon n (nature, ability, item, Box) at columns 0-1 of the row, in palette 5."""
+    """Row icon n (nature, ability, item, Box) at columns 0-1 of the row, in palette 4."""
     first = 0x45 + 2 * n
-    return [tile(g, 0, row), tile(g, 1, row)] == [first, first + 1] and attrs(g, row, 0, 2) == [5, 5]
+    return [tile(g, 0, row), tile(g, 1, row)] == [first, first + 1] and attrs(g, row, 0, 2) == [4, 4]
 
 
 def attrs(g, row, c0, c1):
@@ -114,6 +116,78 @@ def icon(g, slot):
     return tuple(g.rd(a + i) for i in range(4))
 
 
+def running(g):
+    f = g.sym['LCDMenuGradient'][1]
+    return (g.rd('hFunctionTargetLo'), g.rd('hFunctionTargetHi')) == (f & 0xff, f >> 8) and bool(g.rd(0xffff) & 2)
+
+
+def rgb(c):
+    return tuple((v << 3 | v >> 2) for v in (c & 31, c >> 5 & 31, c >> 10 & 31))
+
+
+def pixels(g):
+    return [(p >> 16 & 255, p >> 8 & 255, p & 255) for p in g.buf]
+
+
+def with_gradient(plain, table):
+    """The screen without the gradient with the bands' colors where they belong: in place of
+    the cream, and of the picture's white that its edge can reach."""
+    white, cream = (255, 255, 255), rgb(30 | 28 << 5 | 21 << 10)
+    out, todo = set(), [(x, y) for x in range(56) for y in (16, 71)] + [(x, y) for x in (0, 55) for y in range(16, 72)]
+    while todo:
+        x, y = todo.pop()
+        if (x, y) in out or not (0 <= x < 56 and 16 <= y < 72) or plain[y * 160 + x] != white:
+            continue
+        out.add((x, y))
+        todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    want = list(plain)
+    for y in range(144):
+        for x in range(160):
+            o = y * 160 + x
+            if y < 16:
+                if plain[o] == (0, 0, 0):
+                    want[o] = rgb(1 << 10)
+            elif y < 112 and (plain[o] == cream or (x, y) in out):
+                want[o] = rgb(table[y // 2])
+    return want
+
+
+def gradient():
+    for sp, kw in (('MAREEP', {}), ('ARTICUNO', {}), ('ARIADOS', {}), ('CHARIZARD', dict(battletype='BATTLETYPE_FORCESHINY'))):
+        g0, _ = catch(sp, 40, colors=False, **kw)
+        plain = pixels(g0)
+        off = not running(g0)
+        g, _ = catch(sp, 40, **kw)
+        t = g.rd('wLYOverrides', 144)
+        t = [t[i] | t[i + 1] << 8 for i in range(0, 144, 2)]
+        want = with_gradient(plain, t)
+        # (the two runs need not have rolled the same DVs: only the stars, the nature and the ability say so)
+        same = [g.rd('wTempMon', 48) == g0.rd('wTempMon', 48)]
+        if same[0]:
+            got = pixels(g)
+            bad = [(i % 160, i // 160) for i in range(160 * 144) if got[i] != want[i]]
+        else:
+            got = pixels(g)
+            bad = [(x, y) for y in range(72) for x in range(56 if y >= 16 else 160) if got[y * 160 + x] != want[y * 160 + x]]
+        check(f'gradient {sp}: the screen is the one without it but for the bands\' colors', running(g) and off and not bad,
+              f'{len(bad)} {bad[:6]} running {running(g)} off {off}')
+        first, odd, worst = list(g.buf), 0, 0
+        for _ in range(300):
+            g.frames(1)
+            lines = sum(g.buf[y * 160:y * 160 + 160] != first[y * 160:y * 160 + 160] for y in range(144))
+            odd += lines > 0
+            worst = max(worst, lines)
+        # (a VBlank that runs long with the music leaves one band a step behind)
+        check(f'gradient {sp}: 300 frames the same, but for one band of a few', odd <= 3 and worst <= 2,
+              f'{odd} frames, up to {worst} lines')
+        if sp in ('MAREEP', 'ARTICUNO'):
+            g.press('B', after=30)
+            leave(g)
+            sprites = g.rd(g.sym['wShadowOAMSprite00'][1], 160)
+            check(f'gradient {sp}: gone after the card', not running(g) and not g.in_battle()
+                  and not any(sprites[i + 3] == 0x8f for i in range(0, 160, 4)))
+
+
 def main():
     # ---- a catch with room in the party
     g, dvs = catch()
@@ -131,17 +205,17 @@ def main():
     tm, am = g.sym['wTilemap'][1], g.sym['wAttrmap'][1]
     ball = [g.rd(tm + (6 + y) * 20 + 16 + x) for y in range(3) for x in range(3)]
     ball_attrs = {g.rd(am + (6 + y) * 20 + 16 + x) for y in range(3) for x in range(3)}
-    check("party: the ball's picture at (16,6): the nine picture tiles in VRAM bank 1, palette 7; no Ball row",
-          ball == list(range(0x80, 0x89)) and ball_attrs == {0x0f} and 'Ball' not in ''.join(r[2:14]), f'{ball} {ball_attrs}')
+    check("party: the ball's picture at (16,6): the nine picture tiles in VRAM bank 1, palette 6; no Ball row",
+          ball == list(range(0x80, 0x89)) and ball_attrs == {0x0e} and 'Ball' not in ''.join(r[2:14]), f'{ball} {ball_attrs}')
     check('party: no item row without a held item', not r[12].strip() and not r[13].strip(), r[12])
     check('party: the nickname question with the cursor on Yes', 'Give a nickname?' in r[15] and 'Yes' in r[16] and 'No' in r[16]
           and g.rd(g.sym['wTilemap'][1] + 16 * 20 + 2) == 0xed, str(r[15:17]))
-    check('party: palettes: title bar 2, picture 1, stars 5', attrs(g, 0, 0, 20) == [2] * 20 and attrs(g, 1, 0, 20) == [2] * 20
-          and attrs(g, 4, 0, 7) == [1] * 7 and attrs(g, 8, 8, 13) == [5] * 5, str(attrs(g, 8, 0, 20)))
+    check('party: palettes: title bar 7, picture 1 or 5, stars 4, box 5', attrs(g, 0, 0, 20) == [7] * 20 and attrs(g, 1, 0, 20) == [7] * 20
+          and set(attrs(g, 4, 0, 7)) <= {1, 5} and attrs(g, 8, 8, 13) == [4] * 5 and attrs(g, 15, 0, 20) == [5] * 20, str(attrs(g, 8, 0, 20)))
     nat = g.rd(f'wPartyMon2+{g.const("MON_MARKS")}') >> 3
     if nat < 25 and nat // 5 != nat % 5:
-        check('party: the raised stat in blue (3) and the lowered in red (4)', '▲' not in r[10] and r[10][4:7].strip() != ''
-              and attrs(g, 10, 3, 7) == [3] * 4 and attrs(g, 10, 8, 12) == [4] * 4, r[10])
+        check('party: the raised stat in blue (0) and the lowered in red (2)', '▲' not in r[10] and r[10][4:7].strip() != ''
+              and attrs(g, 10, 3, 7) == [0] * 4 and attrs(g, 10, 8, 12) == [2] * 4, r[10])
     shot(g, 'party')
     g.press('R', after=20)
     check('party: Right moves the cursor to No', g.rd(g.sym['wTilemap'][1] + 16 * 20 + 9) == 0xed
@@ -165,7 +239,7 @@ def main():
     g, _ = catch(battletype='BATTLETYPE_FORCESHINY')
     tm = g.sym['wTilemap'][1]
     check('shiny: the mark by the name, in the stars\' palette', g.rd(tm + 3 * 20 + 18) == SHINY_MARK
-          and attrs(g, 3, 18, 19) == [5], hex(g.rd(tm + 3 * 20 + 18)))
+          and attrs(g, 3, 18, 19) == [4], hex(g.rd(tm + 3 * 20 + 18)))
     shot(g, 'shiny')
     g2, _ = catch()
     check('not shiny: no mark', g2.rd(g2.sym['wTilemap'][1] + 3 * 20 + 18) == 0x7f)
@@ -175,7 +249,7 @@ def main():
     r = rows(g)
     check('item: the held item has its row', icon_at(g, 12, 2) and r[12][3:].startswith('Leftovers'), r[12])
     i0, i1 = icon(g, 0), icon(g, 1)
-    check('two type icons side by side; level 100', i0[:2] == (56, 72) and i1[:2] == (56, 106) and i0[2] != i1[2]
+    check('two type icons, one below the other; level 100', i0[:2] == (56, 72) and i1[:2] == (64, 72) and i0[2] != i1[2]
           and i1[3] & 0x0f == 0x09 and '100' in r[4], f'{i0} {i1} {r[4]}')
     shot(g, 'item')
 
@@ -236,6 +310,8 @@ def main():
     check('Nuzlocke: the card has no Yes/No', on_card(g) and 'Yes' not in r[16] and 'name' in r[15], str(r[15:17]))
     g.press('A', after=120)
     check('Nuzlocke: a button opens the naming screen', naming_screen(g), g.screen_text()[:60])
+
+    gradient()
 
     bad = [n for n, ok in RESULTS if not ok]
     print(f'{len(RESULTS) - len(bad)}/{len(RESULTS)} passed')
