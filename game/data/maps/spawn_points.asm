@@ -57,6 +57,7 @@ SpawnPoints:
 	spawn EVERGRANDE_CITY,            16, 06
 	spawn SILVER_CAVE_OUTSIDE,        23, 20
 	spawn BATTLE_RESORT,              19, 38
+	spawn ROUTE_3,                    47,  4
 
 	spawn N_A,                        -1, -1
 

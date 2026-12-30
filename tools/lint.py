@@ -171,6 +171,20 @@ for c, i in M.items():
         if (a[2] == 'BGEVENT_ITEM') != (fc == 'hiddenitem') and fc is not None:
             report('object type does not match its script', f"{i['path']}:{ln} {a[2]}, {a[3]} starts with {fc}")
 
+# a Pokemon Center entered from outdoors: its outside map has to be in SpawnPoints,
+# or a white-out after healing there goes to SPAWN_HOME
+map_info = {}
+for m in re.finditer(r'^\s*map\s+(\w+)\s*,\s*(\w+)\s*,\s*(\w+)', rd('game/data/maps/maps.asm'), flags=re.M):
+    if m.group(1) in label2const:
+        map_info[label2const[m.group(1)]] = (m.group(2), m.group(3))
+spawn_maps = set(re.findall(r'^\s*spawn\s+(\w+)', rd('game/data/maps/spawn_points.asm'), flags=re.M))
+for c, i in M.items():
+    if map_info.get(c, ('', ''))[1] not in ('TOWN', 'ROUTE') or c in spawn_maps:
+        continue
+    for ln, a, cmd in i['warps']:
+        if map_info.get(a[2], ('',))[0] in ('TILESET_CENTER', 'TILESET_CENTER_KANTO', 'TILESET_CENTER_JOHTO'):
+            report('Pokemon Center without a spawn point', f"{i['path']}:{ln} {a[2]}: {c} is not in SpawnPoints")
+
 # ---- flags
 ball, hid, tree, beaten = (collections.defaultdict(list) for _ in range(4))
 classes, cur = {}, None
