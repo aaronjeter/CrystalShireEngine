@@ -306,10 +306,50 @@ def case_alpha_unown():
             check('... and it keeps the tier\'s DVs (15s, Special 14)', menu and dvs == [0xff, 0xfe], [hex(b) for b in dvs])
 
 
+def case_species_items():
+    """The Stick's +2 critical level for Farfetch'd and Sirfetch'd on top of a high-crit move's +2,
+    the high-crit moves' own +2, and the Thick Club doubling Alolan Marowak's Attack. Counts of
+    critical hits over 20 turns with a fixed seed (20 Slashes: its PP)."""
+    import battle_test as bt
+
+    def play(mon, turns):
+        g = bt.Game(t.ROM, t.SYM, t.STATE)
+        g.seed(); g.clear_bag(); g.set_party([mon], ()); g.seed()
+        g.set_trainer('YOUNGSTER', 'Dummy', [(100, 'BLISSEY', None, ['SPLASH'])])
+        g.seed()
+        g.start_battle('YOUNGSTER', 0x01 | bt.SCENE_OFF)
+        b = bt.Battle(g, [('move', 0)] * turns)
+        hps, inner = [], b.at_menu
+
+        def menu():
+            hps.append(int.from_bytes(bytes(g.rd('wEnemyMonHP', 2)), 'big'))
+            if len(hps) > turns:
+                raise StopIteration
+            inner()
+        b.at_menu = menu
+        try:
+            b.run()
+        except StopIteration:
+            pass
+        return hps, sum(m.count('critical hit') for r in b.records for m in r.get('log') or [])
+
+    crits = {(sp, item, mv): play((sp, 8, item, [mv]), 20)[1]
+             for sp, item, mv in (('FARFETCH_D', None, 'FALSE_SWIPE'), ('FARFETCH_D', None, 'SLASH'),
+                                  ('FARFETCH_D', 'STICK', 'SLASH'), ('SIRFETCH_D', 'STICK', 'SLASH'))}
+    plain, slash, stick, sir = crits.values()
+    check('a high-crit move lands more critical hits than a plain one', slash >= plain + 3, crits)
+    check("Farfetch'd's Stick adds to Slash's", stick >= slash + 3, crits)
+    check("Sirfetch'd's Stick does too", sir >= slash + 3, crits)
+    hit = {item: play(('AMAROWAK', 100, item, ['STRENGTH']), 1)[0] for item in (None, 'THICK_CLUB')}
+    bare, club = (h[0] - h[1] for h in hit.values())
+    check("the Thick Club doubles Alolan Marowak's damage", bare and 1.8 * bare <= club <= 2.2 * bare, (bare, club))
+
+
 CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open,
          'ot_name': case_ot_name, 'vram_wait': case_vram_wait, 'dig_outside': case_dig_outside,
          'rock_smash_vr': case_rock_smash_vr, 'unown_dex': case_unown_dex,
-         'teach_cancel': case_teach_cancel, 'alpha_unown': case_alpha_unown}
+         'teach_cancel': case_teach_cancel, 'alpha_unown': case_alpha_unown,
+         'species_items': case_species_items}
 
 if __name__ == '__main__':
     for name in ARGS or CASES:

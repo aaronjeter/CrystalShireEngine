@@ -1224,30 +1224,18 @@ BattleCommand_Critical:
 	jr .Tally
 
 .Farfetchd:
-	ld a, l
-	sub LOW(FARFETCH_D)
-	if HIGH(FARFETCH_D) == 0
-		or h
-	else
-		jr nz, .FocusEnergy
-		if HIGH(FARFETCH_D) == 1
-			dec h
-		else
-			ld a, h
-			cp HIGH(FARFETCH_D)
-		endc
-	endc
+	cphl16 FARFETCH_D
+	jr z, .stick
+	cphl16 SIRFETCH_D
 	jr nz, .FocusEnergy
+.stick
 	ld a, b
-	push hl
 	call GetItemIndexFromID
 	cphl16 STICK
-	pop hl
 	jr nz, .FocusEnergy
 
-; +2 critical level
+; +2 critical level, on top of the ones below
 	ld c, 2
-	jr .Tally
 
 .FocusEnergy:
 	ld a, BATTLE_VARS_SUBSTATUS4
@@ -1266,6 +1254,7 @@ BattleCommand_Critical:
 	ld b, h
 	ld c, l
 	ld hl, CriticalHitMoves
+	ld de, 2
 	call IsInWordArray
 	pop bc
 	jr nc, .ScopeLens
@@ -3093,7 +3082,7 @@ CheckDamageStatsCritical:
 ThickClubBoost:
 ; Return in hl the stat value at hl.
 
-; If the attacking monster is Cubone or Marowak and
+; If the attacking monster is Cubone, Marowak or Alolan Marowak and
 ; it's holding a Thick Club, double it.
 	push bc
 	push de
@@ -3109,6 +3098,8 @@ ThickClubBoost:
 	else
 		ld bc, MAROWAK
 	endc
+	call DoubleStatIfSpeciesHoldingItem
+	ld bc, AMAROWAK
 	call DoubleStatIfSpeciesHoldingItem
 	pop de
 	pop bc
