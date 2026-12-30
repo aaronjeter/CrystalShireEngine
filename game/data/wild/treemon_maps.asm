@@ -72,7 +72,6 @@ RockMonMaps:
 	treemon_map DIGLETTS_CAVE,             TREEMON_SET_ROCK_KANTO
 	treemon_map GRANITE_CAVE_B1F,          TREEMON_SET_ROCK_HOENN
 	treemon_map GRANITE_CAVE_B2F,          TREEMON_SET_ROCK_HOENN
-	treemon_map GRANITE_CAVE_B3F,          TREEMON_SET_ROCK_HOENN
 	treemon_map RUSTURF_TUNNEL,            TREEMON_SET_ROCK_HOENN
 	treemon_map METEOR_FALLS,              TREEMON_SET_ROCK_HOENN
 	treemon_map FIERY_PATH,                TREEMON_SET_ROCK_HOENN

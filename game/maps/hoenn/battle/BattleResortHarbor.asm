@@ -17,7 +17,7 @@ BattleHarborLilycoveAgentScript:
 	closetext
 	special FadeOutToWhite
 	waitsfx
-	warp LILYCOVE_HARBOR, 12, 07
+	warp LILYCOVE_HARBOR, 12, 09
 	end
 
 
