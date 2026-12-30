@@ -87,6 +87,16 @@ AIScoreMoves:
 	bit IN_BATTLE_TOWER_BATTLE_F, a
 	jr nz, .battle_tower_skip
 
+	; A World Cup title defense (a challenger is pending until the match is over):
+	; the first class's layers too, whatever the challenger's class.
+	push hl
+	ld a, BANK(wTitleDefenseChallenger)
+	ld hl, wTitleDefenseChallenger
+	call GetFarWRAMByte
+	pop hl
+	and a
+	jr nz, .battle_tower_skip
+
 	ld a, [wTrainerClass]
 	dec a
 	ld bc, NUM_TRAINER_ATTRIBUTES

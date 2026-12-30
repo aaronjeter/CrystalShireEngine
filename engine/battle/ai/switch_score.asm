@@ -851,6 +851,13 @@ SAI_PrepareLearnset:
 	jr .knows
 
 .trainer
+	; title defense challengers use the first class's layers (AIScoreMoves), which
+	; include AI_KNOWS_LEARNSETS
+	ld a, BANK(wTitleDefenseChallenger)
+	ld hl, wTitleDefenseChallenger
+	call GetFarWRAMByte
+	and a
+	jr nz, .knows
 	ld a, [wTrainerClass]
 	dec a
 	ld hl, TrainerClassAttributes + TRNATTR_AI_MOVE_WEIGHTS

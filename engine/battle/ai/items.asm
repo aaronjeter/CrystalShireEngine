@@ -34,6 +34,15 @@ AI_SwitchOrTryItem:
 	and a
 	jr nz, .ok
 
+	; title defense challengers too (see AIScoreMoves)
+	push hl
+	ld a, BANK(wTitleDefenseChallenger)
+	ld hl, wTitleDefenseChallenger
+	call GetFarWRAMByte
+	pop hl
+	and a
+	jr nz, .ok
+
 	ld a, [wTrainerClass]
 	dec a
 	ld bc, NUM_TRAINER_ATTRIBUTES

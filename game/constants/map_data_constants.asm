@@ -76,6 +76,7 @@ DEF NUM_FISHGROUPS EQU const_value - 1
 	const SPAWN_EVERGRANDE
 	const SPAWN_SILVER_CAVE
 	const SPAWN_BATTLE_RESORT
+	const SPAWN_MT_MOON
 DEF NUM_SPAWNS EQU const_value
 DEF NUM_SAVED_SPAWNS EQU 64 ; wVisitedSpawns: room for spawns added later
 	assert NUM_SPAWNS <= NUM_SAVED_SPAWNS
