@@ -68,7 +68,7 @@ DEF NUM_JOURNAL_TILES EQU const_value
 	const JOURNALPAL_WORLD
 DEF NUM_JOURNAL_PALS EQU const_value
 
-Journal_GetMission:
+Journal_GetMission::
 ; a = MISSION_* -> hl = its record
 	ld e, a
 	ld d, 0
@@ -1028,6 +1028,7 @@ Journal::
 	ldh a, [rLCDC]
 	bit rLCDC_BG_TILEMAP, a
 	call nz, Journal_ShowPage
+	farcall MenuColorsOff
 	pop af
 	ld [wOptions], a
 	pop af
@@ -1035,7 +1036,7 @@ Journal::
 	ret
 
 Journal_ShowPage:
-	farjp Passport_ShowPage
+	farjp JournalShowPage
 
 Journal_LoadPalettes:
 	ld hl, JournalPalettes

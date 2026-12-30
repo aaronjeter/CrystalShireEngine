@@ -976,3 +976,4 @@ INCLUDE "engine/overworld/save_screen.asm"
 SECTION "Menu Colors", ROMX
 
 INCLUDE "engine/gfx/menu_colors.asm"
+INCLUDE "engine/menus/journal_colors.asm"

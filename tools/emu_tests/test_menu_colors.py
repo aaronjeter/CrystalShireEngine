@@ -1,7 +1,8 @@
 """Colors by line in menus (engine/gfx/menu_colors.asm, LCDMenuColors): the party menu's shaded
-cards and background, the Passport's metal border and its sheen.
+cards and background, the Passport's metal border and its sheen, the journal's chosen mission
+and the fade down a mission's page (engine/menus/journal_colors.asm).
 
-usage: test_menu_colors.py ROM SYM STATE [party passport idle tiles battle modes small after medals]
+usage: test_menu_colors.py ROM SYM STATE [journal party passport idle tiles battle modes small after medals]
 
 Every pixel of a screen is checked against the same screen with Field Colors off, recolored
 by the entries in RAM as the interrupt applies them; the entries against the rules they are
@@ -546,7 +547,108 @@ def case_medals():
     check('medals: gold, silver and bronze ones were on those pages', {1, 3, 4} <= seen, sorted(seen))
 
 
-CASES = dict(party=case_party, passport=case_passport, idle=case_idle, tiles=case_tiles, battle=case_battle, modes=case_modes,
+# The journal ---------------------------------------------------------------------------------
+
+JOURNAL_PAGE_PALS = (0, 1, 4, 5, 6, 7)  # text, gray, a region's rows: white is their color 0 only
+REGION_RGB = {4: (22, 16, 28), 5: (12, 17, 24), 6: (31, 18, 6), 7: (8, 22, 10)}
+
+
+def journal_expect(g):
+    attrs = g.rd('wAttrmap', 360)
+    white = shown((31, 31, 31))
+
+    def expect(x, y, color, line):
+        pal = attrs[(y // 8) * 20 + x // 8] & 7
+        return line[(pal, 0)] if color == white and pal in JOURNAL_PAGE_PALS else None
+    return expect
+
+
+def journal_step(games, key, name):
+    """A press in both games; on every frame until the new page is up, the colored game shows the page before or the
+    page after, whole."""
+    g = games[0]
+    before = pixels(g)
+    seen = []
+    for x in games:
+        x.press(key, hold=2, after=0)
+    for _ in range(40):
+        for x in games:
+            x.frames(1)
+        seen.append(pixels(g))
+    after = seen[-1]
+    odd = [i for i, f in enumerate(seen) if f != before and f != after]
+    back = [i for i in range(1, len(seen)) if seen[i] == before != after and seen[i - 1] == after]
+    check(f'{name}: every frame is the page before or the page after, whole', after != before and not odd and not back,
+          f'{len(odd)} other frames, first {odd[:3]}; back {back[:3]}')
+
+
+def case_journal():
+    """The journal: the chosen mission's rows shaded in its region's color, a mission page's fade under its band."""
+    games = [new(), new(False)]
+    g, plain = games
+    for x in games:
+        first = x.const('MISSION_JOHTO_AIDES')
+        for m in range(first, first + 3):  # three offered missions: gray rows
+            a, shift = f'wJournalStatus+{m // 4}', 2 * (m % 4)
+            x.wr(a, x.rd(a) & ~(3 << shift) | 1 << shift)
+        start_menu(x, 'Journal', wait=120)
+    check('journal: the interrupt is on; not with Field Colors off', running(g) and not running(plain))
+    same_but(g, pixels(plain), journal_expect(g), 'journal, the list: the screen with Field Colors off, but for the entries\' colors')
+
+    def row_rules(name):
+        row = g.rd('wJournalCursor') - g.rd('wJournalScroll')
+        top = 16 + 16 * row
+        pal = g.rd('wAttrmap', 360)[(2 + 2 * row) * 20] & 7
+        lines = by_line(g)
+        shades = [lines[y][(pal, 0)] for y in range(top, top + 16)]
+        attrs = g.rd('wAttrmap', 360)
+        others = {lines[y][(p, 0)] for y in range(16, 144) for p in set(attrs[y // 8 * 20:y // 8 * 20 + 20])
+                  if p in JOURNAL_PAGE_PALS and not top <= y < top + 16}
+        region = REGION_RGB.get(pal, (20, 20, 20))
+        want = [tuple(31 - ((31 - c) * (15 + 35 * (i // 2) // 7) + 50) // 100 for c in region) for i in range(16)]
+        check(f'{name}: the chosen rows go from 15% to 50% of the region\'s color, a level every two lines; every other row is white',
+              shades == want and others == {(31, 31, 31)}, (pal, shades[::2], others))
+        gray = [lines[y][(1, 0)] for y in range(top + 8, top + 16)]
+        check(f'{name}: the region\'s name is on a shade of its rows', all(c in shades for c in gray), gray)
+
+    row_rules('journal, the first mission')
+    grays = 0
+    for i in range(1, g.rd('wJournalCount')):
+        journal_step(games, 'D', f'journal, down {i}')
+        same_but(g, pixels(plain), journal_expect(g), f'journal, down {i}: the screen with Field Colors off, but for the entries\' colors')
+        row_rules(f'journal, down {i}')
+        grays += g.rd('wAttrmap', 360)[(2 + 2 * (g.rd('wJournalCursor') - g.rd('wJournalScroll'))) * 20] & 7 == 1
+    check('journal: three of the missions were offered ones, in gray', grays == 3, grays)
+    journal_step(games, 'U', 'journal, up')
+    journal_step(games, 'A', 'journal, a mission opened')
+    same_but(g, pixels(plain), journal_expect(g), 'journal, a mission\'s page: the screen with Field Colors off, but for the entries\' colors')
+    lines = by_line(g)
+    fade = [lines[y][(0, 0)] for y in range(16, 88)]
+    band = lines[15][(2, 0)]
+    want = [tuple(31 - ((31 - c) * (55 + (-55 * (i // 2)) // 35) + 50) // 100 for c in band) for i in range(72)]
+    check('journal, a mission\'s page: from 55% of the band\'s color to white above the text box; the box is white',
+          fade == want and fade[-1] == (31, 31, 31) and all(lines[y][(0, 0)] == (31, 31, 31) for y in range(88, 144)), (band, fade[::8]))
+    journal_step(games, 'D', 'journal, a step chosen')
+    same_but(g, pixels(plain), journal_expect(g), 'journal, a step chosen: the screen with Field Colors off, but for the entries\' colors')
+    journal_step(games, 'B', 'journal, back on the list')
+    same_but(g, pixels(plain), journal_expect(g), 'journal, back on the list: the same')
+    journal_step(games, 'R', 'journal, a region\'s list')
+    same_but(g, pixels(plain), journal_expect(g), 'journal, a region\'s list: the same')
+    row_rules('journal, a region\'s list')
+    journal_step(games, 'SEL', 'journal, the other tab')
+    same_but(g, pixels(plain), journal_expect(g), 'journal, the other tab: the same')
+    for x in games:
+        x.press('B', after=120)
+    check('journal, closed: the interrupt is off', not running(g) and not g.rd(0xffff) & 2)
+    same_but(g, pixels(plain), lambda *a: None, 'journal, closed: the Start menu as with Field Colors off')
+    for x in games:
+        x.press('B', after=120)
+    tiles_same(g, plain, 'journal, closed')
+    pals = mem(g, 8), mem(plain, 8)
+    check('journal, closed: the same palettes on the map as with Field Colors off', pals[0] == pals[1])
+
+
+CASES = dict(journal=case_journal, party=case_party, passport=case_passport, idle=case_idle, tiles=case_tiles, battle=case_battle, modes=case_modes,
              small=case_small, after=case_after, medals=case_medals)
 
 
