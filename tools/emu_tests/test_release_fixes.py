@@ -244,9 +244,44 @@ def case_unown_dex():
     check('a gift Unown (to the party) records its letter', 1 <= g.rd('wFirstUnownSeen') <= 26, (g.rd('wFirstUnownSeen'), g.rd('wPartyCount')))
 
 
+def case_teach_cancel():
+    """B on the party screen of a TM (and a tutor) goes back when the last party member is an
+    Egg (the Egg test ran on a cancel too, with the last Pokemon drawn: B did nothing)."""
+    g = t.Game(t.ROM, t.SYM, t.STATE)
+    g.clear_bag()
+    g.set_party([('MEW', 30, None, ['TACKLE']), ('PIDGEY', 30, None, ['TACKLE']), ('RATTATA', 30, None, ['TACKLE'])],
+                items=[('TM_DYNAMICPUNCH', 1)])
+    g.wr('wPartySpecies+2', [g.const('EGG') & 0xff])
+    g.frames(30)
+    g.press('START', after=40)
+    rows = [r for r in g.screen_text().split('\n') if r.strip()]
+    target = [k for k, r in enumerate(rows) if 'Pack' in r][0] + 1
+    for _ in range(14):
+        if g.rd('wMenuCursorY') == target:
+            break
+        g.press('D', hold=6, after=14)
+    g.press('A', after=120)
+    in_tms = lambda: '01 ' in g.screen_text()   # the TM pocket numbers its rows
+    for _ in range(9):
+        if in_tms():
+            break
+        g.press('R', after=40)
+    check('the Pack is on the TM pocket', in_tms())
+    g.press('A', after=40)
+    g.press('A', after=40)   # Use
+    for _ in range(6):
+        if any(w in g.screen_text() for w in ('Booted', 'contained', 'Teach')):
+            g.press('A', after=40)
+    g.frames(60)
+    check('the party screen is up', not in_tms(), ' '.join(g.screen_text().split())[:50])
+    g.press('B', after=120)
+    check('B goes back to the Pack', in_tms(), ' '.join(g.screen_text().split())[:50])
+
+
 CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open,
          'ot_name': case_ot_name, 'vram_wait': case_vram_wait, 'dig_outside': case_dig_outside,
-         'rock_smash_vr': case_rock_smash_vr, 'unown_dex': case_unown_dex}
+         'rock_smash_vr': case_rock_smash_vr, 'unown_dex': case_unown_dex,
+         'teach_cancel': case_teach_cancel}
 
 if __name__ == '__main__':
     for name in ARGS or CASES:

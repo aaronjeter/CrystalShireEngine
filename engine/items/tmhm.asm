@@ -97,17 +97,18 @@ ChooseMonToLearnTMHM_NoRefresh:
 	call SetDefaultBGPAndOBP
 	call DelayFrame
 	farcall PartyMenuSelect
-	push af
+	jr c, .done ; B or Cancel: no Pokemon was chosen (wCurPartySpecies is the last one drawn)
 	ld a, [wCurPartySpecies]
 	cp EGG
-	pop bc ; now contains the former contents of af
 	jr z, .egg
-	push bc
+	and a
+.done
+	push af
 	ld hl, wTMHMMoveNameBackup
 	ld de, wStringBuffer2
 	ld bc, MOVE_NAME_LENGTH - 1
 	rst CopyBytes
-	pop af ; now contains the original contents of af
+	pop af
 	ret
 
 .egg
