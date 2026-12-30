@@ -25,10 +25,11 @@ DEF DEXMOVES_ICON_X    EQU 4 * TILE_WIDTH - POKEDEX_SCX ; screen x of the icons 
 DEF DEXMOVES_NAME_COL  EQU 8
 DEF DEXMOVES_HIGHLIGHT_PAL EQU 2 ; BG palette of the highlighted line
 DEF DEXMOVES_MAX       EQU 255
+DEF DEXMOVE_LENGTH     EQU 4 ; a line of wDexMoveList: kind, number, move index
 
 Pokedex_DrawMovesPage:
-; Build the list for the selected mon and draw the page (without the icons
-; and the highlight, which come after the palettes in Pokedex_MovesAfterLayout).
+; Build the list for the selected mon and draw the page's frame (the lines, the
+; icons and the highlight come after the palettes, in Pokedex_MovesAfterLayout).
 	call Pokedex_DrawPageFrame
 	call Pokedex_GetSelectedMon
 	ld [wDexMovesSpecies], a
@@ -38,10 +39,10 @@ Pokedex_DrawMovesPage:
 	call Pokedex_MovesFirstMoveFrom
 	ld a, c
 	ld [wDexMovesCursor], a
-	jmp Pokedex_MovesDrawLines
+	ret
 
 Pokedex_MovesAfterLayout:
-; The type icons and the highlight, once the page's palettes are loaded.
+; The lines, the type icons and the highlight, once the page's palettes are loaded.
 	farcall LoadTypeIconGFX
 	call Pokedex_SetHighlightPal
 	jmp Pokedex_MovesRedraw
@@ -118,29 +119,41 @@ Pokedex_MovesInput:
 
 .moved
 	ld [wDexMovesCursor], a
-	; keep the cursor in view
+	ld a, [wDexMovesScroll]
+	push af
+	call .KeepInView
+	pop af
+	ld hl, wDexMovesScroll
+	cp [hl]
+	jr nz, Pokedex_MovesRedraw
+; the same lines: only the highlight moves
+	call Pokedex_MovesHighlight
+	jmp CopyTilemapAtOnce
+
+.KeepInView:
+	ld a, [wDexMovesCursor]
 	ld hl, wDexMovesScroll
 	cp [hl]
 	jr nc, .not_above
 	ld [hl], a
 	; show the header above the first move of a part
 	and a
-	jr z, Pokedex_MovesRedraw
+	ret z
 	dec a
 	ld c, a
 	call Pokedex_MovesGetLine
-	jr nz, Pokedex_MovesRedraw
+	ret nz
 	ld a, c
 	ld [wDexMovesScroll], a
-	jr Pokedex_MovesRedraw
+	ret
 
 .not_above
 	sub DEXMOVES_LINES - 1
-	jr c, Pokedex_MovesRedraw
+	ret c
 	cp [hl]
-	jr c, Pokedex_MovesRedraw
+	ret c
 	ld [hl], a
-	; fallthrough
+	ret
 
 Pokedex_MovesRedraw:
 ; Redraw the lines, the highlight and the icons.
@@ -189,33 +202,36 @@ Pokedex_MovesClampScroll:
 	ret
 
 Pokedex_MovesGetLine:
-; Line c of wDexMoveList: b = number, a = move (0 for a header), with z for a
-; header. d = kind. Preserves c.
+; Line c of wDexMoveList: d = kind, b = number, hl = move index, with z for a
+; header. Preserves c.
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wDexMoveList)
 	ldh [rSVBK], a
 	ld hl, wDexMoveList
 	ld b, 0
+rept DEXMOVE_LENGTH
 	add hl, bc
-	add hl, bc
-	add hl, bc
+endr
 	ld a, [hli]
 	ld d, a
 	ld a, [hli]
 	ld b, a
-	ld e, [hl]
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
 	pop af
 	ldh [rSVBK], a
 	ld a, d
 	and a ; DEXMOVE_HEADER
-	ld a, e
-	ret z
-	and a
-	ret nz
-	inc a ; a move line always has nz
-	ld a, e
 	ret
+
+Pokedex_MovesGetMove:
+; a = the move of line c (not a header), d = its kind, b = its number. Preserves
+; c. The list holds move indexes: a line's move ID is made when it is needed, and
+; only the last few made can be relied on.
+	call Pokedex_MovesGetLine
+	jmp GetMoveIDFromIndex
 
 Pokedex_MovesDrawLines:
 ; The text of the lines shown.
@@ -257,7 +273,7 @@ Pokedex_MovesDrawLines:
 	call Pokedex_MovesGetLine
 	pop hl
 	jr z, .header
-	push af
+	push bc
 	ld a, d
 	push hl
 	inc hl
@@ -265,7 +281,10 @@ Pokedex_MovesDrawLines:
 	pop hl
 	ld de, DEXMOVES_NAME_COL
 	add hl, de
-	pop af
+	pop bc
+	push hl
+	call Pokedex_MovesGetMove
+	pop hl
 	ld [wNamedObjectIndex], a
 	push hl
 	call GetMoveName
@@ -378,6 +397,9 @@ Pokedex_MovesPlaceIcons:
 	pop bc
 	jr z, .next ; header
 	push bc
+	call Pokedex_MovesGetMove
+	pop bc
+	push bc
 	farcall GetMoveTypeIcon
 	push af
 	ld a, DEXMOVES_LINES - 1
@@ -430,6 +452,7 @@ Pokedex_MovesDetails:
 	ld c, a
 	call Pokedex_MovesGetLine
 	ret z
+	call Pokedex_MovesGetMove
 	push af
 	; the box puts the screen back from wTempTilemap
 	ldh a, [rSVBK]
@@ -447,7 +470,7 @@ Pokedex_MovesDetails:
 	farcall MoveInfo_OpenPrompt
 .wait
 	call DelayFrame
-	call JoyTextDelay
+	call Pokedex_JoyTextDelay
 	ldh a, [hJoyPressed]
 	and A_BUTTON | B_BUTTON
 	jr z, .wait
@@ -484,7 +507,6 @@ Pokedex_BuildMoveList:
 	push bc
 	ld a, b
 	call GetFarWord ; move index
-	call GetMoveIDFromIndex
 	pop bc
 	push bc
 	ld b, DEXMOVE_LEVEL ; c = level
@@ -500,6 +522,9 @@ Pokedex_BuildMoveList:
 	; TMs and HMs, then tutor moves
 	lb bc, DEXMOVE_HEADER, DEXHEADER_TMHM
 	call Pokedex_AddMoveLine
+	ld a, [wDexMovesSpecies]
+	ld [wCurPartySpecies], a
+	farcall ListLearnableTMHMs
 	ld c, 0 ; TMHMMoves index
 .tmhm_loop
 	ld a, c
@@ -514,6 +539,19 @@ Pokedex_BuildMoveList:
 .not_tutors
 	cp NUM_TM_HM_TUTOR
 	jr z, .tmhm_done
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wLearnableTMHMs)
+	ldh [rSVBK], a
+	ld b, 0
+	ld hl, wLearnableTMHMs
+	add hl, bc
+	ld b, [hl]
+	pop af
+	ldh [rSVBK], a
+	ld a, b
+	and a
+	jr z, .tmhm_next
 	push bc
 	ld b, 0
 	ld hl, TMHMMoves
@@ -521,15 +559,7 @@ Pokedex_BuildMoveList:
 	add hl, bc
 	ld a, BANK(TMHMMoves)
 	call GetFarWord
-	call GetMoveIDFromIndex
-	ld [wPutativeTMHMMove], a
-	ld a, [wDexMovesSpecies]
-	ld [wCurPartySpecies], a
-	predef CanLearnTMHMMove
-	ld a, c
 	pop bc
-	and a
-	jr z, .tmhm_next
 	push bc
 	ld a, c
 	cp NUM_TMS
@@ -547,7 +577,6 @@ Pokedex_BuildMoveList:
 .add_tmhm
 	inc a
 	ld c, a
-	ld a, [wPutativeTMHMMove]
 	call Pokedex_AddMoveLine
 	pop bc
 .tmhm_next
@@ -578,7 +607,6 @@ Pokedex_BuildMoveList:
 	inc a
 	jr z, .egg_end
 	push bc
-	call GetMoveIDFromIndex
 	lb bc, DEXMOVE_EGG, 0
 	call Pokedex_AddMoveLine
 	pop bc
@@ -605,10 +633,11 @@ Pokedex_DropEmptyHeader:
 	ret
 
 Pokedex_AddMoveLine:
-; Add the line kind b, number c, move a. Preserves bc and de.
+; Add the line kind b, number c, move index hl. Preserves bc and de.
 	push de
 	push hl
-	ld e, a
+	ld d, h
+	ld e, l
 	ld a, [wDexMoveCount]
 	cp DEXMOVES_MAX
 	jr z, .full
@@ -621,15 +650,17 @@ Pokedex_AddMoveLine:
 	ld c, a
 	ld b, 0
 	ld hl, wDexMoveList
+rept DEXMOVE_LENGTH
 	add hl, bc
-	add hl, bc
-	add hl, bc
+endr
 	pop bc
 	ld [hl], b
 	inc hl
 	ld [hl], c
 	inc hl
 	ld [hl], e
+	inc hl
+	ld [hl], d
 	pop af
 	ldh [rSVBK], a
 	ld hl, wDexMoveCount

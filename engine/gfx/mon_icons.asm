@@ -830,6 +830,41 @@ GetStorageIcon:
 	call StackCallInWRAMBankA
 	farjp BillsPC_SafeGet2bpp
 
+LoadMonIconToBuffer::
+; The 4 tiles of frame 1 of [wCurIcon]'s icon to hl, in the WRAM bank of wScratchTilemap
+; (a compressed one is decompressed there first).
+	push hl
+	ld a, [wCurIcon]
+	call _LoadOverworldMonIcon
+	pop hl
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wScratchTilemap)
+	ldh [rSVBK], a
+	bit 7, d
+	jr z, .copy
+	res 7, d
+	push hl
+	ld h, d
+	ld l, e
+	ld de, wScratchTilemap
+	ld a, b
+	call FarDecompress
+	pop hl
+	ld de, wScratchTilemap
+.copy
+	; hl = the buffer, b:de = the tiles
+	ld a, b
+	push hl
+	ld h, d
+	ld l, e
+	pop de
+	ld bc, 4 tiles
+	call FarCopyBytes
+	pop af
+	ldh [rSVBK], a
+	ret
+
 FreezeMonIcons:
 	ld hl, wSpriteAnimationStructs
 	ld e, PARTY_LENGTH

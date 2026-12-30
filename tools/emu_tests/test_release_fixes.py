@@ -278,10 +278,37 @@ def case_teach_cancel():
     check('B goes back to the Pack', in_tms(), ' '.join(g.screen_text().split())[:50])
 
 
+def case_alpha_unown():
+    """A wild Unown at the elite build tier (an alpha) with only the first letters unlocked: the
+    battle starts (the tier's DVs are fixed, a letter that wasn't unlocked: drawn again forever)."""
+    for sets, name in ((1, 'A to K unlocked'), (0b1111, 'every letter unlocked')):
+        g = t.Game(t.ROM, t.SYM, t.STATE)
+        g.set_party([('SNORLAX', 50, None, ['TACKLE'])], ())
+        g.wr('wUnlockedUnowns', [sets])
+        g.run_script(f"TestScript:\n\tloadwildmon UNOWN, 20\n\tloadmem ${g.sym['wWildAlpha'][1]:04x}, {1 << g.const('WILD_ALPHA_F')}\n\tstartbattle\n\treloadmapafterbattle\n\tend\n")
+        menu = False
+        for _ in range(120):
+            g.frames(20)
+            txt = g.screen_text()
+            if 'Fight' in txt and 'Run' in txt:
+                menu = True
+                break
+            g.press('B', hold=2, after=4)
+        dvs = g.rd('wEnemyMonDVs', 2)
+        four = [dvs[0] >> 4, dvs[0] & 15, dvs[1] >> 4, dvs[1] & 15]
+        letter = sum((d >> 1 & 3) << s for d, s in zip(four, (6, 4, 2, 0))) // 10 + 1   # GetUnownLetter
+        check(f'{name}: the battle menu comes up', menu, ' '.join(g.screen_text().split())[:50])
+        if sets == 1:
+            check('... its letter is one of A to K', menu and 1 <= letter <= 11, letter)
+            check('... every DV is 9 or more', menu and all(d >= 9 for b in dvs for d in (b >> 4, b & 15)), [hex(b) for b in dvs])
+        else:
+            check('... and it keeps the tier\'s DVs (15s, Special 14)', menu and dvs == [0xff, 0xfe], [hex(b) for b in dvs])
+
+
 CASES = {'emote_font': case_emote_font, 'talk_beside': case_talk_beside, 'pack_open': case_pack_open,
          'ot_name': case_ot_name, 'vram_wait': case_vram_wait, 'dig_outside': case_dig_outside,
          'rock_smash_vr': case_rock_smash_vr, 'unown_dex': case_unown_dex,
-         'teach_cancel': case_teach_cancel}
+         'teach_cancel': case_teach_cancel, 'alpha_unown': case_alpha_unown}
 
 if __name__ == '__main__':
     for name in ARGS or CASES:

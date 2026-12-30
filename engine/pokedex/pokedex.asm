@@ -42,9 +42,11 @@ Pokedex:
 	ldh [hMapAnims], a
 	call InitPokedex
 	call DelayFrame
+	xor a
+	ldh [hJoypadSum], a
 
 .main
-	call JoyTextDelay
+	call Pokedex_JoyTextDelay
 	ld a, [wJumptableIndex]
 	bit JUMPTABLE_EXIT_F, a
 	jr nz, .exit
@@ -279,6 +281,24 @@ Pokedex_Exit:
 	set JUMPTABLE_EXIT_F, [hl]
 	ret
 
+Pokedex_JoyTextDelay::
+; JoyTextDelay, with every button pressed since the last call: a press that began and ended
+; while a page was loading counts too.
+	di
+	call JoyTextDelay
+	ldh a, [hJoypadSum]
+	ld b, a
+	xor a
+	ldh [hJoypadSum], a
+	ei
+	ldh a, [hJoyPressed]
+	or b
+	ldh [hJoyPressed], a
+	ldh a, [hJoyLast]
+	or b
+	ldh [hJoyLast], a
+	ret
+
 Pokedex_InitMainScreen:
 	farjp Pokedex_InitListScreen
 
@@ -291,7 +311,7 @@ Pokedex_InitDexEntryScreen:
 	ld [wDexPage], a
 	call Pokedex_ShowPage
 	ld a, [wCurPartySpecies]
-	call PlayMonCry
+	call PlayMonCry2
 	jr Pokedex_IncrementDexPointer
 
 Pokedex_UpdateDexEntryScreen:
@@ -384,7 +404,7 @@ Pokedex_ReinitDexEntryScreen:
 	call Pokedex_LoadSelectedMonTiles
 	call Pokedex_ShowPage
 	ld a, [wCurPartySpecies]
-	call PlayMonCry
+	call PlayMonCry2
 	ld hl, wJumptableIndex
 	dec [hl]
 	ret
@@ -441,7 +461,9 @@ Pokedex_CheckPageLocked:
 	ret
 
 Pokedex_ShowPage:
-; Draw page [wDexPage] of the selected mon, with the tabs on top.
+; Draw page [wDexPage] of the selected mon, with the tabs on top. The page's tiles and its
+; attributes go to the screen in one copy, after the layout's palettes and attributes: the
+; page's own routine makes it (Pokedex_*AfterLayout), or this one.
 	ld a, [wDexPage]
 	call Pokedex_CheckPageLocked
 	jr nc, .got_page
@@ -463,7 +485,6 @@ Pokedex_ShowPage:
 	call Pokedex_LoadPointer
 	call _hl_
 	call Pokedex_PlaceTabs
-	call CopyTilemapAtOnce
 	ld a, $a7
 	ldh [hWX], a
 	call Pokedex_GetSelectedMon
@@ -477,7 +498,7 @@ Pokedex_ShowPage:
 	jmp z, Pokedex_MovesAfterLayout
 	cp DEXPAGE_EVOLUTION
 	jmp z, Pokedex_EvosAfterLayout
-	ret
+	jmp CopyTilemapAtOnce
 
 .Pages:
 	dw Pokedex_DrawEntryPage
@@ -559,7 +580,7 @@ Pokedex_AreaPage:
 	call Pokedex_NextOrPreviousDexEntry
 	jr nc, Pokedex_AreaPage
 	call Pokedex_GetSelectedMon
-	call PlayMonCry
+	call PlayMonCry2
 	jr Pokedex_AreaPage
 
 .left

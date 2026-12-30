@@ -3413,8 +3413,9 @@ w6_d000:: ds $1000
 NEXTU
 ; the Pokédex Moves page (after MoveInfo's saved OAM and attributes)
 	ds $800
-wDexMoveList:: ds 3 * 255 ; DEXMOVE_* kind, level/TM number or header, move
+wDexMoveList:: ds 4 * 255 ; DEXMOVE_* kind, level/TM number or header, move index
 wDexEvoList:: ds 7 * 16 ; species index, stage, EVOLVE_* (0 for the first), param, param 2 (2 bytes)
+wLearnableTMHMs:: ds NUM_TM_HM_TUTOR ; per entry of TMHMMoves: nonzero if the species can learn it (ListLearnableTMHMs)
 
 NEXTU
 ; BuildSpawnArea (engine/overworld/wild_spawns.asm)

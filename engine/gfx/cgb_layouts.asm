@@ -580,13 +580,24 @@ CatchCardPals::
 INCLUDE "gfx/catch_card/catch_card.pal"
 
 _CGB_PokedexEntry:
-; The Pokédex palettes, with the top row (the page tabs) in VRAM bank 1.
+; The Pokédex palettes, with the top row (the page tabs) in VRAM bank 1. The attributes stay
+; in wAttrmap: Pokedex_ShowPage's page copies them with its tiles.
 	ld a, VRAM_BANK_1
-	jr _CGB_Pokedex.got_top_row
+	call _CGB_Pokedex.Load
+	jr _CGB_Pokedex.pals
 
 _CGB_Pokedex:
 	xor a
-.got_top_row
+	call .Load
+	call ApplyAttrmap
+.pals
+	call ApplyPals
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
+.Load:
+; the palettes and wAttrmap, with a for the top row
 	push af
 	ld de, wBGPals1
 	ld a, PREDEFPAL_POKEDEX
@@ -617,12 +628,7 @@ _CGB_Pokedex:
 	ld de, wOBPals1 palette 7 ; green cursor palette
 	ld bc, 1 palettes
 	ld a, BANK(wOBPals1)
-	call FarCopyWRAM
-	call ApplyAttrmap
-	call ApplyPals
-	ld a, TRUE
-	ldh [hCGBPalUpdate], a
-	ret
+	jmp FarCopyWRAM
 
 _CGB_PokedexList:
 ; The Pokedex's main screen (engine/pokedex/pokedex_list.asm): 0 the black bars, 1 the picture

@@ -130,6 +130,117 @@ CanLearnTMHMMove:
 	pop de
 	ret
 
+ListLearnableTMHMs::
+; in: wCurPartySpecies. out: wLearnableTMHMs: a byte for each entry of TMHMMoves, nonzero if
+; the species can learn that move by CanLearnTMHMMove's rules (the entry's own: a move isn't
+; in TMHMMoves twice).
+	ld a, [wCurPartySpecies]
+	ld [wCurSpecies], a
+	call GetBaseData
+; the species' TM bits
+	ld c, 0
+.bit_loop
+	ld a, c
+	srl a
+	srl a
+	srl a
+	ld e, a
+	ld d, 0
+	ld hl, wBaseTMHM
+	add hl, de
+	ld a, c
+	and 7
+	ld b, a
+	inc b
+	ld a, [hl]
+.shift
+	rrca
+	dec b
+	jr nz, .shift
+	sbc a
+	call .Put
+	inc c
+	ld a, c
+	cp NUM_TM_HM_TUTOR
+	jr c, .bit_loop
+; the universal ones
+	call CanLearnTMHMMove.IsNoTMSpecies
+	jr c, .learnset
+	ld hl, UniversalTMs
+.universal_loop
+	ld a, [hli]
+	cp -1
+	jr z, .learnset
+	ld c, a
+	ld a, 1
+	call .Put
+	jr .universal_loop
+.learnset
+; the moves of its level-up learnset
+	ld a, [wCurPartySpecies]
+	call GetPokemonIndexFromID
+	ld b, h
+	ld c, l
+	ld hl, EvosAttacksPointers
+	ld a, BANK(EvosAttacksPointers)
+	call LoadDoubleIndirectPointer
+	call SkipEvolutions
+.learnset_loop
+	ld a, b
+	call GetFarByte ; level, 0 = end
+	inc hl
+	and a
+	ret z
+	push hl
+	push bc
+	ld a, b
+	call GetFarWord ; move index
+	ld d, h
+	ld e, l
+	ld hl, TMHMMoves
+	ld c, 0
+.find
+	ld a, [hli]
+	cp e
+	ld a, [hli]
+	jr nz, .next
+	cp d
+	jr nz, .next
+	ld a, 1
+	call .Put
+	jr .found
+.next
+	inc c
+	ld a, c
+	cp NUM_TM_HM_TUTOR
+	jr c, .find
+.found
+	pop bc
+	pop hl
+	inc hl
+	inc hl
+	jr .learnset_loop
+
+.Put:
+; wLearnableTMHMs' byte c = a. Preserves bc, de and hl.
+	push hl
+	push bc
+	ld b, a
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wLearnableTMHMs)
+	ldh [rSVBK], a
+	ld a, b
+	ld b, 0
+	ld hl, wLearnableTMHMs
+	add hl, bc
+	ld [hl], a
+	pop af
+	ldh [rSVBK], a
+	pop bc
+	pop hl
+	ret
+
 UniversalTMs:
 ; TMs/HMs/tutor moves every species can learn, except those in NoTMSpecies.
 ; They don't need to be in the species' tmhm lists.

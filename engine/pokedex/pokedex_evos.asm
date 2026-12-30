@@ -11,6 +11,9 @@ DEF DEXEVO_LINES        EQU 8 ; members shown, one icon and OBJ palette each
 DEF DEXEVO_LAST_STAGE   EQU 2 ; members deeper than this aren't listed
 DEF DEXEVO_ICON_TILE    EQU $60 ; VRAM bank 1 sprite tiles, after the type icons
 DEF DEXEVO_VIEWED_PAL   EQU 3 ; BG palette of the viewed mon's name
+; the icons' tiles before they go to VRAM together (the Moves page's list isn't in use here)
+DEF wDexEvoIcons EQUS "wDexMoveList"
+	assert DEXEVO_LINES * 4 tiles <= DEXMOVE_LENGTH * DEXMOVES_MAX
 
 Pokedex_DrawEvolutionPage:
 	call Pokedex_DrawPageFrame
@@ -28,11 +31,10 @@ Pokedex_DrawEvolutionPage:
 .got_cursor
 	ld [wDexMovesCursor], a
 	ld [wDexMovesScroll], a
-	call Pokedex_MovesClampScroll
-	jmp Pokedex_EvosDrawLines
+	jmp Pokedex_MovesClampScroll
 
 Pokedex_EvosAfterLayout:
-; The icons and the highlights, once the page's palettes are loaded.
+; The lines, the icons and the highlights, once the page's palettes are loaded.
 	call Pokedex_SetHighlightPal
 	call Pokedex_SetViewedPal
 	jr Pokedex_EvosRedraw
@@ -127,7 +129,7 @@ Pokedex_EvosOpenMember:
 	call Pokedex_LoadSelectedMonTiles
 	call Pokedex_ShowPage
 	ld a, [wCurPartySpecies]
-	jmp PlayMonCry
+	jmp PlayMonCry2
 
 .not_found
 	pop bc
@@ -397,11 +399,19 @@ Pokedex_EvosHighlight:
 
 Pokedex_EvosPlaceIcons:
 ; Each seen member shown: its menu icon as 2x2 sprites, OAM entries and tiles
-; 4 * line on, in OBJ palette (line) with its own colors. The graphics and
-; colors are all loaded before any sprite shows.
+; 4 * line on, in OBJ palette (line) with its own colors. The graphics go to
+; VRAM in one transfer, and they and the colors are loaded before any sprite shows.
 	call ClearSprites
 	ld hl, .Load
 	call .ForEachLine
+	ld a, 1
+	ldh [rVBK], a
+	ld de, wDexEvoIcons
+	ld hl, vTiles0 tile DEXEVO_ICON_TILE
+	lb bc, BANK(@), DEXEVO_LINES * 4
+	call Get2bppViaHDMA
+	xor a
+	ldh [rVBK], a
 	farcall UpdateOBPals
 	ld hl, .Place
 	; fallthrough
@@ -442,17 +452,16 @@ Pokedex_EvosPlaceIcons:
 	jr .loop
 
 .Load:
-	; the graphics
+	; the graphics, to the line's place in wDexEvoIcons
 	push bc
-	ld a, 1
-	ldh [rVBK], a
-	ld a, b
-	add a
-	add a
-	add DEXEVO_ICON_TILE
-	farcall GetStorageIcon_a
-	xor a
-	ldh [rVBK], a
+	ld l, b
+	ld h, 0
+rept 6
+	add hl, hl ; * 4 tiles
+endr
+	ld de, wDexEvoIcons
+	add hl, de
+	farcall LoadMonIconToBuffer
 	; the colors
 	ld a, [wCurIcon]
 	ld c, a
@@ -698,21 +707,66 @@ Pokedex_EvolvesInto:
 
 Pokedex_FindPreEvo:
 ; If a species evolves into species index de (and isn't a form de changes
-; into and back from): de = that species, with carry.
+; into and back from): de = that species, with carry. Goes through the parts of
+; EvosAttacksPointers in order (indirect_table: an entry count, a bank and a
+; pointer for each), which is faster than a lookup for every species.
 	ld bc, 1
-.loop
-	call Pokedex_GetEvosPointer
+	ld hl, EvosAttacksPointers + 2
+.part
+	ld a, BANK(EvosAttacksPointers)
+	call GetFarByte
+	and a
+	ret z ; the end, with no carry
+	ld [wDexMovesNumber], a ; species left in this part
+	inc hl
+	ld a, BANK(EvosAttacksPointers)
+	call GetFarByte
+	ld [wDexEvoBank], a
+	inc hl
+	push hl
+	ld a, BANK(EvosAttacksPointers)
+	call GetFarWord ; the part's pointers, null for a part without data
+.species
+	push hl
+	ld a, h
+	or l
+	jr z, .next
+	ld a, [wDexEvoBank]
+	call GetFarWord
+	ld a, h
+	or l
 	jr z, .next
 .evo_loop
-	call Pokedex_ReadEvo
+; only the species an evolution leads to is read: after one parameter byte for
+; a level or happiness, two for the others (as in Pokedex_ReadEvo)
+	ld a, [wDexEvoBank]
+	call GetFarByte
+	and a
 	jr z, .next
-	ld a, [wDexEvoTempSpecies]
+	inc hl
+	inc hl
+	cp EVOLVE_LEVEL
+	jr z, .got_target
+	cp EVOLVE_HAPPINESS
+	jr z, .got_target
+	inc hl
+.got_target
+	push hl
+	ld a, [wDexEvoBank]
+	call GetFarWord
+	ld a, l
 	cp e
-	jr nz, .evo_loop
-	ld a, [wDexEvoTempSpecies + 1]
+	jr nz, .compared
+	ld a, h
 	cp d
+.compared
+	pop hl
+	inc hl
+	inc hl
 	jr nz, .evo_loop
 	; does de evolve into it too?
+	ld a, [wDexEvoBank]
+	push af
 	push bc
 	push de
 	ld h, b
@@ -724,22 +778,34 @@ Pokedex_FindPreEvo:
 	call Pokedex_EvolvesInto
 	pop de
 	pop bc
+	pop hl
+	ld a, h
+	ld [wDexEvoBank], a
 	jr c, .next
+	pop hl
+	pop hl
 	ld d, b
 	ld e, c
 	scf
 	ret
 
 .next
+	pop hl
+	ld a, h
+	or l
+	jr z, .no_pointer
+	inc hl
+	inc hl
+.no_pointer
 	inc bc
-	ld a, b
-	cp HIGH(NUM_POKEMON + 1)
-	jr nz, .loop
-	ld a, c
-	cp LOW(NUM_POKEMON + 1)
-	jr nz, .loop
-	and a
-	ret
+	ld a, [wDexMovesNumber]
+	dec a
+	ld [wDexMovesNumber], a
+	jr nz, .species
+	pop hl
+	inc hl
+	inc hl
+	jmp .part
 
 Pokedex_GetEvosPointer:
 ; hl = the evolutions of species index bc, with their bank in wDexEvoBank;

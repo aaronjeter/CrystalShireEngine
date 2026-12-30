@@ -562,7 +562,7 @@ Pokedex_DataAbilityBox:
 	call CopyTilemapAtOnce
 .loop
 	call DelayFrame
-	call JoyTextDelay
+	call Pokedex_JoyTextDelay
 	ld hl, hJoyPressed
 	ld a, [hl]
 	and A_BUTTON | B_BUTTON

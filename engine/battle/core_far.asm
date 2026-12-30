@@ -248,7 +248,7 @@ _LoadEnemyMon:
 ; We've still got more to do if we're dealing with a wild monster
 	ld a, [wBattleMode]
 	dec a
-	jr nz, .Happiness
+	jp nz, .Happiness
 	farcall SetWildMonColor
 	farcall AlphaWildColor
 
@@ -278,8 +278,28 @@ _LoadEnemyMon:
 ; Can't use any letters that haven't been unlocked
 ; If combined with forced shiny battletype, causes an infinite loop
 	call CheckUnownLetter
-	jr c, .GenerateDVs ; try again
-	jr .Happiness ; skip the Magikarp check
+	jp nc, .Happiness ; skip the Magikarp check
+; A letter that isn't unlocked: other DVs. The elite tier's DVs are fixed (one letter), so
+; for it each DV is 9 or more with any letter.
+	call BattleRandom
+	ld b, a
+	call BattleRandom
+	ld c, a
+	call ShinyCharmBattleDVs
+	farcall GetWildQualityTier
+	cp WILDQUALITY_ELITE
+	jr c, .unown_quality
+	ld a, b
+	or $99
+	ld b, a
+	ld a, c
+	or $99
+	ld c, a
+	jp .UpdateDVs
+
+.unown_quality
+	farcall WildQualityDVs
+	jp .UpdateDVs
 
 .Magikarp:
 ; These filters are untranslated.
@@ -322,7 +342,7 @@ _LoadEnemyMon:
 ; Try again if length >= 1616 mm (i.e. if LOW(length) >= 4 inches)
 	ld a, [wMagikarpLength + 1]
 	cp 4
-	jr nc, .GenerateDVs
+	jp nc, .GenerateDVs
 
 ; 20% chance of skipping this check
 	call Random
@@ -331,7 +351,7 @@ _LoadEnemyMon:
 ; Try again if length >= 1600 mm (i.e. if LOW(length) >= 3 inches)
 	ld a, [wMagikarpLength + 1]
 	cp 3
-	jr nc, .GenerateDVs
+	jp nc, .GenerateDVs
 
 .CheckMagikarpArea:
 	ld a, [wMapGroup]

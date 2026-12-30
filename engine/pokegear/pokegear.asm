@@ -2536,7 +2536,7 @@ Pokedex_GetArea:
 	ld a, [wTownMapCursorLandmark]
 	call .GetAndPlaceNest
 .loop
-	call JoyTextDelay
+	farcall Pokedex_JoyTextDelay
 	ld hl, hJoyPressed
 	ld a, [hl]
 	and B_BUTTON | D_PAD
