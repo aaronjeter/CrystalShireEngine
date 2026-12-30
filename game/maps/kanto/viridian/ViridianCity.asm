@@ -226,15 +226,17 @@ ViridianGuideMovement3: ; to the road west, Route 22
 	turn_head LEFT
 	step_end
 
-ViridianGuideMovement4: ; to the road north, Route 2
+ViridianGuideMovement4: ; to the road north, Route 2 (around the Trainer House sign at 21, 15)
+	step UP
+	step UP
+	step LEFT
 	step UP
 	step UP
 	step UP
 	step UP
 	step UP
 	step UP
-	step UP
-	step UP
+	step RIGHT
 	turn_head LEFT
 	step_end
 
