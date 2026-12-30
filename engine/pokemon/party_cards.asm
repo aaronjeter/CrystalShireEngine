@@ -1991,6 +1991,8 @@ PartyCards_WritePals:
 	pop af
 	ldh [rSVBK], a
 	ldh a, [hBuffer]
+	farcall PartyMenuColors ; the cards' shading
+	ldh a, [hBuffer]
 	and a
 	ret z
 	ld a, TRUE

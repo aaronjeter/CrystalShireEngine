@@ -14,6 +14,10 @@ LoadSGBLayout:
 	cp SCGB_PARTY_MENU_HP_BARS
 	jmp z, CGB_ApplyPartyMenuHPPals
 	farcall SetFieldTintForLayout ; a terrain's tint, on the battle screen only
+	cp SCGB_PARTY_MENU
+	jr z, .keep_menu_colors
+	farcall MenuColorsOff ; the party menu's or the Passport's colors by line
+.keep_menu_colors
 	call ResetBGPals
 	ld l, a
 	ld h, 0

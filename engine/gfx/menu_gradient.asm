@@ -29,6 +29,7 @@ DEF wMenuGradientDenom EQUS "(wMenuGradientBlend + 6)"  ; bands - 1
 DEF wMenuGradientErr   EQUS "(wMenuGradientBlend + 7)"  ; what is left of the steps so far
 DEF wMenuGradientStep  EQUS "(wMenuGradientBlend + 10)" ; the whole change, without its sign
 DEF wMenuGradientDir   EQUS "(wMenuGradientBlend + 13)" ; 1 or -1
+	assert wMenuGradientDir + 3 <= wMenuColorsArmed
 
 	assert BANK(wLYOverrides) == BANK(wBGPals1) && BANK(wLYOverrides) == BANK(wMenuGradientBlend)
 	assert LOW(wLYOverrides) == 0

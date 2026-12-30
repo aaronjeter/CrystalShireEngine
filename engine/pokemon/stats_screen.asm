@@ -31,6 +31,8 @@ StatsScreenInit:
 
 	push bc
 	push hl
+	xor a
+	ldh [hJoypadSum], a ; (StatsPicWhite_GetJoypad: nothing pressed so far)
 	call ClearBGPalettes
 	call ClearTilemap
 	call UpdateSprites

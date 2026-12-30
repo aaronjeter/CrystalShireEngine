@@ -972,3 +972,7 @@ SECTION "Return To Map With Textbox", ROMX
 
 INCLUDE "engine/overworld/return_to_map.asm"
 INCLUDE "engine/overworld/save_screen.asm"
+
+SECTION "Menu Colors", ROMX
+
+INCLUDE "engine/gfx/menu_colors.asm"

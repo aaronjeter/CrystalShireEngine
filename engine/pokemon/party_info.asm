@@ -256,10 +256,9 @@ PartyInfo_SaveIconTiles:
 
 .Copy:
 .loop
-	ldh a, [rSTAT]
-	and %10 ; modes 2 and 3 (wait out mode 3, when VRAM is locked)
-	jr nz, .loop
+	vram_wait_di ; (an interrupt between the wait and the read could leave the read in mode 3)
 	ld a, [hli]
+	ei
 	ld [de], a
 	inc de
 	dec bc
@@ -306,8 +305,14 @@ PartyInfo_BarRow:
 
 PartyInfo_SwitchMap:
 ; In VBlank: LCDC's BG map and tile data bits = a, and every BG palette from wBGPals1 at
-; once (also copied to wBGPals2).
+; once (also copied to wBGPals2). The cards' shading goes off before the popup's palettes
+; and on again after the cards'.
 	ld b, a
+	farcall MenuColorsPause
+	and a
+	jr z, .cards
+	farcall MenuColorsOff
+.cards
 	xor a
 	ldh [hCGBPalUpdate], a
 	ldh a, [rSVBK]
@@ -341,7 +346,10 @@ PartyInfo_SwitchMap:
 	ei
 	pop af
 	ldh [rSVBK], a
-	ret
+	ld a, b
+	and a
+	ret nz
+	farjp PartyMenuColorsShow
 
 ; Data ---------------------------------------------------------------------------------------
 

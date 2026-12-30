@@ -965,11 +965,16 @@ StatsPicWhite_Frame::
 	farjp _continue_HDMATransfer
 
 StatsPicWhite_GetJoypad::
-; GetJoypad, and a = the buttons pressed since the last time, those during StatsPicWhite_Frame
-; too. z: none.
+; GetJoypad, and a = the buttons pressed since the last time, as the VBlanks saw them
+; (hJoypadSum): also during StatsPicWhite_Frame, which takes a few frames, or any other wait.
+; Code of the screen that reads the buttons itself clears hJoypadSum. z: none.
 	call GetJoypad
+	di
+	ldh a, [hJoypadSum]
+	ld c, a
 	xor a
 	ldh [hJoypadSum], a
+	ei
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wStatsPicWhiteJoy)
@@ -979,8 +984,8 @@ StatsPicWhite_GetJoypad::
 	ld [hl], 0
 	pop af
 	ldh [rSVBK], a
-	ldh a, [hJoyPressed]
-	or b
+	ld a, b
+	or c
 	ret
 
 StatsPicWhite_SendAttrs::

@@ -2986,9 +2986,10 @@ wStatsPicWhiteCount:: db ; its sprites
 wStatsPicWhiteState:: db ; STATS_PIC_WHITE_* flags (0: none)
 wStatsPicWhiteJoy:: db ; buttons pressed while it was worked out
 wPicWhiteTwin:: ds 7 + 1 ; a byte per tile row: bit n, column n takes the white palette; (the count)
-wMenuGradientBlend:: ds 14 ; MenuGradient_Blend's (engine/gfx/menu_gradient.asm)
+wMenuGradientBlend:: ds 16 ; MenuGradient_Blend's (engine/gfx/menu_gradient.asm)
+wMenuColorsArmed:: db ; nonzero: a menu's colors by line come on with its palettes (MenuColorsReveal)
 
-	ds 104 - 26 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS
+	ds 104 - 29 - 8 * PAL_COLOR_SIZE * NUM_PAL_COLORS
 
 	align 8
 UNION

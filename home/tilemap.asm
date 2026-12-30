@@ -84,7 +84,7 @@ SetDefaultBGPAndOBP::
 	lb de, %11100100, %11100100
 	call DmgToCgbObjPals
 	pop de
-	ret
+	farjp MenuColorsReveal ; a menu's colors by line, with its palettes
 
 ClearPalettes::
 ; Make all palettes white
@@ -102,6 +102,7 @@ ClearPalettes::
 	ret
 
 .cgb
+	farcall MenuColorsOff ; (a menu's colors by line would go on showing)
 	ldh a, [rSVBK]
 	push af
 

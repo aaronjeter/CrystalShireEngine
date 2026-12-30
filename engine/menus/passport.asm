@@ -391,6 +391,7 @@ Passport_DrawPage:
 	xor a
 	ld [wPassportRowShift], a
 	call Passport_RunElements
+	farcall PassportColors ; the border's metal and the sheen, for this page's medals
 	jr Passport_ShowPage
 
 .GetPointer:

@@ -1137,6 +1137,8 @@ StatsScreen_MovesSubpage:
 .loop
 	call DelayFrame
 	call GetJoypad
+	xor a
+	ldh [hJoypadSum], a ; (the presses read here aren't StatsPicWhite_GetJoypad's)
 	ldh a, [hJoyPressed]
 	bit B_BUTTON_F, a
 	jr nz, .b_button

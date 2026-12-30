@@ -261,6 +261,39 @@ endr
 	pop af
 	jr .written
 
+LCDMenuColors::
+; The HBlank interrupt of a screen whose colors change from line to line
+; (engine/gfx/menu_colors.asm): this line's entry, a palette index and a color, is written
+; for the next line. Nothing is written when it comes late, after the HBlank: what is begun in
+; an HBlank ends before the next line's drawing starts. (No waiting for the next HBlank: an
+; HBlank DMA that is stopped on a certain line would be stopped late.)
+	push af
+	ldh a, [rSTAT]
+	and %11
+	jr nz, .late
+	push hl
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wLYOverrides)
+	ldh [rSVBK], a
+	ldh a, [rLY]
+	ld l, a
+	ld h, HIGH(wLYOverrides)
+	ld a, [hl]
+	ldh [rBGPI], a
+	inc h
+	ld a, [hl]
+	ldh [rBGPD], a
+	inc h
+	ld a, [hl]
+	ldh [rBGPD], a
+	pop af
+	ldh [rSVBK], a
+	pop hl
+.late
+	pop af
+	reti
+
 DisableLCD::
 ; Turn the LCD off
 

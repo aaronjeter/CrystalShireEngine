@@ -155,7 +155,9 @@ def case_screen():
     check('after a switch to the next Pokemon: the same', running(g) and bad <= 1, f'{bad} frames')
     g.press('B', after=120)
     check('back in the party menu: the interrupt is off', not running(g))
-    check('and the bands\' colors are cleared', not any(g.rd('wLYOverrides', 144)))
+    # (the party menu has its own colors by line there: test_menu_colors.py)
+    g.press('B', after=200)
+    check('and on the map, the bands\' colors are cleared', not running(g) and not any(g.rd('wLYOverrides', 144)))
     stat = g.rd(0xFF41)
     check('STAT is as it was (the HBlank source)', stat & 0x78 == 0x08, hex(stat))
 
@@ -216,6 +218,10 @@ def case_vram():
         oa = b''.join(bytes(4) if oa[i + 2] >= WHITE_TILE and oa[i + 3] == 0x8f else oa[i:i + 4] for i in range(0, 160, 4))
         diff = [i for i in range(len(va)) if va[i] != vb[i]]
         check(f'{name}: VRAM as without the gradient', not diff, f'{len(diff)} bytes, first at {diff[:1]}')
+        if name == 'the party menu':
+            # (its icons move, and its own colors by line show it a frame later: test_menu_colors.py; the same sprites, wherever
+            # each icon is in its movement)
+            oa, ob = (sorted(o[i + 1] for i in range(0, 160, 4) if o[i]) for o in (oa, ob))
         check(f'{name}: sprites as without the gradient', oa == ob)
 
 
@@ -318,7 +324,7 @@ def case_input():
     open_stats(g, wait=55)
     g.save('stats_input.state')
     missed = []
-    for d in range(0, 150, 3):
+    for d in range(150):
         g.load('stats_input.state')
         g.frames(d)
         page = g.rd('wStatsScreenFlags') & 3
