@@ -5,7 +5,8 @@ usage: test_pokedex_pages.py ROM SYM STATE [taps boxes moves speed]
 
 taps: a second short press 5 to 45 frames after the first one, during the first page's
 load, on the entry screen, into the area page and out of it: both must act.
-boxes: closing the move details or the ability box doesn't act a second time on the page.
+boxes: closing the move details or the ability box doesn't act a second time on the page;
+leaving the area page shows no frame of another page's tiles in the wrong colors.
 moves: the Moves page of the first 30 Pokémon, one after the other with short waits: each
 shows its header and first move (the list holds move indexes: move IDs made for earlier pages
 are given away again by the time later ones are made).
@@ -109,6 +110,22 @@ def case_boxes():
     to_page(g, AREA)
     g.press('A', after=120)
     check('A on the area page shows another region, and stays', page(g) == AREA)
+    for key, name in (('L', 'Evolution'), ('R', 'entry')):
+        to_page(g, AREA)
+        g.frames(120)
+        before = tuple(g.buf)
+        frames = []
+        g.press(key, hold=2, after=0)
+        for _ in range(70):
+            g.frames(1)
+            frames.append(tuple(g.buf))
+        last = frames[-1]
+        blank = [f[0] for f in frames if len(set(f)) == 1]
+        odd = [i for i, f in enumerate(frames) if f != before
+               and sum(a != b and a not in blank for a, b in zip(f, last)) > len(f) // 50]
+        check(f'from the area page to the {name} page: the map, a blank screen, then the page as it is drawn (nothing else)',
+              blank and not odd and last != before, f'{len(odd)} other frames, first {odd[:4]}')
+    to_page(g, AREA)
     g.press('B', after=200)
     check('B on the area page: back on the list', g.rd('wJumptableIndex') != entry_state(g))
 

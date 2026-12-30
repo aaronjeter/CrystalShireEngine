@@ -494,7 +494,7 @@ Pokedex_DataAfterLayout.BarPal:
 	RGB 00, 00, 00
 
 Pokedex_SetBGPal:
-; BG palette a = the 4 colors at hl, in wBGPals1 and wBGPals2.
+; BG palette a = the 4 colors at hl, in wBGPals1 (Pokedex_ShowPage shows the palettes).
 	ld e, a
 	ld d, 0
 rept 3
@@ -518,14 +518,6 @@ endr
 	rst CopyBytes
 	pop de
 	pop hl
-	push hl
-	ld hl, wBGPals2
-	add hl, de
-	ld d, h
-	ld e, l
-	pop hl
-	ld bc, 1 palettes
-	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	ret

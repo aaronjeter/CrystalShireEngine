@@ -581,16 +581,15 @@ INCLUDE "gfx/catch_card/catch_card.pal"
 
 _CGB_PokedexEntry:
 ; The Pokédex palettes, with the top row (the page tabs) in VRAM bank 1. The attributes stay
-; in wAttrmap: Pokedex_ShowPage's page copies them with its tiles.
+; in wAttrmap and the palettes in wBGPals1 and wOBPals1: Pokedex_ShowPage shows them with
+; the page's tiles.
 	ld a, VRAM_BANK_1
-	call _CGB_Pokedex.Load
-	jr _CGB_Pokedex.pals
+	jr _CGB_Pokedex.Load
 
 _CGB_Pokedex:
 	xor a
 	call .Load
 	call ApplyAttrmap
-.pals
 	call ApplyPals
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a

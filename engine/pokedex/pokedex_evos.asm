@@ -528,17 +528,14 @@ endr
 	ret
 
 Pokedex_SetViewedPal:
-; BG palette DEXEVO_VIEWED_PAL: orange text on black.
+; BG palette DEXEVO_VIEWED_PAL: orange text on black (in wBGPals1: Pokedex_ShowPage
+; shows the palettes).
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
 	ld hl, .Pal
 	ld de, wBGPals1 palette DEXEVO_VIEWED_PAL
-	ld bc, 1 palettes
-	rst CopyBytes
-	ld hl, .Pal
-	ld de, wBGPals2 palette DEXEVO_VIEWED_PAL
 	ld bc, 1 palettes
 	rst CopyBytes
 	pop af

@@ -420,17 +420,14 @@ Pokedex_MovesPlaceIcons:
 	jr .loop
 
 Pokedex_SetHighlightPal:
-; BG palette DEXMOVES_HIGHLIGHT_PAL: white text on red.
+; BG palette DEXMOVES_HIGHLIGHT_PAL: white text on red (in wBGPals1: Pokedex_ShowPage
+; shows the palettes).
 	ldh a, [rSVBK]
 	push af
 	ld a, BANK(wBGPals1)
 	ldh [rSVBK], a
 	ld hl, .Pal
 	ld de, wBGPals1 palette DEXMOVES_HIGHLIGHT_PAL
-	ld bc, 1 palettes
-	rst CopyBytes
-	ld hl, .Pal
-	ld de, wBGPals2 palette DEXMOVES_HIGHLIGHT_PAL
 	ld bc, 1 palettes
 	rst CopyBytes
 	pop af

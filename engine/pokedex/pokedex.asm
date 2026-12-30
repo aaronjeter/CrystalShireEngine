@@ -463,7 +463,8 @@ Pokedex_CheckPageLocked:
 Pokedex_ShowPage:
 ; Draw page [wDexPage] of the selected mon, with the tabs on top. The page's tiles and its
 ; attributes go to the screen in one copy, after the layout's palettes and attributes: the
-; page's own routine makes it (Pokedex_*AfterLayout), or this one.
+; page's own routine makes it (Pokedex_*AfterLayout), or this one. The layout's palettes
+; show only then: until the copy, the screen still has the tiles of the page before.
 	ld a, [wDexPage]
 	call Pokedex_CheckPageLocked
 	jr nc, .got_page
@@ -489,16 +490,19 @@ Pokedex_ShowPage:
 	ldh [hWX], a
 	call Pokedex_GetSelectedMon
 	ld [wCurPartySpecies], a
-	ld a, SCGB_POKEDEX_ENTRY
-	call Pokedex_GetSGBLayout
+	ld b, SCGB_POKEDEX_ENTRY
+	call GetSGBLayout
 	ld a, [wDexPage]
-	cp DEXPAGE_DATA
-	jmp z, Pokedex_DataAfterLayout
-	cp DEXPAGE_MOVES
-	jmp z, Pokedex_MovesAfterLayout
-	cp DEXPAGE_EVOLUTION
-	jmp z, Pokedex_EvosAfterLayout
-	jmp CopyTilemapAtOnce
+	ld hl, .AfterLayout
+	call Pokedex_LoadPointer
+	call _hl_
+	jmp Pokedex_ApplyUsualPals
+
+.AfterLayout:
+	dw CopyTilemapAtOnce
+	dw Pokedex_DataAfterLayout
+	dw Pokedex_MovesAfterLayout
+	dw Pokedex_EvosAfterLayout
 
 .Pages:
 	dw Pokedex_DrawEntryPage
