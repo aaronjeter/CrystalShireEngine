@@ -150,6 +150,8 @@ _LoadEnemyMon:
 	jmp .Happiness
 
 .InitDVs:
+	xor a
+	ld [wTempByteValue], a ; a wild Unown's tries for an unlocked letter
 	ld a, [wBattleMode]
 	dec a
 	jr z, .WildDVs
@@ -279,8 +281,14 @@ _LoadEnemyMon:
 ; If combined with forced shiny battletype, causes an infinite loop
 	call CheckUnownLetter
 	jp nc, .Happiness ; skip the Magikarp check
-; A letter that isn't unlocked: other DVs. The elite tier's DVs are fixed (one letter), so
-; for it each DV is 9 or more with any letter.
+; A letter that isn't unlocked: other DVs, up to UNOWN_LETTER_TRIES times; after that the
+; Unown is taken with the letter it has. The elite tier's DVs are fixed (one letter), so for
+; it each DV is 9 or more with any letter.
+	ld hl, wTempByteValue
+	inc [hl]
+	ld a, [hl]
+	cp UNOWN_LETTER_TRIES
+	jp nc, .Happiness
 	call BattleRandom
 	ld b, a
 	call BattleRandom
@@ -651,6 +659,8 @@ CheckSleepingTreeMon:
 	ret
 
 INCLUDE "game/data/wild/treemons_asleep.asm"
+
+DEF UNOWN_LETTER_TRIES EQU 16
 
 CheckUnownLetter:
 ; Return carry if the Unown letter hasn't been unlocked yet. With none unlocked, only a script's

@@ -280,8 +280,9 @@ def case_teach_cancel():
 
 def case_alpha_unown():
     """A wild Unown at the elite build tier (an alpha) with only the first letters unlocked: the
-    battle starts (the tier's DVs are fixed, a letter that wasn't unlocked: drawn again forever)."""
-    for sets, name in ((1, 'A to K unlocked'), (0b1111, 'every letter unlocked')):
+    battle starts (the tier's DVs are fixed, a letter that wasn't unlocked: drawn again forever).
+    And when no draw can give an unlocked letter, the Unown comes with the letter it has."""
+    for sets, name in ((1, 'A to K unlocked'), (0b1111, 'every letter unlocked'), (0x10, 'no letter can pass (an unused set bit)')):
         g = t.Game(t.ROM, t.SYM, t.STATE)
         g.set_party([('SNORLAX', 50, None, ['TACKLE'])], ())
         g.wr('wUnlockedUnowns', [sets])
@@ -301,7 +302,7 @@ def case_alpha_unown():
         if sets == 1:
             check('... its letter is one of A to K', menu and 1 <= letter <= 11, letter)
             check('... every DV is 9 or more', menu and all(d >= 9 for b in dvs for d in (b >> 4, b & 15)), [hex(b) for b in dvs])
-        else:
+        elif sets == 0b1111:
             check('... and it keeps the tier\'s DVs (15s, Special 14)', menu and dvs == [0xff, 0xfe], [hex(b) for b in dvs])
 
 
