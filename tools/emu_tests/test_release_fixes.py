@@ -6,7 +6,8 @@ usage: test_release_fixes.py ROM SYM STATE [case ...]   (cases: emote_font, talk
 emote_font:  a wild spawn's emote that is up when the font is loaded (the start menu here) goes
              away; it must never be drawn with the font's digits in its tiles.
 talk_beside: A with nothing in front talks to the following Pokemon on a tile beside the
-             player (it walks behind): the player turns to it and gets its held item.
+             player (it walks behind): the player turns to it and gets its held item. Not with
+             Turn to Talk off in the Options (facing it still works).
 pack_open:   while the Pack opens, its picture box never shows anything but an empty box or
              the first item's picture.
 ot_name:     the Name Rater's "is it yours?" check compares the OT name up to its terminator.
@@ -77,6 +78,24 @@ def case_talk_beside():
     g.wr('wFollowerFlags', g.rd('wFollowerFlags') | 1 << g.const('FOLLOWER_HIDDEN_BY_SCRIPT_F'))
     g.press('A', hold=2, after=30)
     check('a follower hidden by a script: A does nothing', t.held(g) != 0 and not g.rd('wScriptRunning'))
+    g = t.new(held=t.g_const16('POTION'))
+    g.wr('wFollowerFlags', g.rd('wFollowerFlags') & ~2)
+    t.step(g, 'L'); t.step(g, 'L')
+    g.frames(60)
+    g.wr('wControlOptions', g.rd('wControlOptions') | 1 << g.const('NO_TURN_TO_TALK'))
+    d0 = g.rd('wPlayerDirection')
+    g.press('A', hold=2, after=30)
+    check('Turn to Talk off (Options): A facing away from the follower does nothing',
+          t.held(g) != 0 and not g.rd('wScriptRunning') and g.rd('wPlayerDirection') == d0)
+    g.press('R', hold=2, after=20)
+    g.press('A', hold=2, after=10)
+    text = []
+    for _ in range(25):
+        g.frames(20)
+        text.append(' '.join(g.screen_text().split()))
+        g.press('A', after=10)
+    check('Turn to Talk off: facing the follower, A still talks to it',
+          t.held(g) == 0 and any('holding something' in x for x in text), f'held {t.held(g)}')
 
 
 def case_pack_open():

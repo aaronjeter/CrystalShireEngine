@@ -100,6 +100,7 @@ DEF DIAGONALS_OFF EQU 7 ; (0 = diagonal steps when a vertical and a horizontal d
 DEF NO_FIELD_GRADIENT EQU 0 ; (1 = no gradient behind the battle screen: white, or a terrain's one color)
 DEF AUTO_RUN EQU 1 ; (1 = the player runs without B and walks with it; B's bit, to xor with the joypad)
 DEF FREE_MOVE EQU 2 ; (1 = the player moves by the pixel on plain land)
+DEF NO_TURN_TO_TALK EQU 3 ; (1 = A doesn't turn the player to the following Pokémon on a tile beside them)
 
 DEF NUM_NUZLOCKE_AREA_BYTES EQU 32 ; wNuzlockeAreaFlags: one bit per landmark
 ; NuzlockeSignIcon results, also the characters the place-name sign draws as icons

@@ -21,8 +21,9 @@ DEF OPT_PAGE3 EQU const_value ; first option on page 3
 	const OPT_AUTO_RUN      ; 16
 	const OPT_FIELD_COLORS  ; 17
 	const OPT_FREE_MOVE     ; 18
-	const OPT_CANCEL3       ; 19
-DEF NUM_OPTIONS EQU const_value ; 20
+	const OPT_TURN_TO_TALK  ; 19
+	const OPT_CANCEL3       ; 20
+DEF NUM_OPTIONS EQU const_value ; 21
 
 _Option:
 	call ClearJoypad
@@ -123,6 +124,8 @@ StringOptionsPage3:
 	db "Field Colors<LF>"
 	db "        :<LF>"
 	db "Free Move<LF>"
+	db "        :<LF>"
+	db "Turn to Talk<LF>"
 	db "        :<LF>"
 	db "Cancel@"
 
@@ -227,6 +230,7 @@ GetOptionPointer:
 	dw Options_AutoRun
 	dw Options_FieldColors
 	dw Options_FreeMove
+	dw Options_TurnToTalk
 	dw Options_Cancel
 
 	const_def
@@ -820,6 +824,27 @@ Options_FreeMove:
 	ld de, Options_Follower.On
 .got_string
 	hlcoord 11, 7
+	rst PlaceString
+	and a
+	ret
+
+Options_TurnToTalk:
+; NO_TURN_TO_TALK in wControlOptions: Off = A with nothing in front doesn't turn the player
+; to the following Pokemon on a tile beside them.
+	ld hl, wControlOptions
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << NO_TURN_TO_TALK
+	ld [hl], a
+.Display:
+	ld de, Options_Follower.On
+	bit NO_TURN_TO_TALK, [hl]
+	jr z, .got_string
+	ld de, Options_Follower.Off
+.got_string
+	hlcoord 11, 9
 	rst PlaceString
 	and a
 	ret

@@ -1,7 +1,7 @@
 SECTION "Free Movement", ROMX
 
 ; With FREE_MOVE set in wControlOptions (Options, "Free Move"), the player
-; moves by the pixel on plain land. The player's tile
+; moves by the pixel on plain land, and on plain water when surfing. The player's tile
 ; ("home") is the one under the centre; wFreeOX/wFreeOY are the centre's
 ; offset from that tile's centre, -8..7. Everything else (events, objects,
 ; scripts) still works on tiles; anything that isn't plain land is left to
@@ -37,8 +37,8 @@ FreeMove::
 	cp AUTO_INPUT
 	jp z, .step_engine
 	ld a, [wPlayerState]
-	cp PLAYER_BIKE + 1
-	jp nc, .step_engine
+	cp PLAYER_SKATE
+	jp z, .step_engine
 	ld a, [wPlayerTileCollision]
 	call FreeIsPlainTile
 	jp nz, .step_engine
@@ -254,6 +254,9 @@ FreeMove::
 	cp PLAYER_BIKE
 	ld a, 4
 	ret z
+	call FreeIsSurfing
+	ld a, 1
+	ret z
 	push hl
 	ld hl, wControlOptions
 	ld a, [wCurInput]
@@ -405,14 +408,40 @@ FreeMove::
 	ret
 
 FreeIsPlainTile:
-; z if collision a is plain land
+; z if collision a is plain land, or when surfing plain water (not a
+; whirlpool, current, waterfall or buoy)
+	push bc
+	ld b, a
+	call FreeIsSurfing
+	ld a, b
+	pop bc
+	jr z, .water
 	cp $20
 	jr nc, .no
 	call GetTilePermission
 	cp LAND_TILE
 	ret
+.water
+	push af
+	and $f0
+	cp HI_NYBBLE_WATER
+	jr nz, .no_water
+	pop af
+	call GetTilePermission
+	cp WATER_TILE
+	ret
+.no_water
+	pop af
 .no
 	or 1
+	ret
+
+FreeIsSurfing:
+; z if the player is surfing
+	ld a, [wPlayerState]
+	cp PLAYER_SURF
+	ret z
+	cp PLAYER_SURF_PIKA
 	ret
 
 FreeTileBlocked:

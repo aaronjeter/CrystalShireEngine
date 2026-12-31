@@ -99,6 +99,19 @@ endc
 
 .Surf:
 	call .CheckForced
+	farcall FreeMove
+	and a
+	jr z, .surf_grid
+	dec a
+	jr nz, .surf_free_hand_over
+	scf
+	ret
+.surf_free_hand_over
+	call .GetAction
+	call .CheckTile
+	ret c
+	jr .surf_straight
+.surf_grid
 	call .DiagonalGrace
 	ret c
 	call .GetAction
@@ -106,6 +119,7 @@ endc
 	ret c
 	call .TryDiagonal
 	ret c
+.surf_straight
 	call .CheckTurning
 	ret c
 	call .TrySurf

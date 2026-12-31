@@ -40,7 +40,10 @@ ENDM
 TalkToFollowerBeside::
 ; A was pressed with nothing to talk to in front of the player. If the following Pokémon
 ; stands on a tile beside the player, the player turns to it and talks to it: carry and
-; a = PLAYEREVENT_MAPSCRIPT.
+; a = PLAYEREVENT_MAPSCRIPT. Not with NO_TURN_TO_TALK set (Options, "Turn to Talk": Off).
+	ld a, [wControlOptions]
+	bit NO_TURN_TO_TALK, a
+	jr nz, .no
 	ld a, [wFollowerFlags]
 	bit FOLLOWER_HIDDEN_BY_SCRIPT_F, a
 	jr nz, .no

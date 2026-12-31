@@ -1,11 +1,12 @@
 """Free movement (Options, Free Move; engine/overworld/free_movement.asm): python3 test_free_move.py ROM SYM STATE [case ...]
 
-Cases: door sign talk menu edge ledge grass walk follower off.
+Cases: door sign talk menu edge ledge grass walk surf follower off.
 - walk: random held directions (with B) on several maps and on the bike; every frame the visible BG tiles and
   attributes must match the map, the offsets stay in -8..7 and the tiles the body overlaps are plain land.
   The checker only judges free movement: frames of a grid step or a map connection are skipped.
 - door, sign, talk, menu, edge, ledge, grass: things started from between tiles (a door, a sign, an NPC, START,
   the map's edge, a ledge, a wild battle) must start on an aligned screen and work as on the grid.
+- surf: the same screen check on open water (plain water tiles only), and landing from between tiles.
 - follower: the following Pokemon walks the player's path a tile's length behind; its sprite must agree with its
   tile, it must be on its tile when a menu opens, and follow by steps again on the grid.
 - off: with the option off the offsets stay 0 and diagonal steps work as before.
@@ -95,7 +96,7 @@ class FM:
             res = ('tiles', len(errs), errs[:4]) if errs else None
             if res is None:
                 self.lastK = k; break
-        grid = (prev['ox'], prev['oy'], st['ox'], st['oy']) == (0, 0, 0, 0) and res and res[0] == 'align'
+        grid = (prev['ox'], prev['oy'], st['ox'], st['oy']) == (0, 0, 0, 0) and (res and res[0] == 'align' or (prev['hscx'], prev['hscy']) != (st['hscx'], st['hscy']))
         edge = max(st['X'], st['Y'], prev['X'], prev['Y']) >= 250
         if res and not grid and not edge:
             self.bad.append((self.frame, tag, st, res))
@@ -110,7 +111,8 @@ class FM:
         for dx in xs:
             for dy in ys:
                 c = self.collision(X + dx, Y + dy)
-                if c >= 0x20: self.bad.append((self.frame, 'wall', st, (dx, dy, hex(c))))
+                plain = 0x20 <= c < 0x30 if self.g.rd('wPlayerState') in (4, 8) else c < 0x20
+                if not plain: self.bad.append((self.frame, 'wall', st, (dx, dy, hex(c))))
     def step(self, tag=''):
         self.g.frames(1); self.frame += 1
         st = self.check_bg(tag)
@@ -250,6 +252,35 @@ if want('walk'):
             if f.g.rd('wBattleMode') or busy(f): break
         f.keys('')
         check(f'random walk, {m}{" on the bike" if bike else ""}: the screen matches the map on every frame ({f.frame} frames)', not f.bad and moved > f.frame // 3, (moved, f.bad[:3]))
+if want('surf'):
+    f = setup('CHERRYGROVE_CITY', 20, 10)
+    W, Hh = f.R('wMapWidth') * 2, f.R('wMapHeight') * 2
+    col = {(x, y): f.collision(x, y) for x in range(W) for y in range(Hh)}
+    open_water = [(x, y) for (x, y), c in col.items() if all(col.get((x + dx, y + dy)) == 0x29 for dx in (-1, 0, 1) for dy in (-1, 0, 1))]
+    shore = [(x, y) for (x, y), c in col.items() if c == 0x29 and col.get((x + 1, y)) == 0x29 and col.get((x, y - 1)) == 0 and col.get((x + 1, y - 1)) == 0]
+    if not open_water or not shore:
+        check('surf: found water and a shore in Cherrygrove', False, (len(open_water), len(shore)))
+    else:
+        x, y = open_water[len(open_water) // 2]
+        f.g.wr('wPlayerState', 4); f.warp('CHERRYGROVE_CITY', x, y); f.g.frames(30)
+        f.snap(); f.prev = None; f.lastK = None
+        rnd = random.Random(12); moved = 0; last = None
+        while f.frame < 1200:
+            ks = rnd.choice(['U', 'D', 'L', 'R', 'UL', 'UR', 'DL', 'DR', '']) + ('B' if rnd.random() < 0.4 else '')
+            f.keys(ks)
+            for _ in range(rnd.choice([1, 2, 3, 5, 8, 13, 21, 40])):
+                st = f.step(ks); p = (st['X'], st['Y'], st['ox'], st['oy'])
+                moved += p != last; last = p
+                if f.g.rd('wBattleMode') or busy(f) or f.g.rd('wPlayerState') != 4: break
+            if f.g.rd('wBattleMode') or busy(f) or f.g.rd('wPlayerState') != 4: break
+        f.keys('')
+        check(f'surf: random movement on the water, the screen matches the map on every frame ({f.frame} frames)', not f.bad and moved > f.frame // 3 and f.frame > 100, (f.frame, moved, f.bad[:3]))
+        x, y = shore[len(shore) // 2]
+        f = setup('CHERRYGROVE_CITY', 20, 10)
+        f.g.wr('wPlayerState', 4); f.warp('CHERRYGROVE_CITY', x, y); f.g.frames(30)
+        hold(f, 'R', 4, chk=False); p = pos(f)
+        hold(f, 'U', 70, chk=False); f.g.frames(20); p2 = pos(f)
+        check('surf: pushing at the shore from between tiles lines up and lands', p[2] > 0 and f.g.rd('wPlayerState') == 0 and p2[0] == x and p2[1] < y, (p, p2, f.g.rd('wPlayerState')))
 if want('follower'):
     def fol(f):
         g = f.g; i = g.rd('wObjectFollow_Follower')

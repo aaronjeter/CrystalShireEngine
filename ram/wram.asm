@@ -1806,7 +1806,7 @@ wGBPrinterBrightness::
 wOptions2::
 ; bit 1: menu account off/on
 	db
-wControlOptions:: db ; NO_FIELD_GRADIENT, AUTO_RUN, FREE_MOVE
+wControlOptions:: db ; NO_FIELD_GRADIENT, AUTO_RUN, FREE_MOVE, NO_TURN_TO_TALK
 	ds 1
 wOptionsEnd::
 
