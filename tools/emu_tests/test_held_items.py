@@ -373,7 +373,8 @@ if want('batch3'):
     d_ = turn2(A3, VG, VG, extra=both(soft, tough, items(e='ASSAULT_VEST')), fixed=True)[1]['dmg']
     check(a > 0 and abs(b - a * 2 / 3) <= 2 and c == d_, f'Assault Vest: special {a} -> {b}, physical {c} -> {d_}')
     # Weakness Policy: a super-effective hit -> Attack and Sp. Atk +2, used up
-    g, r = turn2(A3, KC, VG, extra=both(tough, items(e='WEAKNESS_POLICY')), fixed=True)
+    # (Karate Chop is 90% accurate here: the accuracy roll is fixed to a hit)
+    g, r = turn2(A3, KC, VG, extra=both(tough, items(e='WEAKNESS_POLICY'), lambda g: no_rng(g, 0)), fixed=True)
     check(lvl(g, 'Enemy', 0) == 9 and lvl(g, 'Enemy', 3) == 9 and g.rd('wEnemyMonItem') == 0 and 'activated' in txt(r),
           f"Weakness Policy: super effective -> Atk {lvl(g, 'Enemy', 0)}, SpA {lvl(g, 'Enemy', 3)}, item {g.rd('wEnemyMonItem')} | {txt(r)[-160:]}")
     g, r = turn2(A3, VG, VG, extra=both(tough, items(e='WEAKNESS_POLICY')), fixed=True)

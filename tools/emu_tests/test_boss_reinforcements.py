@@ -3,7 +3,8 @@ layout, the boss alone; boss_call brings allies.
 
 The test boss is Articuno's record, ROM-patched: BOSS_DOUBLE, an aura that calls a fixed
 ally (Pidgey, level 5) and a bar-1 phase that calls one of the map's wild Pokemon (level
-from the map). The command lists and ally records go in free ROM0 space ($3f00).
+from the map). The command lists and ally records go in free ROM0 space (16 bytes, found in the map file; the
+header gap at $0063 is the harness's own).
 
 usage: test_boss_reinforcements.py ROM SYM STATE [case ...]
 Cases: start, fight, ball, single
@@ -16,7 +17,6 @@ from test_wild_doubles import WildBattle, logs
 ROM, SYM, STATE = sys.argv[1:4]
 ARGS = sys.argv[4:]
 RESULTS = []
-FREE = 0x3f00  # ROM0
 PARTY = [('MACHAMP', 100, None, ['KARATE_CHOP', 'CROSS_CHOP']), ('ARCANINE', 100, None, ['EMBER'])]
 
 
@@ -25,12 +25,28 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + (f'  [{info}]' if info else ''), flush=True)
 
 
+def rom0_free(need):
+    """an empty range of ROM0 past the header with room for `need` bytes (the map file)"""
+    import re
+    rom0 = False
+    for l in open(SYM[:-3] + 'map'):
+        if l.startswith('ROM0'):
+            rom0 = True
+        elif l.startswith('ROMX'):
+            break
+        m = re.search(r'EMPTY: \$(\w+)-\$(\w+) \(\$(\w+) bytes', l)
+        if rom0 and m and int(m.group(1), 16) >= 0x150 and int(m.group(3), 16) >= need:
+            return int(m.group(1), 16)
+    raise RuntimeError(f'no {need} free bytes in ROM0')
+
+
 def patch_boss(g, double=True, flags=0):
     boss = g.const('BOSS_ARTICUNO')
     rec = g.rom_addr('BossRecords') + (boss - 1) * g.const('BOSS_RECORD_SIZE')
     call, end = g.const('BOSSCMD_CALL'), g.const('BOSSCMD_END')
     pidgey = g.const('PIDGEY')
-    aura, ally1, phases, bar1, ally2 = FREE, FREE + 0x10, FREE + 0x20, FREE + 0x30, FREE + 0x40
+    aura = rom0_free(16)
+    ally1, phases, bar1, ally2 = aura + 4, aura + 7, aura + 9, aura + 13
     g.poke_rom(aura, [call, ally1 & 0xff, ally1 >> 8, end])
     g.poke_rom(ally1, [pidgey & 0xff, pidgey >> 8, 5])
     g.poke_rom(phases, [bar1 & 0xff, bar1 >> 8])
