@@ -1504,7 +1504,9 @@ wFreeOY:: db
 wFreeDX:: db ; this frame's step
 wFreeDY:: db
 wFreeFlags:: db ; FREE_* flags
-	ds 3 ; unused
+wFreeFollowX:: db ; the following Pokémon's offset from the centre of its tile
+wFreeFollowY:: db
+wFreeFollow:: db ; nonzero while it follows the player's trail by the pixel
 
 wMonType:: db
 
@@ -3502,6 +3504,14 @@ wPicWhiteBaseTwin:: ds 7 ; by tile row, a bit per column: white only inside the 
 wPicWhiteBaseSprite:: ds 7 ; white on both sides
 wPicWhiteBaseIDs:: ds 7 * 7 ; the still pic's tiles on the screen
 wPicWhiteSeenIDs:: ds 7 * 7 ; the tiles that the white was last worked out for
+
+SECTION "Free Movement Trail", WRAMX, BANK[2]
+
+; the player's last moves, oldest first, one byte each: (x + 4) << 4 | (y + 4)
+wFreeTrail:: ds FREE_TRAIL_SIZE
+wFreeTrailCount:: db
+wFreeTrailLength:: db ; in pixels
+
 
 SECTION "Stats Pic White Sprites", WRAMX, BANK[2]
 

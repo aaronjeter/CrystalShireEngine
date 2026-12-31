@@ -170,6 +170,7 @@ FreeMove::
 	jr .issue
 
 .hand_over
+	call FreeFollowerRelease
 	call FreeLoadTilemap
 	xor a
 	ld [wFreeFlags], a
@@ -673,7 +674,11 @@ FreeStep::
 	push bc
 	ld a, [wPlayerTileCollision]
 	farcall SetTallGrassFlags
-; the following Pokémon gets a step for each axis
+; A following Pokémon that isn't on the player's trail (see FreeFollower)
+; gets a step for each axis.
+	ld a, [wFreeFollow]
+	and a
+	jr nz, .strip
 	ld a, [wPlayerStepDiagonal]
 	cp STANDING
 	call nz, .FollowerStep
@@ -685,6 +690,7 @@ FreeStep::
 	and FREE_STRIP
 	swap a
 	call nz, FreeDrawStrip
+	call FreeFollower
 	pop bc
 	ret
 
@@ -1173,13 +1179,13 @@ endr
 
 FreeSnap::
 ; Before a script or menu starts: slide the player to the centre of the
-; home tile, so that the screen is aligned with the tilemap again.
-	ld a, [wFreeOX]
-	ld b, a
-	ld a, [wFreeOY]
-	or b
-	jr z, .done
+; home tile, so that the screen is aligned with the tilemap again, and the
+; following Pokémon to the centre of its tile.
+	call FreeFollowerRelease
 .loop
+	call .Offsets
+	jr z, .done
+	call .Follower
 	ld a, [wFreeOX]
 	call .Step
 	ld d, a
@@ -1208,18 +1214,48 @@ FreeSnap::
 	farcall _UpdateSprites
 	farcall ScrollScreen
 	call DelayFrame
-	ld a, [wFreeOX]
-	ld b, a
-	ld a, [wFreeOY]
-	or b
-	jr nz, .loop
+	jr .loop
+.done
 	xor a
 	ld [wPlayerStepVectorX], a
 	ld [wPlayerStepVectorY], a
-.done
 	call FreeLoadTilemap
 	xor a
 	ld [wFreeFlags], a
+	ret
+
+.Offsets:
+; z if the player and the following Pokémon are on their tiles' centres
+	ld hl, wFreeOX
+	ld a, [hli]
+	or [hl]
+	ld hl, wFreeFollowX
+	or [hl]
+	inc hl
+	or [hl]
+	ret
+
+.Follower:
+	ld hl, wFreeFollowX
+	ld a, [hli]
+	or [hl]
+	ret z
+	ld a, [wObjectFollow_Follower]
+	cp -1
+	jr z, .no_follower
+	call GetObjectStruct
+	ld a, [wFreeFollowX]
+	call .Step
+	ld d, a
+	ld a, [wFreeFollowY]
+	call .Step
+	ld e, a
+	call FreeFollowerMove
+	farjp HandleObjectAction
+.no_follower
+	xor a
+	ld [wFreeFollowX], a
+	ld [wFreeFollowY], a
 	ret
 
 .Step:
@@ -1242,4 +1278,510 @@ FreeSnap::
 	ret
 .one_forward
 	ld a, 1
+	ret
+
+FreeFollower:
+; The following Pokémon in free movement: it walks the player's own path,
+; FREE_FOLLOW_DISTANCE pixels behind. Called on each frame the player moves.
+	ld a, [wObjectFollow_Follower]
+	cp -1
+	jr z, .none
+	call GetObjectStruct
+	ld hl, OBJECT_SPRITE
+	add hl, bc
+	ld a, [hl]
+	cp SPRITE_FOLLOWER
+	jr nz, .none
+	ld a, [wFreeFollow]
+	and a
+	jr nz, .follow
+
+; Take it over once it stands still and is near: the trail starts as the
+; line from it to the player.
+	ld hl, wFreeFollowX
+	ld a, [hli]
+	or [hl]
+	ret nz ; still sliding to its tile
+	ld hl, OBJECT_WALKING
+	add hl, bc
+	ld a, [hl]
+	cp STANDING
+	ret nz
+	ld hl, OBJECT_SPRITE_X
+	add hl, bc
+	ld a, [wPlayerSpriteX]
+	sub [hl]
+	ld d, a
+	ld hl, OBJECT_SPRITE_Y
+	add hl, bc
+	ld a, [wPlayerSpriteY]
+	sub [hl]
+	ld e, a
+	ld a, d
+	add FREE_TRAIL_SIZE - 4
+	cp 2 * (FREE_TRAIL_SIZE - 4) + 1
+	ret nc
+	ld a, e
+	add FREE_TRAIL_SIZE - 4
+	cp 2 * (FREE_TRAIL_SIZE - 4) + 1
+	ret nc
+	call FreeTrailStart
+	ld a, -1
+	ld [wFollowerMovementQueueLength], a
+	ld a, 1
+	ld [wFreeFollow], a
+	ret
+
+.none
+	xor a
+	ld [wFreeFollow], a
+	ret
+
+.follow
+	ld a, [wFreeDX]
+	ld d, a
+	ld a, [wFreeDY]
+	ld e, a
+	call FreeTrailAdvance
+; fallthrough
+FreeFollowerMove:
+; Move the following Pokémon (bc = its object struct) by d, e pixels and
+; keep it out of its own movement function for this frame.
+	ld hl, OBJECT_STEP_TYPE
+	add hl, bc
+	ld [hl], STEP_TYPE_SLEEP
+	ld hl, OBJECT_STEP_DURATION
+	add hl, bc
+	ld [hl], 2
+	ld hl, OBJECT_WALKING
+	add hl, bc
+	ld [hl], STANDING
+	ld a, d
+	or e
+	jr nz, .move
+	ld hl, OBJECT_ACTION
+	add hl, bc
+	ld [hl], OBJECT_ACTION_STAND
+	ret
+.move
+	ld hl, OBJECT_SPRITE_X
+	add hl, bc
+	ld a, [hl]
+	add d
+	ld [hl], a
+	ld hl, OBJECT_SPRITE_Y
+	add hl, bc
+	ld a, [hl]
+	add e
+	ld [hl], a
+; the action: running at 2 pixels or more, but not behind the bike
+	push de
+	bit 7, d
+	jr z, .got_x_size
+	ld a, d
+	cpl
+	inc a
+	ld d, a
+.got_x_size
+	bit 7, e
+	jr z, .got_y_size
+	ld a, e
+	cpl
+	inc a
+	ld e, a
+.got_y_size
+	ld a, d
+	cp e
+	jr nc, .got_size
+	ld a, e
+.got_size
+	cp 2
+	ld a, OBJECT_ACTION_STEP
+	jr c, .got_action
+	ld a, [wPlayerState]
+	cp PLAYER_BIKE
+	ld a, OBJECT_ACTION_STEP
+	jr z, .got_action
+	ld a, OBJECT_ACTION_RUN
+.got_action
+	ld hl, OBJECT_ACTION
+	add hl, bc
+	ld [hl], a
+	pop de
+; the facing: the vertical direction, unless it already faces the horizontal one
+	ld a, d
+	and a
+	jr z, .face_vertical
+	ld h, OW_RIGHT
+	bit 7, a
+	jr z, .got_horizontal
+	ld h, OW_LEFT
+.got_horizontal
+	ld a, e
+	and a
+	ld a, h
+	jr z, .face
+	ld hl, OBJECT_DIRECTION
+	add hl, bc
+	ld a, [hl]
+	and %1100
+	cp OW_LEFT
+	jr nc, .faced ; keeps facing left or right through a diagonal
+.face_vertical
+	ld a, OW_DOWN
+	bit 7, e
+	jr z, .face
+	ld a, OW_UP
+.face
+	ld hl, OBJECT_DIRECTION
+	add hl, bc
+	ld [hl], a
+.faced
+; its tile
+	push de
+	ld hl, wFreeFollowX
+	ld a, [hl]
+	add d
+	ld [hl], a
+	ld d, 0 ; nonzero once the tile changed
+	add 8
+	cp 16
+	jr c, .x_same
+	inc d
+	bit 7, a
+	ld a, 16
+	ld e, -1
+	jr nz, .x_changed
+	ld a, -16
+	ld e, 1
+.x_changed
+	add [hl]
+	ld [hl], a
+	ld hl, OBJECT_MAP_X
+	add hl, bc
+	ld a, [hl]
+	add e
+	ld [hl], a
+.x_same
+	pop hl ; l = the y move
+	ld a, l
+	ld hl, wFreeFollowY
+	add [hl]
+	ld [hl], a
+	add 8
+	cp 16
+	jr c, .y_same
+	inc d
+	bit 7, a
+	ld a, 16
+	ld e, -1
+	jr nz, .y_changed
+	ld a, -16
+	ld e, 1
+.y_changed
+	add [hl]
+	ld [hl], a
+	ld hl, OBJECT_MAP_Y
+	add hl, bc
+	ld a, [hl]
+	add e
+	ld [hl], a
+.y_same
+	ld a, d
+	and a
+	ret z
+	ld hl, OBJECT_MAP_X
+	add hl, bc
+	ld a, [hl]
+	ld d, a
+	ld hl, OBJECT_LAST_MAP_X
+	add hl, bc
+	ld [hl], a
+	ld hl, OBJECT_MAP_Y
+	add hl, bc
+	ld a, [hl]
+	ld e, a
+	ld hl, OBJECT_LAST_MAP_Y
+	add hl, bc
+	ld [hl], a
+	push bc
+	call GetCoordTileCollision
+	pop bc
+	ld hl, OBJECT_TILE_COLLISION
+	add hl, bc
+	ld [hl], a
+	farjp SetTallGrassFlags
+
+FreeFollowerRelease:
+; The step engine takes over: the following Pokémon goes back to copying
+; the player's steps, starting with the ones from its tile to the player's.
+; (If it is between tiles, FreeFollowerSettle slides it to its tile first.)
+	ld hl, wFreeFollow
+	ld a, [hl]
+	and a
+	ret z
+	ld [hl], 0
+	ld a, [wObjectFollow_Follower]
+	cp -1
+	ret z
+	call GetObjectStruct
+	ld hl, OBJECT_MAP_X
+	add hl, bc
+	ld a, [wPlayerMapX]
+	sub [hl]
+	ld d, a
+	ld hl, OBJECT_MAP_Y
+	add hl, bc
+	ld a, [wPlayerMapY]
+	sub [hl]
+	ld e, a
+	ld hl, wFollowMovementQueue
+	ld c, -1 ; the queue's length less 1
+.next
+	ld a, d
+	or e
+	jr z, .done
+	ld a, c
+	cp FOLLOW_QUEUE_SIZE - 1
+	jr z, .done
+	inc c
+	ld a, e
+	and a
+	jr z, .horizontal
+	ld b, DOWN
+	bit 7, a
+	jr z, .down
+	ld b, UP
+	inc e
+	inc e
+.down
+	dec e
+	ld a, d
+	and a
+	jr z, .straight
+; a diagonal step facing up or down
+	ld a, b
+	add a
+	add movement_diag_step + DIAG_WALK * 8
+	bit 7, d
+	jr nz, .left
+	inc a ; the other direction is right
+	dec d
+	dec d
+.left
+	inc d
+	jr .store
+.horizontal
+	ld b, RIGHT
+	bit 7, d
+	jr z, .right
+	ld b, LEFT
+	inc d
+	inc d
+.right
+	dec d
+.straight
+	ld a, b
+	add movement_step
+.store
+	ld [hli], a
+	jr .next
+.done
+	ld a, c
+	ld [wFollowerMovementQueueLength], a
+	ret
+
+FreeFollowerSettle::
+; Called by the following Pokémon's movement function (bc = its object
+; struct). Carry if it used this frame to slide toward the centre of its
+; tile, after free movement left it between tiles.
+	ld hl, wFreeFollowX
+	ld a, [hli]
+	or [hl]
+	ret z
+	ld a, [wFreeFollow]
+	and a
+	ret nz ; on the trail: it stands where it is
+	ld a, [wFreeFollowX]
+	call FreeSnap.Step
+	ld d, a
+	ld a, [wFreeFollowY]
+	call FreeSnap.Step
+	ld e, a
+	call FreeFollowerMove
+; its own movement function runs again next frame
+	ld hl, OBJECT_STEP_TYPE
+	add hl, bc
+	ld [hl], STEP_TYPE_FROM_MOVEMENT
+	scf
+	ret
+
+FreeTrailStart:
+; Start the trail as the line of d, e pixels from the following Pokémon
+; to the player, diagonal part first. Preserves bc.
+	push bc
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wFreeTrail)
+	ldh [rSVBK], a
+	ld hl, wFreeTrail
+	ld c, 0
+.loop
+	ld a, d
+	or e
+	jr z, .done
+	ld b, 4 << 4 | 4
+	ld a, d
+	and a
+	jr z, .no_x
+	bit 7, a
+	jr nz, .minus_x
+	dec d
+	ld b, 5 << 4 | 4
+	jr .no_x
+.minus_x
+	inc d
+	ld b, 3 << 4 | 4
+.no_x
+	ld a, e
+	and a
+	jr z, .no_y
+	bit 7, a
+	jr nz, .minus_y
+	dec e
+	inc b
+	jr .no_y
+.minus_y
+	inc e
+	dec b
+.no_y
+	ld a, b
+	ld [hli], a
+	inc c
+	jr .loop
+.done
+	ld a, c
+	ld [wFreeTrailCount], a
+	ld [wFreeTrailLength], a
+	pop af
+	ldh [rSVBK], a
+	pop bc
+	ret
+
+FreeTrailAdvance:
+; Add the player's move d, e to the trail and take off its oldest moves
+; (at most 2 a frame) while it is longer than FREE_FOLLOW_DISTANCE.
+; Return their sum in d, e: the following Pokémon's move. Preserves bc.
+	push bc
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wFreeTrail)
+	ldh [rSVBK], a
+	ld a, d
+	or e
+	jr z, .pushed
+	ld a, [wFreeTrailCount]
+	cp FREE_TRAIL_SIZE
+	jr nc, .pushed ; full: can't happen while moves leave as they come
+	ld c, a
+	ld b, 0
+	ld hl, wFreeTrail
+	add hl, bc
+	ld a, d
+	add 4
+	swap a
+	ld b, a
+	ld a, e
+	add 4
+	or b
+	ld [hl], a
+	ld hl, wFreeTrailCount
+	inc [hl]
+	call .Size
+	ld hl, wFreeTrailLength
+	add [hl]
+	ld [hl], a
+.pushed
+	lb de, 0, 0
+	ld c, 2
+.pop
+	ld a, [wFreeTrailLength]
+	cp FREE_FOLLOW_DISTANCE + 1
+	jr c, .done
+	ld a, [wFreeTrailCount]
+	and a
+	jr z, .done
+	push de
+	ld a, [wFreeTrail]
+	ld b, a
+	and $f
+	sub 4
+	ld e, a
+	ld a, b
+	swap a
+	and $f
+	sub 4
+	ld d, a
+	call .Size
+	ld b, a
+	ld hl, wFreeTrailLength
+	ld a, [hl]
+	sub b
+	ld [hl], a
+	ld h, d
+	ld l, e
+	pop de
+	ld a, d
+	add h
+	ld d, a
+	ld a, e
+	add l
+	ld e, a
+; close the gap
+	push de
+	push bc
+	ld hl, wFreeTrailCount
+	dec [hl]
+	ld a, [hl]
+	and a
+	jr z, .closed
+	ld c, a
+	ld b, 0
+	ld hl, wFreeTrail + 1
+	ld de, wFreeTrail
+	rst CopyBytes
+.closed
+	pop bc
+	pop de
+	dec c
+	jr nz, .pop
+.done
+	pop af
+	ldh [rSVBK], a
+	pop bc
+	ret
+
+.Size:
+; a = the larger of |d| and |e|
+	push de
+	bit 7, d
+	jr z, .x_ok
+	ld a, d
+	cpl
+	inc a
+	ld d, a
+.x_ok
+	bit 7, e
+	jr z, .y_ok
+	ld a, e
+	cpl
+	inc a
+	ld e, a
+.y_ok
+	ld a, d
+	cp e
+	jr nc, .got
+	ld a, e
+.got
+	pop de
 	ret

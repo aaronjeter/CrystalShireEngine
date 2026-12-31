@@ -747,6 +747,8 @@ MovementFunction_0e:
 	jmp _GetMovementObject
 
 MovementFunction_Follow:
+	farcall FreeFollowerSettle
+	ret c
 	ld hl, GetFollowerNextMovementIndex
 	jmp HandleMovementData
 

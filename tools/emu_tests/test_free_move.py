@@ -1,13 +1,15 @@
 """Free movement (Options, Free Move; engine/overworld/free_movement.asm): python3 test_free_move.py ROM SYM STATE [case ...]
 
-Cases: door sign talk menu edge ledge grass walk off.
+Cases: door sign talk menu edge ledge grass walk follower off.
 - walk: random held directions (with B) on several maps and on the bike; every frame the visible BG tiles and
   attributes must match the map, the offsets stay in -8..7 and the tiles the body overlaps are plain land.
   The checker only judges free movement: frames of a grid step or a map connection are skipped.
 - door, sign, talk, menu, edge, ledge, grass: things started from between tiles (a door, a sign, an NPC, START,
   the map's edge, a ledge, a wild battle) must start on an aligned screen and work as on the grid.
+- follower: the following Pokemon walks the player's path a tile's length behind; its sprite must agree with its
+  tile, it must be on its tile when a menu opens, and follow by steps again on the grid.
 - off: with the option off the offsets stay 0 and diagonal steps work as before.
-About 6 minutes.
+About 8 minutes.
 """
 import sys, os, random, itertools
 sys.path.insert(0, os.environ.get('PYTHONPATH', os.path.dirname(os.path.abspath(__file__))))
@@ -248,6 +250,43 @@ if want('walk'):
             if f.g.rd('wBattleMode') or busy(f): break
         f.keys('')
         check(f'random walk, {m}{" on the bike" if bike else ""}: the screen matches the map on every frame ({f.frame} frames)', not f.bad and moved > f.frame // 3, (moved, f.bad[:3]))
+if want('follower'):
+    def fol(f):
+        g = f.g; i = g.rd('wObjectFollow_Follower')
+        if i == 255: return None
+        a = g.sym['wObjectStructs'][1]; L = g.sym['wObject1Struct'][1] - a
+        w = bytes(g.wram_full()); o = 0x1000 + a + i * L - 0xd000; p = 0x1000 + a - 0xd000
+        return dict(mx=w[o + 0x10], my=w[o + 0x11], sx=w[o + 0x17], sy=w[o + 0x18], pmx=w[p + 0x10], pmy=w[p + 0x11], psx=w[p + 0x17], psy=w[p + 0x18],
+                    fx=s8(g.rd('wFreeFollowX')), fy=s8(g.rd('wFreeFollowY')), on=g.rd('wFreeFollow'), q=g.rd('wFollowerMovementQueueLength'))
+    for m, x, y, seed in (('CHERRYGROVE_CITY', 20, 10, 5), ('GOLDENROD_CITY', 20, 20, 7)):
+        f = setup(m, x, y)
+        hold(f, 'L', 40, chk=False); f.g.frames(40)  # the following Pokemon comes out with the first steps
+        rnd = random.Random(seed); n = 0; off = 0; far = 0; trail = 0; stopped = False
+        while n < 1500 and not stopped:
+            f.keys(rnd.choice(['U', 'D', 'L', 'R', 'UL', 'UR', 'DL', 'DR', '', '']) + ('B' if rnd.random() < 0.4 else ''))
+            for _ in range(rnd.choice([3, 8, 13, 21, 40])):
+                f.g.frames(1); n += 1
+                if busy(f) or f.g.rd('wBattleMode'): stopped = True; break
+                d = fol(f)
+                if not d or not d['on'] or f.g.rd('wPlayerStepFlags'): continue
+                trail += 1
+                gx = s8((d['sx'] - d['psx']) & 255); gy = s8((d['sy'] - d['psy']) & 255)
+                ex = (d['mx'] - d['pmx']) * 16 + d['fx'] - s8(f.g.rd('wFreeOX')); ey = (d['my'] - d['pmy']) * 16 + d['fy'] - s8(f.g.rd('wFreeOY'))
+                off += abs(ex - gx) > 1 or abs(ey - gy) > 1
+                far += max(abs(gx), abs(gy)) > 22
+        f.keys(''); f.g.frames(40)
+        check(f'following Pokemon, {m}: on the trail its sprite agrees with its tile and stays within reach ({trail} frames)', trail > 300 and not off and not far, (trail, off, far))
+        if stopped: continue
+        f.g.press('START', after=50); d = fol(f)
+        check(f'following Pokemon, {m}: on its tile when the menu opens, a step from the player', (d['fx'], d['fy'], d['on']) == (0, 0, 0)
+              and (d['sx'] - d['psx']) % 16 == 0 and (d['sy'] - d['psy']) % 16 == 0 and max(abs(d['mx'] - d['pmx']), abs(d['my'] - d['pmy'])) <= 1, d)
+        f.g.press('B', after=40)
+        f.g.wr('wControlOptions', f.g.rd('wControlOptions') & ~FREE_MOVE)
+        for ks in ('L', 'U', 'R', 'D'):
+            hold(f, ks, 48, chk=False); f.g.frames(24)
+        d = fol(f)
+        check(f'following Pokemon, {m}: back on the grid it follows a step behind', (d['fx'], d['fy']) == (0, 0) and abs(d['mx'] - d['pmx']) + abs(d['my'] - d['pmy']) == 1
+              and (abs(s8((d['sx'] - d['psx']) & 255)), abs(s8((d['sy'] - d['psy']) & 255))) in ((16, 0), (0, 16)), d)
 if want('off'):
     f = setup('CHERRYGROVE_CITY', 20, 10, free=False)
     g = f.g; p0 = (g.rd('wXCoord'), g.rd('wYCoord'))
