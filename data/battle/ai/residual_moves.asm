@@ -12,7 +12,6 @@ ResidualMoves:
 	dw TRANSFORM
 	dw CONVERSION
 	dw SUBSTITUTE
-	dw SPIKES
 	dw FROSTBITE
 	dw WILLOWISP
 	dw -1 ; end

@@ -387,6 +387,9 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_TOXIC_SPIKES,     AI_Smart_Hazard
 	dbw EFFECT_STEALTH_ROCK,     AI_Smart_Hazard
 	dbw EFFECT_STICKY_WEB,       AI_Smart_Hazard
+	dbw EFFECT_BURN,             AI_Smart_Burn
+	dbw EFFECT_FREEZE,           AI_Smart_Frostbite
+	dbw EFFECT_YAWN,             AI_Smart_Yawn
 	dbw EFFECT_DEFOG,            AI_Smart_Defog
 	dbw EFFECT_LIFE_DEW,         AI_Smart_Heal
 	dbw EFFECT_JUNGLE_HEALING,   AI_Smart_Heal
@@ -433,7 +436,8 @@ AI_Smart_AuroraVeil:
 
 AI_Smart_Hazard:
 ; Spikes, Toxic Spikes, Stealth Rock, Sticky Web: greatly discourage them when the player has
-; no other Pokemon to send in. Else 50% chance to encourage them on the user's first turn out.
+; no other Pokemon to send in. Else greatly encourage them on the user's first turn out and
+; encourage them on later turns (AI_Redundant dismisses them at the most layers).
 	push hl
 	call AICheckLastPlayerMon
 	pop hl
@@ -442,10 +446,20 @@ AI_Smart_Hazard:
 .worth_it
 	ld a, [wEnemyTurnsTaken]
 	and a
-	ret nz
-	call AI_50_50
-	ret c
+	jr nz, AI_Smart_Encourage2
+	; fallthrough
+
+AI_Smart_Encourage3:
 	dec [hl]
+AI_Smart_Encourage2:
+	dec [hl]
+	dec [hl]
+	ret
+
+AI_Smart_PlayerSubstitute:
+; nz if the player is behind a Substitute (status moves fail against it).
+	ld a, [wPlayerSubStatus4]
+	bit SUBSTATUS_SUBSTITUTE, a
 	ret
 
 AI_Smart_PartingShot:
@@ -512,23 +526,12 @@ AI_Smart_FakeOut:
 	ret
 
 AI_Smart_Sleep:
-; Greatly encourage sleep inducing moves if the enemy has either Dream Eater or Nightmare.
-; 50% chance to greatly encourage sleep inducing moves otherwise.
-
-	ld b, EFFECT_DREAM_EATER
-	call AIHasMoveEffect
-	jr c, .encourage
-
-	ld b, EFFECT_NIGHTMARE
-	call AIHasMoveEffect
-	ret nc
-
-.encourage
-	call AI_50_50
-	ret c
-	dec [hl]
-	dec [hl]
-	ret
+AI_Smart_Yawn:
+; Greatly encourage sleep inducing moves, unless the player is behind a Substitute
+; (AI_Basic dismisses them when the player has a status condition).
+	call AI_Smart_PlayerSubstitute
+	ret nz
+	jmp AI_Smart_Encourage3
 
 AI_Smart_LeechHit:
 	push hl
@@ -1091,21 +1094,37 @@ AI_Smart_Moonlight:
 	dec [hl]
 	ret
 
-AI_Smart_Toxic:
 AI_Smart_LeechSeed:
-; Discourage this move if player's HP is below 50%.
+; Dismiss Leech Seed against a Grass type.
+	ld a, [wBattleMonType1]
+	cp GRASS
+	jmp z, AIDiscourageMove
+	ld a, [wBattleMonType2]
+	cp GRASS
+	jmp z, AIDiscourageMove
+	; fallthrough
 
+AI_Smart_Toxic:
+AI_Smart_Burn:
+AI_Smart_Frostbite:
+; Greatly encourage this move while the player's HP is above 50%, unless the player is
+; behind a Substitute. Discourage it if the player's HP is at 50% or below.
 	call AICheckPlayerHalfHP
-	ret c
+	jr c, .healthy
 	inc [hl]
 	ret
+.healthy
+	call AI_Smart_PlayerSubstitute
+	ret nz
+	jmp AI_Smart_Encourage3
 
 AI_Smart_LightScreen:
 AI_Smart_Reflect:
-; Over 90% chance to discourage this move unless enemy's HP is full.
+; Greatly encourage this move while the enemy's HP is above 50% (AI_Redundant dismisses it
+; while the screen is up). Over 90% chance to discourage it otherwise.
 
-	call AICheckEnemyMaxHP
-	ret c
+	call AICheckEnemyHalfHP
+	jmp c, AI_Smart_Encourage3
 	call Random
 	cp 8 percent
 	ret c
@@ -3268,7 +3287,8 @@ AIDamageCalc:
 INCLUDE "data/battle/ai/constant_damage_effects.asm"
 
 AI_Cautious:
-; 90% chance to discourage moves with residual effects after the first turn.
+; 90% chance to discourage moves with residual effects after the first turn, unless another
+; layer greatly encouraged the move (a score under 18).
 
 	ld a, [wEnemyTurnsTaken]
 	and a
@@ -3297,6 +3317,10 @@ AI_Cautious:
 	pop de
 	pop hl
 	jr nc, .loop
+
+	ld a, [hl]
+	cp 18
+	jr c, .loop
 
 	call Random
 	cp 90 percent + 1
