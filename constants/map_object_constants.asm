@@ -145,6 +145,8 @@ DEF WILDSPAWN_ALT2_F   EQU 7
 DEF NUM_OBJECTS EQU 20
 DEF FOLLOW_QUEUE_SIZE EQU 5 ; wFollowMovementQueue
 DEF FREE_TRAIL_SIZE EQU 36 ; wFreeTrail
+DEF FREE_GRASS_PLAYER_F EQU 1 ; wFreeFollow: valid, left, right (3 bits each)
+DEF FREE_GRASS_FOLLOWER_F EQU 4
 DEF FREE_FOLLOW_DISTANCE EQU 16 ; pixels of the player's path between the player and the following Pokémon in free movement
 DEF FOLLOWER_OBJECT EQU NUM_OBJECTS - 1 ; the following Pokémon uses the last map object
 DEF PLAYER_OBJECT EQU 0

@@ -1506,7 +1506,7 @@ wFreeDY:: db
 wFreeFlags:: db ; FREE_* flags
 wFreeFollowX:: db ; the following Pokémon's offset from the centre of its tile
 wFreeFollowY:: db
-wFreeFollow:: db ; nonzero while it follows the player's trail by the pixel
+wFreeFollow:: db ; FREE_FOLLOW_* flags
 
 wMonType:: db
 

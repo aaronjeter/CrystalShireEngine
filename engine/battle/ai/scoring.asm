@@ -531,7 +531,7 @@ AI_Smart_Yawn:
 ; (AI_Basic dismisses them when the player has a status condition).
 	call AI_Smart_PlayerSubstitute
 	ret nz
-	jmp AI_Smart_Encourage3
+	jr AI_Smart_Encourage3
 
 AI_Smart_LeechHit:
 	push hl
@@ -1105,18 +1105,67 @@ AI_Smart_LeechSeed:
 	; fallthrough
 
 AI_Smart_Toxic:
-AI_Smart_Burn:
-AI_Smart_Frostbite:
 ; Greatly encourage this move while the player's HP is above 50%, unless the player is
-; behind a Substitute. Discourage it if the player's HP is at 50% or below.
+; behind a Substitute or has Guts. Discourage it if the player's HP is at 50% or below.
+	call AI_Smart_StatusTarget
+	ret nc
+	jmp AI_Smart_Encourage3
+
+AI_Smart_Burn:
+; As AI_Smart_Toxic if the player's Attack is at least its Special Attack (a burn halves
+; Attack); else only encourage this move.
+	call AI_Smart_StatusTarget
+	ret nc
+	call AI_Smart_PlayerAttackVsSpecial
+	jmp nc, AI_Smart_Encourage3
+	jmp AI_Smart_Encourage2
+
+AI_Smart_Frostbite:
+; As AI_Smart_Toxic if the player's Special Attack is at least its Attack (frostbite halves
+; Special Attack); else only encourage this move.
+	call AI_Smart_StatusTarget
+	ret nc
+	call AI_Smart_PlayerAttackVsSpecial
+	jmp c, AI_Smart_Encourage3
+	jmp z, AI_Smart_Encourage3
+	jmp AI_Smart_Encourage2
+
+AI_Smart_StatusTarget:
+; Carry if a lasting status condition is worth giving the player: its HP is above 50%, it
+; isn't behind a Substitute and it doesn't have Guts. At 50% HP or below, discourages the
+; move at hl. Preserves hl.
 	call AICheckPlayerHalfHP
 	jr c, .healthy
 	inc [hl]
+	and a
 	ret
 .healthy
 	call AI_Smart_PlayerSubstitute
+	jr nz, .no
+	push hl
+	ld a, ABILITY_GUTS
+	ld hl, wBattleMonAbility
+	call HasAbilityAt
+	pop hl
+	jr z, .no
+	scf
+	ret
+.no
+	and a
+	ret
+
+AI_Smart_PlayerAttackVsSpecial:
+; Compares the player's Attack with its Special Attack: carry if Attack is lower, z if equal.
+	ld a, [wBattleMonSpclAtk]
+	ld b, a
+	ld a, [wBattleMonAttack]
+	cp b
 	ret nz
-	jmp AI_Smart_Encourage3
+	ld a, [wBattleMonSpclAtk + 1]
+	ld b, a
+	ld a, [wBattleMonAttack + 1]
+	cp b
+	ret
 
 AI_Smart_LightScreen:
 AI_Smart_Reflect:

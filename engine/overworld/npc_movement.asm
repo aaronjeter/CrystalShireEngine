@@ -275,6 +275,53 @@ WillObjectBumpIntoSomeoneElse:
 	ld e, [hl]
 ; fallthrough
 IsNPCAtCoord:
+; In free movement the player's body can reach into the tiles next to their
+; own: those count as taken by the player for everybody else.
+	ld hl, wFreeOX
+	ld a, [hli]
+	or [hl]
+	jr z, .not_body
+	ldh a, [hMapObjectIndex]
+	and a
+	jr z, .not_body
+	ld a, [wPlayerMapX]
+	cpl
+	inc a
+	add d
+	jr z, .body_x
+	ld l, a
+	ld a, [wFreeOX]
+	call .Sign
+	cp l
+	jr nz, .not_body
+.body_x
+	ld a, [wPlayerMapY]
+	cpl
+	inc a
+	add e
+	jr z, .body
+	ld l, a
+	ld a, [wFreeOY]
+	call .Sign
+	cp l
+	jr nz, .not_body
+.body
+	ld bc, wObjectStructs
+	xor a
+	ldh [hObjectStructIndex], a
+	scf
+	ret
+
+.Sign:
+	and a
+	ret z
+	bit 7, a
+	ld a, 1
+	ret z
+	ld a, -1
+	ret
+
+.not_body
 	ld bc, wObjectStructs
 	xor a
 .loop

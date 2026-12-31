@@ -12,6 +12,4 @@ ResidualMoves:
 	dw TRANSFORM
 	dw CONVERSION
 	dw SUBSTITUTE
-	dw FROSTBITE
-	dw WILLOWISP
 	dw -1 ; end

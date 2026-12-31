@@ -22,6 +22,11 @@ DEF FREE_STALE_F  EQU 7 ; wTilemap is behind the home tile
 	const FREESTRIP_TOP_ROW    ; after the home tile moved up
 	const FREESTRIP_BOTTOM_ROW ; after the home tile moved down
 
+; wFreeFollow
+DEF FREE_FOLLOW_TRAIL_F    EQU 0 ; the following Pokémon walks the player's trail by the pixel
+; FREE_GRASS_PLAYER_F, FREE_GRASS_FOLLOWER_F (map_object_constants.asm): three bits each, valid | the lower
+; left quarter of the sprite is over grass | the lower right one is
+
 DEF FREE_ASSIST_MIN EQU 4 ; pixels into the next row before a blocked push slides that way
 
 FreeMove::
@@ -170,6 +175,10 @@ FreeMove::
 	jr .issue
 
 .hand_over
+	ld hl, wFreeFollow
+	ld a, [hl]
+	and ~(7 << FREE_GRASS_PLAYER_F)
+	ld [hl], a
 	call FreeFollowerRelease
 	call FreeLoadTilemap
 	xor a
@@ -706,7 +715,7 @@ FreeStep::
 ; A following Pokémon that isn't on the player's trail (see FreeFollower)
 ; gets a step for each axis.
 	ld a, [wFreeFollow]
-	and a
+	bit FREE_FOLLOW_TRAIL_F, a
 	jr nz, .strip
 	ld a, [wPlayerStepDiagonal]
 	cp STANDING
@@ -719,6 +728,20 @@ FreeStep::
 	and FREE_STRIP
 	swap a
 	call nz, FreeDrawStrip
+	pop bc
+	push bc
+	ld a, [wFreeOX]
+	ld d, a
+	ld a, [wFreeOY]
+	ld e, a
+	call FreeGrassHalves
+	rlca ; to FREE_GRASS_PLAYER_F
+	ld b, a
+	ld hl, wFreeFollow
+	ld a, [hl]
+	and ~(7 << FREE_GRASS_PLAYER_F)
+	or b
+	ld [hl], a
 	call FreeFollower
 	pop bc
 	ret
@@ -1248,6 +1271,7 @@ FreeSnap::
 	xor a
 	ld [wPlayerStepVectorX], a
 	ld [wPlayerStepVectorY], a
+	ld [wFreeFollow], a
 	call FreeLoadTilemap
 	xor a
 	ld [wFreeFlags], a
@@ -1322,7 +1346,7 @@ FreeFollower:
 	cp SPRITE_FOLLOWER
 	jr nz, .none
 	ld a, [wFreeFollow]
-	and a
+	bit FREE_FOLLOW_TRAIL_F, a
 	jr nz, .follow
 
 ; Take it over once it stands still and is near: the trail starts as the
@@ -1357,12 +1381,13 @@ FreeFollower:
 	call FreeTrailStart
 	ld a, -1
 	ld [wFollowerMovementQueueLength], a
-	ld a, 1
-	ld [wFreeFollow], a
+	ld hl, wFreeFollow
+	set FREE_FOLLOW_TRAIL_F, [hl]
 	ret
 
 .none
-	xor a
+	ld a, [wFreeFollow]
+	and 7 << FREE_GRASS_PLAYER_F
 	ld [wFreeFollow], a
 	ret
 
@@ -1393,6 +1418,31 @@ FreeFollowerMove:
 	ld [hl], OBJECT_ACTION_STAND
 	ret
 .move
+	call .Move
+; which of its lower quarters are over grass; nothing to say once it is
+; back on its tile's centre for the step engine
+	ld a, [wFreeFollowX]
+	ld d, a
+	ld a, [wFreeFollowY]
+	ld e, a
+	call FreeGrassHalves
+	swap a ; to FREE_GRASS_FOLLOWER_F
+	ld h, a
+	ld a, d
+	or e
+	jr nz, .store_grass
+	ld a, [wFreeFollow]
+	bit FREE_FOLLOW_TRAIL_F, a
+	jr nz, .store_grass
+	ld h, 0
+.store_grass
+	ld a, [wFreeFollow]
+	and ~(7 << FREE_GRASS_FOLLOWER_F)
+	or h
+	ld [wFreeFollow], a
+	ret
+
+.Move:
 	ld hl, OBJECT_SPRITE_X
 	add hl, bc
 	ld a, [hl]
@@ -1541,15 +1591,129 @@ FreeFollowerMove:
 	ld [hl], a
 	farjp SetTallGrassFlags
 
+FreeGrassHalves:
+; For the object at bc, d, e pixels from its tile's centre: which of the
+; lower two quarters of its sprite are wholly over grass tiles. They go
+; behind the grass one by one (see FreeGrassFlags), where the step engine
+; has one flag for the whole tile.
+; Return a = 1 (these bits are valid) | 2 if the left one is | 4 if the right one is.
+; Preserves bc, de.
+	ld hl, OBJECT_TILE_COLLISION
+	add hl, bc
+	ld a, [hl]
+	call .IsGrass
+	ld a, 1
+	ret nz ; with its centre off the grass, neither can be: each reaches into its own tile
+	push bc
+	push de
+	ld hl, OBJECT_MAP_X
+	add hl, bc
+	ld a, [hli]
+	ld b, a
+	assert OBJECT_MAP_Y == OBJECT_MAP_X + 1
+	ld c, [hl]
+; the sprite is drawn 4 pixels up: its lower half reaches the next row past
+; 4 pixels down, the row above past 4 pixels up
+	ld h, 0 ; the other row
+	ld a, e
+	add 4
+	cp 9
+	jr c, .got_row
+	inc h
+	bit 7, a
+	jr z, .got_row
+	ld h, -1
+.got_row
+	ld l, 0 ; the other column
+	ld a, d
+	and a
+	jr z, .got_column
+	inc l
+	bit 7, a
+	jr z, .got_column
+	ld l, -1
+.got_column
+	ld d, %111 ; both
+	ld a, h
+	and a
+	jr z, .side
+; the tile above or below takes both
+	push hl
+	ld l, 0
+	call .TileIsGrass
+	pop hl
+	jr z, .side
+	ld d, %001
+	jr .done
+.side
+	ld a, l
+	and a
+	jr z, .done
+	push hl
+	ld h, 0
+	call .TileIsGrass
+	pop hl
+	jr nz, .side_off
+	ld a, h
+	and a
+	jr z, .done
+	call .TileIsGrass ; the corner tile
+	jr z, .done
+.side_off
+; the left quarter if it reaches left, else the right one
+	bit 7, l
+	ld a, %101
+	jr nz, .mask
+	ld a, %011
+.mask
+	and d
+	ld d, a
+.done
+	ld a, d
+	pop de
+	pop bc
+	ret
+
+.TileIsGrass:
+; z if the tile l, h tiles from b, c is grass. Preserves bc, de, hl.
+	push bc
+	push de
+	push hl
+	ld a, b
+	add l
+	ld d, a
+	ld a, c
+	add h
+	ld e, a
+	call GetCoordTileCollision
+	call .IsGrass
+	pop hl
+	pop de
+	pop bc
+	ret
+
+.IsGrass:
+; z if collision a hides an object's lower half
+	call CheckSuperTallGrassTile
+	ret z
+	push de
+	call CheckGrassTile
+	pop de
+	jr c, .not_grass
+	xor a
+	ret
+.not_grass
+	or 1
+	ret
+
 FreeFollowerRelease:
 ; The step engine takes over: the following Pokémon goes back to copying
 ; the player's steps, starting with the ones from its tile to the player's.
 ; (If it is between tiles, FreeFollowerSettle slides it to its tile first.)
 	ld hl, wFreeFollow
-	ld a, [hl]
-	and a
+	bit FREE_FOLLOW_TRAIL_F, [hl]
 	ret z
-	ld [hl], 0
+	res FREE_FOLLOW_TRAIL_F, [hl]
 	ld a, [wObjectFollow_Follower]
 	cp -1
 	ret z
@@ -1629,7 +1793,7 @@ FreeFollowerSettle::
 	or [hl]
 	ret z
 	ld a, [wFreeFollow]
-	and a
+	bit FREE_FOLLOW_TRAIL_F, a
 	ret nz ; on the trail: it stands where it is
 	ld a, [wFreeFollowX]
 	call FreeSnap.Step

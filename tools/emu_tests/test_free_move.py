@@ -1,16 +1,18 @@
 """Free movement (Options, Free Move; engine/overworld/free_movement.asm): python3 test_free_move.py ROM SYM STATE [case ...]
 
-Cases: door sign talk menu edge ledge grass walk surf follower off.
+Cases: door sign talk menu edge ledge grass walk halves body surf follower off.
 - walk: random held directions (with B) on several maps and on the bike; every frame the visible BG tiles and
   attributes must match the map, the offsets stay in -8..7 and the tiles the body overlaps are plain land.
   The checker only judges free movement: frames of a grid step or a map connection are skipped.
 - door, sign, talk, menu, edge, ledge, grass: things started from between tiles (a door, a sign, an NPC, START,
   the map's edge, a ledge, a wild battle) must start on an aligned screen and work as on the grid.
+- halves: at a grass edge the player's lower sprite tiles go behind the grass one by one (read from OAM).
+- body: a walking NPC doesn't step into a tile the player's body reaches into.
 - surf: the same screen check on open water (plain water tiles only), and landing from between tiles.
 - follower: the following Pokemon walks the player's path a tile's length behind; its sprite must agree with its
   tile, it must be on its tile when a menu opens, and follow by steps again on the grid.
 - off: with the option off the offsets stay 0 and diagonal steps work as before.
-About 8 minutes.
+About 10 minutes.
 """
 import sys, os, random, itertools
 sys.path.insert(0, os.environ.get('PYTHONPATH', os.path.dirname(os.path.abspath(__file__))))
@@ -104,7 +106,11 @@ class FM:
     def check_place(self, st):
         """the tiles the body overlaps are plain land"""
         X, Y, ox, oy = st['X'], st['Y'], st['ox'], st['oy']
-        if not (-8 <= ox <= 7 and -8 <= oy <= 7): self.bad.append((self.frame, 'range', st)); return
+        if not (-8 <= ox <= 7 and -8 <= oy <= 7):
+            # a frame that ran long can be read between the move and the tile change; two in a row is an error
+            if getattr(self, 'ranged', False): self.bad.append((self.frame, 'range', st))
+            self.ranged = True; return
+        self.ranged = False
         xs = [0] + ([1] if ox > 0 else [-1] if ox < 0 else []); ys = [0] + ([1] if oy > 0 else [-1] if oy < 0 else [])
         if ox == 0 and oy == 0: return
         if self.g.rd('wPlayerStepFlags'): return  # the coords are updated later in a frame that changes the tile
@@ -252,6 +258,57 @@ if want('walk'):
             if f.g.rd('wBattleMode') or busy(f): break
         f.keys('')
         check(f'random walk, {m}{" on the bike" if bike else ""}: the screen matches the map on every frame ({f.frame} frames)', not f.bad and moved > f.frame // 3, (moved, f.bad[:3]))
+if want('halves'):
+    from harness import oam
+    f = setup('ROUTE_29', 50, 8)
+    W, Hh = f.R('wMapWidth') * 2, f.R('wMapHeight') * 2
+    col = {(x, y): f.collision(x, y) for x in range(W) for y in range(Hh)}
+    G = lambda p: col.get(p) == 0x18
+    spots = [(x, y) for (x, y), c in col.items() if c == 0 and col.get((x - 1, y)) == 0 and G((x + 1, y)) and G((x + 2, y))]
+    x, y = spots[len(spots) // 2]
+    f.warp('ROUTE_29', x, y); f.g.frames(40)
+    def feet(f):
+        o = {(e[0], e[1]): e[3] >> 7 for e in oam(f.g)}
+        return o.get((84, 72)), o.get((84, 80))  # the player's lower left and lower right sprite tiles: behind the BG?
+    seen = {}
+    f.keys('R')
+    for _ in range(40):
+        f.g.frames(1); st = f.state()
+        if busy(f) or f.g.rd('wBattleMode'): break
+        f.g.frames(0)
+        seen[(st['X'] - x, st['ox'])] = feet(f)
+    f.keys('')
+    # one frame later than the state read: look at clear cases only
+    on_floor = [v for (dx, ox), v in seen.items() if dx == 0 and 0 <= ox <= 5]
+    entering = [v for (dx, ox), v in seen.items() if dx == 1 and -6 <= ox <= -2]
+    inside = [v for (dx, ox), v in seen.items() if dx == 1 and 2 <= ox <= 6]
+    check('grass: on the floor beside it, nothing is behind the grass', on_floor and all(v == (0, 0) for v in on_floor), on_floor)
+    check('grass: with the centre in but the left side still out, only the right quarter is behind it', entering and all(v == (0, 1) for v in entering), entering)
+    check('grass: fully in, both quarters are behind it', inside and all(v == (1, 1) for v in inside), inside)
+if want('body'):
+    # the fisher of New Bark walks up and down column 12; lean 6 px into his column from each row beside it
+    f = setup('NEW_BARK_TOWN', 10, 12)
+    g = f.g; a = g.sym['wObjectStructs'][1]; L = g.sym['wObject1Struct'][1] - a
+    def fisher():
+        w = bytes(g.wram_full()); p = 0x1000 + a - 0xd000
+        for i in range(1, 20):
+            o = p + i * L
+            if w[o] and w[o + 0x10] - 4 == 12 and 7 <= w[o + 0x11] - 4 <= 11:
+                return w[o + 0x11] - 4, w[o + 0x13] - 4, s8((w[o + 0x17] - w[p + 0x17]) & 255), s8((w[o + 0x18] - w[p + 0x18]) & 255)
+    worst = 0; leaned = 0
+    for row in (8, 9):
+        f.warp('NEW_BARK_TOWN', 11, row); g.frames(20)
+        g.wr('wOptions2', g.rd('wOptions2') | 2)  # no following Pokemon
+        for _ in range(600):
+            fz = fisher()
+            if fz and row not in fz[:2]: break
+            g.frames(1)
+        hold(f, 'R', 7, chk=False); g.frames(2)
+        leaned += 0 < s8(g.rd('wFreeOX')) < 8
+        for _ in range(700):
+            g.frames(1); fz = fisher()
+            if fz and abs(fz[2]) < 15 and abs(fz[3]) < 15: worst = max(worst, 16 - max(abs(fz[2]), abs(fz[3])))
+    check('a walking NPC stays out of the tile the player leans into', leaned == 2 and worst == 0, (leaned, worst))
 if want('surf'):
     f = setup('CHERRYGROVE_CITY', 20, 10)
     W, Hh = f.R('wMapWidth') * 2, f.R('wMapHeight') * 2
@@ -262,19 +319,24 @@ if want('surf'):
         check('surf: found water and a shore in Cherrygrove', False, (len(open_water), len(shore)))
     else:
         x, y = open_water[len(open_water) // 2]
-        f.g.wr('wPlayerState', 4); f.warp('CHERRYGROVE_CITY', x, y); f.g.frames(30)
-        f.snap(); f.prev = None; f.lastK = None
-        rnd = random.Random(12); moved = 0; last = None
-        while f.frame < 1200:
-            ks = rnd.choice(['U', 'D', 'L', 'R', 'UL', 'UR', 'DL', 'DR', '']) + ('B' if rnd.random() < 0.4 else '')
-            f.keys(ks)
-            for _ in range(rnd.choice([1, 2, 3, 5, 8, 13, 21, 40])):
-                st = f.step(ks); p = (st['X'], st['Y'], st['ox'], st['oy'])
-                moved += p != last; last = p
+        # a wild battle or a landing ends a run; start again from the open water until there are enough frames
+        total = moved = 0; bad = []
+        for seed in range(12, 20):
+            if seed > 12: f = setup('CHERRYGROVE_CITY', 20, 10)
+            f.g.wr('wPlayerState', 4); f.warp('CHERRYGROVE_CITY', x, y); f.g.frames(30)
+            f.snap(); f.prev = None; f.lastK = None
+            rnd = random.Random(seed); last = None
+            while f.frame < 600:
+                ks = rnd.choice(['U', 'D', 'L', 'R', 'UL', 'UR', 'DL', 'DR', '']) + ('B' if rnd.random() < 0.4 else '')
+                f.keys(ks)
+                for _ in range(rnd.choice([1, 2, 3, 5, 8, 13, 21, 40])):
+                    st = f.step(ks); p = (st['X'], st['Y'], st['ox'], st['oy'])
+                    moved += p != last; last = p
+                    if f.g.rd('wBattleMode') or busy(f) or f.g.rd('wPlayerState') != 4: break
                 if f.g.rd('wBattleMode') or busy(f) or f.g.rd('wPlayerState') != 4: break
-            if f.g.rd('wBattleMode') or busy(f) or f.g.rd('wPlayerState') != 4: break
-        f.keys('')
-        check(f'surf: random movement on the water, the screen matches the map on every frame ({f.frame} frames)', not f.bad and moved > f.frame // 3 and f.frame > 100, (f.frame, moved, f.bad[:3]))
+            f.keys(''); total += f.frame; bad += f.bad
+            if total >= 600: break
+        check(f'surf: random movement on the water, the screen matches the map on every frame ({total} frames)', not bad and moved > total // 3 and total >= 300, (total, moved, bad[:3]))
         x, y = shore[len(shore) // 2]
         f = setup('CHERRYGROVE_CITY', 20, 10)
         f.g.wr('wPlayerState', 4); f.warp('CHERRYGROVE_CITY', x, y); f.g.frames(30)

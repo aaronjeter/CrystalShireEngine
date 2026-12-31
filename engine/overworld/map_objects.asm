@@ -2854,6 +2854,70 @@ _UpdateSprites::
 	jr nz, .loop
 	ret
 
+FreeGrassObject:
+; a = the OAM flags for the lower half of the sprite of the object at bc
+; (PRIORITY if it stands in grass). In free movement the player and the
+; following Pokémon take them by quarter instead: return bit 0 set, bit 1 for
+; the left quarter in grass, bit 2 for the right one (see FreeGrassFlags).
+	ld e, a
+	ld a, [wFreeFollow]
+	and (7 << FREE_GRASS_PLAYER_F) | (7 << FREE_GRASS_FOLLOWER_F)
+	jr z, .whole
+	ld l, a
+	ld a, c
+	cp LOW(wPlayerStruct)
+	jr nz, .not_player
+	ld a, b
+	cp HIGH(wPlayerStruct)
+	jr nz, .not_player
+	ld a, l
+	rrca ; from FREE_GRASS_PLAYER_F
+	jr .got_bits
+.not_player
+	ld a, [bc]
+	assert OBJECT_SPRITE == 0
+	cp SPRITE_FOLLOWER
+	jr nz, .whole
+	ld a, l
+	swap a ; from FREE_GRASS_FOLLOWER_F
+.got_bits
+	and %111
+	bit 0, a
+	ret nz
+.whole
+	ld a, e
+	ret
+
+FreeGrassFlags:
+; a = e | the object's OAM flags, for a sprite tile of its lower half whose
+; OAM x has just been written at bc - 2.
+	ldh a, [hCurSpriteOAMFlags]
+	bit 0, a
+	jr nz, .quarters
+	or e
+	ret
+.quarters
+	push hl
+	ld h, a
+	dec c
+	dec c
+	ld a, [bc]
+	inc c
+	inc c
+	ld l, a
+	ldh a, [hCurSpriteXPixel]
+	cp l
+	ld a, h
+	jr nz, .right
+	rlca ; the left quarter's bit to bit 2
+.right
+	pop hl
+	bit 2, a
+	ld a, e
+	ret z
+	or PRIORITY
+	ret
+
 FreeSpriteOffsetX:
 ; the BG map offset less free movement's offset from the home tile
 	push hl
@@ -3027,6 +3091,7 @@ InitSprites:
 	jr z, .not_overhead
 	or PRIORITY
 .not_overhead
+	call FreeGrassObject
 	ldh [hCurSpriteOAMFlags], a
 	ld hl, OBJECT_SPRITE_X
 	add hl, bc
@@ -3108,8 +3173,7 @@ InitSprites:
 	ld a, e
 	bit RELATIVE_ATTRIBUTES_F, a
 	jr z, .nope2
-	ldh a, [hCurSpriteOAMFlags]
-	or e
+	call FreeGrassFlags
 .nope2
 	and OBP_NUM | X_FLIP | Y_FLIP | PRIORITY
 	or d
