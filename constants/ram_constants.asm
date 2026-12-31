@@ -99,6 +99,7 @@ DEF DIAGONALS_OFF EQU 7 ; (0 = diagonal steps when a vertical and a horizontal d
 ; wControlOptions::
 DEF NO_FIELD_GRADIENT EQU 0 ; (1 = no gradient behind the battle screen: white, or a terrain's one color)
 DEF AUTO_RUN EQU 1 ; (1 = the player runs without B and walks with it; B's bit, to xor with the joypad)
+DEF FREE_MOVE EQU 2 ; (1 = the player moves by the pixel on plain land)
 
 DEF NUM_NUZLOCKE_AREA_BYTES EQU 32 ; wNuzlockeAreaFlags: one bit per landmark
 ; NuzlockeSignIcon results, also the characters the place-name sign draws as icons

@@ -61,6 +61,22 @@ endc
 
 .Normal:
 	call .CheckForced
+	farcall FreeMove
+	and a
+	jr z, .grid
+	dec a
+	jr nz, .free_hand_over
+	assert PLAYERMOVEMENT_NORMAL == 0
+	scf
+	ret
+.free_hand_over
+; Free Move is on and left this frame to the step engine: no diagonal steps
+; and no wait for a second direction
+	call .GetAction
+	call .CheckTile
+	ret c
+	jr .straight
+.grid
 	call .DiagonalGrace
 	ret c
 	call .GetAction
@@ -68,6 +84,7 @@ endc
 	ret c
 	call .TryDiagonal
 	ret c
+.straight
 ; Walk off in a new direction without turning first; turn in place only
 ; when the way is blocked (to face a wall, sign or person).
 	call .TryStep

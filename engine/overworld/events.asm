@@ -276,6 +276,7 @@ PlayerEvents:
 	ld hl, wMapNameSignFlags
 	set JOURNAL_CHECK_PENDING, [hl]
 	push af
+	farcall FreeSnap
 	call EnableScriptMode
 	pop af
 

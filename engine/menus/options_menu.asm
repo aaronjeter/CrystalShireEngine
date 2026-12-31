@@ -20,8 +20,9 @@ DEF OPT_PAGE2 EQU const_value ; first option on page 2
 DEF OPT_PAGE3 EQU const_value ; first option on page 3
 	const OPT_AUTO_RUN      ; 16
 	const OPT_FIELD_COLORS  ; 17
-	const OPT_CANCEL3       ; 18
-DEF NUM_OPTIONS EQU const_value ; 19
+	const OPT_FREE_MOVE     ; 18
+	const OPT_CANCEL3       ; 19
+DEF NUM_OPTIONS EQU const_value ; 20
 
 _Option:
 	call ClearJoypad
@@ -120,6 +121,8 @@ StringOptionsPage3:
 	db "Auto Run<LF>"
 	db "        :<LF>"
 	db "Field Colors<LF>"
+	db "        :<LF>"
+	db "Free Move<LF>"
 	db "        :<LF>"
 	db "Cancel@"
 
@@ -223,6 +226,7 @@ GetOptionPointer:
 	dw Options_Cancel
 	dw Options_AutoRun
 	dw Options_FieldColors
+	dw Options_FreeMove
 	dw Options_Cancel
 
 	const_def
@@ -796,6 +800,26 @@ Options_FieldColors:
 	ld de, Options_Follower.Off
 .got_string
 	hlcoord 11, 5
+	rst PlaceString
+	and a
+	ret
+
+Options_FreeMove:
+; FREE_MOVE in wControlOptions: the player moves by the pixel on plain land.
+	ld hl, wControlOptions
+	ldh a, [hJoyPressed]
+	and D_LEFT | D_RIGHT
+	jr z, .Display
+	ld a, [hl]
+	xor 1 << FREE_MOVE
+	ld [hl], a
+.Display:
+	ld de, Options_Follower.Off
+	bit FREE_MOVE, [hl]
+	jr z, .got_string
+	ld de, Options_Follower.On
+.got_string
+	hlcoord 11, 7
 	rst PlaceString
 	and a
 	ret

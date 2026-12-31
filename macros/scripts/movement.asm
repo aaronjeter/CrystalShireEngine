@@ -239,4 +239,6 @@ MACRO diag_step
 ENDM
 	const_skip NUM_DIAG_SPEEDS * 8 - 1
 
+	const movement_free_step ; a frame of free movement (the player only)
+
 DEF NUM_MOVEMENT_CMDS EQU const_value

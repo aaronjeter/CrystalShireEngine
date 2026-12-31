@@ -2051,6 +2051,8 @@ ApplyMovementToFollower:
 	jr c, .queue
 	cp movement_bike_step
 	jr z, .queue
+	cp movement_free_step
+	ret z
 	cp movement_diag_step
 	jr nc, .queue
 ; The following Pokémon only copies steps: emotes, fishing, digging,
@@ -2850,6 +2852,23 @@ _UpdateSprites::
 	jr nz, .loop
 	ret
 
+FreeSpriteOffsetX:
+; the BG map offset less free movement's offset from the home tile
+	push hl
+	ld hl, wFreeOX
+	ld a, [wPlayerBGMapOffsetX]
+	sub [hl]
+	pop hl
+	ret
+
+FreeSpriteOffsetY:
+	push hl
+	ld hl, wFreeOY
+	ld a, [wPlayerBGMapOffsetY]
+	sub [hl]
+	pop hl
+	ret
+
 ApplyBGMapAnchorToObjects:
 	push hl
 	push de
@@ -3015,7 +3034,7 @@ InitSprites:
 	add [hl]
 	add 8
 	ld e, a
-	ld a, [wPlayerBGMapOffsetX]
+	call FreeSpriteOffsetX
 	add e
 	ldh [hCurSpriteXPixel], a
 	ld hl, OBJECT_SPRITE_Y
@@ -3026,7 +3045,7 @@ InitSprites:
 	add [hl]
 	add 12
 	ld e, a
-	ld a, [wPlayerBGMapOffsetY]
+	call FreeSpriteOffsetY
 	add e
 	ldh [hCurSpriteYPixel], a
 	ld hl, OBJECT_FACING

@@ -1497,7 +1497,14 @@ wOtherPlayerLinkMode:: db
 wOtherPlayerLinkAction:: db
 	ds 3 ; unused
 wPlayerLinkAction:: db
-	ds 8 ; unused
+
+; free movement (engine/overworld/free_movement.asm)
+wFreeOX:: db ; the player's offset in pixels from the centre of their tile, -8..7
+wFreeOY:: db
+wFreeDX:: db ; this frame's step
+wFreeDY:: db
+wFreeFlags:: db ; FREE_* flags
+	ds 3 ; unused
 
 wMonType:: db
 
@@ -1797,7 +1804,7 @@ wGBPrinterBrightness::
 wOptions2::
 ; bit 1: menu account off/on
 	db
-wControlOptions:: db ; NO_FIELD_GRADIENT, AUTO_RUN
+wControlOptions:: db ; NO_FIELD_GRADIENT, AUTO_RUN, FREE_MOVE
 	ds 1
 wOptionsEnd::
 

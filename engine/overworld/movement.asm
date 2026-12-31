@@ -98,7 +98,11 @@ MovementPointers:
 for n, NUM_DIAG_SPEEDS * 8
 	dw Movement_diag_step_{d:n}       ; 5e+
 endr
+	dw Movement_free_step
 	assert_table_length NUM_MOVEMENT_CMDS
+
+Movement_free_step:
+	farjp FreeStep
 
 Movement_teleport_from:
 	ld hl, OBJECT_STEP_TYPE
