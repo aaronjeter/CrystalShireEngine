@@ -261,8 +261,20 @@ FreeMove::
 ; a = pixels a frame. Preserves bc.
 	ld a, [wPlayerState]
 	cp PLAYER_BIKE
+	jr nz, .not_bike
+; on a downhill road the bike is fast only straight down
+	ld a, [wBikeFlags]
+	bit BIKEFLAGS_DOWNHILL_F, a
 	ld a, 4
 	ret z
+	ld a, [wCurInput]
+	and D_PAD
+	cp D_DOWN
+	ld a, 4
+	ret z
+	ld a, 1
+	ret
+.not_bike
 	call FreeIsSurfing
 	ld a, 1
 	ret z
@@ -911,7 +923,23 @@ FreeChooseStrip:
 	ld c, a
 	add 8
 	cp 16
-	jr nc, .x_done ; into the next tile: its strip was needed to get here
+	jr c, .x_inside
+; into the next tile: its strip was needed to get here. Not on the frame the
+; row changes: the home tile changes one axis at a time, so that every tile
+; on the way gets its events.
+	ld a, [wFreeDY]
+	and a
+	jr z, .x_done
+	ld b, a
+	ld a, [wFreeOY]
+	add b
+	add 8
+	cp 16
+	jr c, .x_done
+	xor a
+	ld [wFreeDX], a
+	jr .x_done
+.x_inside
 	ld a, c
 	and a
 	jr z, .x_done
@@ -1227,6 +1255,14 @@ endr
 	inc [hl]
 	pop de
 	pop bc
+	ret
+
+FreeSnapScriptMode::
+; A script that starts outside PlayerEvents (a boulder falling through a
+; hole): line up first, then as EnableScriptMode.
+	call FreeSnap
+	ld a, SCRIPT_READ
+	ld [wScriptMode], a
 	ret
 
 FreeSnap::

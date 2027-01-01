@@ -1,6 +1,6 @@
 """Free movement (Options, Free Move; engine/overworld/free_movement.asm): python3 test_free_move.py ROM SYM STATE [case ...]
 
-Cases: door sign talk menu edge ledge grass walk halves body surf follower off.
+Cases: door sign talk menu edge ledge grass walk halves body axis coord trainer spawn downhill boulder surf follower off.
 - walk: random held directions (with B) on several maps and on the bike; every frame the visible BG tiles and
   attributes must match the map, the offsets stay in -8..7 and the tiles the body overlaps are plain land.
   The checker only judges free movement: frames of a grid step or a map connection are skipped.
@@ -8,11 +8,17 @@ Cases: door sign talk menu edge ledge grass walk halves body surf follower off.
   the map's edge, a ledge, a wild battle) must start on an aligned screen and work as on the grid.
 - halves: at a grass edge the player's lower sprite tiles go behind the grass one by one (read from OAM).
 - body: a walking NPC doesn't step into a tile the player's body reaches into.
+- axis: a diagonal across a tile corner changes the home tile one axis at a time (the walks check it too).
+- coord: a coord event on a tile crossed at its corner fires.
+- trainer: a trainer sees a player running across the sight line between tiles.
+- spawn: a charging spawn reaches a player leaning toward it; walking into a spawn from between tiles starts its battle.
+- downhill: on Cycling Road the bike rolls down, and is slow up and sideways.
+- boulder: a boulder falling through a hole while the player stands between tiles starts its script aligned.
 - surf: the same screen check on open water (plain water tiles only), and landing from between tiles.
 - follower: the following Pokemon walks the player's path a tile's length behind; its sprite must agree with its
   tile, it must be on its tile when a menu opens, and follow by steps again on the grid.
 - off: with the option off the offsets stay 0 and diagonal steps work as before.
-About 10 minutes.
+About 14 minutes.
 """
 import sys, os, random, itertools
 sys.path.insert(0, os.environ.get('PYTHONPATH', os.path.dirname(os.path.abspath(__file__))))
@@ -22,6 +28,9 @@ ROM, SYM, STATE = sys.argv[1:4]
 FREE_MOVE = 1 << 2  # in wControlOptions
 
 def s8(v): return v - 256 if v > 127 else v
+def const(expr):
+    from battle_test import assemble_block, SCRIPT_ORG
+    return assemble_block(f'\tdb {expr}', 0, SCRIPT_ORG)[0]
 
 class FM:
     def __init__(self, free=True):
@@ -123,6 +132,10 @@ class FM:
         self.g.frames(1); self.frame += 1
         st = self.check_bg(tag)
         self.check_place(st)
+        # the home tile changes one axis at a time, so that every tile on the way gets its events
+        xy = (st['X'], st['Y']); last = getattr(self, 'lastxy', None); self.lastxy = xy
+        if last and abs(xy[0] - last[0]) == 1 and abs(xy[1] - last[1]) == 1 and self.g.rd('wControlOptions') & FREE_MOVE:
+            self.bad.append((self.frame, 'two axes', st, last))
         return st
     def keys(self, ks):
         for k in 'UDLR':
@@ -230,17 +243,18 @@ if want('ledge') or want('grass'):
             check(f'a ledge from a few px to the side: the player lines up and hops', p[2] > 0 and p2[0] == x and p2[1] >= y + 1, (hex(cc), (x, y), p, p2)); done = True; break
         if not done: check('found a hop-down ledge', False, hops)
     if want('grass'):
-        g = [(x, y) for (x, y), c in col.items() if c == 0x18 and all(col.get((x + dx, y + dy)) == 0x18 for dx in (0, 1) for dy in (0, 1))]
+        g = [(x, y) for (x, y), c in col.items() if c == 0x18 and all(col.get((x + dx, y + dy)) == 0x18 for dx in (0, 1, 2) for dy in (0, 1, 2))]
         x, y = g[len(g) // 2]
         f = setup('ROUTE_29', x, y)
         f.g.wr('wRepelEffect', 0)
         n = 0; battle = False
-        for ks in itertools.cycle(['R', 'DR', 'L', 'UL', 'D', 'U']):
+        # Route 29's rate is about 1 in 85 a tile here: run, for a tile change every 8 frames or so
+        for ks in itertools.cycle(['RB', 'DRB', 'LB', 'ULB', 'DB', 'UB']):
             f.keys(ks)
             for _ in range(14):
                 f.g.frames(1); n += 1
                 if f.g.rd('wBattleMode'): battle = True; break
-            if battle or n > 3000: break
+            if battle or n > 9000: break
         f.keys('')
         check('walking about in tall grass starts a wild battle', battle, n)
 if want('walk'):
@@ -309,6 +323,173 @@ if want('body'):
             g.frames(1); fz = fisher()
             if fz and abs(fz[2]) < 15 and abs(fz[3]) < 15: worst = max(worst, 16 - max(abs(fz[2]), abs(fz[3])))
     check('a walking NPC stays out of the tile the player leans into', leaned == 2 and worst == 0, (leaned, worst))
+if want('axis'):
+    # with every margin strip drawn (a wiggle), a diagonal from the centre would reach both tile lines on one frame
+    f = setup('NEW_BARK_TOWN', 8, 9)
+    col = {(x, y): f.collision(x, y) for x in range(20) for y in range(18)}
+    x, y = next((x, y) for (x, y) in sorted(col) if all(col.get((x + i, y + j)) == 0 for i in range(4) for j in range(4)))
+    worst = []
+    for ks, back in (('DR', 'UL'), ('DRB', 'ULB')):
+        f.warp('NEW_BARK_TOWN', x + 1, y + 1); f.g.frames(30); f.snap(); f.prev = None; f.lastK = None; f.lastxy = None
+        hold(f, ks[:2], 3); hold(f, back[:2], 6); hold(f, ks[:2], 3); hold(f, '', 2)
+        for _ in range(16):  # level the two offsets, a pixel at a time
+            ox, oy = pos(f)[2:]
+            if ox == oy and (ox % 2 == 0 or 'B' not in ks): break
+            hold(f, 'R' if ox < oy else 'D' if ox > oy else 'DR', 1); hold(f, '', 1)
+        centred = ox == oy
+        hold(f, ks, 40); hold(f, '', 2)
+        worst.append((centred, [b for b in f.bad if b[1] == 'two axes'][:2])); f.bad = []
+    check('a diagonal across a tile corner changes the home tile one axis at a time', all(c and not b for c, b in worst), worst)
+if want('coord'):
+    # New Bark's teacher: coord events at (1, 8) and (1, 9). Cross one diagonally, so that it is the home tile for a frame only.
+    f = setup('NEW_BARK_TOWN', 8, 9); g = f.g
+    out = []
+    for wiggle in (False, True):
+        g.wr('wNewBarkTownSceneID', 0)
+        f.warp('NEW_BARK_TOWN', 4, 7); g.frames(30)
+        col = {(x, y): f.collision(x, y) for x in range(20) for y in range(18)}
+        sx, sy, ks, back = (1, 7, 'DR', 'UL') if col[(1, 7)] == 0 and col[(2, 7)] == 0 else (1, 10, 'UR', 'DL')
+        f.warp('NEW_BARK_TOWN', sx, sy); g.frames(30)
+        g.wr('wNewBarkTownSceneID', 0)
+        if wiggle:
+            hold(f, ks, 3, chk=False); hold(f, back, 6, chk=False); hold(f, ks, 3, chk=False); hold(f, '', 2, chk=False)
+            for _ in range(16):  # level the two offsets' sizes
+                ox, oy = (abs(v) for v in pos(f)[2:])
+                if ox == oy: break
+                hold(f, ks[1] if ox < oy else ks[0], 1, chk=False); hold(f, '', 1, chk=False)
+        f.keys(ks); hit = None; seen = []
+        for _ in range(40):
+            g.frames(1); seen.append((g.rd('wXCoord'), g.rd('wYCoord')))
+            if busy(f): hit = (g.rd('wXCoord'), g.rd('wYCoord'), s8(g.rd('wFreeOX')), s8(g.rd('wFreeOY'))); break
+        f.keys('')
+        out.append((hit, sorted(set(seen), key=seen.index)))
+        clear_text(f, 120); g.frames(60)
+    check('a coord event on a tile crossed at its corner still fires', all(h and h[0] == 1 and h[1] in (8, 9) for h, _ in out), out)
+if want('trainer'):
+    # a trainer's sight line, crossed at a run from between rows or columns
+    KEY = {(1, 0): 'R', (-1, 0): 'L', (0, 1): 'D', (0, -1): 'U'}
+    done = False
+    for m, x, y in (('ROUTE_30', 5, 30), ('ROUTE_31', 20, 10), ('ROUTE_32', 10, 30), ('ROUTE_29', 30, 8)):
+        f = setup(m, x, y); g = f.g
+        W, Hh = f.R('wMapWidth') * 2, f.R('wMapHeight') * 2
+        col = {(x, y): f.collision(x, y) for x in range(W) for y in range(Hh)}
+        P = lambda p: col.get(p) == 0
+        cands = []
+        for i in range(1, 16):
+            o = bytes(g.rd(f'wMapObjects+{i * 16}', 16))
+            if not o[1] or o[8] != const('OBJECTTYPE_TRAINER'): continue
+            ty, tx, rng = o[2] - 4, o[3] - 4, o[9]
+            face = {const('SPRITEMOVEDATA_STANDING_DOWN'): (0, 1), const('SPRITEMOVEDATA_STANDING_UP'): (0, -1),
+                    const('SPRITEMOVEDATA_STANDING_LEFT'): (-1, 0), const('SPRITEMOVEDATA_STANDING_RIGHT'): (1, 0)}.get(o[4])
+            if not face or rng < 2: continue
+            dx, dy = face
+            for d in range(2, rng + 1):
+                lx, ly = tx + dx * d, ty + dy * d
+                if not all(P((tx + dx * k, ty + dy * k)) for k in range(1, d + 1)): break
+                px, py = -dy, dx  # across the line
+                for sgn in (1, -1):
+                    a1, a2 = (lx + px * sgn, ly + py * sgn), (lx + px * 2 * sgn, ly + py * 2 * sgn)
+                    b1 = (lx - px * sgn, ly - py * sgn)
+                    side = (a2[0] + dx, a2[1] + dy), (a1[0] + dx, a1[1] + dy), (b1[0] + dx, b1[1] + dy)
+                    if all(P(t) for t in (a1, a2, b1) + side):
+                        cands.append((a2, (lx, ly), (-px * sgn, -py * sgn), (dx, dy), i))
+        for start, line, move, toward, obj in cands:
+            f.warp(m, *start); g.frames(30)
+            o = bytes(g.rd(f'wMapObjects+{obj * 16}', 16))
+            if o[0] == 0xff: continue  # hidden by its event flag
+            # the trainer's beaten flag is the first word of its script
+            ad = g.rd('wMapScriptsBank') * 0x4000 + (o[10] | o[11] << 8) - 0x4000
+            g.run_script(f'\tclearevent {f.rom[ad] | f.rom[ad + 1] << 8}\n\tend'); g.frames(20)
+            # 5 px toward the trainer first, then across the line at a run
+            hold(f, KEY[toward], 5, chk=False); hold(f, '', 2, chk=False)
+            off0 = pos(f)[2:]
+            f.keys(KEY[move] + 'B'); seen = None
+            for _ in range(60):
+                g.frames(1)
+                if busy(f) or g.rd('wBattleMode'): seen = (g.rd('wXCoord'), g.rd('wYCoord')); break
+            f.keys('')
+            ok_line = seen is not None and (seen[0] == line[0] if toward[0] == 0 else seen[1] == line[1])
+            for n in range(600):
+                g.frames(1)
+                if g.rd('wBattleMode'): break
+                if n % 20 == 0: g.press('A', after=1)
+            check('a trainer sees a player who runs across the sight line between tiles, and the battle starts',
+                  ok_line and off0 != (0, 0) and g.rd('wBattleMode') != 0, (m, start, line, move, toward, obj, off0, seen, g.rd('wBattleMode')))
+            done = True; break
+        if done: break
+    if not done: check('trainer: found a sight line with room to cross it', False)
+if want('spawn'):
+    import test_spawns as ts
+    def spawn_setup(): return ts.setup('ROUTE_29', 20, 10, follower=False)
+    def free_on(g): g.wr('wControlOptions', g.rd('wControlOptions') | FREE_MOVE)  # the helpers place a spawn with grid steps
+    DIR = {'U': (0, -1), 'D': (0, 1), 'L': (-1, 0), 'R': (1, 0)}
+    # a charging spawn two tiles from the player's tile, the player leaning 6 px toward it: it is beside the body
+    got = False; lean = None
+    for i in range(3):
+        g = spawn_setup(); g.frames(i * 37)
+        g.wr('wRepelEffect', 0)
+        t, d = ts.place_line(g, ts.SLEEPY, dist=3)
+        free_on(g)
+        back = ts.OPP[d]
+        g.hold(back, True); g.frames(6); g.hold(back, False); g.frames(1)
+        lean = (s8(g.rd('wFreeOX')), s8(g.rd('wFreeOY')))
+        if g.rd('wBattleMode') or ts.manhattan(g, t) != 3: continue
+        g.wr(t['b'] + 15, ts.AGGRESSIVE)
+        if ts.watch(g, 1500): got = True; break
+    check('spawn: a charging spawn reaches a player who leans toward it from between tiles', got and lean != (0, 0), (lean,))
+    # walking into a standing spawn from 3 px to the side
+    g = spawn_setup()
+    t, d = ts.place_next(g)
+    free_on(g)
+    side = 'L' if d in 'UD' else 'U'
+    x0 = (g.rd('wXCoord'), g.rd('wYCoord'))
+    g.hold(side, True); g.frames(3); g.hold(side, False); g.frames(2)
+    off = (s8(g.rd('wFreeOX')), s8(g.rd('wFreeOY')))
+    g.hold(d, True); hit = ts.watch(g, 200); g.hold(d, False)
+    check('spawn: walking into a standing spawn from between tiles starts its battle', hit, (off, d))
+if want('downhill'):
+    f = setup('ROUTE_17', 10, 20); g = f.g
+    W, Hh = f.R('wMapWidth') * 2, f.R('wMapHeight') * 2
+    col = {(x, y): f.collision(x, y) for x in range(W) for y in range(Hh)}
+    spots = [(x, y) for (x, y) in col if 10 < y < Hh - 30 and all(col.get((x + i, y + j)) == 0 for i in (-1, 0, 1) for j in range(-3, 12))]
+    if not spots:
+        check('downhill: found open road on Route 17', False)
+    else:
+        x, y = spots[len(spots) // 2]
+        g.wr('wPlayerState', 1)
+        def travel(ks, n=24):
+            # the bike rolls as soon as the warp is over
+            g.run_script(warp_script('ROUTE_17', x, y))
+            for _ in range(300):
+                g.frames(1)
+                if not busy(f) and g.rd('wYCoord') in (y, y + 1, y + 2) and g.rd('wXCoord') == x: break
+            a = (g.rd('wXCoord') * 16 + s8(g.rd('wFreeOX')), g.rd('wYCoord') * 16 + s8(g.rd('wFreeOY')))
+            f.keys(ks); g.frames(n); f.keys('')
+            b = (g.rd('wXCoord') * 16 + s8(g.rd('wFreeOX')), g.rd('wYCoord') * 16 + s8(g.rd('wFreeOY')))
+            return b[0] - a[0], b[1] - a[1]
+        flag = g.rd('wBikeFlags')
+        rolled, down, up, side = travel(''), travel('D'), travel('U'), travel('L')
+        check('downhill on the bike: rolls down untouched, fast straight down, slow up and sideways',
+              rolled[1] > 40 and down[1] > 60 and -30 <= up[1] < 0 and -30 <= side[0] < 0, (flag, rolled, down, up, side))
+if want('boulder'):
+    # Blackthorn Gym 2F: a boulder pushed into a hole starts its script from the stone queue, not from the player's events
+    f = FM(); g = f.g
+    g.run_script('\tclearevent EVENT_BOULDER_IN_BLACKTHORN_GYM_1\n\tend'); g.frames(20)
+    f.warp('BLACKTHORN_GYM_2F', 8, 1); g.frames(30)
+    f.snap(); f.prev = None; f.lastK = None
+    g.wr('wBikeFlags', g.rd('wBikeFlags') | 1 << const('BIKEFLAGS_STRENGTH_ACTIVE_F'))
+    col = {(x, y): f.collision(x, y) for x in range(12) for y in range(6)}
+    side = 'L' if col.get((7, 1)) == 0 else 'R' if col.get((9, 1)) == 0 else None
+    hold(f, 'D', 8, chk=False)
+    f.keys(side or ''); started = None
+    for n in range(90):
+        g.frames(1)
+        if busy(f): started = n; break
+        if n == 5: f.keys('')  # stand between tiles while the boulder rolls
+    between = pos(f)[2:]
+    f.keys(''); g.frames(10)
+    check('a boulder falling through a hole while the player is between tiles: its script starts on an aligned screen',
+          side is not None and started is not None and busy(f) and aligned(f), (side, started, between, pos(f), col.get((8, 1))))
 if want('surf'):
     f = setup('CHERRYGROVE_CITY', 20, 10)
     W, Hh = f.R('wMapWidth') * 2, f.R('wMapHeight') * 2
@@ -354,7 +535,7 @@ if want('follower'):
     for m, x, y, seed in (('CHERRYGROVE_CITY', 20, 10, 5), ('GOLDENROD_CITY', 20, 20, 7)):
         f = setup(m, x, y)
         hold(f, 'L', 40, chk=False); f.g.frames(40)  # the following Pokemon comes out with the first steps
-        rnd = random.Random(seed); n = 0; off = 0; far = 0; trail = 0; stopped = False
+        rnd = random.Random(seed); n = 0; off = 0; far = 0; trail = 0; stopped = False; was_bad = False
         while n < 1500 and not stopped:
             f.keys(rnd.choice(['U', 'D', 'L', 'R', 'UL', 'UR', 'DL', 'DR', '', '']) + ('B' if rnd.random() < 0.4 else ''))
             for _ in range(rnd.choice([3, 8, 13, 21, 40])):
@@ -365,7 +546,9 @@ if want('follower'):
                 trail += 1
                 gx = s8((d['sx'] - d['psx']) & 255); gy = s8((d['sy'] - d['psy']) & 255)
                 ex = (d['mx'] - d['pmx']) * 16 + d['fx'] - s8(f.g.rd('wFreeOX')); ey = (d['my'] - d['pmy']) * 16 + d['fy'] - s8(f.g.rd('wFreeOY'))
-                off += abs(ex - gx) > 1 or abs(ey - gy) > 1
+                # a frame that ran long can be read between the player's move and the follower's: two in a row is an error
+                bad = abs(ex - gx) > 1 or abs(ey - gy) > 1
+                off += bad and was_bad; was_bad = bad
                 far += max(abs(gx), abs(gy)) > 22
         f.keys(''); f.g.frames(40)
         check(f'following Pokemon, {m}: on the trail its sprite agrees with its tile and stays within reach ({trail} frames)', trail > 300 and not off and not far, (trail, off, far))

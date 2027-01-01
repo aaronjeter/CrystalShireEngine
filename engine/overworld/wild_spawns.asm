@@ -2496,6 +2496,8 @@ WildSpawnBrain::
 	ld h, a
 	ld a, [wPlayerMapY]
 	sub h
+	ld hl, wFreeOY
+	call .BodyEdge
 	ld [wWildSpawnDY], a
 	pop af
 	ld hl, MAPOBJECT_X_COORD
@@ -2504,6 +2506,8 @@ WildSpawnBrain::
 	ld h, a
 	ld a, [wPlayerMapX]
 	sub h
+	ld hl, wFreeOX
+	call .BodyEdge
 	ld [wWildSpawnDX], a
 	call .Behave
 	cp WILDSPAWN_WAIT_SLOW
@@ -3018,6 +3022,35 @@ WildSpawnBrain::
 	ld a, [wWildSpawnBrainObject]
 	ld [wWildSpawnMove], a
 	jp .Watch
+
+.BodyEdge:
+; a = the player's tile less the spawn's along an axis, [hl] = the player's
+; free movement offset on it. Between tiles the player's body reaches into
+; the next tile on the offset's side: a spawn 2 or more tiles away on that
+; side counts from that tile.
+	push bc
+	ld b, a
+	ld a, [hl]
+	and a
+	jr z, .edge_done
+	xor b
+	bit 7, a
+	jr z, .edge_done ; the spawn is on the other side
+	ld a, b
+	bit 7, a
+	jr nz, .edge_minus
+	cp 2
+	jr c, .edge_done
+	dec b
+	jr .edge_done
+.edge_minus
+	cp -1
+	jr nc, .edge_done
+	inc b
+.edge_done
+	ld a, b
+	pop bc
+	ret
 
 .Touch:
 ; walk into the player: the battle starts (once the player stands still);

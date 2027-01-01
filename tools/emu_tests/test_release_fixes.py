@@ -52,6 +52,10 @@ def case_emote_font():
         if shown() and tiles() != gfx:
             bad += 1
     check('the start menu opened and closed: the emote never shows other tiles', bad == 0, f'{bad} frames')
+    for f in range(60):  # its 90 frames don't count down while the menu is open
+        if not g.rd('wSpawnEmoteObject'):
+            break
+        g.frames(1)
     check('the emote is gone', not g.rd('wSpawnEmoteObject'))
 
 

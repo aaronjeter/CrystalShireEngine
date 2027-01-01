@@ -27,7 +27,7 @@ HandleStoneQueue::
 	call .IsObjectInStoneTable
 	ret nc
 	call CallMapScript
-	farcall EnableScriptMode
+	farcall FreeSnapScriptMode
 	scf
 	ret
 
